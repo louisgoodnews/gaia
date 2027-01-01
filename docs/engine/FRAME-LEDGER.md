@@ -187,6 +187,8 @@ not the next integer), `PrevHash` (the link does not match), or `RecordHash` (th
 covered bytes do not match `causal_hash`). A `fact_start` of `u64::MAX` is a `RecordHash` break. Changing `cost_ns`
 or `budget_ns` does not break the chain. Changing a fact, an outcome, or `error_count` does.
 
+TASK-048 checks those rules and does not change the hash input. `crates/region/event_stream_budget_tests.blood` runs 1000 `StreamLifetime.Frame` cycles on one stream created with its slots reserved: emit, `canonicalize`, a read through `FrozenStream.at` and `FrozenStream.with_slice`, then `end_frame`, under `@budget(max_heap_allocs: 0)`. Fact order and the parent link match on frame 0 and frame 999. `crates/ledger/causal_ledger_tests.blood` seals the same facts and summaries in two push orders for several frames and compares `causal_hash` with `gaia.core.hashes_equal`. A second chain differs only in `cost_ns` and `budget_ns`; those hashes match and `verify_causal_chain` stays intact.
+
 ### Lineage queries
 
 `find_fact` returns a copy of the first stored fact with that `fact_id`, or none when the id is absent. It reads the fact
