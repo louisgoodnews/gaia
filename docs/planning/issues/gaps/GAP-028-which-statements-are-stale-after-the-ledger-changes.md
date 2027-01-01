@@ -2,8 +2,8 @@
 id: GAP-028
 type: gap
 title: "Which statements are stale after the ledger changes?"
-status: open
-resolution: null
+status: accepted
+resolution: accepted
 priority: medium
 area: engine
 epic: EPIC-009
@@ -33,4 +33,6 @@ Each stale statement corrected or its scope stated, and the TASK-023 box either 
 
 ## Decision
 
-Not yet decided. An agent is to decide and record the decision and its reasons here.
+1. **VISION 3.1, code generation.** Corrected to the scope the evidence supports. The gap said "built-in derives only", but the Blood README and `blood guide` also show package derives (`std.Json`, `sql.Row`, `http.Api`), so the line now names both kinds and says general user code generation is not confirmed. Reason: the README's "JSON, command-line and HTTP code" claim comes from these derives, and the guide shows them.
+2. **TASK-021, manifests note.** Corrected. `scripts/ci/ci.py` step `manifests` runs `blood run tools/manifest`, which reads `crates/scene/motion.manifest` and `kick.manifest`. Run here: "manifest: 2 files, 0 violations". The note now says two, not none.
+3. **TASK-023, unit-test box.** Ticked, with no new test. Reason: `crates/scene/fault_tests.blood` already asserts the score (`the per-system digest query names 20 of the 20 faults, with at most five query calls each`: total 20, correct 20, no misses). Run alone with a 400 s timeout it passes. Under the default 180 s it times out on this machine, which is noted in TASK-023.

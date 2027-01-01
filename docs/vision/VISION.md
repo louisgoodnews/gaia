@@ -65,8 +65,9 @@ code-generation claim), `blood guide`, and the compiler's own behaviour on probe
 - **Refinement types.** Not confirmed. Blood has no refinement types in its type system. The nearest feature is
   `requires` and `ensures` contracts on functions, checked with `requires_violation` and `ensures_violation`. Gaia uses
   contracts for bounds and units, and does not rely on refinement types.
-- **Compile-time code generation.** Confirmed. `@derive` generates code at compile time, as the Chinese README says
-  ("编译期代码生成"), and `blood guide` shows `@derive(Copy)`, `@derive(Eq, Show)` and `@derive(std.Json)`.
+- **Compile-time code generation.** Confirmed for `@derive` only: the built-in derives (`Copy`, `Eq`, `Show`), and the
+  package derives the guide shows (`std.Json`, `sql.Row`, `http.Api`). General user code generation is not confirmed. The
+  Chinese README's "编译期代码生成" refers to these derives (GAP-028).
 - **Incremental checking and testing.** Confirmed. The README says `blood check` reuses earlier results and `blood test`
   skips tests whose results cannot have changed. Test output reports cached results.
 - **Native and WebAssembly targets.** Confirmed by the README, and by `blood build --target wasm32-wasip1` in the guide.
