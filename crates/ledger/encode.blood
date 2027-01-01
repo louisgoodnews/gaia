@@ -1,0 +1,36 @@
+// The byte layout of a record: the bytes its hash covers, in a fixed little-endian order (TASK-022).
+namespace gaia.ledger
+
+/// Appends one frame's facts to b in field order: frame, state hash, entity and fault counts, then the system count and each system.
+pub fn put_frame(mut b: std.bytes.Bytes, f: FrameFact) {
+    b.push_u64_le(f.frame)
+    b.push_bytes(f.state_hash)
+    b.push_u32_le(f.entities)
+    b.push_u32_le(f.faults)
+    b.push_u16_le(f.systems.len().to_u16())
+    for s in f.systems {
+        b.push_u16_le(s.system)
+        b.push_u64_le(s.writes)
+        b.push_u32_le(s.cost_ns)
+        b.push_u32_le(s.budget_ns)
+    }
+}
+
+/// The bytes a record's hash covers: the format version, the first frame, the frame count, the previous hash, then every frame. Returns the byte buffer.
+pub fn record_bytes(first_frame: u64, prev_hash: [u8; 32], frames: Vec<FrameFact>) -> std.bytes.Bytes {
+    let b = std.bytes.Bytes.new()
+    b.push_u32_le(FORMAT_VERSION)
+    b.push_u64_le(first_frame)
+    b.push_u32_le(frames.len().to_u32())
+    b.push_bytes(prev_hash)
+    for f in frames {
+        put_frame(mut b, f)
+    }
+    b
+}
+
+/// BLAKE3-256 of a record's covered bytes. The next record chains from this hash.
+pub fn record_hash(first_frame: u64, prev_hash: [u8; 32], frames: Vec<FrameFact>) -> [u8; 32] {
+    let b = record_bytes(first_frame, prev_hash, frames)
+    gaia.core.blake3_256(b.view_of())
+}

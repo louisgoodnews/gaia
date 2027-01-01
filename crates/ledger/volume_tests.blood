@@ -1,0 +1,61 @@
+// Measures the ledger's bytes for the M1 scene (4096 entities, one batch of frames) and checks the state hash.
+namespace gaia.ledger
+
+/// Entities in the measured scene, the same size as crates/core/scene_bench.blood.
+priv const SCENE_ENTITIES: u64 = 4096
+
+/// Bytes one frame adds to a record in this format: 8 frame, 32 state hash, 4 entities, 4 faults, 2 system count, and 18 per system.
+priv const FRAME_BYTES: u64 = 68
+
+/// Bytes a record's covered bytes add before its frames: 4 format version, 8 first frame, 4 count, 32 previous hash.
+priv const HEADER_BYTES: u64 = 48
+
+/// Starting positions: every entity at the origin, as in the scene benchmark.
+priv fn start_positions(n: u64) -> Vec<gaia.core.Fixed> {
+    let v: Vec<gaia.core.Fixed> = Vec.with_capacity(n)
+    let i: u64 = 0
+    while i < n {
+        v.push(gaia.core.from_raw(0))
+        i = i + 1
+    }
+    v
+}
+
+/// Starting velocities from the same fixed pattern as the scene benchmark, so every run is the same.
+priv fn start_velocities(n: u64) -> Vec<gaia.core.Fixed> {
+    let v: Vec<gaia.core.Fixed> = Vec.with_capacity(n)
+    let i: u64 = 0
+    while i < n {
+        let k = ((i * 7919) % 2001).to_i64() - 1000
+        v.push(gaia.core.from_raw(k * 16777216))
+        i = i + 1
+    }
+    v
+}
+
+test "the M1 scene's batch record is 48 header bytes and 68 bytes per frame" {
+    let pos = start_positions(SCENE_ENTITIES)
+    let vel = start_velocities(SCENE_ENTITIES)
+    let l = new_ledger()
+    let frame: u64 = 0
+    while frame < BATCH_FRAMES {
+        let faults = gaia.core.step_scene_fast(mut pos, vel)
+        let systems: Vec<SystemFact> = Vec.new()
+        systems.push(SystemFact { system: 1, writes: 1, cost_ns: 0, budget_ns: 16000000 })
+        let state = positions_hash(pos)
+        append_frame(mut l, FrameFact { frame: frame, state_hash: state, entities: SCENE_ENTITIES.to_u32(), faults: faults.to_u32(), systems: move systems })
+        frame = frame + 1
+    }
+    assert verify_chain(l) == Verdict.Intact { records: 1 }
+    let r = l.records[0]
+    let body = record_bytes(r.first_frame, r.prev_hash, r.frames)
+    assert body.len() == HEADER_BYTES + BATCH_FRAMES * FRAME_BYTES
+}
+
+test "the state hash is the same for the same positions and differs when one changes" {
+    let a = start_positions(64)
+    let b = start_positions(64)
+    assert positions_hash(a) == positions_hash(b)
+    b[63] = gaia.core.from_raw(1)
+    assert positions_hash(a) != positions_hash(b)
+}

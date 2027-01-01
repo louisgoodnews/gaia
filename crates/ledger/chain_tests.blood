@@ -1,0 +1,66 @@
+// Tests for the hash chain: an intact chain verifies, and a changed byte, a dropped record or a broken link is named.
+namespace gaia.ledger
+
+/// A frame with number f, a state hash whose first byte is f modulo 256, and one system that ran.
+priv fn sample_frame(f: u64) -> FrameFact {
+    let h: [u8; 32] = [0; 32]
+    h[0] = (f % 256).to_u8()
+    let systems: Vec<SystemFact> = Vec.new()
+    systems.push(SystemFact { system: 1, writes: 1, cost_ns: 900, budget_ns: 16000000 })
+    FrameFact { frame: f, state_hash: h, entities: 4096, faults: 0, systems: move systems }
+}
+
+/// A ledger with the given number of complete records, built by appending sample frames.
+priv fn chain_of(records: u64) -> Ledger {
+    let l = new_ledger()
+    let f: u64 = 0
+    while f < records * BATCH_FRAMES {
+        append_frame(mut l, sample_frame(f))
+        f = f + 1
+    }
+    l
+}
+
+test "a chain of records verifies" {
+    let l = chain_of(3)
+    assert l.records.len() == 3
+    assert verify_chain(l) == Verdict.Intact { records: 3 }
+}
+
+test "an empty ledger verifies with no records" {
+    assert verify_chain(new_ledger()) == Verdict.Intact { records: 0 }
+}
+
+test "a flushed partial batch is a record and the chain still verifies" {
+    let l = new_ledger()
+    let f: u64 = 0
+    while f < 10 {
+        append_frame(mut l, sample_frame(f))
+        f = f + 1
+    }
+    assert l.records.len() == 0
+    flush_ledger(mut l)
+    assert l.records.len() == 1
+    assert l.records[0].frames.len() == 10
+    assert verify_chain(l) == Verdict.Intact { records: 1 }
+}
+
+test "changing one byte of a middle record breaks verification at that record" {
+    let l = chain_of(3)
+    l.records[1].frames[5].state_hash[7] = 1
+    assert verify_chain(l) == Verdict.Broken { index: 1, first_frame: 60, kind: BreakKind.RecordHash }
+}
+
+test "dropping one record breaks verification at the gap" {
+    let l = chain_of(3)
+    let kept = new_ledger()
+    kept.records.push(l.records[0].clone())
+    kept.records.push(l.records[2].clone())
+    assert verify_chain(kept) == Verdict.Broken { index: 1, first_frame: 120, kind: BreakKind.Gap }
+}
+
+test "a record that does not chain from its predecessor is named" {
+    let l = chain_of(3)
+    l.records[2].prev_hash[0] = 1
+    assert verify_chain(l) == Verdict.Broken { index: 2, first_frame: 120, kind: BreakKind.PrevHash }
+}

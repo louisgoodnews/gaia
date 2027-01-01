@@ -1,0 +1,52 @@
+// Tests for the query interface: a frame is read by its number, and a range returns its records in order.
+namespace gaia.ledger
+
+/// A frame with number f, a state hash whose first byte is f modulo 256, and one system that ran.
+priv fn frame_for_query(f: u64) -> FrameFact {
+    let h: [u8; 32] = [0; 32]
+    h[0] = (f % 256).to_u8()
+    let systems: Vec<SystemFact> = Vec.new()
+    systems.push(SystemFact { system: 1, writes: 1, cost_ns: 900, budget_ns: 16000000 })
+    FrameFact { frame: f, state_hash: h, entities: 4096, faults: 0, systems: move systems }
+}
+
+/// A ledger with three complete records, frames zero to 179.
+priv fn three_records() -> Ledger {
+    let l = new_ledger()
+    let f: u64 = 0
+    while f < 3 * BATCH_FRAMES {
+        append_frame(mut l, frame_for_query(f))
+        f = f + 1
+    }
+    l
+}
+
+test "a frame is read by its number from the record that holds it" {
+    let l = three_records()
+    assert (record_index_of(l, 95) ?? 99) == 1
+    let f = read_frame(l, 95) ?? frame_for_query(0)
+    assert f.frame == 95
+    assert f.state_hash[0] == 95
+}
+
+test "a frame past the last record is not found" {
+    let l = three_records()
+    assert read_frame(l, 200).is_none()
+    assert record_index_of(l, 200).is_none()
+}
+
+test "a range query returns its records in frame order" {
+    let l = three_records()
+    let rs = records_in_range(l, 50, 130)
+    assert rs.len() == 3
+    assert rs[0].first_frame == 0
+    assert rs[1].first_frame == 60
+    assert rs[2].first_frame == 120
+}
+
+test "a range inside one record returns that record alone" {
+    let l = three_records()
+    let rs = records_in_range(l, 60, 120)
+    assert rs.len() == 1
+    assert rs[0].first_frame == 60
+}

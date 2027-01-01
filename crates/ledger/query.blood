@@ -1,0 +1,48 @@
+// Queries over the ledger: one frame's facts by frame number, and the records that cover a frame range (TASK-022).
+namespace gaia.ledger
+
+/// The index of the first record that ends after frame, found by binary search. Returns the record count when no record does.
+priv fn first_ending_after(l: Ledger, frame: u64) -> u64 {
+    let lo: u64 = 0
+    let hi = l.records.len()
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2
+        if end_frame(l.records[mid]) > frame {
+            hi = mid
+        } else {
+            lo = mid + 1
+        }
+    }
+    lo
+}
+
+/// The index of the record that holds frame. Returns None when no record holds it, for example after a gap.
+pub fn record_index_of(l: Ledger, frame: u64) -> Option<u64> {
+    let i = first_ending_after(l, frame)
+    if i < l.records.len() && l.records[i].first_frame <= frame {
+        return Option.Some(i)
+    }
+    Option.None
+}
+
+/// A copy of one frame's facts, from the record that holds it. Returns None when no record holds the frame.
+pub fn read_frame(l: Ledger, frame: u64) -> Option<FrameFact> {
+    let .Some(i) = record_index_of(l, frame) else { return Option.None }
+    for f in l.records[i].frames {
+        if f.frame == frame {
+            return Option.Some(f.clone())
+        }
+    }
+    Option.None
+}
+
+/// Copies of the records that overlap the frames from up to, not including, to. They are in frame order.
+pub fn records_in_range(l: Ledger, from: u64, to: u64) -> Vec<Record> {
+    let out: Vec<Record> = Vec.new()
+    let i = first_ending_after(l, from)
+    while i < l.records.len() && l.records[i].first_frame < to {
+        out.push(l.records[i].clone())
+        i = i + 1
+    }
+    out
+}
