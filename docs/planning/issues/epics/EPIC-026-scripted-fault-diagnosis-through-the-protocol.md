@@ -2,8 +2,8 @@
 id: EPIC-026
 type: epic
 title: "Scripted fault diagnosis through the protocol"
-status: backlog
-resolution: null
+status: done
+resolution: completed
 priority: medium
 milestone: MS-008
 blocked_by: [EPIC-023, EPIC-024]
@@ -25,6 +25,6 @@ A scripted agent finds and explains seeded faults through the protocol alone, an
 
 ## Acceptance criteria
 
-- [ ] A scripted agent names the correct system and frame for at least 18 of the 20 seeded faults, using only the protocol.
-- [ ] During the diagnosis, a command outside the agent's rights is refused and logged.
-- [ ] The procedure is recorded before scoring, as in docs/engine/FAULT-PROCEDURE.md.
+- [x] A scripted agent names the correct system and frame for at least 18 of the 20 seeded faults, using only the protocol.
+- [x] During the diagnosis, a command outside the agent's rights is refused and logged.
+- [x] The procedure is recorded before scoring, as in docs/engine/FAULT-PROCEDURE.md.
