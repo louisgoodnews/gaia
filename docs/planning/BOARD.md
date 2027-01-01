@@ -36,7 +36,7 @@
 - [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) Prototype dirty-chunk reactive rules in gaia.scene · task · medium · blocked by TASK-044, TASK-045
 - [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) Verify event stream determinism and zero-alloc budget · task · medium · blocked by TASK-042
 
-## Ready (20)
+## Ready (19)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
@@ -47,7 +47,6 @@
 - [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · epic · medium
 - [EPIC-027](issues/epics/EPIC-027-phase-delimited-event-streams.md) Phase-delimited event streams · epic · medium
 - [STORY-003](issues/stories/STORY-003-window-and-input.md) Window and input · story · medium
-- [STORY-004](issues/stories/STORY-004-shader-compiler.md) Shader compiler · story · medium
 - [STORY-005](issues/stories/STORY-005-gpak-format.md) gpak format · story · medium
 - [STORY-011](issues/stories/STORY-011-build-gate.md) Build gate · story · medium
 - [STORY-031](issues/stories/STORY-031-declared-access-event-streams.md) Declared-access event streams · story · medium
@@ -68,7 +67,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (89)
+## Closed (90)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
@@ -136,6 +135,7 @@
 - [GAP-028](issues/gaps/GAP-028-which-statements-are-stale-after-the-ledger-changes.md) Which statements are stale after the ledger changes? · gap · medium
 - [GAP-029](issues/gaps/GAP-029-zero-allocation-budget-scope.md) Is the zero-allocation budget per frame or per run? · gap · medium
 - [GAP-030](issues/gaps/GAP-030-ledger-system-cap-per-frame.md) Should the ledger cap the systems per frame at four? · gap · medium
+- [STORY-004](issues/stories/STORY-004-shader-compiler.md) Shader compiler · story · medium
 - [STORY-010](issues/stories/STORY-010-ordered-collections.md) Ordered collections · story · medium
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium · blocked by STORY-012

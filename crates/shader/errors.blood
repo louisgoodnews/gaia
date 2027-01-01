@@ -1,0 +1,14 @@
+// The errors of the shader compiler and of Gaia's validator. Each one names the line or word it came from.
+namespace gaia.shader
+
+/// A failure of the shader compiler: a syntax or type error at a source line, or a feature outside the subset.
+pub enum ShaderError {
+    Syntax { line: u64, what: str },
+    Type { line: u64, what: str },
+}
+
+/// A failure of Gaia's validator: the index of the first bad word of a module, and what is wrong with it.
+pub struct Invalid {
+    word: u64,
+    what: str,
+}

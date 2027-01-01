@@ -1,0 +1,24 @@
+// Tests for the lexer: the kinds and lines of tokens, comments, and the refusal of a byte the language does not use.
+namespace gaia.shader
+
+test "names, numbers and symbols get their kinds" {
+    let toks: Vec<Token> = lex("let x: f32 = 2.5 << 1")?
+    assert toks.len() == 9
+    assert toks[0].kind == Kind.Ident
+    assert toks[4].kind == Kind.Sym
+    assert toks[5].kind == Kind.Float
+    assert toks[6].text == "<<"
+    assert toks[7].kind == Kind.Int
+    assert toks[8].kind == Kind.Eof
+}
+
+test "comments are skipped and lines are counted" {
+    let toks: Vec<Token> = lex("// first line\n\nlet")?
+    assert toks[0].text == "let"
+    assert toks[0].line == 3
+}
+
+test "a byte outside the language fails" {
+    let r: Result<Vec<Token>, ShaderError> = try lex("let @")
+    assert r.is_err()
+}

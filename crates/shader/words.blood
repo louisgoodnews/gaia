@@ -1,0 +1,35 @@
+// Word encoding for SPIR-V: appends instructions, whose first word holds the word count and the opcode, and packs
+// names as little-endian words with a zero terminator.
+namespace gaia.shader
+
+/// Appends one instruction to out: its word count and opcode in the first word, then its operands.
+pub fn put(mut out: Vec<u32>, code: u32, args: [u32]) {
+    out.push(((args.len().to_u32() + 1) << 16) | code)
+    for a in args {
+        out.push(a)
+    }
+}
+
+/// Packs a name into words, four bytes to a word, little-endian, with at least one zero byte at the end.
+pub fn name_words(name: str) -> Vec<u32> {
+    let out: Vec<u32> = Vec.new()
+    let n: u64 = name.len()
+    for w in 0..(n / 4 + 1) {
+        let acc: u32 = 0
+        for b in 0..4 {
+            let i: u64 = w * 4 + b
+            if i < n {
+                acc = acc | (name.byte(i).to_u32() << (8 * b).to_u32())
+            }
+        }
+        out.push(acc)
+    }
+    out
+}
+
+/// Appends every word of src to out, in order.
+pub fn append(mut out: Vec<u32>, src: [u32]) {
+    for w in src {
+        out.push(w)
+    }
+}
