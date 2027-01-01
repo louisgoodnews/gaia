@@ -32,7 +32,7 @@
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
 - [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) Post-M7 performance optimisation · task · medium
 
-## Ready (22)
+## Ready (21)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
@@ -48,7 +48,6 @@
 - [STORY-005](issues/stories/STORY-005-gpak-format.md) gpak format · story · medium
 - [STORY-011](issues/stories/STORY-011-build-gate.md) Build gate · story · medium
 - [STORY-015](issues/stories/STORY-015-post-m2-performance.md) Post-M2 performance · story · medium
-- [STORY-025](issues/stories/STORY-025-ledger-follow-ups.md) Ledger follow-ups · story · medium
 - [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) Generate Wayland bindings · task · medium
 - [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) Gamepad input with hot-plug · task · medium
 - [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) Specify the shader IR subset · task · medium
@@ -57,17 +56,16 @@
 - [TASK-035](issues/tasks/TASK-035-test-the-no-system-path-of-the-fault-query.md) Test the no-system path of the fault query · task · medium
 - [TASK-036](issues/tasks/TASK-036-correct-the-documents-that-still-describe-the-position-write.md) Correct the documents that still describe the position-writer fallback · task · medium
 
-## In Progress (2)
+## In Progress (1)
 
 - [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
-- [TASK-038](issues/tasks/TASK-038-remove-per-frame-allocations-from-the-ledger-path.md) Remove per-frame allocations from the ledger path · task · medium
 
 ## Blocked (2)
 
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (66)
+## Closed (68)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
@@ -127,11 +125,13 @@
 - [STORY-010](issues/stories/STORY-010-ordered-collections.md) Ordered collections · story · medium
 - [STORY-023](issues/stories/STORY-023-engine-owned-system-boundaries-for-the-frame-digest.md) Engine-owned system boundaries for the frame digest · story · medium
 - [STORY-024](issues/stories/STORY-024-measure-the-frame-digest-cost-against-the-budget.md) Measure the frame-digest cost against the budget · story · medium
+- [STORY-025](issues/stories/STORY-025-ledger-follow-ups.md) Ledger follow-ups · story · medium
 - [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) Generate trigonometry tables · task · medium
 - [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium
 - [TASK-026](issues/tasks/TASK-026-optimise-the-fixed-point-scene-step.md) Optimise the fixed-point scene step against the M1 baseline · task · medium
 - [TASK-029](issues/tasks/TASK-029-post-m2-performance-optimisation.md) Post-M2 performance optimisation · task · medium
 - [TASK-037](issues/tasks/TASK-037-use-the-loops-step-hash-as-the-ledger-state-hash.md) Use the loop's step hash as the ledger state hash · task · medium
+- [TASK-038](issues/tasks/TASK-038-remove-per-frame-allocations-from-the-ledger-path.md) Remove per-frame allocations from the ledger path · task · medium
 - [TASK-039](issues/tasks/TASK-039-merge-the-slow-scene-tests-change-and-reduce-repeated-fault.md) Merge the slow-scene-tests change and reduce repeated fault runs · task · medium
 - [TASK-040](issues/tasks/TASK-040-correct-the-story-024-measurement-text.md) Correct the STORY-024 measurement text · task · medium
 - [TASK-041](issues/tasks/TASK-041-store-ledger-records-in-run-owned-storage.md) Store ledger records in run-owned storage · task · low

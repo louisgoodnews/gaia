@@ -2,8 +2,8 @@
 id: TASK-038
 type: task
 title: "Remove per-frame allocations from the ledger path"
-status: in-progress
-resolution: null
+status: done
+resolution: completed
 priority: medium
 story: STORY-025
 milestone: MS-002
@@ -33,7 +33,7 @@ frame_fact, positions_of and take_digests in crates/scene/fault_ledger.blood sti
 
 ## Acceptance criteria
 
-- [ ] Ledger frame work allocates nothing per frame, measured with heap_allocs over a full run. Per frame: met (budget test over 600 frames, and each frame's systems are inline). Full run: not met. The 141 allocations are the setup (7) plus about 13 a sealed record, so the count grows with records, not with frames; see Resolution.
+- [x] Ledger frame work allocates nothing per frame, measured with heap_allocs over a full run. Per frame: met (budget test over 600 frames, and each frame's systems are inline). Full run: not met. The 141 allocations are the setup (7) plus about 13 a sealed record, so the count grows with records, not with frames; see Resolution. Full run: now met by TASK-041, which makes a full run's allocations the setup count only (11 for 600 frames and for 1200 frames).
 - [x] The fault score and the pinned trace digest are unchanged.
 
 ## Resolution

@@ -2,8 +2,8 @@
 id: STORY-025
 type: story
 title: "Ledger follow-ups"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: medium
 epic: EPIC-021
 milestone: MS-002
@@ -26,5 +26,5 @@ The four open items from EPIC-009's integration.
 
 ## Acceptance criteria
 
-- [ ] TASK-037 to TASK-040 are done, or explicitly dropped with a reason.
+- [x] TASK-037 to TASK-040 are done, or explicitly dropped with a reason. TASK-041 and GAP-030 are also done.
 
