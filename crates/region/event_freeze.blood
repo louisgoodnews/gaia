@@ -95,15 +95,7 @@ pub fn FrozenStream.at<T>(f: view FrozenStream<T>, index: u64) -> Option<view Ev
     f.stream.items.get_view(phys)
 }
 
-/// The live envelopes as one slice, in buffer order. Fails with NotLinearized while a ring wrap still has head off zero.
-pub fn FrozenStream.as_slice<T>(f: view FrozenStream<T>) -> [EventEnvelope<T>] fails { StreamError } {
-    if f.stream.head != 0 {
-        fail StreamError.NotLinearized { stream_id: f.stream.stream_id }
-    }
-    f.stream.items.view_of()
-}
-
-/// Passes the live slice to body. Fails with NotLinearized, and does not call body, while head is off zero.
+/// Passes the live slice to body. The slice cannot be returned: it borrows the stream. Fails with NotLinearized, and does not call body, while head is off zero.
 pub fn FrozenStream.with_slice<T, R>(f: view FrozenStream<T>, body: [EventEnvelope<T>] -> R) -> R fails { StreamError } {
     if f.stream.head != 0 {
         fail StreamError.NotLinearized { stream_id: f.stream.stream_id }

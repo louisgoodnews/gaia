@@ -30,14 +30,12 @@ test "capacity 1 RingDrop Persistent tracks the drop count, at(0), and the slice
         .Some(ev) => assert ev.payload.v == 33 && ev.frame == 2,
         .None => assert false,
     }
-    let sl = FrozenStream.as_slice(raw)?
-    assert sl.len() == 1 && sl[0].payload.v == 33
     let wv = FrozenStream.with_slice(raw, { (row: [EventEnvelope<EdgeEv>]) -> u64 => row[0].payload.v })?
     assert wv == 33
     canonicalize(mut s)
     let lin = freeze_stream(s)
-    let ordered = FrozenStream.as_slice(lin)?
-    assert ordered.len() == 1 && ordered[0].payload.v == 33
+    let ordered = FrozenStream.with_slice(lin, { (row: [EventEnvelope<EdgeEv>]) -> u64 => row.len() * 100 + row[0].payload.v })?
+    assert ordered == 133
 }
 
 test "derive_fact_id resists collisions at u64, u16, and u32 boundary values" {
@@ -65,12 +63,12 @@ test "RingDrop wrap-around with the head at capacity - 1 canonicalizes across cy
     }
     assert s.dropped == 3
     let raw = freeze_stream(s)
-    let raw_slice = try FrozenStream.as_slice(raw)
-    assert raw_slice.err() == Option.Some(StreamError.NotLinearized { stream_id: 12 })
+    let raw_with = try FrozenStream.with_slice(raw, { (row: [EventEnvelope<EdgeEv>]) -> u64 => row.len() })
+    assert raw_with.err() == Option.Some(StreamError.NotLinearized { stream_id: 12 })
     canonicalize(mut s)
     let lin = freeze_stream(s)
-    let sl = FrozenStream.as_slice(lin)?
-    assert sl.len() == 4 && sl[0].payload.v == 3 && sl[1].payload.v == 4 && sl[2].payload.v == 5 && sl[3].payload.v == 6
+    let order = FrozenStream.with_slice(lin, { (row: [EventEnvelope<EdgeEv>]) -> u64 => row[0].payload.v * 1000 + row[1].payload.v * 100 + row[2].payload.v * 10 + row[3].payload.v })?
+    assert order == 3456
     let j: u32 = 7
     while j < 20 {
         let _id = EventStream.emit(mut s, 0, 1, 1, j, Option.None, EdgeEv { v: j.to_u64() })?
@@ -79,8 +77,8 @@ test "RingDrop wrap-around with the head at capacity - 1 canonicalizes across cy
     assert s.dropped == 16
     canonicalize(mut s)
     let lin2 = freeze_stream(s)
-    let sl2 = FrozenStream.as_slice(lin2)?
-    assert sl2.len() == 4 && sl2[0].payload.v == 16 && sl2[1].payload.v == 17 && sl2[2].payload.v == 18 && sl2[3].payload.v == 19
+    let order2 = FrozenStream.with_slice(lin2, { (row: [EventEnvelope<EdgeEv>]) -> u64 => row[0].payload.v * 1000 + row[1].payload.v * 100 + row[2].payload.v * 10 + row[3].payload.v })?
+    assert order2 == 17899
 }
 
 test "RingDrop emit and canonicalize allocate nothing after the buffer exists" {

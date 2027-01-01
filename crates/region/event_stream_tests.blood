@@ -14,9 +14,14 @@ priv fn zero_alloc_frame(mut s: EventStream<Ping>, frame: u64) -> u64 fails { St
     canonicalize(mut s)
     let f = freeze_stream(s)
     let n = FrozenStream.len(f)
-    let sl = FrozenStream.as_slice(f)?
-    assert sl.len() == n && sl[0].payload.v == 20 && sl[0].causal_parent == Option.Some(f0)
-    assert sl[1].payload.v == 10 && sl[1].causal_parent is .None && sl[0].fact_id != 0
+    match FrozenStream.at(f, 0) {
+        .Some(a) => assert a.payload.v == 20 && a.causal_parent == Option.Some(f0) && a.fact_id != 0,
+        .None => assert false,
+    }
+    match FrozenStream.at(f, 1) {
+        .Some(b) => assert b.payload.v == 10 && b.causal_parent is .None,
+        .None => assert false,
+    }
     let wlen = FrozenStream.with_slice(f, { (row: [EventEnvelope<Ping>]) -> u64 => row.len() })?
     assert wlen == n
     EventStream.end_frame(mut s)
@@ -40,9 +45,10 @@ test "append, canonicalize, freeze, and reset preserve deterministic order and i
     canonicalize(mut s)
     let f = freeze_stream(s)
     assert FrozenStream.len(f) == 4
-    let sl = FrozenStream.as_slice(f)?
-    assert sl[0].payload.v == 40 && sl[0].fact_id == derive_fact_id(0, 1, 1, 1, 0)
-    assert sl[1].payload.v == 30 && sl[2].payload.v == 20 && sl[3].payload.v == 10
+    let ok = FrozenStream.with_slice(f, { (row: [EventEnvelope<Ping>]) -> u64 =>
+        if row.len() == 4 && row[0].payload.v == 40 && row[0].fact_id == derive_fact_id(0, 1, 1, 1, 0) && row[1].payload.v == 30 && row[2].payload.v == 20 && row[3].payload.v == 10 { 1 } else { 0 }
+    })?
+    assert ok == 1
     assert FrozenStream.at(f, 4) is .None
     EventStream.reset(mut s)
     assert EventStream.len(s) == 0 && s.generation == 1
@@ -81,16 +87,12 @@ test "OverflowPolicy.RingDrop wraps, tracks dropped count, rejects an unlineariz
         .Some(ev) => assert ev.payload.v == 50,
         .None => assert false,
     }
-    let raw_slice = try FrozenStream.as_slice(raw)
-    assert raw_slice.err() == Option.Some(StreamError.NotLinearized { stream_id: 4 })
     let raw_with = try FrozenStream.with_slice(raw, { (row: [EventEnvelope<Ping>]) -> u64 => row.len() })
     assert raw_with.err() == Option.Some(StreamError.NotLinearized { stream_id: 4 })
     canonicalize(mut ring)
     let lin = freeze_stream(ring)
-    let sl = FrozenStream.as_slice(lin)?
-    assert sl.len() == 3 && sl[0].payload.v == 30 && sl[1].payload.v == 40 && sl[2].payload.v == 50
-    let sum = FrozenStream.with_slice(lin, { (row: [EventEnvelope<Ping>]) -> u64 => row[0].payload.v + row[1].payload.v + row[2].payload.v })?
-    assert sum == 120
+    let order = FrozenStream.with_slice(lin, { (row: [EventEnvelope<Ping>]) -> u64 => row[0].payload.v * 10000 + row[1].payload.v * 100 + row[2].payload.v })?
+    assert order == 304050
 }
 
 test "StreamLifetime.Frame resets on end_frame while StreamLifetime.Persistent retains across frames" {
@@ -105,8 +107,8 @@ test "StreamLifetime.Frame resets on end_frame while StreamLifetime.Persistent r
     let _c = EventStream.emit(mut pers_s, 1, 1, 1, 0, Option.None, Ping { v: 200 })?
     canonicalize(mut pers_s)
     let f = freeze_stream(pers_s)
-    let sl = FrozenStream.as_slice(f)?
-    assert sl.len() == 2 && sl[0].frame == 0 && sl[1].frame == 1
+    let frames = FrozenStream.with_slice(f, { (row: [EventEnvelope<Ping>]) -> u64 => if row.len() == 2 && row[0].frame == 0 && row[1].frame == 1 { 1 } else { 0 } })?
+    assert frames == 1
 }
 
 test "emit, canonicalize, freeze, and end_frame perform zero heap allocations after pre-sizing" {
