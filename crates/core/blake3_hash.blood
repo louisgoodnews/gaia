@@ -1,0 +1,103 @@
+// BLAKE3-256 of a whole input: chunks, the tree of parent nodes, and the root (TASK-013, ADR 0007).
+namespace gaia.core
+
+/// Bytes in one block of a chunk.
+pub const BLOCK_LEN: u64 = 64
+
+/// Bytes in one chunk, which is sixteen blocks.
+pub const CHUNK_LEN: u64 = 1024
+
+/// The byte at index i of input, or zero when i is at or past limit.
+priv fn byte_or_zero(input: [u8], i: u64, limit: u64) -> u32 {
+    if i < limit {
+        return input[i].to_u32()
+    }
+    0
+}
+
+/// The little-endian word at word index i of a block that starts at base and has block_len bytes.
+priv fn word_at(input: [u8], base: u64, block_len: u64, i: u64) -> u32 {
+    let p = base + 4 * i
+    let limit = base + block_len
+    byte_or_zero(input, p, limit) | (byte_or_zero(input, p + 1, limit) << 8) | (byte_or_zero(input, p + 2, limit) << 16) | (byte_or_zero(input, p + 3, limit) << 24)
+}
+
+/// The sixteen message words of a block, zero-padded past its end.
+priv fn block_words(input: [u8], base: u64, block_len: u64) -> [u32; 16] {
+    [word_at(input, base, block_len, 0), word_at(input, base, block_len, 1), word_at(input, base, block_len, 2), word_at(input, base, block_len, 3),
+     word_at(input, base, block_len, 4), word_at(input, base, block_len, 5), word_at(input, base, block_len, 6), word_at(input, base, block_len, 7),
+     word_at(input, base, block_len, 8), word_at(input, base, block_len, 9), word_at(input, base, block_len, 10), word_at(input, base, block_len, 11),
+     word_at(input, base, block_len, 12), word_at(input, base, block_len, 13), word_at(input, base, block_len, 14), word_at(input, base, block_len, 15)]
+}
+
+/// The chaining value of chunk number index. The root flag goes on its last block, so a single-chunk input can be the root.
+priv fn chunk_cv(input: [u8], index: u64, root_flag: u32) -> [u32; 8] {
+    let len = input.len()
+    let base = index * CHUNK_LEN
+    let chunk_len = if base < len { if len - base > CHUNK_LEN { CHUNK_LEN } else { len - base } } else { 0 }
+    let blocks = if chunk_len == 0 { 1 } else { (chunk_len + BLOCK_LEN - 1) / BLOCK_LEN }
+    let cv = BLAKE3_IV
+    let b: u64 = 0
+    while b < blocks {
+        let start = b * BLOCK_LEN
+        let blen = if chunk_len > start { if chunk_len - start > BLOCK_LEN { BLOCK_LEN } else { chunk_len - start } } else { 0 }
+        let flags: u32 = 0
+        if b == 0 {
+            flags = flags | FLAG_CHUNK_START
+        }
+        if b == blocks - 1 {
+            flags = flags | FLAG_CHUNK_END | root_flag
+        }
+        cv = compress_cv(cv, block_words(input, base + start, blen), index, blen.to_u32(), flags)
+        b = b + 1
+    }
+    cv
+}
+
+/// The largest power of two strictly below n, for n of at least two. The tree splits there.
+priv fn split_point(n: u64) -> u64 {
+    let p: u64 = 1
+    while p * 2 < n {
+        p = p * 2
+    }
+    p
+}
+
+/// The message words of a parent node: the left and right chaining values, in order.
+priv fn parent_words(l: [u32; 8], r: [u32; 8]) -> [u32; 16] {
+    [l[0], l[1], l[2], l[3], l[4], l[5], l[6], l[7], r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7]]
+}
+
+/// The chaining value of the subtree over chunks lo up to hi, without the root flag.
+priv fn subtree_cv(input: [u8], lo: u64, hi: u64) -> [u32; 8] {
+    if hi - lo == 1 {
+        return chunk_cv(input, lo, 0)
+    }
+    let split = split_point(hi - lo)
+    let l = subtree_cv(input, lo, lo + split)
+    let r = subtree_cv(input, lo + split, hi)
+    compress_cv(BLAKE3_IV, parent_words(l, r), 0, BLOCK_LEN.to_u32(), FLAG_PARENT)
+}
+
+/// The byte k (zero is least significant) of a word.
+priv fn byte_of(w: u32, k: u32) -> u8 {
+    ((w >> k) & 255).to_u8()
+}
+
+/// A chaining value as its 32 bytes, each word little-endian.
+priv fn cv_bytes(cv: [u32; 8]) -> [u8; 32] {
+    [byte_of(cv[0], 0), byte_of(cv[0], 8), byte_of(cv[0], 16), byte_of(cv[0], 24), byte_of(cv[1], 0), byte_of(cv[1], 8), byte_of(cv[1], 16), byte_of(cv[1], 24), byte_of(cv[2], 0), byte_of(cv[2], 8), byte_of(cv[2], 16), byte_of(cv[2], 24), byte_of(cv[3], 0), byte_of(cv[3], 8), byte_of(cv[3], 16), byte_of(cv[3], 24), byte_of(cv[4], 0), byte_of(cv[4], 8), byte_of(cv[4], 16), byte_of(cv[4], 24), byte_of(cv[5], 0), byte_of(cv[5], 8), byte_of(cv[5], 16), byte_of(cv[5], 24), byte_of(cv[6], 0), byte_of(cv[6], 8), byte_of(cv[6], 16), byte_of(cv[6], 24), byte_of(cv[7], 0), byte_of(cv[7], 8), byte_of(cv[7], 16), byte_of(cv[7], 24)]
+}
+
+/// BLAKE3-256 of the whole input: the 32-byte hash.
+pub fn blake3_256(input: [u8]) -> [u8; 32] {
+    let len = input.len()
+    let n = if len <= CHUNK_LEN { 1 } else { (len + CHUNK_LEN - 1) / CHUNK_LEN }
+    if n == 1 {
+        return cv_bytes(chunk_cv(input, 0, FLAG_ROOT))
+    }
+    let split = split_point(n)
+    let l = subtree_cv(input, 0, split)
+    let r = subtree_cv(input, split, n)
+    cv_bytes(compress_cv(BLAKE3_IV, parent_words(l, r), 0, BLOCK_LEN.to_u32(), FLAG_PARENT | FLAG_ROOT))
+}

@@ -2,8 +2,8 @@
 id: TASK-013
 type: task
 title: "Implement BLAKE3-256 in crates/core"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 story: STORY-005
 milestone: MS-001
@@ -33,7 +33,7 @@ Implement BLAKE3-256 in Gaia, and pass the official BLAKE3 test vectors.
 
 ## Resolution
 
-Not started.
+Delivered in `crates/core`: `blake3_compress.blood` (the compression function), `blake3_hash.blood` (chunks, the tree of parent nodes, the root and the output), and `blake3_tests.blood`, which checks all 35 official BLAKE3 test vectors. Eighteen of them are multi-chunk inputs, up to 102,400 bytes, so the tree is exercised. A planted wrong hash fails the tests.
 
 ## Notes
 

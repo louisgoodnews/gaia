@@ -1,0 +1,63 @@
+// The BLAKE3 compression function, from the public specification (TASK-013, ADR 0007).
+namespace gaia.core
+
+/// BLAKE3's initial chaining values. They are SHA-256's initial hash words.
+pub const BLAKE3_IV: [u32; 8] = [0x6A09E667, 0xBB67AE85, 0x3C6EF372, 0xA54FF53A, 0x510E527F, 0x9B05688C, 0x1F83D9AB, 0x5BE0CD19]
+
+/// Flag for the first block of a chunk.
+pub const FLAG_CHUNK_START: u32 = 1
+
+/// Flag for the last block of a chunk.
+pub const FLAG_CHUNK_END: u32 = 2
+
+/// Flag for a parent node, which combines two chaining values.
+pub const FLAG_PARENT: u32 = 4
+
+/// Flag for the root of the tree, which produces the final hash.
+pub const FLAG_ROOT: u32 = 8
+
+/// One G step: mixes four state words with two message words, as the specification defines it.
+priv fn g(mut s: [u32; 16], a: u64, b: u64, c: u64, d: u64, mx: u32, my: u32) -> [u32; 16] {
+    s[a] = s[a].wrapping_add(s[b]).wrapping_add(mx)
+    s[d] = (s[d] ^ s[a]).rotate_right(16)
+    s[c] = s[c].wrapping_add(s[d])
+    s[b] = (s[b] ^ s[c]).rotate_right(12)
+    s[a] = s[a].wrapping_add(s[b]).wrapping_add(my)
+    s[d] = (s[d] ^ s[a]).rotate_right(8)
+    s[c] = s[c].wrapping_add(s[d])
+    s[b] = (s[b] ^ s[c]).rotate_right(7)
+    s
+}
+
+/// One round: four column steps, then four diagonal steps, over the message words of this round.
+priv fn round(mut s: [u32; 16], m: [u32; 16]) -> [u32; 16] {
+    s = g(mut s, 0, 4, 8, 12, m[0], m[1])
+    s = g(mut s, 1, 5, 9, 13, m[2], m[3])
+    s = g(mut s, 2, 6, 10, 14, m[4], m[5])
+    s = g(mut s, 3, 7, 11, 15, m[6], m[7])
+    s = g(mut s, 0, 5, 10, 15, m[8], m[9])
+    s = g(mut s, 1, 6, 11, 12, m[10], m[11])
+    s = g(mut s, 2, 7, 8, 13, m[12], m[13])
+    s = g(mut s, 3, 4, 9, 14, m[14], m[15])
+    s
+}
+
+/// The message schedule for the next round: each word moves to the position the specification gives it.
+priv fn permute(m: [u32; 16]) -> [u32; 16] {
+    [m[2], m[6], m[3], m[10], m[7], m[0], m[4], m[13], m[1], m[11], m[12], m[5], m[9], m[14], m[15], m[8]]
+}
+
+/// Compresses one block into a new chaining value, the first eight words of the output.
+pub fn compress_cv(cv: [u32; 8], m: [u32; 16], counter: u64, block_len: u32, flags: u32) -> [u32; 8] {
+    let s: [u32; 16] = [cv[0], cv[1], cv[2], cv[3], cv[4], cv[5], cv[6], cv[7],
+        BLAKE3_IV[0], BLAKE3_IV[1], BLAKE3_IV[2], BLAKE3_IV[3],
+        counter.to_u32(), (counter >> 32).to_u32(), block_len, flags]
+    let sched = m
+    let r: u64 = 0
+    while r < 7 {
+        s = round(mut s, sched)
+        sched = permute(sched)
+        r = r + 1
+    }
+    [s[0] ^ s[8], s[1] ^ s[9], s[2] ^ s[10], s[3] ^ s[11], s[4] ^ s[12], s[5] ^ s[13], s[6] ^ s[14], s[7] ^ s[15]]
+}

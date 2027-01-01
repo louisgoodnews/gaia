@@ -1,0 +1,62 @@
+// Tests for BLAKE3-256 against the official test vectors: inputs of every size up to 102400 bytes.
+namespace gaia.core
+
+/// The hash as 64 lowercase hex digits.
+priv fn hex_of(out: [u8; 32]) -> str fails { std.Malformed } {
+    let s = std.bytes.Bytes.new()
+    let i: u64 = 0
+    while i < 32 {
+        let v = out[i]
+        s.push_byte("0123456789abcdef".byte((v >> 4).to_u64()))
+        s.push_byte("0123456789abcdef".byte((v & 15).to_u64()))
+        i = i + 1
+    }
+    s.to_str()?
+}
+
+/// The official test input of a given length: byte i is i modulo 251.
+priv fn pattern(len: u64) -> std.bytes.Bytes {
+    let b = std.bytes.Bytes.new()
+    let i: u64 = 0
+    while i < len {
+        b.push_byte((i % 251).to_u8())
+        i = i + 1
+    }
+    b
+}
+
+test "blake3 of 0 bytes" { let b = pattern(0); assert hex_of(blake3_256(b.view_of()))? == "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262" }
+test "blake3 of 1 bytes" { let b = pattern(1); assert hex_of(blake3_256(b.view_of()))? == "2d3adedff11b61f14c886e35afa036736dcd87a74d27b5c1510225d0f592e213" }
+test "blake3 of 2 bytes" { let b = pattern(2); assert hex_of(blake3_256(b.view_of()))? == "7b7015bb92cf0b318037702a6cdd81dee41224f734684c2c122cd6359cb1ee63" }
+test "blake3 of 3 bytes" { let b = pattern(3); assert hex_of(blake3_256(b.view_of()))? == "e1be4d7a8ab5560aa4199eea339849ba8e293d55ca0a81006726d184519e647f" }
+test "blake3 of 4 bytes" { let b = pattern(4); assert hex_of(blake3_256(b.view_of()))? == "f30f5ab28fe047904037f77b6da4fea1e27241c5d132638d8bedce9d40494f32" }
+test "blake3 of 5 bytes" { let b = pattern(5); assert hex_of(blake3_256(b.view_of()))? == "b40b44dfd97e7a84a996a91af8b85188c66c126940ba7aad2e7ae6b385402aa2" }
+test "blake3 of 6 bytes" { let b = pattern(6); assert hex_of(blake3_256(b.view_of()))? == "06c4e8ffb6872fad96f9aaca5eee1553eb62aed0ad7198cef42e87f6a616c844" }
+test "blake3 of 7 bytes" { let b = pattern(7); assert hex_of(blake3_256(b.view_of()))? == "3f8770f387faad08faa9d8414e9f449ac68e6ff0417f673f602a646a891419fe" }
+test "blake3 of 8 bytes" { let b = pattern(8); assert hex_of(blake3_256(b.view_of()))? == "2351207d04fc16ade43ccab08600939c7c1fa70a5c0aaca76063d04c3228eaeb" }
+test "blake3 of 63 bytes" { let b = pattern(63); assert hex_of(blake3_256(b.view_of()))? == "e9bc37a594daad83be9470df7f7b3798297c3d834ce80ba85d6e207627b7db7b" }
+test "blake3 of 64 bytes" { let b = pattern(64); assert hex_of(blake3_256(b.view_of()))? == "4eed7141ea4a5cd4b788606bd23f46e212af9cacebacdc7d1f4c6dc7f2511b98" }
+test "blake3 of 65 bytes" { let b = pattern(65); assert hex_of(blake3_256(b.view_of()))? == "de1e5fa0be70df6d2be8fffd0e99ceaa8eb6e8c93a63f2d8d1c30ecb6b263dee" }
+test "blake3 of 127 bytes" { let b = pattern(127); assert hex_of(blake3_256(b.view_of()))? == "d81293fda863f008c09e92fc382a81f5a0b4a1251cba1634016a0f86a6bd640d" }
+test "blake3 of 128 bytes" { let b = pattern(128); assert hex_of(blake3_256(b.view_of()))? == "f17e570564b26578c33bb7f44643f539624b05df1a76c81f30acd548c44b45ef" }
+test "blake3 of 129 bytes" { let b = pattern(129); assert hex_of(blake3_256(b.view_of()))? == "683aaae9f3c5ba37eaaf072aed0f9e30bac0865137bae68b1fde4ca2aebdcb12" }
+test "blake3 of 1023 bytes" { let b = pattern(1023); assert hex_of(blake3_256(b.view_of()))? == "10108970eeda3eb932baac1428c7a2163b0e924c9a9e25b35bba72b28f70bd11" }
+test "blake3 of 1024 bytes" { let b = pattern(1024); assert hex_of(blake3_256(b.view_of()))? == "42214739f095a406f3fc83deb889744ac00df831c10daa55189b5d121c855af7" }
+test "blake3 of 1025 bytes" { let b = pattern(1025); assert hex_of(blake3_256(b.view_of()))? == "d00278ae47eb27b34faecf67b4fe263f82d5412916c1ffd97c8cb7fb814b8444" }
+test "blake3 of 2048 bytes" { let b = pattern(2048); assert hex_of(blake3_256(b.view_of()))? == "e776b6028c7cd22a4d0ba182a8bf62205d2ef576467e838ed6f2529b85fba24a" }
+test "blake3 of 2049 bytes" { let b = pattern(2049); assert hex_of(blake3_256(b.view_of()))? == "5f4d72f40d7a5f82b15ca2b2e44b1de3c2ef86c426c95c1af0b6879522563030" }
+test "blake3 of 3072 bytes" { let b = pattern(3072); assert hex_of(blake3_256(b.view_of()))? == "b98cb0ff3623be03326b373de6b9095218513e64f1ee2edd2525c7ad1e5cffd2" }
+test "blake3 of 3073 bytes" { let b = pattern(3073); assert hex_of(blake3_256(b.view_of()))? == "7124b49501012f81cc7f11ca069ec9226cecb8a2c850cfe644e327d22d3e1cd3" }
+test "blake3 of 4096 bytes" { let b = pattern(4096); assert hex_of(blake3_256(b.view_of()))? == "015094013f57a5277b59d8475c0501042c0b642e531b0a1c8f58d2163229e969" }
+test "blake3 of 4097 bytes" { let b = pattern(4097); assert hex_of(blake3_256(b.view_of()))? == "9b4052b38f1c5fc8b1f9ff7ac7b27cd242487b3d890d15c96a1c25b8aa0fb995" }
+test "blake3 of 5120 bytes" { let b = pattern(5120); assert hex_of(blake3_256(b.view_of()))? == "9cadc15fed8b5d854562b26a9536d9707cadeda9b143978f319ab34230535833" }
+test "blake3 of 5121 bytes" { let b = pattern(5121); assert hex_of(blake3_256(b.view_of()))? == "628bd2cb2004694adaab7bbd778a25df25c47b9d4155a55f8fbd79f2fe154cff" }
+test "blake3 of 6144 bytes" { let b = pattern(6144); assert hex_of(blake3_256(b.view_of()))? == "3e2e5b74e048f3add6d21faab3f83aa44d3b2278afb83b80b3c35164ebeca205" }
+test "blake3 of 6145 bytes" { let b = pattern(6145); assert hex_of(blake3_256(b.view_of()))? == "f1323a8631446cc50536a9f705ee5cb619424d46887f3c376c695b70e0f0507f" }
+test "blake3 of 7168 bytes" { let b = pattern(7168); assert hex_of(blake3_256(b.view_of()))? == "61da957ec2499a95d6b8023e2b0e604ec7f6b50e80a9678b89d2628e99ada77a" }
+test "blake3 of 7169 bytes" { let b = pattern(7169); assert hex_of(blake3_256(b.view_of()))? == "a003fc7a51754a9b3c7fae0367ab3d782dccf28855a03d435f8cfe74605e7817" }
+test "blake3 of 8192 bytes" { let b = pattern(8192); assert hex_of(blake3_256(b.view_of()))? == "aae792484c8efe4f19e2ca7d371d8c467ffb10748d8a5a1ae579948f718a2a63" }
+test "blake3 of 8193 bytes" { let b = pattern(8193); assert hex_of(blake3_256(b.view_of()))? == "bab6c09cb8ce8cf459261398d2e7aef35700bf488116ceb94a36d0f5f1b7bc3b" }
+test "blake3 of 16384 bytes" { let b = pattern(16384); assert hex_of(blake3_256(b.view_of()))? == "f875d6646de28985646f34ee13be9a576fd515f76b5b0a26bb324735041ddde4" }
+test "blake3 of 31744 bytes" { let b = pattern(31744); assert hex_of(blake3_256(b.view_of()))? == "62b6960e1a44bcc1eb1a611a8d6235b6b4b78f32e7abc4fb4c6cdcce94895c47" }
+test "blake3 of 102400 bytes" { let b = pattern(102400); assert hex_of(blake3_256(b.view_of()))? == "bc3e3d41a1146b069abffad3c0d44860cf664390afce4d9661f7902e7943e085" }
