@@ -2,9 +2,9 @@
 
 # Board
 
-148 work items. Closed items stay in the Closed column so their resolution is visible.
+149 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (21)
+## Backlog (22)
 
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
@@ -16,6 +16,7 @@
 - [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) The NVIDIA Vulkan run on Arch has not been done · gap · medium
 - [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) The two-machine determinism check has not been run · gap · medium
 - [GAP-032](issues/gaps/GAP-032-gamepad-reads-need-a-host-service.md) Gamepad reads need a host service for evdev and uevent · gap · medium
+- [GAP-033](issues/gaps/GAP-033-wayland-window-needs-a-host-transport.md) A Wayland window needs a host transport · gap · medium
 - [STORY-017](issues/stories/STORY-017-post-m4-performance.md) Post-M4 performance · story · medium
 - [STORY-018](issues/stories/STORY-018-post-m5-performance.md) Post-M5 performance · story · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [STORY-019](issues/stories/STORY-019-post-m6-performance.md) Post-M6 performance · story · medium
