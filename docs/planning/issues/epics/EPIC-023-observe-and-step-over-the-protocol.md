@@ -2,8 +2,8 @@
 id: EPIC-023
 type: epic
 title: "Observe and step over the protocol"
-status: backlog
-resolution: null
+status: done
+resolution: completed
 priority: medium
 milestone: MS-008
 blocked_by: [EPIC-022]
@@ -25,6 +25,6 @@ An agent lists a running scene's systems and their manifests, steps the scene, a
 
 ## Acceptance criteria
 
-- [ ] An agent lists the systems and manifests of a running scene through the protocol.
-- [ ] An agent steps the scene through the protocol, and the result matches a direct run.
-- [ ] An agent reads frame ledger records through the protocol, and the result matches the ledger's own read.
+- [x] An agent lists the systems and manifests of a running scene through the protocol.
+- [x] An agent steps the scene through the protocol, and the result matches a direct run.
+- [x] An agent reads frame ledger records through the protocol, and the result matches the ledger's own read.
