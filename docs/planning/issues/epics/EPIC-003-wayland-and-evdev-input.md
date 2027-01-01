@@ -10,7 +10,7 @@ blocked_by: []
 blocks: []
 relates_to: []
 duplicate_of: null
-references: [docs/adr/0005-wayland-and-evdev-input.md]
+references: [docs/adr/0005-wayland-and-evdev-input.md, docs/decisions/DEC-018-wayland-window-needs-a-host-transport.md, docs/planning/issues/gaps/GAP-033-wayland-window-needs-a-host-transport.md]
 commits: []
 pull_requests: []
 labels: []
