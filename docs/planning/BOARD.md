@@ -45,7 +45,6 @@
 - [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · epic · medium
 - [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · epic · medium
 - [EPIC-027](issues/epics/EPIC-027-phase-delimited-event-streams.md) Phase-delimited event streams · epic · medium
-- [STORY-003](issues/stories/STORY-003-window-and-input.md) Window and input · story · medium
 - [STORY-004](issues/stories/STORY-004-shader-compiler.md) Shader compiler · story · medium
 - [STORY-005](issues/stories/STORY-005-gpak-format.md) gpak format · story · medium
 - [STORY-011](issues/stories/STORY-011-build-gate.md) Build gate · story · medium
@@ -63,6 +62,7 @@
 
 - [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
 - [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
+- [STORY-003](issues/stories/STORY-003-window-and-input.md) Window and input · story · medium
 
 ## Blocked (2)
 

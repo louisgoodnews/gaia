@@ -26,7 +26,7 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 18 | [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) | The two-machine determinism check has not been run | gap | medium | - | open | - |
 | 19 | [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) | Three milestones have no epics | gap | medium | - | open | - |
 | 20 | [GAP-031](issues/gaps/GAP-031-handles-carry-no-store-identity.md) | Handles carry no store identity, so a handle from another store can resolve | gap | medium | - | open | - |
-| 21 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | ready | - |
+| 21 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | in-progress | - |
 | 22 | [STORY-004](issues/stories/STORY-004-shader-compiler.md) | Shader compiler | story | medium | - | ready | - |
 | 23 | [STORY-005](issues/stories/STORY-005-gpak-format.md) | gpak format | story | medium | - | ready | - |
 | 24 | [STORY-011](issues/stories/STORY-011-build-gate.md) | Build gate | story | medium | - | ready | - |
