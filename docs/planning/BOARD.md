@@ -2,13 +2,14 @@
 
 # Board
 
-94 work items. Closed items stay in the Closed column so their resolution is visible.
+95 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (34)
+## Backlog (35)
 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
 - [GAP-003](issues/gaps/GAP-003-ledger-cannot-localise-kick-vs-motion-faults.md) The frame ledger cannot tell a kick fault from a motion fault · gap · high
+- [GAP-021](issues/gaps/GAP-021-ledger-format-and-frame-budget-decision.md) Choose the ledger fault-localisation format and the frame budget · gap · high
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · epic · medium
 - [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · epic · medium · blocked by TASK-023
 - [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
