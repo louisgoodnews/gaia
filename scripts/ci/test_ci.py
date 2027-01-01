@@ -23,7 +23,7 @@ class BuildStepsTest(unittest.TestCase):
             names,
             ["lint", "check", "test", "test-release", "build",
              "planning", "project", "deps", "template", "merge", "source", "protocol", "vk", "manifests", "trig",
-             "agents", "ci"],
+             "repro", "agents", "ci"],
         )
 
     def test_python_steps_use_the_given_interpreter(self):
@@ -59,6 +59,7 @@ class SelectStepsTest(unittest.TestCase):
         names = [step.name for step in ci.select_steps(self.steps, [], list(ci.SLOW_STEPS))]
         self.assertEqual(ci.SLOW_STEPS, ("test-release", "build"))
         self.assertIn("test", names)
+        self.assertIn("repro", names)
         self.assertFalse(set(ci.SLOW_STEPS) & set(names))
 
     def test_no_filters_selects_every_step(self):
