@@ -1,7 +1,8 @@
-// The state hash a frame records: BLAKE3 over the raw bits of every entity position (TASK-022).
+// The positions-only hash (TASK-022). A frame records the loop's step hash instead (TASK-037); this stays for measurement.
 namespace gaia.ledger
 
-/// BLAKE3-256 of the raw Q32.32 positions, eight little-endian bytes each, in entity order. Returns the hash a frame records.
+/// BLAKE3-256 of the raw Q32.32 positions, eight little-endian bytes each, in entity order. Not the hash a frame records
+/// since FORMAT_VERSION 3; kept for the volume measurement, which has no loop to take the step hash from.
 pub fn positions_hash(pos: Vec<gaia.core.Fixed>) -> [u8; 32] {
     let b = std.bytes.Bytes.with_capacity(pos.len() * 8)
     for p in pos {

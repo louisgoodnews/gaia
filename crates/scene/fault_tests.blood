@@ -55,3 +55,22 @@ test "the TASK-023 state-only procedure still names 10 of the 20 faults, with at
     assert s.correct == 10
     assert s.missed.len() == 10
 }
+
+/// The loop's trace as one 32-byte hash per step, in step order, for the ledger's state-hash check.
+priv fn trace_hashes(t: gaia.phoebe.Trace) -> Vec<[u8; 32]> {
+    let out: Vec<[u8; 32]> = Vec.new()
+    let i: u64 = 0
+    while i < gaia.phoebe.Trace.step_count(t) {
+        let .Some(h) = gaia.phoebe.Trace.hash_at(t, i) else { return out }
+        out.push(h.bytes)
+        i = i + 1
+    }
+    out
+}
+
+test "each frame's ledger state hash is the loop's step hash, in the clean and a faulty run" {
+    let clean = run_with_ledger(clean_fault())?
+    assert gaia.ledger.first_state_mismatch(clean.ledger, trace_hashes(clean.trace)) == Option.None
+    let faulty = run_with_ledger(fault_table()[0])?
+    assert gaia.ledger.first_state_mismatch(faulty.ledger, trace_hashes(faulty.trace)) == Option.None
+}

@@ -65,6 +65,30 @@ test "a record that does not chain from its predecessor is named" {
     assert verify_chain(l) == Verdict.Broken { index: 2, first_frame: 120, kind: BreakKind.PrevHash }
 }
 
-test "the ledger's format is version 2, with a digest in each system fact" {
-    assert FORMAT_VERSION == 2
+test "the ledger's format is version 3: the state hash is the loop's step hash" {
+    // Pinned to 3 by TASK-037: the state hash changed meaning (positions only to the loop's step hash), so records differ.
+    assert FORMAT_VERSION == 3
+}
+
+/// The reference hashes for chain_of(records): the state hash sample_frame gives each frame, in frame order.
+priv fn sample_hashes(records: u64) -> Vec<[u8; 32]> {
+    let out: Vec<[u8; 32]> = Vec.new()
+    let f: u64 = 0
+    while f < records * BATCH_FRAMES {
+        out.push(sample_frame(f).state_hash)
+        f = f + 1
+    }
+    out
+}
+
+test "the state-hash check passes when every frame matches, and names the first frame that does not" {
+    assert first_state_mismatch(chain_of(2), sample_hashes(2)) == Option.None
+    let wrong = sample_hashes(2)
+    wrong[70][0] = wrong[70][0] + 1
+    assert first_state_mismatch(chain_of(2), wrong) == Option.Some(70)
+}
+
+test "the state-hash check names a frame the reference holds and the ledger lacks" {
+    let l = chain_of(1)
+    assert first_state_mismatch(l, sample_hashes(2)) == Option.Some(60)
 }
