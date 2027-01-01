@@ -73,6 +73,34 @@ test "a position that leaves the bound resets to the origin" {
     assert gaia.phoebe.World.position_at(w, 0) == .Some(0)
 }
 
+/// The heap allocations of one run_scene call, all in its setup: the start world's two lists, the input buffer, the hash
+/// buffer and the trace. None is per frame, so the count does not grow with FRAMES.
+const RUN_SETUP_ALLOCS: u64 = 5
+
+/// All FRAMES frames of the scene on caller-owned buffers, under the allocation budget: the budget traps if any frame allocates.
+@budget(max_heap_allocs: 0)
+priv fn frames_without_allocation(mut w: gaia.phoebe.World, mut inputs: Vec<gaia.phoebe.Input>, mut buf: std.bytes.Bytes, mut hashes: Vec<gaia.phoebe.Hash>) -> u64 fails { gaia.phoebe.LoopError } {
+    run_frames(mut w, mut inputs, mut buf, mut hashes)?
+    0
+}
+
+test "a full run of the scene's frames allocates nothing" {
+    let w = start_world()?
+    let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+    let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(w))
+    let hashes: Vec<gaia.phoebe.Hash> = Vec.with_capacity(FRAMES)
+    let faults = frames_without_allocation(mut w, mut inputs, mut buf, mut hashes)?
+    assert faults == 0
+}
+
+test "a full run_scene allocates only its setup, the same count whatever the frames" {
+    let before = std.perf.heap_allocs()
+    let r = run_scene()?
+    let after = std.perf.heap_allocs()
+    assert after - before == RUN_SETUP_ALLOCS
+    assert gaia.phoebe.Trace.step_count(r.trace) == FRAMES
+}
+
 test "a frame of the scene's systems allocates nothing" {
     let w = start_world()?
     let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
