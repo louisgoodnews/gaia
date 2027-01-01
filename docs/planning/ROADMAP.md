@@ -69,7 +69,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 
 ## [MS-008](milestones/MS-008-m8-agent-control.md) M8: Agent control
 
-- Status: active
+- Status: done
 - Target: not set
 
 - [EPIC-022](issues/epics/EPIC-022-control-protocol-and-versioning.md) Control protocol and versioning · done · 1/1 stories closed
