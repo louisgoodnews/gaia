@@ -1,6 +1,6 @@
 # DEC-003: Integer fixed-point for simulation state
 
-- **Status:** accepted
+- **Status:** superseded by [DEC-010](DEC-010-q32-product-and-overflow.md)
 - **Date:** 2027-01-01
 - **Decided by:** the project owner, who approved the research recommendations in the session that made this record
 - **Research:** the core decisions research report (numerics, graphics, windowing, shaders, assets) and the

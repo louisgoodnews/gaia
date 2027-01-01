@@ -1,6 +1,6 @@
 # 0004. Vulkan through bindings Gaia generates and owns
 
-- **Status:** accepted. Decision record: [DEC-004](../decisions/DEC-004-vulkan-through-owned-bindings.md).
+- **Status:** superseded in its loader decision by [ADR 0010](0010-runtime-vulkan-loader.md). The rest stands. Decision record: [DEC-004](../decisions/DEC-004-vulkan-through-owned-bindings.md).
 
 ## Context
 
@@ -15,8 +15,8 @@ Gaia calls Vulkan directly.
 
 - Gaia generates its Vulkan bindings from the Khronos `vk.xml` registry with a generator written in Blood, and checks
   the generated output into `crates/prometheus`. Only the subset Gaia uses is wrapped.
-- The loader is loaded at run time: `dlopen("libvulkan.so.1")` and `dlsym` from libc, declared as an `extern service`.
-  Gaia resolves everything through `vkGetInstanceProcAddr`. Link-time linking is not used (see Verified).
+- The loader is `libvulkan.so.1`. Gaia needs only `vkGetInstanceProcAddr` and resolves the rest through it. If Blood's
+  FFI cannot link it cleanly, `dlopen` is the fallback, after TASK-004 confirms which one works.
 - Mesh shaders (`VK_EXT_mesh_shader`) are feature-gated: the renderer queries the feature and falls back to the
   reference path when it is absent.
 - Validation layers run in CI. Synchronisation is explicit and small.
@@ -29,14 +29,3 @@ Easier: one owned graphics path, readable in the repository, and no external ren
 Harder: Vulkan is large and verbose, and hand-written synchronisation is a real source of bugs. Driver behaviour
 differs between vendors, so both drivers must be tested. A later WebGPU or browser backend stays possible, but it is
 a separate ADR. The loader ignores override variables such as `VK_DRIVER_FILES` in setuid programs; Gaia documents this.
-
-## Verified
-
-TASK-004 (Blood 0.0.24, Arch-like sandbox, loader 1.3.275).
-- Linking by name fails: only `libvulkan.so.1` is installed, with no `libvulkan.so` development link, and the manifest
-  refuses `-l:` flags and versioned names in `libs` and `ld_flags`.
-- Runtime loading works. `dlopen` and `dlsym` from libc need no link flags. Calling a resolved address uses an
-  `@indirect` extern service inside `provide { std.Unsafe }`. `vkEnumerateInstanceVersion` returned `rc=0` (VK_SUCCESS)
-  and API version 1.3.
-
-Probes are in the scratchpad, not the repository.

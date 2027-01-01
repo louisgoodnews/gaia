@@ -33,7 +33,7 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 4. A binding exposes only what Gaia uses. *(review)*
 5. A new dependency is recorded in its package's `package.blood` and in the ADR that allows it. *(review)*
 
-## 4. Numerics (ADR 0003)
+## 4. Numerics (ADR 0009)
 
 1. Simulation state, anything that is hashed, replayed or sent over the network, uses Q32.32 fixed-point in `i64`. *(review)*
 2. Floating-point types MUST NOT appear in simulation state or in any function that a replay context calls. *(review)*
@@ -43,7 +43,7 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 5. Conversions between simulation and presentation values are in one module per crate, and are tested. *(review)*
 6. Q16.16 is allowed only for local coordinates within a subsystem, with its conversion stated in that module. *(review)*
 
-## 5. Graphics (ADR 0004)
+## 5. Graphics (ADR 0010)
 
 1. Bindings are generated from `vk.xml` by the generator in `crates/prometheus`. Generated files are checked in and
    MUST NOT be edited by hand. *(review)*
@@ -112,11 +112,13 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 |-----------------------------------------------|------|---------|
 | Write Gaia in Blood, no Rust scaffolding      | 0001 | DEC-001 |
 | Every dependency is Gaia                      | 0002 | DEC-002 |
-| Integer fixed-point simulation                | 0003 | DEC-003 |
-| Vulkan through owned bindings                 | 0004 | DEC-004 |
+| Integer fixed-point simulation                | 0003, superseded by 0009 | DEC-003, superseded by DEC-010 |
+| Vulkan through owned bindings (loader superseded by 0010) | 0004 | DEC-004 |
+| Q32.32 products through `std.u64.mul_wide`, defined overflow | 0009 | DEC-010 |
+| Runtime Vulkan loader                         | 0010 | DEC-011 |
 | Wayland and evdev input                       | 0005 | DEC-005 |
 | Gaia shader IR to SPIR-V                      | 0006 | DEC-006 |
-| Integer product and loader routes (with conditions) | 0003, 0004 | DEC-008 |
+| Integer product and loader routes (with conditions) | 0003, 0004 (superseded by 0009, 0010) | DEC-008 |
 | Owned XKB v1 keymap parser                    | 0008 | DEC-009 |
 | `.gpak` content-addressed container           | 0007 | DEC-007 |
 

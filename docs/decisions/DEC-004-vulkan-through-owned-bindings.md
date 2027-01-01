@@ -1,6 +1,6 @@
 # DEC-004: Vulkan through bindings Gaia generates and owns
 
-- **Status:** accepted
+- **Status:** superseded in its loader decision by [DEC-011](DEC-011-runtime-vulkan-loader.md)
 - **Date:** 2027-01-01
 - **Decided by:** the project owner, who approved the research recommendations in the session that made this record
 - **Research:** the core decisions research report (numerics, graphics, windowing, shaders, assets) and the
