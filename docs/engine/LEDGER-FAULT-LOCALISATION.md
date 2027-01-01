@@ -273,3 +273,84 @@ digests with a fixed pairing are not used: GAP-025 showed they misattribute when
 - **Limits (resolved by STORY-023).** The loop now owns the system boundaries: it runs each system by its ledger id and
   opens and closes that system's digest around the call, so no scene closes a digest. A step refuses untaken digests,
   and a system that closes its own digest fails the step. The state hash, the trace hash and the score are unchanged.
+
+## Cost of the ledger with the digests (STORY-024)
+
+**Result.** The frame ledger costs about 203 µs a frame on the M2 scene, median of 15 interleaved rounds. That is about
+1.2 percent of the 16.67 ms fixed-step frame (worst round 1.95 percent), so it **passes** the 5 percent budget, with about
+2.6 times headroom at the worst round. Against the loop's own frame (no ledger, about 191 µs) the ledger costs about as
+much again, which is the diagnostic share and not the pass test (GAP-022). The per-system digests did not change the
+ledger's time materially: the digest cost on the ledger frame is a median of about 19 µs a frame (IQR 4 to 73 µs),
+about 0.1 percent of the budget frame, and is within the run-to-run spread of the measurement.
+
+**Commands.** The probe is scratch code, not committed. It is one file, `crates/scene/probe_bench.blood`, copied into
+three scratch trees of the repository, each from `git archive`:
+
+- `new`: `ba2c8c8` (HEAD of this branch, the digests in place).
+- `old2`: `83bcccd` (the commit before the digest, STORY-021's tree), with `crates/phoebe/loop.blood` and
+  `crates/phoebe/hash.blood` taken from `ba2c8c8`. This control is the pre-digest ledger on the same loop as HEAD.
+- `old`: `83bcccd` unchanged (its loop lacks TASK-029's buffer). Used only in the first run, below.
+
+The probe has three benches, each one 600-frame run per sample:
+
+- `bench_probe_loop`: `run_scene()`, the scene's loop with no ledger.
+- `bench_probe_fault_loop`: the fault harness loop (`gaia.phoebe.step` with `advance_with_fault`, and
+  `take_digests` where the tree has it), with no ledger. This is the base for the ledger cost, because it runs the same
+  steps as the ledger run.
+- `bench_probe_ledger`: `run_with_ledger(clean_fault())`, the full ledger.
+
+```
+export PATH="$HOME/.blood/bin:$PATH"
+cd <scratch tree> && blood bench --samples 9 -k bench_probe_ledger crates/scene/probe_bench.blood
+```
+
+Fifteen rounds. In each round every variant ran once in its own `blood bench --samples 9` invocation, with the order
+rotated per round. Each reported median is ns per 600-frame run, divided by 600 for the per-frame figures. The ledger
+cost is the ledger run minus the base run in the same round, and the digest cost is the same difference between trees.
+
+**Medians and spread** (µs a frame, n = 15 rounds; IQR is the inter-quartile range, min–max the full range):
+
+| Quantity | Median | IQR | Min to max |
+|---|---|---|---|
+| Loop frame, no ledger (`run_scene`) | 190.6 | 180.2 to 242.0 | 177.6 to 316.8 |
+| Frame with the full ledger (`run_with_ledger`) | 383.3 | 381.0 to 480.6 | 376.6 to 507.1 |
+| Base for the ledger (fault harness loop, no ledger) | 180.7 | 178.9 to 191.8 | 176.9 to 391.5 |
+| **Ledger cost, with digests** (ledger minus base) | **202.6** | 197.9 to 276.0 | 89.2 to 324.3 |
+| Ledger cost, pre-digest, same loop (control) | 201.2 | 189.7 to 242.6 | 75.9 to 322.2 |
+| Ledger-only digest effect (paired, new minus control) | +1.9 | −54.5 to +57.4 | −150.1 to +248.4 |
+| Write-path fold and close/take (paired, new base minus control base) | +6.2 | −27.9 to +12.8 | −133.8 to +223.0 |
+| Total digest cost on the ledger frame (paired, new minus control) | +18.5 | 3.8 to 72.9 | −109.0 to +114.6 |
+
+**Shares.**
+
+- The ledger's share of the loop frame: the ledger cost is a median of 111 percent of the loop frame (median of the
+  per-round ratios). The full ledger frame is about 2.1 times the loop frame. The ledger is about 53 percent of the frame
+  with the ledger on.
+- Against the 16.67 ms fixed-step budget base: the ledger cost is a median of 1.22 percent, worst round 1.95 percent
+  (324 µs). The 5 percent budget is 833 µs. **Pass.**
+- The total digest cost (write-path fold, close, take and the ledger's digest handling) is 0.11 percent of the 16.67 ms
+  frame at the median, and 0.69 percent at the worst round.
+
+**Against STORY-021 (131 µs, before digests).** The digests did not change the ledger's time materially. The same-session
+pre-digest control gives 201 µs, so the 131 µs figure and today's figures differ by about 70 µs for reasons that are
+not the digests. The container was loaded during these rounds (load average 7 to 8 on 4 CPUs), and the cause of the gap
+to 131 µs was not isolated. The digest cost on the ledger frame is about 19 µs at the median.
+
+**Earlier first run (superseded).** Eleven rounds with `old` (the pre-digest commit without TASK-029's buffer) and `new`
+gave a ledger cost of 136 µs for `old` and 219 µs for `new`, and a paired difference of +86 µs (IQR 72 to 170). That
+comparison is confounded by TASK-029's hash buffer, which `old` lacks, and it is replaced by the control above.
+
+**Machine.** A Linux virtual machine (kernel 6.18, x86_64), Intel Xeon at 2.10 GHz, 4 vCPUs, 16 GB RAM. Blood 0.0.24,
+`blood bench` at `-O3`. The machine was shared with other processes during the rounds, so the spread is wide: the loop
+frame's inter-quartile range is about 32 percent of its median.
+
+**Not measured.**
+
+- Disk, network and output cost. The ledger is still in memory.
+- Other entity counts, and a render frame. The 16.67 ms base is the fixed step, and the M2 loop frame is about 0.19 ms.
+- Per-system cost (the scene harness records `cost_ns` as 0), the checked path, and faulted runs (the clean run only).
+- The record volume, which was not re-measured (103.3 bytes a frame is from the layout).
+- Quiet-machine figures. Each median rests on 15 rounds of single-sample runs on a loaded container.
+- The ledger harness calls `step`, which allocates a hash buffer per step, as the existing harness does. `run_scene`
+  uses `run`, which owns one buffer. The ledger cost uses the harness's own base, so the two loop bases are not mixed.
+- The ledger cost is the pure Blood BLAKE3 on this build, not a native hash.
