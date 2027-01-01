@@ -61,7 +61,9 @@ Position. Otherwise it names the writer of Position.
 Each system records the writes it made in the frame, taken from the world's write path rather than from its manifest. The
 world counts successful velocity and position writes, and the loop records the change in those counts across each step. The
 system facts keep their 8-byte field, which now holds the count, so the format does not change. The query names the first
-system, in step order, whose count differs from the reference, and falls back to the Position writer when none does.
+system, in step order, whose count differs from the reference. This prototype fell back to the Position writer when no
+count differed. That is not the procedure: when a frame differs and no system digest does, the procedure returns the
+frame and names no system (GAP-026).
 
 Two variants were measured:
 
@@ -84,8 +86,9 @@ Two variants were measured:
 
 Each system's record carries a 64-bit digest of the values it wrote in the frame. The digest is folded at the world's write
 path (FNV-style multiply and xor over the entity index and the raw value) and taken and reset once per system per frame.
-The query names the first system, in step order, whose digest differs from the reference, and falls back to the Position
-writer. The state hash is unchanged.
+The query names the first system, in step order, whose digest differs from the reference. This prototype fell back to the
+Position writer when none did. The procedure does not: when a frame differs and no system digest does, it returns that
+frame and names no system (GAP-026). The state hash is unchanged.
 
 - Score: **20 of 20** with the adjusted query, 3 calls at most. With the TASK-023 query, 10 of 20 (checked).
 - Bytes: 8 more per system per frame, so **103.3 bytes a frame** stored for the two-system scene (87.3 now). The record
@@ -204,8 +207,9 @@ digest, which touches the world's set operations. These are the two things the u
 
 1. **ADR: the ledger records a per-system digest of the values each system wrote.** Each system fact gains a 64-bit digest
    taken at the write path; `FORMAT_VERSION` becomes 2; the localisation query names the first system in step order whose
-   digest differs from the reference, with the Position writer as fallback. It changes the record layout (+8 bytes a system
-   a frame) and the world's write path. It does not change the state hash.
+   digest differs from the reference. When a frame differs and no system digest does, the query returns that frame and
+   names no system. GAP-026 dropped the Position-writer fallback. Adopting the digest changes the record layout (+8 bytes
+   a system a frame) and the world's write path. It does not change the state hash.
 2. **ADR: the frame-time budget for the ledger.** The current ledger, and every option, exceed the 5 percent budget on this
    scene, because the ledger re-hashes the full position array each frame. The user must decide one of: (a) accept that the
    ledger is over budget while on, and record the measured share; (b) make the state hash incremental, so that it folds the
@@ -256,7 +260,8 @@ digests with a fixed pairing are not used: GAP-025 showed they misattribute when
   once per frame with `World.take_digests`. In the fault harness the kick system closes after its step (and after any
   injected kick fault), and the motion system closes after its own. The layout is in `FRAME-LEDGER.md`.
 - **The query** names the first system in step order whose own digest differs from the clean run's digest for that
-  system. It falls back to the Position writer when no digest differs. It makes three query calls.
+  system. When a frame differs and no system digest does, it returns that frame and names no system. It makes three
+  query calls.
 - **Score: 20 of 20** on the TASK-023 fault set, with the scene's own ledger (`score_table`, pinned by
   `fault_tests.blood`: "the per-system digest query names 20 of the 20 faults"). Kick faults are named to the kick system,
   and motion faults to the motion system. The TASK-023 state-only procedure (`localise_by_state`) still scores 10 of 20,
@@ -265,6 +270,7 @@ digests with a fixed pairing are not used: GAP-025 showed they misattribute when
   Velocity and a third writes Position. Four tests pass. A fault by the first writer is named to the first writer; a
   fault by the second writer is named to the second, and the first writer's digest is unchanged in that frame; a fault
   by the first writer changes only the first writer's digest where the second writer wrote nothing.
+- **Same write count:** the two-writer fixture replaces the first writer's existing value and the second writer's value on even entities, rather than appending another write. The second-writer replacement control requires an unchanged first digest, a changed second digest and attribution to the second writer. Its odd-entity fault remains an added-write control.
 - **Bytes:** 103.3 bytes a frame for the two-system scene (87.3 before), from the layout. The ledger volume test
   measures the one-system batch at 4608 covered bytes, 77.3 bytes a frame with the stored hash.
 - **Time: not measured in STORY-022.** The budget question is GAP-021's, and the ledger's time was measured only on the

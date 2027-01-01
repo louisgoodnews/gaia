@@ -1,0 +1,49 @@
+// The kernel KEY= bitmap, as input_print_bitmap prints it: hex words, most significant first (TASK-009).
+namespace gaia.theia
+
+/// The value of one hex digit, or None when `c` is not hex.
+priv fn hex_digit(c: u8) -> Option<u64> {
+    if c >= '0' && c <= '9' {
+        return .Some((c - '0').to_u64())
+    }
+    if c >= 'a' && c <= 'f' {
+        return .Some((c - 'a' + 10).to_u64())
+    }
+    if c >= 'A' && c <= 'F' {
+        return .Some((c - 'A' + 10).to_u64())
+    }
+    .None
+}
+
+/// One bitmap word, at most 16 hex digits. Wrapping keeps a full unsigned long inside u64. None when the word is not hex.
+priv fn hex_word(text: str) -> Option<u64> {
+    if text.is_empty() || text.len() > 16 {
+        return .None
+    }
+    let n: u64 = 0
+    let i: u64 = 0
+    while i < text.len() {
+        let .Some(digit) = hex_digit(text.byte(i)) else { return .None }
+        n = std.u64.wrapping_add(std.u64.wrapping_mul(n, 16), digit)
+        i = i + 1
+    }
+    .Some(n)
+}
+
+/// True when the KEY= text has bit `bit` set. A word that is not hex is treated as not set.
+priv fn bitmap_has_bit(text: str, bit: u64) -> bool {
+    let parts = text.split(" ")
+    let word = bit / 64
+    if parts.len() <= word {
+        return false
+    }
+    let piece = parts[parts.len() - 1 - word]
+    let .Some(bits) = hex_word(piece) else { return false }
+    let mask: u64 = 1 << (bit % 64)
+    (bits & mask) != 0
+}
+
+/// True when KEY= includes BTN_GAMEPAD. That is how a kernel uevent names a pad without udev's ID_INPUT_JOYSTICK.
+priv fn key_is_gamepad(text: str) -> bool {
+    bitmap_has_bit(text, BTN_GAMEPAD_BIT)
+}

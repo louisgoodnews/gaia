@@ -1,0 +1,12 @@
+# Clean mixed consumer: reads AudioQueue and EventStream<FractureFact> at priority 20 in namespace 2.
+system: audio_listener
+owns: AudioQueue
+reads: AudioQueue, EventStream<FractureFact>
+writes: AudioQueue
+observed_reads: AudioQueue, EventStream<FractureFact>
+observed_writes: AudioQueue
+priority: 20
+namespace_id: 2
+system_id: 1
+budget_us: 40
+determinism: ordered

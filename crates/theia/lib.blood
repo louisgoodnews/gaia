@@ -1,23 +1,7 @@
-// The Theia package: windows and input. This file holds the Wayland wire header, the eight bytes every message starts with.
-// Theia reads and writes bytes only. It opens no socket and no device, so it declares no caps.
+// Wayland client bindings for the window and keyboard protocols Gaia uses (ADR 0005).
 namespace gaia.theia
 
-@derive(Copy, Eq)
-/// The header of a Wayland message: the object it is sent to, its opcode, and its total size in bytes, header included.
-/// The size is a multiple of four and at least eight.
-pub struct WireHeader {
-    pub object: u32,
-    pub opcode: u16,
-    pub size: u16,
-}
-
-/// Reads the header at the front of `bytes`. Returns None when fewer than eight bytes are present, or when the size is
-/// below eight or not a multiple of four, which the wire format forbids.
-pub fn read_header(bytes: [u8]) -> Option<WireHeader> {
-    let r = std.bytes.Reader.new(bytes)
-    let .Some(object) = r.u32_le() else { return .None }
-    let .Some(word) = r.u32_le() else { return .None }
-    let size = (word >> 16).to_u16()
-    if size < 8 || size % 4 != 0 { return .None }
-    .Some(WireHeader { object, opcode: (word & 0xFFFF).to_u16(), size })
+/// The spec releases the bindings were generated from: Wayland, then wayland-protocols.
+pub fn spec_releases() -> str {
+    "${WAYLAND_RELEASE} ${WAYLAND_PROTOCOLS_RELEASE}"
 }

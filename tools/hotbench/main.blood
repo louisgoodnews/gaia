@@ -1,0 +1,94 @@
+// The TASK-030 hot-path run. Each round rotates the handle check, the frozen read and the region windows, then writes one line per window.
+namespace gaia.hotbench
+
+/// Rounds. Each round measures every window once. The window order rotates with the round, so no window is always first.
+priv const ROUNDS: u64 = 9
+
+/// Timed samples in one window.
+priv const SAMPLES: u64 = 200
+
+/// Store windows in the step list, in order: checked, plain, frozen.
+priv const STORE_WINDOWS: u64 = 3
+
+/// Region window kinds in the step list.
+priv const REGION_MODES: u64 = 3
+
+/// How many object counts a round measures. This is the length of COUNTS.
+priv const COUNT_N: u64 = 4
+
+/// Object counts for the region windows, the same four as tools/regionbench.
+priv const COUNTS: [u64; 4] = [10, 10000, 100000, 1000000]
+
+/// The number of steps in one round: the store windows, then every count and region kind.
+priv fn step_count() -> u64 {
+    STORE_WINDOWS + COUNT_N * REGION_MODES
+}
+
+/// The store window constant for a store step.
+priv fn store_window(step: u64) -> u64 {
+    if step == 0 {
+        return gaia.store.WINDOW_CHECKED
+    }
+    if step == 1 {
+        return gaia.store.WINDOW_PLAIN
+    }
+    gaia.store.WINDOW_FROZEN
+}
+
+/// The name of a store window, for the output line.
+priv fn store_kind(window: u64) -> str {
+    if window == gaia.store.WINDOW_CHECKED {
+        "checked"
+    } else if window == gaia.store.WINDOW_PLAIN {
+        "plain"
+    } else {
+        "frozen"
+    }
+}
+
+/// The name of a region window, for the output line.
+priv fn region_kind(mode: u64) -> str {
+    if mode == MODE_RESET {
+        "reset"
+    } else if mode == MODE_SCRATCH {
+        "scratch-reset"
+    } else {
+        "empty-window"
+    }
+}
+
+/// Runs one step. A store step times one lookup sweep. A region step times one reset window. Returns acc plus that step's checksum.
+priv fn run_step(step: u64, round: u64, s: gaia.store.Store, hs: Vec<gaia.store.Handle>, acc: u64) -> u64 needs { std.sys.Stdio } {
+    if step < STORE_WINDOWS {
+        let window = store_window(step)
+        let (times, sum) = gaia.store.sample_window(s, hs, SAMPLES, window)
+        report(round + 1, store_kind(window), gaia.store.HOT_SLOTS, mut times)
+        return acc + sum
+    }
+    let region_step = step - STORE_WINDOWS
+    let mode = region_step % REGION_MODES
+    let n = COUNTS[region_step / REGION_MODES]
+    let (times, sum) = sample_region(n, mode, SAMPLES)
+    report(round + 1, region_kind(mode), n, mut times)
+    acc + sum
+}
+
+/// Runs the measurement. The figure for a window is the median of its per-round median_ns, and the spread is the min and max of those medians.
+pub fn main() needs { std.sys.Stdio } {
+    let (s, hs) = gaia.store.hot_store()
+    let acc: u64 = 0
+    let n = step_count()
+    std.sys.Stdio.eprintln("toolchain=blood 0.0.24")
+    std.sys.Stdio.eprintln("rounds=${ROUNDS} samples=${SAMPLES} slots=${gaia.store.HOT_SLOTS}")
+    let round: u64 = 0
+    while round < ROUNDS {
+        let k: u64 = 0
+        while k < n {
+            let step = (k + round) % n
+            acc = run_step(step, round, s, hs, acc)
+            k = k + 1
+        }
+        round = round + 1
+    }
+    std.sys.Stdio.eprintln("checksum=${acc}")
+}

@@ -1,0 +1,61 @@
+// The emitter: turns a checked program into a SPIR-V module, as words. The sections are joined in the order SPIR-V
+// requires: header, capability, memory model, entry point, execution mode, decorations, types and constants,
+// variables, and the function.
+namespace gaia.shader
+
+/// Emits the SPIR-V module of a checked program, as words. Fails only when a name the checker should have caught
+/// is missing, so a correct program never sees the failure.
+pub fn emit(p: Program) -> Vec<u32> fails { ShaderError } {
+    let g: Gen = Gen.new()
+    let main_fn: u32 = g.fresh()
+    let label: u32 = g.fresh()
+    put(mut g.body, OP_FUNCTION, [ID_VOID, main_fn, 0, ID_FN])
+    put(mut g.body, OP_LABEL, [label])
+    if p.stage == Stage.Vertex {
+        emit_vertex_index(mut g)
+    }
+    for l in p.lets {
+        let id: u32 = emit_let(mut g, l.ty, l.rhs)?
+        g.bind(l.name.clone(), id, l.ty)
+    }
+    for o in p.outputs {
+        emit_output(mut g, o)?
+    }
+    put(mut g.body, OP_RETURN, [])
+    put(mut g.body, OP_FUNCTION_END, [])
+    assemble(g, p.stage, p.entry, main_fn)
+}
+
+/// The execution model value of a stage.
+priv fn model_of(stage: Stage) -> u32 {
+    match stage {
+        Stage.Vertex => MODEL_VERTEX,
+        Stage.Fragment => MODEL_FRAGMENT,
+    }
+}
+
+/// Joins the sections into one module: the header, then the instructions in the order SPIR-V requires.
+priv fn assemble(g: Gen, stage: Stage, entry: str, main_fn: u32) -> Vec<u32> {
+    let out: Vec<u32> = Vec.new()
+    out.push(SPIRV_MAGIC)
+    out.push(SPIRV_VERSION)
+    out.push(0)
+    out.push(g.next)
+    out.push(0)
+    put(mut out, OP_CAPABILITY, [CAP_SHADER])
+    put(mut out, OP_MEMORY_MODEL, [ADDR_LOGICAL, MEM_GLSL450])
+    let ep: Vec<u32> = Vec.new()
+    ep.push(model_of(stage))
+    ep.push(main_fn)
+    append(mut ep, name_words(entry))
+    append(mut ep, g.ifaces)
+    put(mut out, OP_ENTRY_POINT, ep)
+    if stage == Stage.Fragment {
+        put(mut out, OP_EXECUTION_MODE, [main_fn, MODE_ORIGIN_UPPER_LEFT])
+    }
+    append(mut out, g.decor)
+    append(mut out, g.decls)
+    append(mut out, g.vars)
+    append(mut out, g.body)
+    out
+}

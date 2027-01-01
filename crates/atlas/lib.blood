@@ -1,0 +1,82 @@
+// The gpak library: a version-0 pack, the errors a reader reports, and the calls gaia inspect uses (TASK-014).
+namespace gaia.atlas
+
+@derive(Copy, Eq)
+/// The first failure a reader reports. Each variant is one name from the gpak version-0 spec. Comparison uses Eq.
+pub enum ReadError {
+    BadHeader,
+    BadMagic,
+    BadVersion,
+    BadFlags,
+    BadReserved,
+    BadIndex,
+    BadLayout,
+    BadManifest,
+    BadAlign,
+    BadCodec,
+    BadHash,
+    BadAsset,
+}
+
+/// The spec name of e, which gaia inspect writes to stderr. Returns that name and does not fail.
+pub fn ReadError.name(e: ReadError) -> str {
+    match e {
+        .BadHeader => "BadHeader",
+        .BadMagic => "BadMagic",
+        .BadVersion => "BadVersion",
+        .BadFlags => "BadFlags",
+        .BadReserved => "BadReserved",
+        .BadIndex => "BadIndex",
+        .BadLayout => "BadLayout",
+        .BadManifest => "BadManifest",
+        .BadAlign => "BadAlign",
+        .BadCodec => "BadCodec",
+        .BadHash => "BadHash",
+        .BadAsset => "BadAsset",
+    }
+}
+
+@derive(Copy, Eq)
+/// One index entry. hash is the BLAKE3-256 of the uncompressed payload. length is that payload's size.
+pub struct Section {
+    pub hash: [u8; 32],
+    pub offset: u64,
+    pub length: u64,
+    pub stored_length: u64,
+    pub codec: u16,
+    pub section_type: u16,
+    pub align: u16,
+}
+
+/// One blob asset: its name and its uncompressed bytes. The writer hashes those bytes and may store them once.
+pub struct Blob {
+    pub name: str,
+    pub bytes: Vec<u8>,
+}
+
+/// A pack that passed the reader. version is the header version. sections is the index, in order. blobs are the assets, in order.
+pub struct Pack {
+    pub version: u16,
+    pub sections: Vec<Section>,
+    pub blobs: Vec<Blob>,
+}
+
+/// Reads a version-0 pack from file. Returns the pack. Fails with the first error the spec names, and does not continue.
+pub fn Pack.read(file: [u8]) -> Pack fails { ReadError } {
+    read_pack(file)?
+}
+
+/// Writes a pack from blob assets, one buffer per distinct payload hash. Returns the file bytes. Fails with BadAsset when a name is empty, repeated, or contains a slash or a NUL.
+pub fn Pack.write(assets: Vec<Blob>) -> Vec<u8> fails { ReadError } {
+    write_pack(assets)?
+}
+
+/// The inspect text form: one section per line, index order, with a newline after the last line. Does not fail.
+pub fn Pack.text(p: Pack) -> str {
+    inspect_text(p)
+}
+
+/// The inspect JSON form: one compact object and a trailing newline. Does not fail.
+pub fn Pack.json(p: Pack) -> str {
+    inspect_json(p)
+}

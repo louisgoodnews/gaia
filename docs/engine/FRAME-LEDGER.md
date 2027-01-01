@@ -91,7 +91,7 @@ The record's own hash is BLAKE3-256 of the covered bytes, stored after them. It 
 
 - `record_index_of(l, frame)`: index of the record that holds the frame, or None.
 - `read_frame(l, frame)`: a copy of one frame's facts, read from the flat store, or None.
-- `records_in_range(l, from, to)`: copies of the records (spans) that overlap `[from, to)`, in frame order.
+- `records_in_range(l, from, to)`: copies of the records (spans) that overlap `[from, to)`, in frame order; empty or reversed ranges produce no records.
 - `frames_of(l, r)`: copies of one record's frames, read from the flat store, in frame order.
 
 Lookup is a binary search over the records. Frames still waiting for a full batch are in the flat store after the last
@@ -136,3 +136,60 @@ Limits of this measurement:
   data. A per-entity record would scale with the entity count and is not in this format.
 - The size assumes one system fact per frame. Each extra system adds 26 bytes a frame.
 - The output is in memory. There is no file or network writer, so disk and transfer cost are not measured.
+
+## Causal fact stream (ADR 0011, `CAUSAL_FORMAT_VERSION == 1`)
+
+`gaia.ledger` still writes the `FORMAT_VERSION == 3` batch ledger above. TASK-045 adds a second store beside it,
+`CausalLedger`, and does not resize, reorder, or reinterpret a format-3 record. A format-3 frame with one system is
+still 76 covered bytes. The causal stream is not part of that record and does not change `FORMAT_VERSION`.
+
+`fact_id` is not derived again here. `gaia.region.derive_fact_id` already defines it, at `emit`, as a non-zero
+SplitMix64 mix of `(frame, stream_id, namespace_id, system_id, sequence)`. The ledger stores that id.
+
+### Records
+
+`CausalFact` is 60 little-endian bytes: `fact_id: u64`, `has_parent` as one byte (`1` or `0`), `causal_parent: u64`
+(`0` when `has_parent` is false; `seal_causal_frame` clears a leftover id), `frame: u64`, `namespace_id: u16`,
+`system_id: u16`, `stream_id: u16`, `sequence: u32`, `stage_tag: u8` (`0` Input, `1` System, `2` Fact, `3` Reactive,
+`4` StateHash), `entity: u64`, then `value_a: i64` and `value_b: i64` as their two's-complement bits.
+
+`DispatchSummary` stores `frame: u64`, `phase_id: u16`, `stream_id: u16`, `event_count: u32`, `consumer_count: u16`,
+`consumers: [u16; 4]`, `outcome: DispatchOutcome` (`Ok`, `Overflow`, `AccessDenied`, `InvalidParent`, `StaleStream`),
+`error_count: u16`, `cost_ns: u32`, and `budget_ns: u32`. The hashed prefix is 30 bytes and stops after `error_count`.
+`cost_ns` and `budget_ns` are not written. `outcome` is hashed as `outcome_code`: `0` Ok, `1` Overflow,
+`2` AccessDenied, `3` InvalidParent, `4` StaleStream. A count above four does not grow the array; only the four slots
+are stored, and all four are hashed, so an unused slot is left zero.
+
+### Sealing one frame
+
+`begin_causal_frame` and `begin_causal_summaries` mark the open span. `push_causal_fact` and `push_dispatch_summary`
+append. `seal_causal_frame` then:
+
+- sorts each open summary's `consumers[0..min(consumer_count, 4)]` ascending,
+- sorts the open facts by `(frame, stream_id, namespace_id, system_id, sequence)` ascending,
+- sorts the open summaries by `(phase_id, stream_id, outcome_code, event_count, consumer_count, consumers[0..4], error_count, budget_ns)` ascending.
+
+`budget_ns` only breaks ties in that stored order. It is not hashed. `cost_ns` is neither a sort key nor a hash input.
+Within one `EventStream<T>` the event tie-break is still `(namespace_id, system_id, sequence)` after `frame`.
+`stream_id` only separates facts from different streams.
+
+The covered bytes are `CAUSAL_FORMAT_VERSION`, `frame`, `prev_hash`, `state_hash`, `fact_count`, `summary_count`,
+the canonical facts, and the hashed summary prefixes. `causal_frame_hash_into` clears the scratch, writes those bytes,
+and returns BLAKE3-256. No wall-clock read exists on this path. `new_causal_ledger_for` reserves the scratch for every
+fact and summary the ledger was sized for, so a seal that stays inside that reserve allocates nothing. Frame 0 chains
+from `GENESIS_HASH`. Each later frame's `prev_hash` is the previous frame's `causal_hash`. Sealed frames are numbered
+`0, 1, 2, ...` with no gap.
+
+### Verification
+
+`verify_causal_chain` walks that chain from frame zero. It returns `Intact`, or the first `Gap` (the frame number is
+not the next integer), `PrevHash` (the link does not match), or `RecordHash` (the span is outside the store, or the
+covered bytes do not match `causal_hash`). A `fact_start` of `u64::MAX` is a `RecordHash` break. Changing `cost_ns`
+or `budget_ns` does not break the chain. Changing a fact, an outcome, or `error_count` does.
+
+`find_fact`, `lineage_of`, `frame_lineage`, `first_causal_divergence`, and the protocol command `query_lineage` are
+TASK-046. They are not in this tree.
+
+### Reactive rules in gaia.scene (TASK-047)
+
+`gaia.scene` evaluates declarative rules over an explicit dirty set and trigger facts. A rule names a chunk predicate and an output stage. The walk order is dirty chunk id ascending, then trigger `fact_id` ascending, then `rule_id` ascending, so registration order is not a key. The evaluator takes no callback and does not call itself. Each emitted `DerivedFact` stores `causal_parent` as the triggering `fact_id`. The prototype rules name stage `STAGE_REACTIVE` (3), and the evaluator copies that stage. `append_derived` calls `push_causal_fact` unchanged. Child fact ids are mixed in the scene package; `gaia.region.derive_fact_id` is not called, because `gaia.scene` does not depend on `gaia.region`. This path does not change the format-3 ledger, the causal record layout, or the M2 replay hashes.

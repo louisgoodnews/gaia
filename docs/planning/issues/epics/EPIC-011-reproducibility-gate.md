@@ -2,8 +2,8 @@
 id: EPIC-011
 type: epic
 title: "Reproducibility gate"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: medium
 milestone: MS-004
 blocked_by: []
@@ -11,7 +11,7 @@ blocks: []
 relates_to: []
 duplicate_of: null
 references: [docs/vision/VISION.md]
-commits: []
+commits: [f8d8849]
 pull_requests: []
 labels: []
 created: 2027-01-01
@@ -25,4 +25,4 @@ Every build product is built twice and compared, and a difference names the diff
 
 ## Acceptance criteria
 
-- [ ] A build with an injected timestamp fails and names it; a clean build passes.
+- [x] A build with an injected timestamp fails and names it; a clean build passes.

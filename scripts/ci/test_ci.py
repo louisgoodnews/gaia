@@ -22,8 +22,8 @@ class BuildStepsTest(unittest.TestCase):
         self.assertEqual(
             names,
             ["lint", "check", "test", "test-release", "build",
-             "planning", "project", "deps", "template", "merge", "source", "protocol", "vk", "manifests", "trig",
-             "agents", "ci"],
+             "planning", "project", "deps", "template", "merge", "source", "protocol", "vk", "wayland", "manifests", "trig",
+             "repro", "agents", "ci"],
         )
 
     def test_python_steps_use_the_given_interpreter(self):
@@ -36,6 +36,12 @@ class BuildStepsTest(unittest.TestCase):
         blood_steps = {step.name for step in self.steps
                        if any(args[0] == ci.BLOOD for args in step.commands)}
         self.assertEqual(blood_steps, {"lint", "check", "test", "test-release", "build", "vk", "manifests"})
+
+    def test_wayland_generator_script_exists(self):
+        wayland = next(step for step in self.steps if step.name == "wayland")
+        script = wayland.commands[0][1]
+        self.assertEqual(script, "tools/wlgen/main.py")
+        self.assertTrue((ci.ROOT / script).is_file())
 
     def test_build_uses_the_project_entry_and_output(self):
         build = next(step for step in self.steps if step.name == "build")
@@ -59,6 +65,7 @@ class SelectStepsTest(unittest.TestCase):
         names = [step.name for step in ci.select_steps(self.steps, [], list(ci.SLOW_STEPS))]
         self.assertEqual(ci.SLOW_STEPS, ("test-release", "build"))
         self.assertIn("test", names)
+        self.assertIn("repro", names)
         self.assertFalse(set(ci.SLOW_STEPS) & set(names))
 
     def test_no_filters_selects_every_step(self):

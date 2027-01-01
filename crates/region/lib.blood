@@ -1,6 +1,7 @@
 // The Region package: a frame region, a scratch store of objects freed in one step at the end of the frame (vision 6.2).
 // Its reset does not visit the objects, so its time does not depend on how many it held. A Ref made before a reset is
-// refused after it, by a generation check, and is never read.
+// refused after it, by a generation check, and is never read. Event streams live beside it: typed append-only buffers
+// whose later reads are frozen slices (ADR 0011).
 namespace gaia.region
 
 @derive(Copy)

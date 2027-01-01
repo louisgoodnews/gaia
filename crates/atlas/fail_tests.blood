@@ -1,0 +1,97 @@
+// Reader failures, and an unknown section that is skipped and still listed.
+namespace gaia.atlas
+
+priv fn pad_bytes(mut b: std.bytes.Bytes, n: u64) {
+    let i: u64 = 0
+    while i < n {
+        b.push_byte(0)
+        i = i + 1
+    }
+}
+
+priv fn header(mut b: std.bytes.Bytes, count: u32, payload: u64) {
+    b.push_byte('G')
+    b.push_byte('P')
+    b.push_byte('A')
+    b.push_byte('K')
+    b.push_u16_le(0)
+    b.push_u16_le(64)
+    b.push_u16_le(0)
+    b.push_u16_le(0)
+    b.push_u32_le(count)
+    b.push_u64_le(64)
+    b.push_u32_le(64)
+    b.push_u32_le(0)
+    b.push_u64_le(payload)
+    pad_bytes(mut b, 24)
+}
+
+priv fn entry(mut b: std.bytes.Bytes, hash: [u8], offset: u64, len: u64, codec: u16, kind: u16, align: u16) {
+    b.push_bytes(hash)
+    b.push_u64_le(offset)
+    b.push_u64_le(len)
+    b.push_u64_le(len)
+    b.push_u16_le(codec)
+    b.push_u16_le(kind)
+    b.push_u16_le(align)
+    b.push_u16_le(0)
+}
+
+priv fn dot_payload() -> Vec<u8> {
+    let bytes: Vec<u8> = []
+    bytes.push(1)
+    bytes.push(2)
+    bytes.push(3)
+    bytes
+}
+
+priv fn unknown_pack() -> Vec<u8> fails { ReadError } {
+    let empty = Pack.write([])?
+    let b = std.bytes.Bytes.new()
+    header(mut b, 2, 192)
+    entry(mut b, empty[64..96], 192, 41, 0, 1, 64)
+    let z: [u8; 32] = [0; 32]
+    entry(mut b, z, 256, 0, 4, 9, 64)
+    b.push_bytes(empty[128..169])
+    pad_bytes(mut b, 23)
+    std.bytes.Bytes.into_vec(move b)
+}
+
+test "a broken magic is BadMagic" {
+    let file = Pack.write([])?
+    file[0] = 0
+    let got = try Pack.read(file)
+    assert got.is_err()
+    assert got.err() == Option.Some(ReadError.BadMagic)
+}
+
+test "a changed manifest byte is BadHash" {
+    let file = Pack.write([])?
+    assert file.len() == 169
+    file[168] = 0
+    let got = try Pack.read(file)
+    assert got.is_err()
+    assert got.err() == Option.Some(ReadError.BadHash)
+}
+
+test "a second manifest is BadManifest" {
+    let assets: Vec<Blob> = []
+    assets.push(Blob { name: "dot", bytes: dot_payload() })
+    let file = Pack.write(assets)?
+    assert file[186] == 2
+    file[186] = 1
+    let got = try Pack.read(file)
+    assert got.is_err()
+    assert got.err() == Option.Some(ReadError.BadManifest)
+}
+
+test "an unknown section is listed and does not fail the pack" {
+    let file = unknown_pack()?
+    assert file.len() == 256
+    let pack = Pack.read(file)?
+    assert pack.sections.len() == 2
+    assert pack.blobs.len() == 0
+    let text = Pack.text(pack)
+    assert text.contains("section-9")
+    assert text.contains("codec=codec-4")
+}

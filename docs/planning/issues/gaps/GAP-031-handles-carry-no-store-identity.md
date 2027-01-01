@@ -2,8 +2,8 @@
 id: GAP-031
 type: gap
 title: "Handles carry no store identity, so a handle from another store can resolve"
-status: open
-resolution: null
+status: accepted
+resolution: accepted
 priority: medium
 area: engine
 epic: EPIC-012
@@ -13,7 +13,7 @@ blocked_by: []
 blocks: []
 relates_to: [STORY-012, EPIC-012]
 duplicate_of: null
-references: [docs/vision/VISION.md]
+references: [docs/vision/VISION.md, docs/decisions/DEC-014-handle-does-not-name-its-store.md]
 commits: []
 pull_requests: []
 labels: []
@@ -33,4 +33,4 @@ A decision on whether a handle must name its store, and if so how: a store ident
 
 ## Decision
 
-Not yet decided. An agent is to decide and record the decision and its reasons here.
+Accepted, recorded in [DEC-014](../../../decisions/DEC-014-handle-does-not-name-its-store.md). A handle stays an index and a generation. The stale check does not cover a handle used in the wrong store, and M3 did not require it to. A store-scoped type does not close the hole, because Blood has no lifetime syntax and two stores of one type are the same type. A later milestone that has two stores and must refuse a cross-store handle puts a store identity in the handle.

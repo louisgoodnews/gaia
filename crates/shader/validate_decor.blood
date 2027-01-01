@@ -1,0 +1,41 @@
+// Gaia's validator, the decorations and the execution mode: which builtins and locations the interface carries, and
+// whether the interface of the stage is complete. A vertex stage has the vertex index in and position out; a fragment
+// stage has one location out and the OriginUpperLeft mode.
+namespace gaia.shader
+
+/// Checks the decorations and execution modes of the module against the stage of the entry point e.
+priv fn check_decorations(words: [u32], insts: [Inst], defs: [Def], e: Inst) fails { Invalid } {
+    let main_fn: u32 = word(words, e.at, 2)
+    let vertex_index: u64 = 0
+    let position: u64 = 0
+    let location: u64 = 0
+    let origin: u64 = 0
+    for i in insts {
+        if i.op == OP_EXECUTION_MODE {
+            if word(words, i.at, 1) != main_fn || word(words, i.at, 2) != MODE_ORIGIN_UPPER_LEFT {
+                fail Invalid { word: i.at, what: "the only execution mode is OriginUpperLeft on the entry point" }
+            }
+            origin = origin + 1
+        } else if i.op == OP_DECORATE {
+            let target: Def = need_variable(defs, word(words, i.at, 1), i.at)?
+            let deco: u32 = word(words, i.at, 2)
+            let value: u32 = word(words, i.at, 3)
+            if deco == DEC_BUILTIN && value == BUILTIN_VERTEX_INDEX && target.a == SC_INPUT {
+                vertex_index = vertex_index + 1
+            } else if deco == DEC_BUILTIN && value == BUILTIN_POSITION && target.a == SC_OUTPUT {
+                position = position + 1
+            } else if deco == DEC_LOCATION && target.a == SC_OUTPUT {
+                location = location + 1
+            } else {
+                fail Invalid { word: i.at, what: "a decoration is outside the subset or on the wrong storage class" }
+            }
+        }
+    }
+    let model: u32 = word(words, e.at, 1)
+    if model == MODEL_VERTEX && (vertex_index != 1 || position != 1 || location != 0 || origin != 0) {
+        fail Invalid { word: e.at, what: "a vertex stage needs VertexIndex in and Position out" }
+    }
+    if model == MODEL_FRAGMENT && (vertex_index != 0 || position != 0 || location == 0 || origin != 1) {
+        fail Invalid { word: e.at, what: "a fragment stage needs one location out and OriginUpperLeft" }
+    }
+}

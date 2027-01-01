@@ -1,0 +1,62 @@
+// Gaia's validator, the declarations outside the function: the types, the constants and the module variables. The
+// instructions of the module level (capability, entry point, decorations) are checked in validate_module.blood.
+namespace gaia.shader
+
+/// Checks one declaration that is outside the function. Types, constants and variables are checked here, and the
+/// other module-level instructions are left to check_module.
+priv fn check_decl(words: [u32], i: Inst, defs: [Def]) fails { Invalid } {
+    if is_type_op(i.op) {
+        check_type(words, i, defs)?
+    } else if i.op == OP_CONSTANT {
+        check_constant(words, i, defs)?
+    } else if i.op == OP_VARIABLE {
+        check_variable(words, i, defs)?
+    }
+}
+
+/// Checks one type declaration: numbers are 32 bits wide, vectors hold two to four numbers, pointers point to a type
+/// in the Input or Output storage class, and a function type takes no parameters and returns void.
+priv fn check_type(words: [u32], i: Inst, defs: [Def]) fails { Invalid } {
+    if i.op == OP_TYPE_INT || i.op == OP_TYPE_FLOAT {
+        if word(words, i.at, 2) != 32 {
+            fail Invalid { word: i.at, what: "only 32-bit numbers are in the subset" }
+        }
+    } else if i.op == OP_TYPE_VECTOR {
+        let comp: Def = need(defs, word(words, i.at, 2), i.at)?
+        let count: u32 = word(words, i.at, 3)
+        if (comp.op != OP_TYPE_FLOAT && comp.op != OP_TYPE_INT) || count < 2 || count > 4 {
+            fail Invalid { word: i.at, what: "a vector holds two to four numbers" }
+        }
+    } else if i.op == OP_TYPE_POINTER {
+        let storage: u32 = word(words, i.at, 2)
+        if storage != SC_INPUT && storage != SC_OUTPUT {
+            fail Invalid { word: i.at, what: "pointers are only to Input or Output" }
+        }
+        let pointee: Def = need(defs, word(words, i.at, 3), i.at)?
+        if !is_type_op(pointee.op) {
+            fail Invalid { word: i.at, what: "a pointer points to a type" }
+        }
+    } else if i.op == OP_TYPE_FUNCTION {
+        let ret: Def = need(defs, word(words, i.at, 2), i.at)?
+        if i.wc != 3 || ret.op != OP_TYPE_VOID {
+            fail Invalid { word: i.at, what: "a function type takes no parameters and returns void" }
+        }
+    }
+}
+
+/// Checks a constant: its type is a 32-bit number.
+priv fn check_constant(words: [u32], i: Inst, defs: [Def]) fails { Invalid } {
+    let rty: Def = need(defs, word(words, i.at, 1), i.at)?
+    if (rty.op != OP_TYPE_INT && rty.op != OP_TYPE_FLOAT) || rty.a != 32 {
+        fail Invalid { word: i.at, what: "a constant is a 32-bit number" }
+    }
+}
+
+/// Checks a module variable: its type is a pointer, and its storage class is that pointer's, Input or Output.
+priv fn check_variable(words: [u32], i: Inst, defs: [Def]) fails { Invalid } {
+    let pty: Def = need(defs, word(words, i.at, 1), i.at)?
+    let storage: u32 = word(words, i.at, 3)
+    if pty.op != OP_TYPE_POINTER || pty.a != storage || (storage != SC_INPUT && storage != SC_OUTPUT) {
+        fail Invalid { word: i.at, what: "a variable is an Input or Output pointer" }
+    }
+}

@@ -1,0 +1,148 @@
+// Sort keys for the reactive walk. Dirty ids, then fact_id, then rule_id. Registration order is not a key (TASK-047).
+namespace gaia.scene
+
+/// The id at i, or zero when i is past the end. The sort keeps i inside the list it is walking.
+priv fn reactive_id_at(ids: Vec<u64>, i: u64) -> u64 {
+    let .Some(v) = ids.get_cloned(i) else { return 0 }
+    v
+}
+
+/// True when id starts the sorted list or differs from the id before it, so a repeated dirty id is dropped.
+priv fn reactive_keep_id(ids: Vec<u64>, i: u64, id: u64) -> bool {
+    if i == 0 {
+        return true
+    }
+    id != reactive_id_at(ids, i - 1)
+}
+
+/// True when the id at j belongs before the id at j - 1. j is at least 1.
+priv fn reactive_ids_inverted(ids: Vec<u64>, j: u64) -> bool {
+    reactive_id_at(ids, j) < reactive_id_at(ids, j - 1)
+}
+
+/// Slides the id at from leftward until the prefix is ordered up to it.
+priv fn reactive_sift_ids(mut ids: Vec<u64>, from: u64) {
+    let j = from
+    while j > 0 {
+        if !reactive_ids_inverted(ids, j) {
+            return
+        }
+        ids.swap(j - 1, j)
+        j = j - 1
+    }
+}
+
+/// Sorts dirty chunk ids ascending. An empty list stays empty.
+priv fn reactive_sort_ids(mut ids: Vec<u64>) {
+    let n = ids.len()
+    let i: u64 = 1
+    while i < n {
+        reactive_sift_ids(mut ids, i)
+        i = i + 1
+    }
+}
+
+/// A copy of dirty, sorted ascending, with repeated ids dropped. The caller's list is left as it was.
+priv fn reactive_sorted_dirty(dirty: Vec<u64>) -> Vec<u64> {
+    let out = dirty.clone()
+    reactive_sort_ids(mut out)
+    let uniq: Vec<u64> = Vec.with_capacity(out.len())
+    let i: u64 = 0
+    while i < out.len() {
+        let .Some(id) = out.get_cloned(i) else { return uniq }
+        if reactive_keep_id(out, i, id) {
+            uniq.push(id)
+        }
+        i = i + 1
+    }
+    uniq
+}
+
+/// True when a sorts before b. The key is chunk id, then fact_id.
+priv fn reactive_trigger_before(a: TriggerFact, b: TriggerFact) -> bool {
+    if a.chunk_id != b.chunk_id {
+        return a.chunk_id < b.chunk_id
+    }
+    a.fact_id < b.fact_id
+}
+
+/// True when the trigger at j belongs before the trigger at j - 1. j is at least 1.
+priv fn reactive_trigger_inverted(rows: Vec<TriggerFact>, j: u64) -> bool {
+    let prev = rows.get_cloned(j - 1)
+    let curr = rows.get_cloned(j)
+    let .Some(a) = prev else { return false }
+    let .Some(b) = curr else { return false }
+    reactive_trigger_before(b, a)
+}
+
+/// Slides the trigger at from leftward until the prefix is ordered up to it.
+priv fn reactive_sift_trigger(mut rows: Vec<TriggerFact>, from: u64) {
+    let j = from
+    while j > 0 {
+        if !reactive_trigger_inverted(rows, j) {
+            return
+        }
+        rows.swap(j - 1, j)
+        j = j - 1
+    }
+}
+
+/// Sorts triggers by chunk id, then fact_id. Equal keys stay in their previous relative order.
+priv fn reactive_sort_triggers(mut rows: Vec<TriggerFact>) {
+    let n = rows.len()
+    let i: u64 = 1
+    while i < n {
+        reactive_sift_trigger(mut rows, i)
+        i = i + 1
+    }
+}
+
+/// Rank used only when two rules share a rule_id. CollidingFragile sorts before Marked.
+priv fn reactive_predicate_rank(p: ChunkPredicate) -> u8 {
+    match p {
+        ChunkPredicate.CollidingFragile => 0,
+        ChunkPredicate.Marked => 1,
+    }
+}
+
+/// True when a sorts before b. The key is rule_id, then stream_id, then predicate rank.
+priv fn reactive_rule_before(a: ReactiveRule, b: ReactiveRule) -> bool {
+    if a.rule_id != b.rule_id {
+        return a.rule_id < b.rule_id
+    }
+    if a.stream_id != b.stream_id {
+        return a.stream_id < b.stream_id
+    }
+    reactive_predicate_rank(a.predicate) < reactive_predicate_rank(b.predicate)
+}
+
+/// True when the rule at j belongs before the rule at j - 1. j is at least 1.
+priv fn reactive_rule_inverted(rows: Vec<ReactiveRule>, j: u64) -> bool {
+    let prev = rows.get_cloned(j - 1)
+    let curr = rows.get_cloned(j)
+    let .Some(a) = prev else { return false }
+    let .Some(b) = curr else { return false }
+    reactive_rule_before(b, a)
+}
+
+/// Slides the rule at from leftward until the prefix is ordered up to it.
+priv fn reactive_sift_rule(mut rows: Vec<ReactiveRule>, from: u64) {
+    let j = from
+    while j > 0 {
+        if !reactive_rule_inverted(rows, j) {
+            return
+        }
+        rows.swap(j - 1, j)
+        j = j - 1
+    }
+}
+
+/// Sorts rules by rule_id, then stream_id, then predicate. The caller's registration order is not read.
+priv fn reactive_sort_rules(mut rows: Vec<ReactiveRule>) {
+    let n = rows.len()
+    let i: u64 = 1
+    while i < n {
+        reactive_sift_rule(mut rows, i)
+        i = i + 1
+    }
+}

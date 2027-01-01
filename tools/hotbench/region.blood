@@ -1,0 +1,63 @@
+// One region window of the TASK-030 run, timed the way tools/regionbench times it. The cache flush there is off, and it is off here too.
+namespace gaia.hotbench
+
+/// Window kind: the reset of the held region.
+pub const MODE_RESET: u64 = 0
+
+/// Window kind: the reset of the scratch region, after the same fill as MODE_RESET.
+pub const MODE_SCRATCH: u64 = 1
+
+/// Window kind: nothing but the clock reads, after the same fill.
+pub const MODE_EMPTY: u64 = 2
+
+/// Clock reads made, untimed, before each window.
+priv const WARM_READS: u64 = 100
+
+/// Stores n objects in r, outside any timed window. r is empty on entry, as after a reset.
+priv fn fill_untimed(mut r: gaia.region.FrameRegion, n: u64) {
+    let i: u64 = 0
+    while i < n {
+        let _h = gaia.region.alloc(mut r, gaia.region.Object { a: i.to_i64(), b: 0 })
+        i = i + 1
+    }
+}
+
+/// Makes the clock warm, untimed, and gives the scratch region one object and a reset.
+priv fn warm_untimed(mut sc: gaia.region.FrameRegion) {
+    let w: u64 = 0
+    while w < WARM_READS {
+        let _t = std.perf.now_ns()
+        w = w + 1
+    }
+    let _sh = gaia.region.alloc(mut sc, gaia.region.Object { a: 0, b: 0 })
+    gaia.region.reset(mut sc)
+}
+
+/// Fills a region of n objects and times one window, `samples` times. The fill, the warm-up and the emptying resets are outside the clock.
+/// Returns the sample times and the sum of the generations read just after the window, so the resets are used.
+pub fn sample_region(n: u64, mode: u64, samples: u64) -> (Vec<u64>, u64) {
+    let out: Vec<u64> = Vec.with_capacity(samples)
+    let r = gaia.region.new_region(n)
+    let sc = gaia.region.new_region(2)
+    let total: u64 = 0
+    let k: u64 = 0
+    while k < samples {
+        fill_untimed(mut r, n)
+        warm_untimed(mut sc)
+        let _sh2 = gaia.region.alloc(mut sc, gaia.region.Object { a: 0, b: 0 })
+        let t0 = std.perf.now_ns()
+        if mode == MODE_RESET {
+            gaia.region.reset(mut r)
+        }
+        if mode == MODE_SCRATCH {
+            gaia.region.reset(mut sc)
+        }
+        let t1 = std.perf.now_ns()
+        total = total + r.generation + sc.generation
+        out.push(t1 - t0)
+        gaia.region.reset(mut r)
+        gaia.region.reset(mut sc)
+        k = k + 1
+    }
+    (out, total)
+}
