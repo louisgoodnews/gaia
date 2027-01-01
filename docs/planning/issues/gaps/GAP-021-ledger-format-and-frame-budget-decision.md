@@ -39,14 +39,14 @@ Decided by an agent, on the project owner's standing acceptance of agent recomme
 
 ### 1. Adopt option C: a per-system value digest, ledger format version 2
 
-Adopt option C of TASK-028 (`proto/task-028-c-system-digest`, commit `c9ab22d`) as ledger format version 2. Each system fact gains a 64-bit digest of the values that system wrote in the frame, taken at the world's write path. The state hash is unchanged. The query names the first system, in step order, whose digest differs from the reference, with the Position writer as fallback. `FORMAT_VERSION` becomes 2, so a version 1 reader rejects version 2 records.
+Adopt option C of TASK-028 (`proto/task-028-c-system-digest`, commit `c9ab22d`) as ledger format version 2. Each system fact gains a 64-bit digest of the values that system wrote in the frame, taken at the world's write path. The state hash is unchanged. The query names the first system, in step order, whose digest differs from the reference. When a frame differs and no system digest does, the query returns that frame and names no system. GAP-026 dropped the Position-writer fallback this decision first recorded. `FORMAT_VERSION` becomes 2, so a version 1 reader rejects version 2 records.
 
 Reasons:
 - **Fault score.** Run on the branch this session: the digest query scores 20 of 20 (`score_table`), and the TASK-023 query scores 10 of 20 on the same ledger, as TASK-028 reported.
 - **Bytes.** Eight more bytes per system per frame: 87.3 to 103.3 bytes a frame for the two-system scene. Checked by arithmetic against the record layout in `FRAME-LEDGER.md`; the 6168-byte probe was not re-run.
 - **Time.** Measured (see the table below). The digest adds no difference that is distinguishable from noise.
 - **Alternatives.** A (a second full hash each frame) costs about 81 µs more per TASK-028 and is rejected on that cost; not re-timed. B-count scores 20 of 20 but records a count, which is weaker evidence than the value; B-bitset scores 17 of 20 (TASK-028, not re-run). Neither is adopted.
-- **What it commits the project to.** A new record layout (version 2), a fold on every world write, and an attribution rule: the first differing system in step order is the writer.
+- **What it commits the project to.** A new record layout (version 2), a fold on every world write, and an attribution rule: the first differing system in step order is the writer. When a frame differs and no system digest does, the query returns that frame and names no system (GAP-026).
 
 Condition: the branch's digests are kept per component (`take_velocity_digest`, `take_position_digest`), not per system. This is correct for the M2 scene only because each component has one writer there. Implementation must attribute each digest to the system that is running, and must test a case where two systems write one component. Until then the decision is limited to this scene.
 
