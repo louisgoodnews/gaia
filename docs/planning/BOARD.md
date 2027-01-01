@@ -4,7 +4,7 @@
 
 148 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (24)
+## Backlog (23)
 
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
@@ -29,7 +29,6 @@
 - [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) Post-M5 performance optimisation · task · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
 - [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) Post-M7 performance optimisation · task · medium
-- [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) Verify event stream determinism and zero-alloc budget · task · medium · blocked by TASK-042
 
 ## Ready (7)
 
@@ -54,7 +53,7 @@
 
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 
-## Closed (110)
+## Closed (111)
 
 - [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
@@ -165,5 +164,6 @@
 - [TASK-045](issues/tasks/TASK-045-add-causal-parent-facts-and-notification-summaries-to-ledger.md) Add causal parent facts and notification summaries to ledger · task · medium
 - [TASK-046](issues/tasks/TASK-046-expose-causal-lineage-query-over-protocol.md) Expose causal lineage query over the protocol · task · medium
 - [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) Prototype dirty-chunk reactive rules in gaia.scene · task · medium
+- [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) Verify event stream determinism and zero-alloc budget · task · medium
 - [TASK-041](issues/tasks/TASK-041-store-ledger-records-in-run-owned-storage.md) Store ledger records in run-owned storage · task · low
 

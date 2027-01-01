@@ -2,17 +2,17 @@
 id: TASK-048
 type: task
 title: "Verify event stream determinism and zero-alloc budget"
-status: backlog
-resolution: null
+status: done
+resolution: completed
 priority: medium
 story: STORY-033
 milestone: MS-009
-blocked_by: [TASK-042]
+blocked_by: []
 blocks: []
 relates_to: []
 duplicate_of: null
 references: [docs/vision/REPORT-004-causal-event-streams.md, docs/rules/testing.md]
-commits: []
+commits: [12d3555]
 pull_requests: []
 labels: [events, testing, determinism, perf]
 created: 2027-01-01
@@ -27,13 +27,13 @@ Add property and budget tests exercising `EventStream<T>` across 1 000 frames: a
 
 ## Definition of done
 
-- [ ] Tests implemented and passing
-- [ ] `scripts/check.sh` passes
-- [ ] Docs updated if behaviour changed
+- [x] Tests implemented and passing
+- [x] `scripts/check.sh` passes
+- [x] Docs updated if behaviour changed
 
 ## Resolution
 
-When closed: what was delivered, with links to commits or PRs. When dropped: why.
+Completed. `crates/region/event_stream_budget_tests.blood` runs 1000 `Frame` cycles on one pre-sized `EventStream` under `@budget(max_heap_allocs: 0)`. Fact order and the parent link match on frame 0 and frame 999. `crates/ledger/causal_ledger_tests.blood` seals the same facts in two push orders and compares `causal_hash`. Frames that differ only in `cost_ns` and `budget_ns` keep that hash, and `verify_causal_chain` stays intact. The hash input is unchanged. Region passed 19 tests and the ledger passed 92 on 12d3555. The full check is recorded on the close commit.
 
 ## Notes
 
