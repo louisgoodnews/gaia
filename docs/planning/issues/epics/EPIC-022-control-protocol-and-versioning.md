@@ -2,8 +2,8 @@
 id: EPIC-022
 type: epic
 title: "Control protocol and versioning"
-status: backlog
-resolution: null
+status: done
+resolution: completed
 priority: medium
 milestone: MS-008
 blocked_by: []
@@ -25,6 +25,6 @@ Every command of the control protocol has a versioned request and response schem
 
 ## Acceptance criteria
 
-- [ ] Every protocol command has a version and a request and response schema.
-- [ ] The gate checks every schema, and fails when a command changes without a version bump.
-- [ ] A request with an unknown version is refused with an error, and the refusal is tested.
+- [x] Every protocol command has a version and a request and response schema.
+- [x] The gate checks every schema, and fails when a command changes without a version bump.
+- [x] A request with an unknown version is refused with an error, and the refusal is tested.

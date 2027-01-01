@@ -72,7 +72,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - Status: planned
 - Target: not set
 
-- [EPIC-022](issues/epics/EPIC-022-control-protocol-and-versioning.md) Control protocol and versioning · backlog · 1/1 stories closed
+- [EPIC-022](issues/epics/EPIC-022-control-protocol-and-versioning.md) Control protocol and versioning · done · 1/1 stories closed
 - [EPIC-023](issues/epics/EPIC-023-observe-and-step-over-the-protocol.md) Observe and step over the protocol · backlog · 0/1 stories closed
 - [EPIC-024](issues/epics/EPIC-024-rights-model-for-agent-commands.md) Rights model for agent commands · backlog · 0/1 stories closed
 - [EPIC-025](issues/epics/EPIC-025-cli-parity-with-the-protocol.md) CLI parity with the protocol · backlog · 0/1 stories closed

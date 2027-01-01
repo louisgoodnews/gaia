@@ -4,14 +4,13 @@
 
 128 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (28)
+## Backlog (27)
 
 - [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · epic · medium
 - [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) Post-M7 performance · epic · medium
-- [EPIC-022](issues/epics/EPIC-022-control-protocol-and-versioning.md) Control protocol and versioning · epic · medium
 - [EPIC-023](issues/epics/EPIC-023-observe-and-step-over-the-protocol.md) Observe and step over the protocol · epic · medium · blocked by EPIC-022
 - [EPIC-024](issues/epics/EPIC-024-rights-model-for-agent-commands.md) Rights model for agent commands · epic · medium · blocked by EPIC-022
 - [EPIC-025](issues/epics/EPIC-025-cli-parity-with-the-protocol.md) CLI parity with the protocol · epic · medium · blocked by EPIC-022
@@ -65,7 +64,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (79)
+## Closed (80)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
@@ -109,6 +108,7 @@
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · epic · medium
 - [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · epic · medium
 - [EPIC-021](issues/epics/EPIC-021-frame-ledger-follow-ups.md) Frame ledger follow-ups · epic · medium
+- [EPIC-022](issues/epics/EPIC-022-control-protocol-and-versioning.md) Control protocol and versioning · epic · medium
 - [GAP-006](issues/gaps/GAP-006-which-name-should-the-ordered-collection-package-have.md) Which name should the ordered-collection package have? · gap · medium
 - [GAP-007](issues/gaps/GAP-007-gaias-capability-context-has-four-limits-that-need-a-decisio.md) Gaia's capability context has four limits that need a decision · gap · medium
 - [GAP-008](issues/gaps/GAP-008-does-the-fault-criterion-need-an-llm-agent-or-is-a-scripted.md) Does the fault criterion need an LLM agent, or is a scripted procedure enough? · gap · medium
