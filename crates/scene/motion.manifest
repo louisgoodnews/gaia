@@ -1,0 +1,8 @@
+# The motion system: moves each entity by its velocity over one step, and resets a position past the bound.
+system: motion
+owns: Position
+reads: Velocity, Position
+writes: Position
+observed_writes: Position
+budget_us: 150
+determinism: strict

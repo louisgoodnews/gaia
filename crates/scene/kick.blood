@@ -1,0 +1,24 @@
+// The kick system: applies one step's kicks to the velocities of the entities they name, clamped to the velocity limit.
+namespace gaia.scene
+
+/// Clamps a raw velocity to the range from minus VEL_LIMIT_RAW to VEL_LIMIT_RAW, so it never overflows a step.
+priv fn clamp_velocity(v: i64) -> i64 {
+    if v > gaia.phoebe.VEL_LIMIT_RAW {
+        return gaia.phoebe.VEL_LIMIT_RAW
+    }
+    if v < 0 - gaia.phoebe.VEL_LIMIT_RAW {
+        return 0 - gaia.phoebe.VEL_LIMIT_RAW
+    }
+    v
+}
+
+/// Adds each kick of the step to the velocity of its target, clamped. The loop has already refused any target the world
+/// lacks, so the two early exits below cannot run; they keep the system from trapping if that check ever changes.
+pub fn apply_kicks(mut world: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>) {
+    for inp in inputs {
+        let .Some(v) = gaia.phoebe.World.velocity_at(world, inp.target) else { continue }
+        if !gaia.phoebe.World.set_velocity(mut world, inp.target, clamp_velocity(v + inp.kick)) {
+            continue
+        }
+    }
+}

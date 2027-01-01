@@ -12,6 +12,7 @@ with BLAKE3-256 from `gaia.core`. All state is Q32.32 raw `i64`; no floating-poi
 | `Trace`, `first_divergence` | `trace.blood` | The hash after each step; the first step at which two runs differ. |
 | `hash_world`, `Hash` | `hash.blood` | The hash of a world after a step. |
 | `integrate` | `systems.blood` | A sample system the tests run. |
+| `World.position_at`, `velocity_at`, `set_position`, `set_velocity` | `world.blood` | Read and write one entity by index, for systems in other packages (`gaia.scene`). |
 
 A system is any function of type `(mut World, Vec<Input>) -> ()`; the loop calls it once per step. A run that names a
 missing entity, or kicks past `KICK_LIMIT_RAW`, fails at that step before any system runs.

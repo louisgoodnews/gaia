@@ -1,0 +1,33 @@
+// Tests for the entity accessors of the world: reads and writes by index, and refusals past the entity count.
+namespace gaia.phoebe
+
+/// A world of two entities, at rest at positions 1 and 2.
+priv fn two_entities() -> World fails { WorldError } {
+    let pos: Vec<i64> = Vec.with_capacity(2)
+    let vel: Vec<i64> = Vec.with_capacity(2)
+    pos.push(1)
+    pos.push(2)
+    vel.push(0)
+    vel.push(0)
+    World.from_parts(move pos, move vel)?
+}
+
+test "an accessor reads the entity at its index" {
+    let w = two_entities()?
+    assert World.position_at(w, 1) == .Some(2)
+    assert World.velocity_at(w, 0) == .Some(0)
+}
+
+test "an accessor past the entity count reads nothing" {
+    let w = two_entities()?
+    assert World.position_at(w, 2) == .None
+    assert World.velocity_at(w, 2) == .None
+}
+
+test "a write sets the entity at its index, and a write past the count changes nothing" {
+    let w = two_entities()?
+    assert World.set_position(mut w, 0, 9) == true
+    assert World.position_at(w, 0) == .Some(9)
+    assert World.set_velocity(mut w, 2, 9) == false
+    assert World.velocity_at(w, 1) == .Some(0)
+}

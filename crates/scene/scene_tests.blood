@@ -1,0 +1,82 @@
+// Tests for the M1 scene: the start state, the scripted inputs, the determinism of the run, and the allocation of a frame.
+namespace gaia.scene
+
+/// A world of one entity at the given raw position and velocity.
+priv fn one_entity(p: i64, v: i64) -> gaia.phoebe.World fails { gaia.phoebe.WorldError } {
+    let pos: Vec<i64> = Vec.with_capacity(1)
+    let vel: Vec<i64> = Vec.with_capacity(1)
+    pos.push(p)
+    vel.push(v)
+    gaia.phoebe.World.from_parts(move pos, move vel)?
+}
+
+/// One frame of the scene's systems, with no allocation allowed: the budget traps if the frame allocates.
+@budget(max_heap_allocs: 0)
+priv fn frame_without_allocation(mut w: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>) -> u64 {
+    advance(mut w, inputs)
+    0
+}
+
+test "the start world has 4096 entities" {
+    let w = start_world()?
+    assert gaia.phoebe.World.entity_count(w) == ENTITY_COUNT
+}
+
+test "the scripted log has one step for each frame" {
+    assert gaia.phoebe.InputLog.step_count(scripted_inputs()) == FRAMES
+}
+
+test "two runs of the scene give the same hash at every frame" {
+    let a = run_scene()?
+    let b = run_scene()?
+    assert gaia.phoebe.first_divergence(a.trace, b.trace) == .None
+}
+
+test "the trace has one hash per frame, and the world ends at the last frame" {
+    let r = run_scene()?
+    assert gaia.phoebe.Trace.step_count(r.trace) == FRAMES
+    assert gaia.phoebe.World.step_count(r.world) == FRAMES
+}
+
+test "replaying the scripted log reproduces the scene's trace" {
+    let w = start_world()?
+    let t = gaia.phoebe.replay(mut w, move scripted_inputs(), advance)?
+    let r = run_scene()?
+    assert gaia.phoebe.first_divergence(r.trace, t) == .None
+}
+
+test "a kick adds its value to the velocity of its target" {
+    let w = one_entity(0, 0)?
+    let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+    inputs.push(gaia.phoebe.Input { target: 0, kick: 1073741824 })
+    apply_kicks(mut w, inputs)
+    assert gaia.phoebe.World.velocity_at(w, 0) == .Some(1073741824)
+}
+
+test "a kick cannot push a velocity past the limit" {
+    let w = one_entity(0, gaia.phoebe.VEL_LIMIT_RAW)?
+    let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+    inputs.push(gaia.phoebe.Input { target: 0, kick: 1 })
+    apply_kicks(mut w, inputs)
+    assert gaia.phoebe.World.velocity_at(w, 0) == .Some(gaia.phoebe.VEL_LIMIT_RAW)
+}
+
+test "an entity moves by its velocity times one step" {
+    let w = one_entity(0, 4294967296)?
+    move_entities(mut w)
+    assert gaia.phoebe.World.position_at(w, 0) == .Some(gaia.phoebe.STEP_RAW)
+}
+
+test "a position that leaves the bound resets to the origin" {
+    let w = one_entity(gaia.phoebe.BOUND_RAW, gaia.phoebe.VEL_LIMIT_RAW)?
+    move_entities(mut w)
+    assert gaia.phoebe.World.position_at(w, 0) == .Some(0)
+}
+
+test "a frame of the scene's systems allocates nothing" {
+    let w = start_world()?
+    let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+    inputs.push(kick_input(3))
+    let faults = frame_without_allocation(mut w, inputs)
+    assert faults == 0
+}
