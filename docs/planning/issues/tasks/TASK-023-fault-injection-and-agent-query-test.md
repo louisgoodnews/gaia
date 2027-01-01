@@ -2,7 +2,7 @@
 id: TASK-023
 type: task
 title: "Fault injection and agent query test"
-status: ready
+status: in-progress
 resolution: null
 priority: high
 story: STORY-009

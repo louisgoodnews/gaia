@@ -19,8 +19,8 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 11 | [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) | Default and replay contexts | story | high | - | ready | - |
 | 12 | [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) | Ledger and manifests | story | high | - | ready | - |
 | 13 | [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) | Vulkan smoke test with validation in CI | task | high | - | in-progress | TASK-005 |
-| 14 | [TASK-020](issues/tasks/TASK-020-matching-hash-test-across-two-contexts.md) | Matching-hash test across two contexts | task | high | - | ready | TASK-018, TASK-019, TASK-027 |
-| 15 | [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) | Fault injection and agent query test | task | high | - | ready | TASK-022, TASK-027 |
+| 14 | [TASK-020](issues/tasks/TASK-020-matching-hash-test-across-two-contexts.md) | Matching-hash test across two contexts | task | high | - | in-progress | TASK-018, TASK-019, TASK-027 |
+| 15 | [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) | Fault injection and agent query test | task | high | - | in-progress | TASK-022, TASK-027 |
 | 16 | [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) | Wayland and evdev input | epic | medium | - | ready | - |
 | 17 | [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) | Gaia shader path | epic | medium | - | ready | - |
 | 18 | [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) | gpak asset container | epic | medium | - | ready | - |
