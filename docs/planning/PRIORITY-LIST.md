@@ -36,21 +36,20 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 28 | [STORY-018](issues/stories/STORY-018-post-m5-performance.md) | Post-M5 performance | story | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
 | 29 | [STORY-019](issues/stories/STORY-019-post-m6-performance.md) | Post-M6 performance | story | medium | - | backlog | - |
 | 30 | [STORY-020](issues/stories/STORY-020-post-m7-performance.md) | Post-M7 performance | story | medium | - | backlog | - |
-| 31 | [STORY-027](issues/stories/STORY-027-observe-and-step-over-the-protocol.md) | Observe and step over the protocol | story | medium | - | backlog | EPIC-022 |
-| 32 | [STORY-028](issues/stories/STORY-028-rights-model-for-agent-commands.md) | Rights model for agent commands | story | medium | - | backlog | EPIC-022 |
-| 33 | [STORY-029](issues/stories/STORY-029-cli-parity-with-the-protocol.md) | CLI parity with the protocol | story | medium | - | backlog | EPIC-022 |
-| 34 | [STORY-030](issues/stories/STORY-030-scripted-fault-diagnosis-through-the-protocol.md) | Scripted fault diagnosis through the protocol | story | medium | - | backlog | EPIC-023, EPIC-024 |
-| 35 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
-| 36 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
-| 37 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
-| 38 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
-| 39 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
-| 40 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
-| 41 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
-| 42 | [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) | Post-M3 performance optimisation | task | medium | - | backlog | EPIC-014 |
-| 43 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | EPIC-005, EPIC-011 |
-| 44 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
-| 45 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
-| 46 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |
-| 47 | [TASK-035](issues/tasks/TASK-035-test-the-no-system-path-of-the-fault-query.md) | Test the no-system path of the fault query | task | medium | - | ready | - |
-| 48 | [TASK-036](issues/tasks/TASK-036-correct-the-documents-that-still-describe-the-position-write.md) | Correct the documents that still describe the position-writer fallback | task | medium | - | ready | - |
+| 31 | [STORY-028](issues/stories/STORY-028-rights-model-for-agent-commands.md) | Rights model for agent commands | story | medium | - | backlog | EPIC-022 |
+| 32 | [STORY-029](issues/stories/STORY-029-cli-parity-with-the-protocol.md) | CLI parity with the protocol | story | medium | - | backlog | EPIC-022 |
+| 33 | [STORY-030](issues/stories/STORY-030-scripted-fault-diagnosis-through-the-protocol.md) | Scripted fault diagnosis through the protocol | story | medium | - | backlog | EPIC-023, EPIC-024 |
+| 34 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
+| 35 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
+| 36 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
+| 37 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
+| 38 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
+| 39 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
+| 40 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
+| 41 | [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) | Post-M3 performance optimisation | task | medium | - | backlog | EPIC-014 |
+| 42 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | EPIC-005, EPIC-011 |
+| 43 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
+| 44 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
+| 45 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |
+| 46 | [TASK-035](issues/tasks/TASK-035-test-the-no-system-path-of-the-fault-query.md) | Test the no-system path of the fault query | task | medium | - | ready | - |
+| 47 | [TASK-036](issues/tasks/TASK-036-correct-the-documents-that-still-describe-the-position-write.md) | Correct the documents that still describe the position-writer fallback | task | medium | - | ready | - |
