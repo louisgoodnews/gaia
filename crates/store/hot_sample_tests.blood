@@ -1,0 +1,33 @@
+// Tests for the hot-path samples: each window visits every live slot, and the plain baseline ignores generation.
+namespace gaia.store
+
+test "each window's checksum equals one live answer per slot per sample" {
+    let (s, hs) = hot_store()
+    let (checked_times, checked) = sample_window(s, hs, 2, WINDOW_CHECKED)
+    let (plain_times, plain) = sample_window(s, hs, 2, WINDOW_PLAIN)
+    let (frozen_times, frozen) = sample_window(s, hs, 2, WINDOW_FROZEN)
+    assert checked_times.len() == 2
+    assert plain_times.len() == 2
+    assert frozen_times.len() == 2
+    assert checked == HOT_SLOTS * 2
+    assert plain == HOT_SLOTS * 2
+    assert frozen == HOT_SLOTS * 2
+}
+
+test "an unknown window still runs the checked sweep" {
+    let (s, hs) = hot_store()
+    let (times, sum) = sample_window(s, hs, 1, 9)
+    assert times.len() == 1
+    assert sum == HOT_SLOTS
+}
+
+test "the plain baseline counts a reissued slot whose old handle is stale" {
+    let s = Store.new()
+    let old = Store.create(mut s)
+    Store.remove(mut s, old)?
+    let fresh = Store.create(mut s)
+    assert fresh.index == old.index
+    assert Store.is_live(s, old) == false
+    assert plain_is_live(s, old.index) == true
+    assert Store.is_live(s, fresh) == true
+}
