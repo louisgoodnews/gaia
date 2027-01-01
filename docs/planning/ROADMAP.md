@@ -18,7 +18,6 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - Status: active
 - Target: not set
 
-- [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · ready · 0/1 stories closed
 - [EPIC-008](issues/epics/EPIC-008-replay-contexts.md) Replay contexts · done · 1/1 stories closed
 - [EPIC-009](issues/epics/EPIC-009-frame-ledger-and-system-contracts.md) Frame ledger and system contracts · ready · 0/1 stories closed
 - [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · ready · 1/1 stories closed
@@ -44,6 +43,7 @@ _No epics assigned._
 - Status: planned
 - Target: not set
 
+- [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · ready · 0/1 stories closed
 - [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · ready · 0/1 stories closed
 - [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · ready · 0/1 stories closed
 
