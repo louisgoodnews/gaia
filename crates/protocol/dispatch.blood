@@ -11,9 +11,24 @@ pub fn version_of(r: Request) -> u32 {
     }
 }
 
-/// Answers an envelope against a session: refuses it when its version is not the one the server speaks, otherwise runs its
-/// command. The session holds the scene the commands read and step.
+/// The command a request calls.
+pub fn command_of(r: Request) -> Command {
+    match r {
+        Request.Banner(_) => Command.Banner,
+        Request.ListSystems(_) => Command.ListSystems,
+        Request.Step(_) => Command.Step,
+        Request.ReadFrames(_) => Command.ReadFrames,
+    }
+}
+
+/// Answers an envelope against a session. It first refuses the command when the session's rights do not allow it, then refuses
+/// the envelope when its version is not the one the server speaks, and otherwise runs its command. A refused command runs nothing.
+/// The session holds the scene the commands read and step.
 pub fn handle(mut s: Session, e: Envelope) -> Response fails { Refusal } {
+    let c = command_of(e.request)
+    if !Rights.permits(s.rights, c) {
+        fail Refusal.NotPermitted { command: c }
+    }
     let speaks = version_of(e.request)
     if e.version != speaks {
         fail Refusal.UnknownVersion { asked: e.version, speaks: speaks }

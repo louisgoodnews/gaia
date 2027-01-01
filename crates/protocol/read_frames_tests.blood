@@ -17,7 +17,7 @@ priv fn read_at(mut s: Session, from: u64, to: u64, index: u32) -> ReadFramesRes
 }
 
 test "reading the whole run's records through the protocol matches the ledger's own records" {
-    let s = Session.new()?
+    let s = Session.new(Rights.operator())?
     step_frames(mut s, gaia.scene.FRAMES.to_u32())?
     let own = gaia.ledger.records_in_range(s.ledger, 0, gaia.scene.FRAMES)
     assert own.len() == 10
@@ -35,7 +35,7 @@ test "reading the whole run's records through the protocol matches the ledger's 
 }
 
 test "a range inside two records reads the records that overlap it" {
-    let s = Session.new()?
+    let s = Session.new(Rights.operator())?
     step_frames(mut s, gaia.scene.FRAMES.to_u32())?
     let own = gaia.ledger.records_in_range(s.ledger, 100, 130)
     assert own.len() == 2
@@ -46,7 +46,7 @@ test "a range inside two records reads the records that overlap it" {
 }
 
 test "a record index past the range's records is refused" {
-    let s = Session.new()?
+    let s = Session.new(Rights.operator())?
     step_frames(mut s, gaia.scene.FRAMES.to_u32())?
     let refused = try {
         read_at(mut s, 0, 60, 1)?

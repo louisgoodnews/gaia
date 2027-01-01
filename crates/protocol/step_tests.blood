@@ -18,7 +18,7 @@ priv fn step_by(mut s: Session, frames: u32) -> StepResponse fails { Refusal } {
 
 test "stepping one frame at a time through the protocol gives the direct run's hash at every frame" {
     let direct = gaia.scene.run_scene()?
-    let s = Session.new()?
+    let s = Session.new(Rights.operator())?
     let i: u64 = 0
     while i < gaia.scene.FRAMES {
         let r = step_by(mut s, 1)?
@@ -31,7 +31,7 @@ test "stepping one frame at a time through the protocol gives the direct run's h
 
 test "stepping the whole scene in one request gives the direct run's last hash" {
     let direct = gaia.scene.run_scene()?
-    let s = Session.new()?
+    let s = Session.new(Rights.operator())?
     let r = step_by(mut s, gaia.scene.FRAMES.to_u32())?
     assert r.frame == gaia.scene.FRAMES - 1
     let want = hex_at(direct.trace, gaia.scene.FRAMES - 1)?
@@ -39,7 +39,7 @@ test "stepping the whole scene in one request gives the direct run's last hash" 
 }
 
 test "a step of zero frames is refused" {
-    let s = Session.new()?
+    let s = Session.new(Rights.operator())?
     let e = Envelope { version: STEP_VERSION, request: Request.Step(StepRequest { frames: 0 }) }
     let refused = try {
         handle(mut s, e)?

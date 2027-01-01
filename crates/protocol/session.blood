@@ -1,8 +1,10 @@
 // The session the protocol holds: one scene run, kept between commands, with its frame ledger.
 namespace gaia.protocol
 
-/// The scene a session holds: the world, the input buffer and system order the loop uses, the hash buffer, and the frame ledger.
+/// The scene a session holds: the agent's rights, the world, the input buffer and system order the loop uses, the hash buffer,
+/// and the frame ledger.
 pub struct Session {
+    pub rights: Rights,
     pub world: gaia.phoebe.World,
     pub inputs: Vec<gaia.phoebe.Input>,
     pub order: Vec<u16>,
@@ -10,12 +12,12 @@ pub struct Session {
     pub ledger: gaia.ledger.Ledger,
 }
 
-/// A session at the start of the scene, with no frame stepped yet.
-pub fn Session.new() -> Session fails { gaia.phoebe.WorldError } {
+/// A session at the start of the scene, with no frame stepped yet, held for an agent with the given rights.
+pub fn Session.new(rights: Rights) -> Session fails { gaia.phoebe.WorldError } {
     let world = gaia.scene.start_world()?
     let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
     let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(world))
-    Session { world: world, inputs: inputs, order: gaia.scene.frame_order(), buf: buf, ledger: gaia.ledger.new_ledger() }
+    Session { rights: rights, world: world, inputs: inputs, order: gaia.scene.frame_order(), buf: buf, ledger: gaia.ledger.new_ledger() }
 }
 
 /// The facts one frame leaves in the ledger: the scene's two systems with their write sets, the digests they closed and their

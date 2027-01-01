@@ -11,7 +11,7 @@ priv fn list_at(mut s: Session, index: u32) -> ListSystemsResponse fails { Refus
 }
 
 test "the protocol lists two systems, kick then motion, as the scene runs them" {
-    let s = Session.new()?
+    let s = Session.new(Rights.operator())?
     let first = list_at(mut s, 0)?
     assert first.count == 2
     assert first.id == 1
@@ -20,7 +20,7 @@ test "the protocol lists two systems, kick then motion, as the scene runs them" 
 }
 
 test "the listed manifest fields match the scene's own systems, and the manifest files" {
-    let s = Session.new()?
+    let s = Session.new(Rights.operator())?
     let own = gaia.scene.scene_systems()
     let i: u32 = 0
     while i < 2 {
@@ -46,7 +46,7 @@ test "the listed manifest fields match the scene's own systems, and the manifest
 }
 
 test "an index past the last system is refused" {
-    let s = Session.new()?
+    let s = Session.new(Rights.operator())?
     let refused = try {
         list_at(mut s, 2)?
         false

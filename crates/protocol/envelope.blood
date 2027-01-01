@@ -13,11 +13,13 @@ pub enum Response { Banner(BannerResponse), ListSystems(ListSystemsResponse), St
 pub struct Envelope { version: u32, request: Request }
 
 @derive(Copy)
-/// Why a request is refused. UnknownVersion names the version the client asked for and the version the server speaks. The
+/// Why a request is refused. UnknownVersion names the version the client asked for and the version the server speaks.
+/// NotPermitted names the command the session's rights do not allow, and it is refused before the command runs. The
 /// others name a request the scene cannot answer: an index past the systems or records, a step of zero frames, or a failure
 /// while the command ran (Failed).
 pub enum Refusal {
     UnknownVersion { asked: u32, speaks: u32 },
+    NotPermitted { command: Command },
     NoSuchSystem { index: u32, count: u32 },
     NoFrames,
     NoSuchRecord { index: u32, count: u32 },
