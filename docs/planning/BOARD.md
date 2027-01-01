@@ -2,29 +2,28 @@
 
 # Board
 
-141 work items. Closed items stay in the Closed column so their resolution is visible.
+147 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (29)
+## Backlog (28)
 
-- [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
-- [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · epic · medium
-- [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) Post-M7 performance · epic · medium
+- [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · epic · medium · blocked by EPIC-030
+- [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) Post-M7 performance · epic · medium · blocked by EPIC-031
 - [EPIC-028](issues/epics/EPIC-028-causal-fact-stream-in-the-ledger.md) Causal fact stream in the ledger · epic · medium · blocked by EPIC-027
 - [EPIC-029](issues/epics/EPIC-029-reactive-rules-and-verification-suite.md) Reactive rules and verification suite · epic · medium · blocked by EPIC-027, EPIC-028
+- [EPIC-030](issues/epics/EPIC-030-rollback-and-merkle-desync.md) Rollback and Merkle desync · epic · medium
+- [EPIC-031](issues/epics/EPIC-031-one-measured-explore-prototype.md) One measured explore prototype · epic · medium · blocked by EPIC-030
 - [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) The NVIDIA Vulkan run on Arch has not been done · gap · medium
 - [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) The two-machine determinism check has not been run · gap · medium
-- [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) Three milestones have no epics · gap · medium
-- [GAP-031](issues/gaps/GAP-031-handles-carry-no-store-identity.md) Handles carry no store identity, so a handle from another store can resolve · gap · medium
-- [STORY-016](issues/stories/STORY-016-post-m3-performance.md) Post-M3 performance · story · medium · blocked by EPIC-014
 - [STORY-017](issues/stories/STORY-017-post-m4-performance.md) Post-M4 performance · story · medium · blocked by EPIC-005, EPIC-011
 - [STORY-018](issues/stories/STORY-018-post-m5-performance.md) Post-M5 performance · story · medium · blocked by EPIC-002, EPIC-003, EPIC-004
-- [STORY-019](issues/stories/STORY-019-post-m6-performance.md) Post-M6 performance · story · medium
-- [STORY-020](issues/stories/STORY-020-post-m7-performance.md) Post-M7 performance · story · medium
+- [STORY-019](issues/stories/STORY-019-post-m6-performance.md) Post-M6 performance · story · medium · blocked by EPIC-030
+- [STORY-020](issues/stories/STORY-020-post-m7-performance.md) Post-M7 performance · story · medium · blocked by EPIC-031
 - [STORY-032](issues/stories/STORY-032-causal-lineage-in-the-frame-ledger.md) Causal lineage in the frame ledger · story · medium · blocked by STORY-031
 - [STORY-033](issues/stories/STORY-033-reactive-rules-and-determinism-verification.md) Reactive rules and determinism verification · story · medium · blocked by STORY-031, STORY-032
-- [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) Post-M3 performance optimisation · task · medium · blocked by EPIC-014
+- [STORY-034](issues/stories/STORY-034-rollback-and-merkle-desync.md) Rollback and Merkle desync · story · medium
+- [STORY-035](issues/stories/STORY-035-one-measured-explore-prototype.md) One measured explore prototype · story · medium · blocked by EPIC-030
 - [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) Post-M4 performance optimisation · task · medium · blocked by EPIC-005, EPIC-011
 - [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) Post-M5 performance optimisation · task · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
@@ -36,38 +35,33 @@
 - [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) Prototype dirty-chunk reactive rules in gaia.scene · task · medium · blocked by TASK-044, TASK-045
 - [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) Verify event stream determinism and zero-alloc budget · task · medium · blocked by TASK-042
 
-## Ready (18)
+## Ready (10)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
 - [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · epic · medium
 - [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · epic · medium
 - [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · epic · medium
-- [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · epic · medium
 - [EPIC-027](issues/epics/EPIC-027-phase-delimited-event-streams.md) Phase-delimited event streams · epic · medium
 - [STORY-003](issues/stories/STORY-003-window-and-input.md) Window and input · story · medium
 - [STORY-005](issues/stories/STORY-005-gpak-format.md) gpak format · story · medium
-- [STORY-011](issues/stories/STORY-011-build-gate.md) Build gate · story · medium
 - [STORY-031](issues/stories/STORY-031-declared-access-event-streams.md) Declared-access event streams · story · medium
-- [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) Generate Wayland bindings · task · medium
 - [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) Gamepad input with hot-plug · task · medium
-- [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) Specify the shader IR subset · task · medium
-- [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) Write the gpak v0 specification · task · medium
-- [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) Build-twice reproducibility gate · task · medium
-- [TASK-036](issues/tasks/TASK-036-correct-the-documents-that-still-describe-the-position-write.md) Correct the documents that still describe the position-writer fallback · task · medium
-- [TASK-042](issues/tasks/TASK-042-specify-the-event-stream-contract-and-adr.md) Specify the event stream contract and ADR · task · medium
 
-## In Progress (1)
+## In Progress (3)
 
 - [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
+- [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) Generate Wayland bindings · task · medium
+- [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) Specify the shader IR subset · task · medium
 
 ## Blocked (2)
 
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (91)
+## Closed (104)
 
+- [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
 - [EPIC-007](issues/epics/EPIC-007-blood-baseline.md) Blood baseline · epic · high
@@ -107,9 +101,12 @@
 - [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) Fault injection and agent query test · task · high
 - [TASK-027](issues/tasks/TASK-027-build-the-m2-scene.md) Build the M2 scene · task · high
 - [TASK-028](issues/tasks/TASK-028-research-ledger-fault-localisation-options.md) Research the ledger format options for localising faults · task · high
+- [BUG-004](issues/bugs/BUG-004-return-empty-ledger-ranges.md) Return no records for empty or reversed ledger ranges · bug · medium
 - [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · epic · medium
+- [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · epic · medium
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · epic · medium
 - [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · epic · medium
+- [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium
 - [EPIC-021](issues/epics/EPIC-021-frame-ledger-follow-ups.md) Frame ledger follow-ups · epic · medium
 - [EPIC-022](issues/epics/EPIC-022-control-protocol-and-versioning.md) Control protocol and versioning · epic · medium
 - [EPIC-023](issues/epics/EPIC-023-observe-and-step-over-the-protocol.md) Observe and step over the protocol · epic · medium · blocked by EPIC-022
@@ -129,18 +126,22 @@
 - [GAP-016](issues/gaps/GAP-016-how-does-blood-dispatch-for-the-interaction-rules.md) How does Blood dispatch for the interaction rules? · gap · medium
 - [GAP-017](issues/gaps/GAP-017-does-the-dual-licence-still-apply-and-who-is-the-copyright-h.md) Does the dual licence still apply, and who is the copyright holder? · gap · medium
 - [GAP-018](issues/gaps/GAP-018-the-agent-control-milestone-has-draft-criteria-and-no-protoc.md) The agent-control milestone has draft criteria and no protocol · gap · medium
+- [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) M6 and M7 had no epics for their exit lines · gap · medium
 - [GAP-020](issues/gaps/GAP-020-is-the-remaining-fixed-point-gap-worth-more-work.md) Is the remaining fixed-point gap worth more work? · gap · medium
 - [GAP-023](issues/gaps/GAP-023-the-m1-and-m2-labels-refer-to-the-same-scene-inconsistently.md) The M1 and M2 labels refer to the same scene inconsistently · gap · medium
 - [GAP-026](issues/gaps/GAP-026-should-the-ledger-fall-back-to-the-position-writer-when-no-d.md) Should the ledger fall back to the position writer when no digest differs? · gap · medium
 - [GAP-028](issues/gaps/GAP-028-which-statements-are-stale-after-the-ledger-changes.md) Which statements are stale after the ledger changes? · gap · medium
 - [GAP-029](issues/gaps/GAP-029-zero-allocation-budget-scope.md) Is the zero-allocation budget per frame or per run? · gap · medium
 - [GAP-030](issues/gaps/GAP-030-ledger-system-cap-per-frame.md) Should the ledger cap the systems per frame at four? · gap · medium
+- [GAP-031](issues/gaps/GAP-031-handles-carry-no-store-identity.md) Handles carry no store identity, so a handle from another store can resolve · gap · medium
 - [STORY-004](issues/stories/STORY-004-shader-compiler.md) Shader compiler · story · medium
 - [STORY-010](issues/stories/STORY-010-ordered-collections.md) Ordered collections · story · medium
+- [STORY-011](issues/stories/STORY-011-build-gate.md) Build gate · story · medium
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium · blocked by STORY-012
 - [STORY-014](issues/stories/STORY-014-frame-regions.md) Frame regions · story · medium
 - [STORY-015](issues/stories/STORY-015-post-m2-performance.md) Post-M2 performance · story · medium
+- [STORY-016](issues/stories/STORY-016-post-m3-performance.md) Post-M3 performance · story · medium
 - [STORY-023](issues/stories/STORY-023-engine-owned-system-boundaries-for-the-frame-digest.md) Engine-owned system boundaries for the frame digest · story · medium
 - [STORY-024](issues/stories/STORY-024-measure-the-frame-digest-cost-against-the-budget.md) Measure the frame-digest cost against the budget · story · medium
 - [STORY-025](issues/stories/STORY-025-ledger-follow-ups.md) Ledger follow-ups · story · medium
@@ -150,13 +151,18 @@
 - [STORY-029](issues/stories/STORY-029-cli-parity-with-the-protocol.md) CLI parity with the protocol · story · medium · blocked by EPIC-022
 - [STORY-030](issues/stories/STORY-030-scripted-fault-diagnosis-through-the-protocol.md) Scripted fault diagnosis through the protocol · story · medium · blocked by EPIC-023, EPIC-024
 - [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) Generate trigonometry tables · task · medium
+- [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) Write the gpak v0 specification · task · medium
 - [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium
+- [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) Build-twice reproducibility gate · task · medium
 - [TASK-026](issues/tasks/TASK-026-optimise-the-fixed-point-scene-step.md) Optimise the fixed-point scene step against the M1 baseline · task · medium
 - [TASK-029](issues/tasks/TASK-029-post-m2-performance-optimisation.md) Post-M2 performance optimisation · task · medium
+- [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) Post-M3 performance optimisation · task · medium
 - [TASK-035](issues/tasks/TASK-035-test-the-no-system-path-of-the-fault-query.md) Test the no-system path of the fault query · task · medium
+- [TASK-036](issues/tasks/TASK-036-correct-the-documents-that-still-describe-the-position-write.md) Correct the documents that still describe the position-writer fallback · task · medium
 - [TASK-037](issues/tasks/TASK-037-use-the-loops-step-hash-as-the-ledger-state-hash.md) Use the loop's step hash as the ledger state hash · task · medium
 - [TASK-038](issues/tasks/TASK-038-remove-per-frame-allocations-from-the-ledger-path.md) Remove per-frame allocations from the ledger path · task · medium
 - [TASK-039](issues/tasks/TASK-039-merge-the-slow-scene-tests-change-and-reduce-repeated-fault.md) Merge the slow-scene-tests change and reduce repeated fault runs · task · medium
 - [TASK-040](issues/tasks/TASK-040-correct-the-story-024-measurement-text.md) Correct the STORY-024 measurement text · task · medium
+- [TASK-042](issues/tasks/TASK-042-specify-the-event-stream-contract-and-adr.md) Specify the event stream contract and ADR · task · medium
 - [TASK-041](issues/tasks/TASK-041-store-ledger-records-in-run-owned-storage.md) Store ledger records in run-owned storage · task · low
 

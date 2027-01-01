@@ -29,3 +29,5 @@ Implement the decided digest rule: one digest per system, taken at the end of ea
 - [x] Each system fact records a digest of the values that system wrote in its step, and FORMAT_VERSION is 2.
 - [x] A test with two systems writing one component attributes the fault to the correct system.
 - [x] The TASK-023 fault query scores 20 of 20 on the scene, with the layout in docs/engine/FRAME-LEDGER.md updated.
+
+The GitHub review follow-up (#8) adds a same-write-count value-replacement regression to the two-writer fixture. It preserves the engine-owned digest boundaries and canonical v3 state hash.

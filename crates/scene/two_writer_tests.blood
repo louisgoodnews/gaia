@@ -49,3 +49,15 @@ test "a fault by the first writer changes only the first writer's digest, when t
     assert f.systems[0].digest != c.systems[0].digest
     assert f.systems[1].digest == c.systems[1].digest
 }
+
+test "a same-write-count value replacement by the second writer names that writer" {
+    let clean = tw_run(no_fault())?
+    let faulty = tw_run(TwoWriterFault { writer: TW_SECOND, frame: 20, entity: 2, amount: 268435456 })?
+    let c = frame_20(clean)
+    let f = frame_20(faulty)
+    assert f.systems[0].digest == c.systems[0].digest
+    assert f.systems[1].digest != c.systems[1].digest
+    let a = localise(faulty, clean)
+    assert a.frame == .Some(20)
+    assert a.system == .Some(TW_SECOND)
+}

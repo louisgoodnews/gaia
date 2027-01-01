@@ -38,13 +38,12 @@ pub fn tw_start() -> gaia.phoebe.World fails { gaia.phoebe.WorldError } {
     gaia.phoebe.World.from_parts(move pos, move vel)?
 }
 
-/// Writes the fault offset to its entity, if this is the writer it names and the frame it lands in.
-priv fn inject(mut w: gaia.phoebe.World, fault: TwoWriterFault, writer: u16) {
-    if fault.writer != writer || gaia.phoebe.World.step_count(w) - 1 != fault.frame {
-        return
+/// The fault offset for one existing write, or zero. Replaces the value without increasing write count.
+priv fn replacement(w: gaia.phoebe.World, fault: TwoWriterFault, writer: u16, entity: u64) -> i64 {
+    if fault.writer == writer && fault.entity == entity && gaia.phoebe.World.step_count(w) - 1 == fault.frame {
+        return fault.amount
     }
-    let .Some(v) = gaia.phoebe.World.velocity_at(w, fault.entity) else { return }
-    let _ = gaia.phoebe.World.set_velocity(mut w, fault.entity, v + fault.amount)
+    0
 }
 
 /// The first velocity writer: adds one unit to every entity's velocity.
@@ -52,10 +51,10 @@ priv fn first_writes(mut w: gaia.phoebe.World, fault: TwoWriterFault) {
     let i: u64 = 0
     while i < TW_ENTITIES {
         let .Some(v) = gaia.phoebe.World.velocity_at(w, i) else { return }
-        let _ = gaia.phoebe.World.set_velocity(mut w, i, v + 16777216)
+        let value = v + 16777216 + replacement(w, fault, TW_FIRST, i)
+        let _ = gaia.phoebe.World.set_velocity(mut w, i, value)
         i = i + 1
     }
-    inject(mut w, fault, TW_FIRST)
 }
 
 /// The second velocity writer: halves the velocity of every even entity. It writes Velocity after the first writer.
@@ -64,11 +63,19 @@ priv fn second_writes(mut w: gaia.phoebe.World, fault: TwoWriterFault) {
     while i < TW_ENTITIES {
         let .Some(v) = gaia.phoebe.World.velocity_at(w, i) else { return }
         if i % 2 == 0 {
-            let _ = gaia.phoebe.World.set_velocity(mut w, i, v / 2)
+            let value = v / 2 + replacement(w, fault, TW_SECOND, i)
+            let _ = gaia.phoebe.World.set_velocity(mut w, i, value)
         }
         i = i + 1
     }
-    inject(mut w, fault, TW_SECOND)
+    // An odd entity is normally not touched by the second writer; retain this added-write negative control.
+    if fault.entity % 2 == 1 {
+        let .Some(v) = gaia.phoebe.World.velocity_at(w, fault.entity) else { return }
+        let amount = replacement(w, fault, TW_SECOND, fault.entity)
+        if amount != 0 {
+            let _ = gaia.phoebe.World.set_velocity(mut w, fault.entity, v + amount)
+        }
+    }
 }
 
 /// The ledger ids of the two-writer scene's systems in step order: the first writer, the second writer, then motion.

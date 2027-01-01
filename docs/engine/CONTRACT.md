@@ -79,12 +79,15 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 4. glTF and KTX2 are import formats only. *(review)*
 5. Assets are inspectable with `gaia inspect` without a binary viewer. *(review)*
 
-## 9. Determinism and replay (vision 6.1, 6.3, 6.12)
+## 9. Determinism and replay (vision 6.1, 6.3, 6.12; ADR 0011)
 
-1. Every system declares its reads and writes. A system MUST NOT write state it did not declare. *(review; script later, TASK-021)*
-2. Engine collections have a defined iteration order. Hash-table iteration order MUST NOT affect simulation output. *(review)*
-3. Each simulation step records a hash. A replay that produces a different hash fails the run and names the step. *(review)*
-4. A failing simulation run MUST produce a replay token that reproduces it. *(review)*
+1. Every system declares its reads and writes (including `EventStream<T>` streams). A system MUST NOT read or write simulation state or event streams it did not declare. *(review; the checker update is TASK-044)*
+2. Engine collections and event streams have a defined iteration order. Hash-table iteration order and runtime registration order MUST NOT affect simulation output. The event tie-break is (`namespace_id`, `system_id`, `sequence`) ascending. `sequence` is the producer system's per-frame counter, so canonical order prefixes `frame`: `(frame, namespace_id, system_id, sequence)` ascending. *(review; TASK-043 and TASK-045)*
+3. Simulation event payloads MUST be statically typed, plain-data `@derive(Copy, Eq)` structs (`T: Discard`) in pre-allocated `gaia.region` buffers. Floating-point fields, string-keyed maps, dynamic objects, and closures MUST NOT appear in a simulation payload, and simulation code MUST NOT re-enter dispatch. A stream lifetime is `Frame` or `Persistent`. `Frame` resets in O(1) at frame end, keeps its capacity, and increments `generation`. `Persistent` keeps its entries across frames until an explicit reset or rotation, and stays bounded by `capacity`. `OverflowPolicy.Error` is the simulation default: exceeding `capacity`, including `capacity == 0`, fails with the typed error `StreamError.Overflow { stream_id, capacity }` and allocates nothing. `OverflowPolicy.RingDrop` fails the same way when `capacity == 0`; when `capacity > 0` it overwrites the oldest slot, advances the head, counts the drop, and allocates nothing. *(review)*
+4. Every simulation event carries a deterministic non-zero `fact_id` derived solely from `(frame, stream_id, namespace_id, system_id, sequence)` and an optional `causal_parent`. Wall-clock timestamps and telemetry fields (`cost_ns`, `budget_ns`) MUST NOT enter `fact_id` or hashed `gaia.ledger` state bytes. *(review)*
+5. Classic dynamic `subscribe`/`dispatch` remains restricted to cold, non-simulation boundaries: `gaia.theia` platform hotplug, `.gpak` asset hot-reload notifications, `gaia.protocol` edge command routing, and optional `gaia.metis` debug hooks. *(review)*
+6. Each simulation step records a hash. A replay that produces a different hash fails the run and names the step. *(review)*
+7. A failing simulation run MUST produce a replay token that reproduces it. *(review)*
 
 ## 10. Agentic development (vision 3.6, 6.9, 6.10)
 
@@ -121,6 +124,7 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 | Integer product and loader routes (with conditions) | 0003, 0004 (superseded by 0009, 0010) | DEC-008 |
 | Owned XKB v1 keymap parser                    | 0008 | DEC-009 |
 | `.gpak` content-addressed container           | 0007 | DEC-007 |
+| Phase-delimited causal event streams          | 0011 | DEC-013 |
 
 ## 14. Open decisions
 

@@ -4,8 +4,20 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ## [Unreleased]
 
+### Fixed
+
+- Cover equal-write-count value replacement in the two-writer ledger fault fixture (STORY-022).
+- Return no records for empty or reversed half-open ledger ranges.
+- Keep unmerged worktree commits by checking exact PR head and ancestry; isolate worktree Git invocations and test fixtures from inherited hook variables.
+
 ### Added
 
+- Event stream contract (TASK-042, ADR 0011, DEC-013): typed plain-data `EventStream<T>` payloads, `Frame` and `Persistent` lifetimes, bounded capacity (`OverflowPolicy.Error` or `RingDrop`), tie-break (`namespace_id`, `system_id`, `sequence`), and dynamic `subscribe`/`dispatch` kept at the cold edges. Specified in `docs/engine/CONTRACT.md`, `docs/engine/SYSTEM-MANIFEST.md`, and `docs/engine/FRAME-LEDGER.md`.
+- `docs/engine/shader-ir.md`: the shader IR text syntax and the vertex, fragment, and compute subset, with three example shaders (TASK-010). Mesh-shader syntax stays deferred, and SPIR-V emission stays TASK-011.
+- Wayland client bindings: `tools/wlgen` generates `crates/theia` from the vendored Wayland and wayland-protocols XML for xdg-shell, relative-pointer, pointer-constraints, `wl_seat` and `wl_keyboard` (TASK-007). The gate's `wayland` step checks the generated files are current.
+- Store hot-path measurements for handle lookup, freeze, and region reset (TASK-030).
+- The build-twice gate names an injected timestamp and passes a clean build (TASK-025).
+- `docs/engine/gpak-v0.md`: the byte layout, index, raw codec and test vectors for gpak version 0 (TASK-012).
 - The fault query's no-system path is tested: a frame whose state differs while every system digest matches is returned with no system named (TASK-035).
 - M2 (Replay), first wave: the capability context `gaia.themis` (TASK-018), the fixed-step loop and input log `gaia.phoebe` (TASK-019), the frame ledger `gaia.ledger` with its format doc (TASK-022), the system manifest format and checker with a `manifests` gate step (TASK-021), and deterministic ordering for collections in `gaia.core` (TASK-024).
 - `docs/vision/VISION.md`: the proposed vision for Gaia, a 3D game engine written in Blood, with its
@@ -53,3 +65,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
   `src/`, `tests/`, `benches/`, `examples/`, the `cli`, `logging` and `debugging` crates, and the
   per-item pages under `docs/src/`.
 - `docs/rules/rust.md`, the standard-crates prompt, the new-project guide and the item-page template.
+
+### Fixed
+
+- The fault-localisation notes no longer describe a Position-writer fallback. When a frame differs and no system digest does, the query returns that frame and names no system (GAP-026, TASK-036).

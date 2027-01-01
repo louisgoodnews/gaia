@@ -70,3 +70,20 @@ test "a phase over a store with removals reads the stale handles as None" {
         assert out[1] == .Some(1)
     }
 }
+
+/// A freeze and the read through it, in a function whose budget traps on any allocation.
+@budget(max_heap_allocs: 0)
+priv fn freeze_and_read(s: Store, h: Handle) -> bool {
+    let f = freeze(s)
+    Frozen.is_live(f, h)
+}
+
+test "taking a freeze and reading through it allocates nothing" {
+    let s = Store.new()
+    let h = Store.create(mut s)
+    let before = std.perf.heap_allocs()
+    let live = freeze_and_read(s, h)
+    let after = std.perf.heap_allocs()
+    assert live
+    assert after - before == 0
+}

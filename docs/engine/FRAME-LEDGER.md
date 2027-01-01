@@ -91,7 +91,7 @@ The record's own hash is BLAKE3-256 of the covered bytes, stored after them. It 
 
 - `record_index_of(l, frame)`: index of the record that holds the frame, or None.
 - `read_frame(l, frame)`: a copy of one frame's facts, read from the flat store, or None.
-- `records_in_range(l, from, to)`: copies of the records (spans) that overlap `[from, to)`, in frame order.
+- `records_in_range(l, from, to)`: copies of the records (spans) that overlap `[from, to)`, in frame order; empty or reversed ranges produce no records.
 - `frames_of(l, r)`: copies of one record's frames, read from the flat store, in frame order.
 
 Lookup is a binary search over the records. Frames still waiting for a full batch are in the flat store after the last
@@ -136,3 +136,42 @@ Limits of this measurement:
   data. A per-entity record would scale with the entity count and is not in this format.
 - The size assumes one system fact per frame. Each extra system adds 26 bytes a frame.
 - The output is in memory. There is no file or network writer, so disk and transfer cost are not measured.
+
+## Causal fact stream continuity (ADR 0011, `CAUSAL_FORMAT_VERSION == 1`)
+
+This section is the specification. `gaia.ledger` still writes only the `FORMAT_VERSION == 3` batch ledger.
+TASK-045 adds the causal fact stream beside it. The new stream must not change `FORMAT_VERSION == 3` record sizes.
+
+### Causal records and non-hashed telemetry
+
+- **`CausalFact` (60 serialized bytes):** records `fact_id: u64`, `has_parent: bool`, `causal_parent: u64` (`0` when
+  `has_parent == false`), `frame: u64`, `namespace_id: u16`, `system_id: u16`, `stream_id: u16`, `sequence: u32`,
+  `stage_tag: u8` (`0` = Input, `1` = System, `2` = Fact, `3` = Reactive, `4` = StateHash), `entity: u64`,
+  `value_a: i64`, and `value_b: i64`.
+- **`fact_id` derivation:** deterministic non-zero `u64` computed at `emit` time by a full-width SplitMix64 cascade over
+  `(frame, stream_id, namespace_id, system_id, sequence)` — independent of registration order and wall-clock time.
+- **`DispatchSummary` (34 hashed serialized bytes):** records `frame: u64`, `phase_id: u16`, `stream_id: u16`,
+  `event_count: u32`, `consumer_count: u16`, `consumers: [u16; 4]`, typed `outcome: DispatchOutcome` (`Ok`, `Overflow`,
+  `AccessDenied`, `InvalidParent`, `StaleStream`), `error_count: u16`, and performance telemetry `cost_ns: u32` and
+  `budget_ns: u32`.
+- **Non-hashed `cost_ns` rule:** `cost_ns` is strictly non-hashed telemetry. `causal_frame_hash_into` NEVER writes
+  `cost_ns` into its BLAKE3-256 input buffer, so timing fluctuations never alter simulation or causal hashes.
+- **Canonical frame sealing (`seal_causal_frame`):** this is the cross-stream fact order, not a replacement for the
+  event tie-break. Within one `EventStream<T>` the tie-break stays (`namespace_id`, `system_id`, `sequence`) after
+  `frame`. `stream_id` only separates facts from different streams. The seal sorts each summary's
+  `consumers[0..consumer_count]` ascending by `system_id`, sorts the frame's `CausalFact` slice by
+  `(frame, stream_id, namespace_id, system_id, sequence)` ascending,
+  sorts the frame's `DispatchSummary` slice by `(phase_id, stream_id, outcome_code(outcome), event_count, consumer_count, consumers[0..4])`
+  ascending, hashes `CAUSAL_FORMAT_VERSION` + `frame` + `prev_hash` + `state_hash` + canonicalized facts + canonicalized
+  hashed summary fields into a pre-sized scratch buffer (`new_causal_ledger_for`), and chains `prev_hash` from the prior
+  `CausalFrame.causal_hash` (or `GENESIS_HASH` for frame 0).
+
+### Verification and causal lineage queries
+
+- `verify_causal_chain(l)` mirrors `verify_chain` and reports `Intact` or the first `Gap`, `PrevHash`, or `RecordHash`
+  break.
+- `find_fact(l, fact_id)`, `lineage_of(l, fact_id)`, `frame_lineage(l, frame)`, and `first_causal_divergence(a, b)`
+  reconstruct ordered root-to-leaf `Input -> System -> Fact -> StateHash` chains by joining each `CausalFact` with its
+  `DispatchSummary` on `(frame, stream_id, stage_tag == phase_id)` (falling back to `(frame, stream_id)`).
+- TASK-046 adds a versioned `query_lineage` command (`QUERY_LINEAGE_VERSION == 1`) under `Command.ReadFrames`
+  so agents can trace a `fact_id` or diverging `frame` in one lookup. The protocol does not expose it yet.

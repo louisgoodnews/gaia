@@ -2,8 +2,8 @@
 id: TASK-042
 type: task
 title: "Specify the event stream contract and ADR"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: medium
 story: STORY-031
 milestone: MS-009
@@ -11,7 +11,7 @@ blocked_by: []
 blocks: [TASK-043, TASK-048]
 relates_to: []
 duplicate_of: null
-references: [docs/vision/REPORT-004-causal-event-streams.md, docs/engine/CONTRACT.md, docs/engine/SYSTEM-MANIFEST.md]
+references: [docs/vision/REPORT-004-causal-event-streams.md, docs/adr/0011-causal-event-streams.md, docs/decisions/DEC-013-causal-event-streams.md, docs/engine/CONTRACT.md, docs/engine/SYSTEM-MANIFEST.md, docs/engine/FRAME-LEDGER.md]
 commits: []
 pull_requests: []
 labels: [events, docs, adr]
@@ -27,14 +27,14 @@ Write an ADR and companion specification defining `EventStream<T>` semantics: ty
 
 ## Definition of done
 
-- [ ] ADR created under `docs/adr/` and matching DEC record under `docs/decisions/`
-- [ ] `EventStream<T>` manifest syntax documented in `docs/engine/SYSTEM-MANIFEST.md`
-- [ ] `scripts/check.sh` passes
-- [ ] Docs updated if behaviour changed
+- [x] ADR created under `docs/adr/` and matching DEC record under `docs/decisions/`
+- [x] `EventStream<T>` manifest syntax documented in `docs/engine/SYSTEM-MANIFEST.md`
+- [x] `scripts/check.sh` passes
+- [x] Docs updated if behaviour changed
 
 ## Resolution
 
-When closed: what was delivered, with links to commits or PRs. When dropped: why.
+Completed. Created `docs/adr/0011-causal-event-streams.md` and `docs/decisions/DEC-013-causal-event-streams.md`, and updated `docs/engine/CONTRACT.md`, `docs/engine/SYSTEM-MANIFEST.md`, and `docs/engine/FRAME-LEDGER.md`.
 
 ## Notes
 

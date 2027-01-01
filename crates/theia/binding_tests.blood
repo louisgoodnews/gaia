@@ -1,0 +1,48 @@
+// Tests that each required Wayland protocol has a generated client binding, without a display (TASK-007).
+namespace gaia.theia
+
+test "xdg-shell has a generated client binding" {
+    assert XDG_WM_BASE_NAME == "xdg_wm_base"
+    assert XDG_POSITIONER_NAME == "xdg_positioner"
+    assert XDG_SURFACE_NAME == "xdg_surface"
+    assert XDG_TOPLEVEL_NAME == "xdg_toplevel"
+    assert XDG_POPUP_NAME == "xdg_popup"
+    assert XDG_WM_BASE_VERSION == 7
+    assert XDG_WM_BASE_REQ_GET_XDG_SURFACE == 2
+    assert XDG_WM_BASE_REQ_GET_XDG_SURFACE_SIG == "no"
+}
+
+test "relative-pointer has a generated client binding" {
+    assert ZWP_RELATIVE_POINTER_MANAGER_V1_NAME == "zwp_relative_pointer_manager_v1"
+    assert ZWP_RELATIVE_POINTER_V1_NAME == "zwp_relative_pointer_v1"
+    assert ZWP_RELATIVE_POINTER_V1_EVT_RELATIVE_MOTION == 0
+    assert ZWP_RELATIVE_POINTER_V1_EVT_RELATIVE_MOTION_SIG == "uuffff"
+}
+
+test "pointer-constraints has a generated client binding" {
+    assert ZWP_POINTER_CONSTRAINTS_V1_NAME == "zwp_pointer_constraints_v1"
+    assert ZWP_LOCKED_POINTER_V1_NAME == "zwp_locked_pointer_v1"
+    assert ZWP_CONFINED_POINTER_V1_NAME == "zwp_confined_pointer_v1"
+    assert ZWP_POINTER_CONSTRAINTS_V1_REQ_LOCK_POINTER_SIG == "noo?ou"
+    assert ZWP_POINTER_CONSTRAINTS_V1_LIFETIME_PERSISTENT == 2
+}
+
+test "the seat protocol has a generated client binding" {
+    assert WL_SEAT_NAME == "wl_seat"
+    assert WL_SEAT_VERSION == 11
+    assert WL_SEAT_REQ_GET_KEYBOARD == 1
+    assert WL_SEAT_REQ_GET_KEYBOARD_SIG == "n"
+    assert WL_SEAT_CAPABILITY_KEYBOARD == 2
+}
+
+test "the keyboard protocol has a generated client binding" {
+    assert WL_KEYBOARD_NAME == "wl_keyboard"
+    assert WL_KEYBOARD_VERSION == 11
+    assert WL_KEYBOARD_EVT_KEYMAP == 0
+    assert WL_KEYBOARD_EVT_KEYMAP_SIG == "uhu"
+    assert WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1 == 1
+}
+
+test "the bindings cover twelve interfaces" {
+    assert INTERFACE_COUNT == 12
+}

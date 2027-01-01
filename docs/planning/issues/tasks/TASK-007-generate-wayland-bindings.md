@@ -2,7 +2,7 @@
 id: TASK-007
 type: task
 title: "Generate Wayland bindings"
-status: ready
+status: in-progress
 resolution: null
 priority: medium
 story: STORY-003
@@ -26,15 +26,21 @@ Generate client bindings for xdg-shell, relative-pointer, pointer-constraints an
 
 ## Definition of done
 
-- [ ] Code implemented
-- [ ] Unit and integration tests added or updated
+- [x] Code implemented
+- [x] Unit and integration tests added or updated
 - [ ] `scripts/check.sh` passes
-- [ ] Docs updated if behaviour changed
+- [x] Docs updated if behaviour changed
 
 ## Resolution
 
-Not started.
+Not closed. The bindings are written and uncommitted. The gate has not been run: the build wave is closed.
 
 ## Notes
 
 Follows from the approved recommendations in the engine contract ([docs/engine/CONTRACT.md](../../engine/CONTRACT.md)).
+
+`tools/wlgen` is a checked-in Python generator, the same shape as `tools/vkgen`: vendored specification, generated bindings, and a gate step that fails when they drift. It is Python, like `scripts/trig/gen_trig.py`, so the drift check does not invoke blood. The package `caps` stay empty. The bindings are data (names, versions, opcodes, wire signatures, enum values) and the tests do not open a display.
+
+Spec pins: Wayland 1.26.0 (`wayland.xml`, seat and keyboard only) and wayland-protocols 1.50 (xdg-shell, relative-pointer-unstable-v1, pointer-constraints-unstable-v1). Both texts are MIT; the notices are in `crates/theia/spec/`.
+
+`wl_pointer`, `wl_touch` and the rest of `wayland.xml` are not generated. The task asks for the keyboard and seat protocols, plus the three wayland-protocols files. Pointer objects appear only as object-id arguments of those protocols.

@@ -2,8 +2,9 @@
 """Local CI. The gate every change passes before it is merged. There is no GitHub CI.
 
 Runs the checks in order: lint, type and ownership check, Blood tests (debug and release), a debug
-build of the app, then the planning, project, template, merge, source, protocol and agent scripts, and the system manifest check with their
-unit tests. `--fast` leaves out the slow steps, release tests and the build. The merge gate checks
+build of the app, then the planning, project, template, merge, source, protocol, repro and agent
+scripts, and the system manifest check with their unit tests. `--fast` leaves out the slow steps,
+release tests and the build. The merge gate checks
 the fast set before a merge, and the full set runs when a branch is pushed (see docs/agents/MERGE.md).
 
 Works in any console on Linux, macOS and Windows (bash, zsh, cmd, PowerShell). Each command runs
@@ -151,6 +152,14 @@ def build_steps(python: str) -> List[Step]:
             ((BLOOD, "run", "tools/vkgen", "--", "crates/prometheus/spec/vk.xml", "crates/prometheus", "--check"),),
         ),
         Step(
+            "wayland",
+            "generated Wayland client bindings are current with the vendored protocol XML (TASK-007)",
+            (
+                (python, "tools/wlgen/main.py", "--check"),
+                (python, "-m", "unittest", "discover", "-s", "tools/wlgen", "-p", "test_*.py"),
+            ),
+        ),
+        Step(
             "manifests",
             "system manifests under crates and app meet the contract (TASK-021)",
             ((BLOOD, "run", "tools/manifest"),),
@@ -159,6 +168,13 @@ def build_steps(python: str) -> List[Step]:
             "trig",
             "generated trig table is current with its generator",
             ((python, "scripts/trig/gen_trig.py", "--check"),),
+        ),
+        Step(
+            "repro",
+            "build-twice reproducibility gate and its unit tests",
+            (
+                (python, "-m", "unittest", "discover", "-s", "scripts/repro", "-p", "test_*.py"),
+            ),
         ),
         Step(
             "agents",
