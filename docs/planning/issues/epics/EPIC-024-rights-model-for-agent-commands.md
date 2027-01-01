@@ -2,8 +2,8 @@
 id: EPIC-024
 type: epic
 title: "Rights model for agent commands"
-status: backlog
-resolution: null
+status: done
+resolution: completed
 priority: medium
 milestone: MS-008
 blocked_by: [EPIC-022]
@@ -25,6 +25,6 @@ Each agent has declared rights. A protocol command outside those rights is refus
 
 ## Acceptance criteria
 
-- [ ] Each agent's rights are declared, and the protocol reads them before any command runs.
-- [ ] A command outside an agent's rights is refused, with a test for each command.
-- [ ] A refused command changes nothing in the scene.
+- [x] Each agent's rights are declared, and the protocol reads them before any command runs.
+- [x] A command outside an agent's rights is refused, with a test for each command.
+- [x] A refused command changes nothing in the scene.
