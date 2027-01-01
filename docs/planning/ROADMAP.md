@@ -21,7 +21,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - [EPIC-008](issues/epics/EPIC-008-replay-contexts.md) Replay contexts · done · 1/1 stories closed
 - [EPIC-009](issues/epics/EPIC-009-frame-ledger-and-system-contracts.md) Frame ledger and system contracts · done · 5/5 stories closed
 - [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · ready · 1/1 stories closed
-- [EPIC-021](issues/epics/EPIC-021-frame-ledger-follow-ups.md) Frame ledger follow-ups · ready · 1/1 stories closed
+- [EPIC-021](issues/epics/EPIC-021-frame-ledger-follow-ups.md) Frame ledger follow-ups · done · 1/1 stories closed
 
 ## [MS-003](milestones/MS-003-m3-store.md) M3: Store
 

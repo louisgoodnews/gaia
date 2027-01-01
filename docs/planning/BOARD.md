@@ -31,7 +31,7 @@
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
 - [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) Post-M7 performance optimisation · task · medium
 
-## Ready (19)
+## Ready (18)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
@@ -40,7 +40,6 @@
 - [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · epic · medium
 - [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · epic · medium
 - [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · epic · medium
-- [EPIC-021](issues/epics/EPIC-021-frame-ledger-follow-ups.md) Frame ledger follow-ups · epic · medium
 - [STORY-003](issues/stories/STORY-003-window-and-input.md) Window and input · story · medium
 - [STORY-004](issues/stories/STORY-004-shader-compiler.md) Shader compiler · story · medium
 - [STORY-005](issues/stories/STORY-005-gpak-format.md) gpak format · story · medium
@@ -62,7 +61,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (71)
+## Closed (72)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
@@ -102,6 +101,7 @@
 - [TASK-027](issues/tasks/TASK-027-build-the-m2-scene.md) Build the M2 scene · task · high
 - [TASK-028](issues/tasks/TASK-028-research-ledger-fault-localisation-options.md) Research the ledger format options for localising faults · task · high
 - [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · epic · medium
+- [EPIC-021](issues/epics/EPIC-021-frame-ledger-follow-ups.md) Frame ledger follow-ups · epic · medium
 - [GAP-006](issues/gaps/GAP-006-which-name-should-the-ordered-collection-package-have.md) Which name should the ordered-collection package have? · gap · medium
 - [GAP-007](issues/gaps/GAP-007-gaias-capability-context-has-four-limits-that-need-a-decisio.md) Gaia's capability context has four limits that need a decision · gap · medium
 - [GAP-008](issues/gaps/GAP-008-does-the-fault-criterion-need-an-llm-agent-or-is-a-scripted.md) Does the fault criterion need an LLM agent, or is a scripted procedure enough? · gap · medium
