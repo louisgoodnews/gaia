@@ -2,8 +2,8 @@
 id: TASK-029
 type: task
 title: "Post-M2 performance optimisation"
-status: done
-resolution: completed
+status: in-progress
+resolution: null
 priority: medium
 story: STORY-015
 milestone: MS-003
@@ -41,6 +41,9 @@ items are known:
 - [x] Docs updated where a number or behaviour changed
 
 ## Resolution
+
+Reopened: the zero-allocation budget is not met. `run_scene` still allocates for the per-frame input vectors, and the step callers in `fault_ledger.blood` and `two_writer.blood` allocate one buffer per call. The earlier "done" status was premature.
+
 
 Completed on branch `task/task-029-post-m2-performance`, in two commits: `8b2af6d` (phoebe: caller-owned hash buffer) and
 `d320f12` (scene: equality and budget tests). Two definition-of-done items are not met, and are owned elsewhere or left
