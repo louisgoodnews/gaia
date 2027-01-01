@@ -2,8 +2,8 @@
 id: TASK-028
 type: task
 title: "Research the ledger format options for localising faults"
-status: in-progress
-resolution: null
+status: done
+resolution: completed
 priority: high
 story: STORY-009
 milestone: MS-002
