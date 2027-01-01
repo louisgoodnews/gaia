@@ -4,6 +4,14 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ## [Unreleased]
 
+### Changed
+
+- M0 (Decide) is done (MS-001). ADR 0005 (Wayland and evdev input) and ADR 0006 (gaia shader path) are rescheduled
+  to M4, Render. ADR 0007 (gpak container) is rescheduled to M3, Build.
+- The planning tool accepts `done` as a milestone status.
+- The fixed-point scene step checks its range once, when the scene is built, and runs an unchecked loop when every
+  value is in range. It is about 35 percent faster on this container (TASK-026). Other scenes keep the checked path.
+
 ### Added
 
 - `docs/vision/VISION.md`: the proposed vision for Gaia, a 3D game engine written in Blood, with its

@@ -7,6 +7,19 @@ The repository was generated from the [agentic starter for Rust](https://github.
 version 0.2.0, and its Rust code was then replaced with Blood. Its layout, rules, planning and agent
 process are in [WELCOME.md](WELCOME.md).
 
+## Status
+
+M0 (Decide) is done. Blood is pinned, the language features the vision relies on are checked, the open
+decisions are closed, and the baseline speed of one small scene is measured. The milestone is recorded in
+[docs/planning/milestones/MS-001-m0-decide.md](docs/planning/milestones/MS-001-m0-decide.md).
+
+The next milestone is M1, Replay. The open work is in [docs/planning/ROADMAP.md](docs/planning/ROADMAP.md).
+
+Known limits:
+
+- The Vulkan smoke test runs on Mesa's software driver (lavapipe). The run on an NVIDIA driver is still open (TASK-006).
+- The performance figures come from one unpinned container, so they compare variants, not machines.
+
 ## Layout
 
 | Path          | What it holds                                                         |

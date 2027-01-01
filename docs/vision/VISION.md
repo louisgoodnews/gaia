@@ -605,8 +605,11 @@ technical decisions that M0 resolves are recorded in [docs/engine/CONTRACT.md](.
 
 These are stages of proof, not dates. Each ends with a measurement that either supports the vision or changes it.
 
-- **M0, Decide.** Pin the Blood version and confirm the features in section 3.1. Resolve open questions 1 to 3. Write the ADRs for the
+- **M0, Decide (done).** Pin the Blood version and confirm the features in section 3.1. Resolve open questions 1 to 3. Write the ADRs for the
   language, the rules and the numerics. Measure the baseline speed of Blood on one small scene.
+  Outcome: the Blood version is pinned, the section 3.1 features are checked, the open questions are closed (contract section 14),
+  and the baseline is measured (TASK-017, with the fixed-point path made faster in TASK-026). ADRs 0005 and 0006 move to M4, and
+  ADR 0007 to M3, as planned items (MS-001).
 - **M1, Replay.** A scripted scene runs under the default and replay contexts with matching hashes (6.1, 6.3).
 - **M2, Store.** The entity store with phase freezing passes the success tests in 6.2.
 - **M3, Build.** Content-addressed builds produce identical hashes on two machines, and hot reload works for one asset type (6.4).
