@@ -5,7 +5,7 @@ title: "Wayland and evdev input"
 status: ready
 resolution: null
 priority: medium
-milestone: MS-001
+milestone: MS-005
 blocked_by: []
 blocks: []
 relates_to: []

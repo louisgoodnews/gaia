@@ -13,9 +13,6 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · ready · 0/1 stories closed
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · ready · 0/1 stories closed
 - [EPIC-007](issues/epics/EPIC-007-blood-baseline.md) Blood baseline · ready · 0/1 stories closed
-- [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · ready · 0/1 stories closed
-- [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · ready · 0/1 stories closed
-- [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · ready · 0/1 stories closed
 
 ## [MS-002](milestones/MS-002-m1-replay.md) M1: Replay
 
@@ -39,6 +36,7 @@ _No epics assigned._
 - Status: planned
 - Target: not set
 
+- [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · ready · 0/1 stories closed
 - [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · ready · 0/1 stories closed
 
 ## [MS-005](milestones/MS-005-m4-render.md) M4: Render
@@ -46,8 +44,8 @@ _No epics assigned._
 - Status: planned
 - Target: not set
 
-_No epics assigned._
-
+- [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · ready · 0/1 stories closed
+- [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · ready · 0/1 stories closed
 
 ## [MS-006](milestones/MS-006-m5-network.md) M5: Network
 

@@ -5,7 +5,7 @@ title: "gpak asset container"
 status: ready
 resolution: null
 priority: medium
-milestone: MS-001
+milestone: MS-004
 blocked_by: []
 blocks: []
 relates_to: []
