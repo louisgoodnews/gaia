@@ -1,0 +1,8 @@
+# A clean system: it owns Health and applies damage from targets, in the order they were recorded.
+system: damage
+owns: Health
+reads: Health, Target
+writes: Health
+observed_writes: Health
+budget_us: 80
+determinism: ordered

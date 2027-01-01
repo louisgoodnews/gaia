@@ -2,7 +2,7 @@
 """Local CI. The gate every change passes before it is merged. There is no GitHub CI.
 
 Runs the checks in order: lint, type and ownership check, Blood tests (debug and release), a debug
-build of the app, then the planning, project, template, merge, source and agent scripts with their
+build of the app, then the planning, project, template, merge, source and agent scripts, and the system manifest check with their
 unit tests. `--fast` leaves out the slow steps, release tests and the build. The merge gate checks
 the fast set before a merge, and the full set runs when a branch is pushed (see docs/agents/MERGE.md).
 
@@ -140,6 +140,11 @@ def build_steps(python: str) -> List[Step]:
             "vk",
             "generated Vulkan bindings are current with their generator (TASK-005)",
             ((BLOOD, "run", "tools/vkgen", "--", "crates/prometheus/spec/vk.xml", "crates/prometheus", "--check"),),
+        ),
+        Step(
+            "manifests",
+            "system manifests under crates and app meet the contract (TASK-021)",
+            ((BLOOD, "run", "tools/manifest"),),
         ),
         Step(
             "trig",

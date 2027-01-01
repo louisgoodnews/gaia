@@ -1,0 +1,8 @@
+# Seeded violation: it reads Heat, which no system owns.
+system: timer
+owns: Timer
+reads: Heat, Timer
+writes: Timer
+observed_writes: Timer
+budget_us: 30
+determinism: strict

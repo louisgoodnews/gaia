@@ -1,0 +1,8 @@
+# Seeded violation: it writes Position, which it does not declare among its writes.
+system: drift
+owns: Position, Velocity
+reads: Velocity
+writes: Velocity
+observed_writes: Velocity, Position
+budget_us: 90
+determinism: strict

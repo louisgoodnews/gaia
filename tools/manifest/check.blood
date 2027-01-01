@@ -1,0 +1,138 @@
+// Checks the entries against the manifest contract: required fields, budgets, determinism, writes and owners (TASK-021).
+namespace gaia.manifest
+
+/// The text of one field, or the empty text when the manifest does not hold it.
+pub fn text_of(e: Entry, key: str) -> str {
+    e.fields.lookup(key) ?? ""
+}
+
+/// The names in one list field. A missing field has no names; its absence is reported on its own.
+pub fn names_of(e: Entry, key: str) -> Vec<str> {
+    split_list(text_of(e, key))
+}
+
+/// Adds one violation for the entry's file.
+priv fn add_violation(e: Entry, kind: ViolationKind, detail: str, mut out: Vec<Violation>) {
+    out.push(Violation { file: e.file.clone(), kind: kind, detail: detail.clone() })
+}
+
+/// Reports every required key the manifest does not hold.
+priv fn check_required(e: Entry, mut out: Vec<Violation>) {
+    let keys: Vec<str> = required_keys()
+    let i: u64 = 0
+    while i < keys.len() {
+        if !e.fields.contains(keys[i].clone()) {
+            add_violation(e, ViolationKind.MissingField, "no '${keys[i]}' field", mut out)
+        }
+        i = i + 1
+    }
+}
+
+/// Reports a budget that is not a positive whole number of microseconds.
+priv fn check_budget(e: Entry, mut out: Vec<Violation>) {
+    if !e.fields.contains("budget_us") {
+        return
+    }
+    let value: i64 = std.num.parse_i64(text_of(e, "budget_us")) ?? 0
+    if value <= 0 {
+        add_violation(e, ViolationKind.BadBudget, "budget_us must be a positive whole number", mut out)
+    }
+}
+
+/// Reports a determinism class that is not one of the documented classes.
+priv fn check_determinism(e: Entry, mut out: Vec<Violation>) {
+    if !e.fields.contains("determinism") {
+        return
+    }
+    let class: str = text_of(e, "determinism")
+    if !listed(determinism_classes(), class) {
+        add_violation(e, ViolationKind.UnknownDeterminism, "determinism '${class}' is not a class", mut out)
+    }
+}
+
+/// Reports an observed write to a component the manifest does not list among its writes.
+priv fn check_writes(e: Entry, mut out: Vec<Violation>) {
+    if !e.fields.contains("observed_writes") || !e.fields.contains("writes") {
+        return
+    }
+    let declared: Vec<str> = names_of(e, "writes")
+    let observed: Vec<str> = names_of(e, "observed_writes")
+    let i: u64 = 0
+    while i < observed.len() {
+        if !listed(declared, observed[i]) {
+            add_violation(e, ViolationKind.UndeclaredWrite, "writes ${observed[i]}, which it does not declare", mut out)
+        }
+        i = i + 1
+    }
+}
+
+/// The checks that look at one manifest alone.
+pub fn check_own(e: Entry, mut out: Vec<Violation>) {
+    if !e.refusal.is_empty() {
+        add_violation(e, ViolationKind.Malformed, e.refusal, mut out)
+        return
+    }
+    check_required(e, mut out)
+    check_budget(e, mut out)
+    check_determinism(e, mut out)
+    check_writes(e, mut out)
+}
+
+/// Checks that each component has exactly one owner, and that every component a system reads or writes has one.
+pub fn check_owners(entries: Vec<Entry>, mut out: Vec<Violation>) {
+    let owned: Vec<str> = Vec.new()
+    let i: u64 = 0
+    while i < entries.len() {
+        if entries[i].refusal.is_empty() {
+            let mine: Vec<str> = names_of(entries[i].clone(), "owns")
+            let j: u64 = 0
+            while j < mine.len() {
+                if listed(owned, mine[j]) {
+                    add_violation(entries[i].clone(), ViolationKind.DuplicateOwner, "owns ${mine[j]}, which another system owns", mut out)
+                } else {
+                    owned.push(mine[j].clone())
+                }
+                j = j + 1
+            }
+        }
+        i = i + 1
+    }
+    let k: u64 = 0
+    while k < entries.len() {
+        if entries[k].refusal.is_empty() {
+            check_users(entries[k], owned, mut out)
+        }
+        k = k + 1
+    }
+}
+
+/// Reports each component the entry reads or writes that no system owns.
+priv fn check_users(e: Entry, owned: Vec<str>, mut out: Vec<Violation>) {
+    let used: Vec<str> = names_of(e, "reads")
+    let written: Vec<str> = names_of(e, "writes")
+    let all: Vec<str> = used
+    let i: u64 = 0
+    while i < written.len() {
+        all.push(written[i].clone())
+        i = i + 1
+    }
+    let j: u64 = 0
+    while j < all.len() {
+        if !listed(owned, all[j]) {
+            add_violation(e, ViolationKind.NoOwner, "uses ${all[j]}, which no system owns", mut out)
+        }
+        j = j + 1
+    }
+}
+
+/// Every check over the entries, in file order: the per-file checks, then the owner checks.
+pub fn check_entries(entries: Vec<Entry>) -> Vec<Violation> {
+    let out: Vec<Violation> = Vec.new()
+    let i: u64 = 0
+    while i < entries.len() {
+        check_own(entries[i].clone(), mut out)
+        i = i + 1
+    }
+    check_owners(entries, mut out)
+    out
+}

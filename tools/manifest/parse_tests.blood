@@ -1,0 +1,38 @@
+// Tests for the manifest parser: the fields it reads, the lists it splits, and the lines it refuses (TASK-021).
+namespace gaia.manifest
+
+test "a manifest's fields are read by key, with their values trimmed" {
+    let e: Entry = parse_entry("x.manifest", "# a comment\nsystem:  move \nbudget_us: 200\n")
+    assert e.refusal == ""
+    assert text_of(e, "system") == "move"
+    assert text_of(e, "budget_us") == "200"
+}
+
+test "a list field splits on commas and drops empty names" {
+    let names: Vec<str> = split_list(" Position, ,Velocity,")
+    assert names.len() == 2
+    assert names[0] == "Position"
+    assert names[1] == "Velocity"
+}
+
+test "a line with no colon is refused, with its line number" {
+    let e: Entry = parse_entry("x.manifest", "system: a\nnot a field\n")
+    assert e.refusal == "line 2: no colon"
+}
+
+test "an unknown key is refused" {
+    let e: Entry = parse_entry("x.manifest", "colour: red\n")
+    assert e.refusal == "line 1: unknown key 'colour'"
+}
+
+test "a repeated key is refused" {
+    let e: Entry = parse_entry("x.manifest", "system: a\nsystem: b\n")
+    assert e.refusal == "line 2: repeated key 'system'"
+}
+
+test "an empty value is kept as an empty field" {
+    let e: Entry = parse_entry("x.manifest", "writes:\n")
+    assert e.refusal == ""
+    assert e.fields.contains("writes")
+    assert split_list(text_of(e, "writes")).len() == 0
+}
