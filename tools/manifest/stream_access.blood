@@ -1,0 +1,93 @@
+// EventStream<T> token shape, declared reads and writes, and non-negative priority fields (TASK-044).
+namespace gaia.manifest
+
+/// True when the token begins with `EventStream`, whether or not the token is well formed.
+pub fn is_stream_token(token: str) -> bool {
+    token.starts_with("EventStream")
+}
+
+/// The text between `EventStream<` and the final `>`. The caller has checked both ends.
+priv fn stream_inner(token: str) -> str {
+    token[12..token.len() - 1].clone()
+}
+
+/// True when the token is `EventStream<TypeName>`: a non-empty inner name, no space, no nested brackets.
+pub fn is_valid_stream(token: str) -> bool {
+    if !token.starts_with("EventStream<") || !token.ends_with(">") {
+        return false
+    }
+    let inner: str = stream_inner(token)
+    if inner.is_empty() || inner.contains("<") || inner.contains(">") {
+        return false
+    }
+    !inner.contains(" ") && !inner.contains("\t")
+}
+
+/// Adds one stream or priority violation for the entry's file.
+pub fn push_stream(e: Entry, kind: ViolationKind, detail: str, mut out: Vec<Violation>) {
+    out.push(Violation { file: e.file.clone(), kind: kind, detail: detail.clone() })
+}
+
+/// Reports malformed `EventStream` tokens in one list field. Valid tokens are left to the access checks.
+priv fn check_syntax_field(e: Entry, key: str, mut out: Vec<Violation>) {
+    let names: Vec<str> = names_of(e, key)
+    let i: u64 = 0
+    while i < names.len() {
+        if is_stream_token(names[i]) && !is_valid_stream(names[i]) {
+            push_stream(e, ViolationKind.MalformedStream, "malformed stream '${names[i]}' in '${key}'", mut out)
+        }
+        i = i + 1
+    }
+}
+
+/// Reports one valid observed stream that the declared list omits.
+priv fn report_missing_stream(e: Entry, decl: Vec<str>, name: str, kind: ViolationKind, verb: str, mut out: Vec<Violation>) {
+    if is_valid_stream(name) && !listed(decl, name) {
+        push_stream(e, kind, "${verb} stream ${name}, which it does not declare", mut out)
+    }
+}
+
+/// Reports valid streams in obs_key that decl_key does not list. A missing key is not this violation.
+priv fn check_access_pair(e: Entry, decl_key: str, obs_key: str, kind: ViolationKind, verb: str, mut out: Vec<Violation>) {
+    if !e.fields.contains(obs_key.clone()) || !e.fields.contains(decl_key.clone()) {
+        return
+    }
+    let decl: Vec<str> = names_of(e, decl_key)
+    let obs: Vec<str> = names_of(e, obs_key)
+    let i: u64 = 0
+    while i < obs.len() {
+        report_missing_stream(e, decl, obs[i], kind, verb, mut out)
+        i = i + 1
+    }
+}
+
+/// True when key is absent or a non-negative whole number. A present bad value is bad-priority.
+priv fn check_nonneg(e: Entry, key: str, mut out: Vec<Violation>) -> bool {
+    if !e.fields.contains(key.clone()) {
+        return true
+    }
+    let val: i64 = std.num.parse_i64(text_of(e, key)) ?? -1
+    if val >= 0 {
+        return true
+    }
+    push_stream(e, ViolationKind.BadPriority, "${key} must be a non-negative whole number", mut out)
+    false
+}
+
+/// Syntax and access checks for one manifest. False when the file was refused or a priority field is bad.
+pub fn check_stream_fields(e: Entry, mut out: Vec<Violation>) -> bool {
+    if !e.refusal.is_empty() {
+        return false
+    }
+    check_syntax_field(e, "owns", mut out)
+    check_syntax_field(e, "reads", mut out)
+    check_syntax_field(e, "writes", mut out)
+    check_syntax_field(e, "observed_reads", mut out)
+    check_syntax_field(e, "observed_writes", mut out)
+    check_access_pair(e, "reads", "observed_reads", ViolationKind.UndeclaredStreamRead, "reads", mut out)
+    check_access_pair(e, "writes", "observed_writes", ViolationKind.UndeclaredStreamWrite, "writes", mut out)
+    let ok_p: bool = check_nonneg(e, "priority", mut out)
+    let ok_n: bool = check_nonneg(e, "namespace_id", mut out)
+    let ok_s: bool = check_nonneg(e, "system_id", mut out)
+    ok_p && ok_n && ok_s
+}

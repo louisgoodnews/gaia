@@ -1,0 +1,9 @@
+# Seeded violation: observed_reads uses EventStream<PingEvent> without declaring it in reads.
+system: undeclared_stream_read
+owns: EventStream<PingEvent>
+reads:
+writes:
+observed_reads: EventStream<PingEvent>
+observed_writes:
+budget_us: 50
+determinism: strict
