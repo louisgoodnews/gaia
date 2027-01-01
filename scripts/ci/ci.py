@@ -138,9 +138,10 @@ def build_steps(python: str) -> List[Step]:
         ),
         Step(
             "protocol",
-            "control protocol schemas match their lock, and the check's unit tests",
+            "control protocol schemas match their lock, every CLI action has a protocol command, and the checks' unit tests",
             (
                 (python, "scripts/protocol/check_schema.py"),
+                (python, "scripts/protocol/check_parity.py"),
                 (python, "-m", "unittest", "discover", "-s", "scripts/protocol", "-p", "test_*.py"),
             ),
         ),
