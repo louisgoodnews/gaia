@@ -58,6 +58,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - Target: not set
 
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · backlog · 0/1 stories closed
+- [EPIC-030](issues/epics/EPIC-030-rollback-and-merkle-desync.md) Rollback and Merkle desync · backlog · 0/1 stories closed
 
 ## [MS-007](milestones/MS-007-m7-explore.md) M7: Explore
 
@@ -66,6 +67,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 
 - [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · backlog · 0/1 stories closed
 - [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) Post-M7 performance · backlog · 0/1 stories closed
+- [EPIC-031](issues/epics/EPIC-031-one-measured-explore-prototype.md) One measured explore prototype · backlog · 0/1 stories closed
 
 ## [MS-008](milestones/MS-008-m8-agent-control.md) M8: Agent control
 
