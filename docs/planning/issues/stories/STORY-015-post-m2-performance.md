@@ -26,5 +26,5 @@ Remove the costs M2 left in place, and measure the frame-time budgets it could n
 
 ## Acceptance criteria
 
-- [ ] The zero-allocation budget holds for a full scene run.
+- [x] The zero-allocation budget holds for every frame of a full scene run (per-frame scope, GAP-029). Run setup is a pinned count outside the budget: 7 for run_scene.
 - [ ] The frame ledger's frame-time share is measured against the 5 percent budget.
