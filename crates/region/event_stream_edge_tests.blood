@@ -1,0 +1,85 @@
+// Edge-case tests for EventStream<T>: capacity 1 RingDrop Persistent, derive_fact_id extremes, and wrap-around.
+namespace gaia.region
+
+@derive(Copy, Eq)
+priv struct EdgeEv {
+    v: u64,
+}
+
+test "capacity 1 RingDrop Persistent tracks dropped count, at(0), and slice across frames" {
+    let s: EventStream<EdgeEv> = EventStream.new(10, 1, StreamLifetime.Persistent, OverflowPolicy.RingDrop)
+    let _f0 = EventStream.emit(mut s, 0, 1, 1, 0, Option.None, EdgeEv { v: 11 })?
+    EventStream.end_frame(mut s)
+    assert EventStream.len(s) == 1 && s.dropped == 0
+    let _f1 = EventStream.emit(mut s, 1, 1, 1, 0, Option.None, EdgeEv { v: 22 })?
+    EventStream.end_frame(mut s)
+    assert EventStream.len(s) == 1 && s.dropped == 1
+    let _f2 = EventStream.emit(mut s, 2, 1, 1, 0, Option.None, EdgeEv { v: 33 })?
+    assert EventStream.len(s) == 1 && s.dropped == 2
+    let raw = freeze_stream(s)
+    match FrozenStream.at(raw, 0) {
+        .Some(ev) => assert ev.payload.v == 33 && ev.frame == 2,
+        .None => assert false,
+    }
+    match FrozenStream.as_slice(raw) {
+        .Ok(sl) => assert sl.len() == 1 && sl[0].payload.v == 33,
+        .Err(_) => assert false,
+    }
+    let wv = FrozenStream.with_slice(raw, { (sl: [EventEnvelope<EdgeEv>]) -> u64 => sl[0].payload.v })?
+    assert wv == 33
+    canonicalize(mut s)
+    let lin = freeze_stream(s)
+    match FrozenStream.as_slice(lin) {
+        .Ok(sl) => assert sl.len() == 1 && sl[0].payload.v == 33,
+        .Err(_) => assert false,
+    }
+}
+
+test "derive_fact_id resists collisions at u64, u16, and u32 boundary values" {
+    let max_u64: u64 = 18446744073709551615
+    let hi_u64: u64 = 9223372036854775808
+    let max_u16: u16 = 65535
+    let max_u32: u32 = 4294967295
+    let id0 = derive_fact_id(max_u64, max_u16, max_u16, max_u16, max_u32)
+    let id1 = derive_fact_id(max_u64, max_u16, max_u16, max_u16, 65536)
+    let id2 = derive_fact_id(hi_u64, max_u16, max_u16, max_u16, max_u32)
+    let id3 = derive_fact_id(0, max_u16, 0, 1, 0)
+    let id4 = derive_fact_id(0, max_u16, 0, 0, 65536)
+    let id5 = derive_fact_id(0, 0, max_u16, 0, 0)
+    assert id0 != 0 && id1 != 0 && id2 != 0 && id3 != 0 && id4 != 0 && id5 != 0
+    assert id0 != id1 && id0 != id2 && id1 != id2
+    assert id3 != id4 && id3 != id5 && id4 != id5
+}
+
+test "RingDrop wrap-around with head at capacity - 1 and multi-cycle canonicalizes cleanly" {
+    let s: EventStream<EdgeEv> = EventStream.new(12, 4, StreamLifetime.Frame, OverflowPolicy.RingDrop)
+    let i: u32 = 0
+    while i < 7 {
+        let _ = EventStream.emit(mut s, 0, 1, 1, i, Option.None, EdgeEv { v: i.to_u64() })?
+        i = i + 1
+    }
+    assert s.dropped == 3
+    let raw = freeze_stream(s)
+    match FrozenStream.as_slice(raw) {
+        .Err(StreamError.NotLinearized { stream_id: 12 }) => assert true,
+        _ => assert false,
+    }
+    canonicalize(mut s)
+    let lin = freeze_stream(s)
+    match FrozenStream.as_slice(lin) {
+        .Ok(sl) => assert sl.len() == 4 && sl[0].payload.v == 3 && sl[1].payload.v == 4 && sl[2].payload.v == 5 && sl[3].payload.v == 6,
+        .Err(_) => assert false,
+    }
+    let j: u32 = 7
+    while j < 20 {
+        let _ = EventStream.emit(mut s, 0, 1, 1, j, Option.None, EdgeEv { v: j.to_u64() })?
+        j = j + 1
+    }
+    assert s.dropped == 16
+    canonicalize(mut s)
+    let lin2 = freeze_stream(s)
+    match FrozenStream.as_slice(lin2) {
+        .Ok(sl) => assert sl.len() == 4 && sl[0].payload.v == 16 && sl[1].payload.v == 17 && sl[2].payload.v == 18 && sl[3].payload.v == 19,
+        .Err(_) => assert false,
+    }
+}

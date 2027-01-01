@@ -1,0 +1,148 @@
+// Acceptance and regression tests for region-backed EventStream<T>, canonicalize, freeze, lifetime, and zero-alloc budget.
+namespace gaia.region
+
+@derive(Copy, Eq)
+priv struct Ping {
+    v: u64,
+}
+
+@budget(max_heap_allocs: 0)
+/// Runs emit, canonicalize, freeze, slice read, and end_frame inside a zero-allocation budget.
+priv fn zero_alloc_frame(mut s: EventStream<Ping>, frame: u64) -> u64 fails { StreamError } {
+    let f0 = EventStream.emit(mut s, frame, 2, 1, 0, Option.None, Ping { v: 10 })?
+    let _f1 = EventStream.emit(mut s, frame, 1, 1, 0, Option.Some(f0), Ping { v: 20 })?
+    canonicalize(mut s)
+    let f = freeze_stream(s)
+    let n = FrozenStream.len(f)
+    match FrozenStream.as_slice(f) {
+        .Ok(sl) => assert sl.len() == n,
+        .Err(_) => assert false,
+    }
+    let wlen = FrozenStream.with_slice(f, { (sl: [EventEnvelope<Ping>]) -> u64 => sl.len() })?
+    assert wlen == n
+    EventStream.end_frame(mut s)
+    n
+}
+
+test "derive_fact_id is deterministic, non-zero, and sensitive to every identity input" {
+    let a = derive_fact_id(10, 1, 2, 3, 4)
+    assert a != 0 && a == derive_fact_id(10, 1, 2, 3, 4)
+    assert a != derive_fact_id(11, 1, 2, 3, 4) && a != derive_fact_id(10, 2, 2, 3, 4)
+    assert a != derive_fact_id(10, 1, 3, 3, 4) && a != derive_fact_id(10, 1, 2, 4, 4)
+    assert a != derive_fact_id(10, 1, 2, 3, 5) && derive_fact_id(0, 0, 0, 0, 0) != 0
+}
+
+test "append, canonicalize, freeze, and reset preserve deterministic order and increment generation" {
+    let s: EventStream<Ping> = EventStream.new(1, 8, StreamLifetime.Frame, OverflowPolicy.Error)
+    let _a = EventStream.emit(mut s, 0, 2, 1, 0, Option.None, Ping { v: 10 })?
+    let _b = EventStream.emit(mut s, 0, 1, 2, 0, Option.None, Ping { v: 20 })?
+    let _c = EventStream.emit(mut s, 0, 1, 1, 1, Option.None, Ping { v: 30 })?
+    let _d = EventStream.emit(mut s, 0, 1, 1, 0, Option.None, Ping { v: 40 })?
+    canonicalize(mut s)
+    let f = freeze_stream(s)
+    assert FrozenStream.len(f) == 4
+    match FrozenStream.as_slice(f) {
+        .Ok(sl) => {
+            assert sl[0].payload.v == 40 && sl[1].payload.v == 30
+            assert sl[2].payload.v == 20 && sl[3].payload.v == 10
+        },
+        .Err(_) => assert false,
+    }
+    assert FrozenStream.at(f, 4) is .None
+    EventStream.reset(mut s)
+    assert EventStream.len(s) == 0 && s.generation == 1
+}
+
+test "OverflowPolicy.Error rejects overflow and zero-capacity streams" {
+    let zero: EventStream<Ping> = EventStream.new(7, 0, StreamLifetime.Frame, OverflowPolicy.Error)
+    let zero_err = try {
+        let _x = EventStream.emit(mut zero, 0, 1, 1, 0, Option.None, Ping { v: 1 })?
+        false
+    } catch {
+        StreamError.Overflow { stream_id: 7, capacity: 0 } => true,
+        _ => ?,
+    }
+    assert zero_err
+
+    let bounded: EventStream<Ping> = EventStream.new(3, 2, StreamLifetime.Frame, OverflowPolicy.Error)
+    let _a = EventStream.emit(mut bounded, 0, 1, 1, 0, Option.None, Ping { v: 1 })?
+    let _b = EventStream.emit(mut bounded, 0, 1, 1, 1, Option.None, Ping { v: 2 })?
+    let full_err = try {
+        let _c = EventStream.emit(mut bounded, 0, 1, 1, 2, Option.None, Ping { v: 3 })?
+        false
+    } catch {
+        StreamError.Overflow { stream_id: 3, capacity: 2 } => true,
+        _ => ?,
+    }
+    assert full_err
+}
+
+test "OverflowPolicy.RingDrop wraps, tracks dropped count, rejects unlinearized slice, and linearizes on canonicalize" {
+    let zero: EventStream<Ping> = EventStream.new(9, 0, StreamLifetime.Frame, OverflowPolicy.RingDrop)
+    let zero_err = try {
+        let _x = EventStream.emit(mut zero, 0, 1, 1, 0, Option.None, Ping { v: 1 })?
+        false
+    } catch {
+        StreamError.Overflow { stream_id: 9, capacity: 0 } => true,
+        _ => ?,
+    }
+    assert zero_err
+
+    let ring: EventStream<Ping> = EventStream.new(4, 3, StreamLifetime.Frame, OverflowPolicy.RingDrop)
+    let seq: u32 = 0
+    while seq < 5 {
+        let _id = EventStream.emit(mut ring, 0, 1, 1, seq, Option.None, Ping { v: (seq + 1).to_u64() * 10 })?
+        seq = seq + 1
+    }
+    assert EventStream.len(ring) == 3 && ring.dropped == 2
+    let raw = freeze_stream(ring)
+    match FrozenStream.at(raw, 0) { .Some(ev) => assert ev.payload.v == 30, .None => assert false }
+    match FrozenStream.at(raw, 2) { .Some(ev) => assert ev.payload.v == 50, .None => assert false }
+    match FrozenStream.as_slice(raw) {
+        .Err(StreamError.NotLinearized { stream_id: 4 }) => assert true,
+        _ => assert false,
+    }
+    let not_lin = try {
+        let _n = FrozenStream.with_slice(raw, { (sl: [EventEnvelope<Ping>]) -> u64 => sl.len() })?
+        false
+    } catch {
+        StreamError.NotLinearized { stream_id: 4 } => true,
+        _ => ?,
+    }
+    assert not_lin
+
+    canonicalize(mut ring)
+    let lin = freeze_stream(ring)
+    match FrozenStream.as_slice(lin) {
+        .Ok(sl) => assert sl.len() == 3 && sl[0].payload.v == 30 && sl[1].payload.v == 40 && sl[2].payload.v == 50,
+        .Err(_) => assert false,
+    }
+    let sum = FrozenStream.with_slice(lin, { (sl: [EventEnvelope<Ping>]) -> u64 => sl[0].payload.v + sl[1].payload.v + sl[2].payload.v })?
+    assert sum == 120
+}
+
+test "StreamLifetime.Frame resets on end_frame while StreamLifetime.Persistent retains across frames" {
+    let frame_s: EventStream<Ping> = EventStream.new(1, 4, StreamLifetime.Frame, OverflowPolicy.Error)
+    let pers_s: EventStream<Ping> = EventStream.new(2, 4, StreamLifetime.Persistent, OverflowPolicy.Error)
+    let _a = EventStream.emit(mut frame_s, 0, 1, 1, 0, Option.None, Ping { v: 1 })?
+    let _b = EventStream.emit(mut pers_s, 0, 1, 1, 0, Option.None, Ping { v: 100 })?
+    EventStream.end_frame(mut frame_s)
+    EventStream.end_frame(mut pers_s)
+    assert EventStream.len(frame_s) == 0 && frame_s.generation == 1
+    assert EventStream.len(pers_s) == 1 && pers_s.generation == 0
+    let _c = EventStream.emit(mut pers_s, 1, 1, 1, 0, Option.None, Ping { v: 200 })?
+    canonicalize(mut pers_s)
+    let f = freeze_stream(pers_s)
+    match FrozenStream.as_slice(f) {
+        .Ok(sl) => assert sl.len() == 2 && sl[0].frame == 0 && sl[1].frame == 1,
+        .Err(_) => assert false,
+    }
+}
+
+test "emit, canonicalize, freeze, and end_frame perform zero heap allocations after pre-sizing" {
+    let s: EventStream<Ping> = EventStream.new(5, 16, StreamLifetime.Frame, OverflowPolicy.Error)
+    let before = std.perf.heap_allocs()
+    let n = zero_alloc_frame(mut s, 0)?
+    let after = std.perf.heap_allocs()
+    assert n == 2 && after - before == 0
+}

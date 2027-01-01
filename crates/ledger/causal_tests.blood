@@ -1,0 +1,150 @@
+// Acceptance tests for CausalLedger: lineage traversal, cycle safety, DispatchSummary, hash invariances, chain checks, and budget.
+namespace gaia.ledger
+
+/// Builds a test state hash with byte 0 tagged.
+priv fn tag_hash(tag: u8) -> [u8; 32] {
+    let h: [u8; 32] = [0; 32]
+    h[0] = tag
+    h
+}
+
+/// Constructs a CausalFact for tests.
+priv fn mk_fact(id: u64, has_p: bool, parent: u64, frame: u64, ns: u16, sys: u16, stream: u16, seq: u32, stage: u8) -> CausalFact {
+    CausalFact {
+        fact_id: id, has_parent: has_p, causal_parent: parent, frame: frame,
+        namespace_id: ns, system_id: sys, stream_id: stream, sequence: seq,
+        stage_tag: stage, entity: id, value_a: 10, value_b: 20,
+    }
+}
+
+/// Constructs a DispatchSummary for tests.
+priv fn mk_sum(frame: u64, phase: u16, stream: u16, count: u32, c0: u16, c1: u16, cc: u16, out: DispatchOutcome, err: u16, cost: u32) -> DispatchSummary {
+    DispatchSummary {
+        frame: frame, phase_id: phase, stream_id: stream, event_count: count,
+        consumer_count: cc, consumers: [c0, c1, 0, 0], outcome: out,
+        error_count: err, cost_ns: cost, budget_ns: 1000000,
+    }
+}
+
+@budget(max_heap_allocs: 0)
+/// Seals one already-populated frame span inside a zero-allocation budget.
+priv fn seal_zero_alloc(mut l: CausalLedger, frame: u64, sh: [u8; 32], f_start: u64, s_start: u64) -> [u8; 32] {
+    seal_causal_frame(mut l, frame, sh, f_start, s_start)
+}
+
+test "lineage_of traces root-to-leaf and joins sorted DispatchSummary fields" {
+    let l = new_causal_ledger()
+    let fs = begin_causal_frame(l)
+    let ss = begin_causal_summaries(l)
+    push_causal_fact(mut l, mk_fact(10, false, 0, 0, 1, 0, 0, 0, 0))
+    push_causal_fact(mut l, mk_fact(20, true, 10, 0, 1, 10, 1, 0, 1))
+    push_causal_fact(mut l, mk_fact(30, true, 20, 0, 1, 11, 2, 0, 3))
+    push_dispatch_summary(mut l, mk_sum(0, 1, 1, 5, 22, 11, 2, DispatchOutcome.Overflow, 1, 450))
+    let sh = tag_hash(7)
+    let _ch = seal_causal_frame(mut l, 0, sh, fs, ss)
+
+    let .Some(lin) = lineage_of(l, 30) else { assert false; return }
+    assert lin.nodes.len() == 3
+    assert lin.nodes[0].fact.fact_id == 10
+    assert lin.nodes[1].fact.fact_id == 20
+    assert lin.nodes[1].event_count == 5
+    assert lin.nodes[1].outcome == DispatchOutcome.Overflow
+    assert lin.nodes[1].consumers[0] == 11 && lin.nodes[1].consumers[1] == 22
+    assert lin.nodes[1].state_hash == sh && lin.nodes[2].fact.fact_id == 30
+    assert lineage_of(l, 999) is .None
+    let .Some(fl) = frame_lineage(l, 0) else { assert false; return }
+    assert fl.nodes.len() == 3
+    assert frame_lineage(l, 4) is .None
+}
+
+test "lineage_of handles self-parents, cycles, and missing parents gracefully" {
+    let l = new_causal_ledger()
+    let fs = begin_causal_frame(l)
+    let ss = begin_causal_summaries(l)
+    push_causal_fact(mut l, mk_fact(50, true, 50, 0, 1, 1, 1, 0, 1))
+    push_causal_fact(mut l, mk_fact(60, true, 61, 0, 1, 1, 1, 1, 1))
+    push_causal_fact(mut l, mk_fact(61, true, 60, 0, 1, 1, 1, 2, 1))
+    push_causal_fact(mut l, mk_fact(70, true, 777, 0, 1, 1, 1, 3, 1))
+    let _ch = seal_causal_frame(mut l, 0, tag_hash(1), fs, ss)
+
+    let .Some(self_lin) = lineage_of(l, 50) else { assert false; return }
+    assert self_lin.nodes.len() == 1
+    let .Some(cyc_lin) = lineage_of(l, 61) else { assert false; return }
+    assert cyc_lin.nodes.len() <= l.facts.len()
+    let .Some(miss_lin) = lineage_of(l, 70) else { assert false; return }
+    assert miss_lin.nodes.len() == 1 && miss_lin.nodes[0].fact.fact_id == 70
+}
+
+test "permuted push orders, consumer order, and cost_ns produce byte-identical causal hashes" {
+    let a = new_causal_ledger()
+    let b = new_causal_ledger()
+    let fa = begin_causal_frame(a)
+    let sa = begin_causal_summaries(a)
+    push_causal_fact(mut a, mk_fact(101, false, 0, 0, 1, 1, 1, 0, 1))
+    push_causal_fact(mut a, mk_fact(102, true, 101, 0, 1, 2, 1, 0, 2))
+    push_dispatch_summary(mut a, mk_sum(0, 1, 1, 2, 30, 10, 2, DispatchOutcome.Ok, 0, 120))
+    push_dispatch_summary(mut a, mk_sum(0, 2, 2, 1, 40, 0, 1, DispatchOutcome.Ok, 0, 240))
+    let ha = seal_causal_frame(mut a, 0, tag_hash(3), fa, sa)
+
+    let fb = begin_causal_frame(b)
+    let sb = begin_causal_summaries(b)
+    push_causal_fact(mut b, mk_fact(102, true, 101, 0, 1, 2, 1, 0, 2))
+    push_causal_fact(mut b, mk_fact(101, false, 0, 0, 1, 1, 1, 0, 1))
+    push_dispatch_summary(mut b, mk_sum(0, 2, 2, 1, 40, 0, 1, DispatchOutcome.Ok, 0, 999999))
+    push_dispatch_summary(mut b, mk_sum(0, 1, 1, 2, 10, 30, 2, DispatchOutcome.Ok, 0, 888888))
+    let hb = seal_causal_frame(mut b, 0, tag_hash(3), fb, sb)
+
+    assert ha == hb
+    assert first_causal_divergence(a, b) is .None
+    let c = new_causal_ledger()
+    let fc = begin_causal_frame(c)
+    let sc = begin_causal_summaries(c)
+    push_causal_fact(mut c, mk_fact(101, false, 0, 0, 1, 1, 1, 0, 1))
+    let _hc = seal_causal_frame(mut c, 0, tag_hash(9), fc, sc)
+    assert first_causal_divergence(a, c) == Option.Some(0)
+}
+
+test "verify_causal_chain detects intact chains and Gap, PrevHash, and RecordHash tampering" {
+    let l = new_causal_ledger()
+    let f: u64 = 0
+    while f < 2 {
+        let fs = begin_causal_frame(l)
+        let ss = begin_causal_summaries(l)
+        push_causal_fact(mut l, mk_fact(f + 1, false, 0, f, 1, 1, 1, 0, 1))
+        let _h = seal_causal_frame(mut l, f, tag_hash((f + 1).to_u8()), fs, ss)
+        f = f + 1
+    }
+    assert verify_causal_chain(l) == Verdict.Intact { records: 2 }
+
+    let bad_hash = new_causal_ledger()
+    bad_hash.frames = l.frames.clone(); bad_hash.facts = l.facts.clone(); bad_hash.summaries = l.summaries.clone()
+    bad_hash.facts[1].value_a = 999
+    assert verify_causal_chain(bad_hash) == Verdict.Broken { index: 1, first_frame: 1, kind: BreakKind.RecordHash }
+
+    let bad_prev = new_causal_ledger()
+    bad_prev.frames = l.frames.clone(); bad_prev.facts = l.facts.clone(); bad_prev.summaries = l.summaries.clone()
+    bad_prev.frames[1].prev_hash[0] = bad_prev.frames[1].prev_hash[0] ^ 1
+    assert verify_causal_chain(bad_prev) == Verdict.Broken { index: 1, first_frame: 1, kind: BreakKind.PrevHash }
+
+    let bad_gap = new_causal_ledger()
+    bad_gap.frames = l.frames.clone(); bad_gap.facts = l.facts.clone(); bad_gap.summaries = l.summaries.clone()
+    bad_gap.frames[1].frame = 5
+    assert verify_causal_chain(bad_gap) == Verdict.Broken { index: 1, first_frame: 5, kind: BreakKind.Gap }
+}
+
+test "seal_causal_frame allocates zero heap bytes on pre-sized CausalLedger" {
+    let l = new_causal_ledger_for(4, 8, 4)
+    let f: u64 = 0
+    while f < 4 {
+        let fs = begin_causal_frame(l)
+        let ss = begin_causal_summaries(l)
+        push_causal_fact(mut l, mk_fact(f + 1, false, 0, f, 1, 1, 1, 0, 1))
+        push_dispatch_summary(mut l, mk_sum(f, 1, 1, 1, 1, 0, 1, DispatchOutcome.Ok, 0, 50))
+        let before = std.perf.heap_allocs()
+        let _h = seal_zero_alloc(mut l, f, tag_hash(1), fs, ss)
+        let after = std.perf.heap_allocs()
+        assert after - before == 0
+        f = f + 1
+    }
+    assert verify_causal_chain(l) == Verdict.Intact { records: 4 }
+}

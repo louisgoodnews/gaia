@@ -1,0 +1,149 @@
+// Canonical byte encoding, in-place sorting helpers, and hash-chain verification for CausalLedger (TASK-045).
+namespace gaia.ledger
+
+/// Maps a DispatchOutcome variant to its stable numeric code for canonical ordering and hashing.
+pub fn outcome_code(o: DispatchOutcome) -> u16 {
+    match o { DispatchOutcome.Ok => 0, DispatchOutcome.Overflow => 1, DispatchOutcome.AccessDenied => 2, DispatchOutcome.InvalidParent => 3, DispatchOutcome.StaleStream => 4 }
+}
+
+/// Maps a DispatchOutcome variant to its stable human-readable name.
+pub fn outcome_name(o: DispatchOutcome) -> str {
+    match o { DispatchOutcome.Ok => "ok", DispatchOutcome.Overflow => "overflow", DispatchOutcome.AccessDenied => "access-denied", DispatchOutcome.InvalidParent => "invalid-parent", DispatchOutcome.StaleStream => "stale-stream" }
+}
+
+/// Total canonical order key for CausalFact: (frame, stream_id, namespace_id, system_id, sequence) ascending.
+priv fn fact_less(a: view CausalFact, b: view CausalFact) -> bool {
+    if a.frame != b.frame { return a.frame < b.frame }
+    if a.stream_id != b.stream_id { return a.stream_id < b.stream_id }
+    if a.namespace_id != b.namespace_id { return a.namespace_id < b.namespace_id }
+    if a.system_id != b.system_id { return a.system_id < b.system_id }
+    a.sequence < b.sequence
+}
+
+/// Sorts facts[start..] in-place by canonical key with zero heap allocations.
+pub fn sort_causal_facts(mut facts: Vec<CausalFact>, start: u64) {
+    let n = facts.len()
+    let i = start + 1
+    while i < n {
+        let j = i
+        while j > start {
+            let .Some(a) = facts.get_view(j - 1) else { break }
+            let .Some(b) = facts.get_view(j) else { break }
+            if !fact_less(b, a) { break }
+            facts.swap(j - 1, j)
+            j = j - 1
+        }
+        i = i + 1
+    }
+}
+
+/// Total canonical order key for DispatchSummary: (phase_id, stream_id, outcome_code, event_count, consumer_count, consumers, error_count, budget_ns).
+priv fn summary_less(a: view DispatchSummary, b: view DispatchSummary) -> bool {
+    if a.phase_id != b.phase_id { return a.phase_id < b.phase_id }
+    if a.stream_id != b.stream_id { return a.stream_id < b.stream_id }
+    if outcome_code(a.outcome) != outcome_code(b.outcome) { return outcome_code(a.outcome) < outcome_code(b.outcome) }
+    if a.event_count != b.event_count { return a.event_count < b.event_count }
+    if a.consumer_count != b.consumer_count { return a.consumer_count < b.consumer_count }
+    let k: u64 = 0
+    while k < MAX_SUMMARY_CONSUMERS {
+        if a.consumers[k] != b.consumers[k] { return a.consumers[k] < b.consumers[k] }
+        k = k + 1
+    }
+    if a.error_count != b.error_count { return a.error_count < b.error_count }
+    a.budget_ns < b.budget_ns
+}
+
+/// Sorts summaries[start..] in-place by canonical key with zero heap allocations.
+pub fn sort_dispatch_summaries(mut summaries: Vec<DispatchSummary>, start: u64) {
+    let n = summaries.len()
+    let i = start + 1
+    while i < n {
+        let j = i
+        while j > start {
+            let .Some(a) = summaries.get_view(j - 1) else { break }
+            let .Some(b) = summaries.get_view(j) else { break }
+            if !summary_less(b, a) { break }
+            summaries.swap(j - 1, j)
+            j = j - 1
+        }
+        i = i + 1
+    }
+}
+
+/// Appends one CausalFact's canonical little-endian bytes into b.
+priv fn put_causal_fact(mut b: std.bytes.Bytes, f: view CausalFact) {
+    b.push_u64_le(f.fact_id)
+    b.push_byte(if f.has_parent { 1 } else { 0 })
+    b.push_u64_le(f.causal_parent)
+    b.push_u64_le(f.frame)
+    b.push_u16_le(f.namespace_id)
+    b.push_u16_le(f.system_id)
+    b.push_u16_le(f.stream_id)
+    b.push_u32_le(f.sequence)
+    b.push_byte(f.stage_tag)
+    b.push_u64_le(f.entity)
+    b.push_u64_le(f.value_a.to_u64())
+    b.push_u64_le(f.value_b.to_u64())
+}
+
+/// Appends one DispatchSummary's hashed little-endian bytes into b, strictly excluding cost_ns.
+priv fn put_dispatch_summary(mut b: std.bytes.Bytes, s: view DispatchSummary) {
+    b.push_u64_le(s.frame)
+    b.push_u16_le(s.phase_id)
+    b.push_u16_le(s.stream_id)
+    b.push_u32_le(s.event_count)
+    b.push_u16_le(s.consumer_count)
+    b.push_u16_le(s.consumers[0])
+    b.push_u16_le(s.consumers[1])
+    b.push_u16_le(s.consumers[2])
+    b.push_u16_le(s.consumers[3])
+    b.push_u16_le(outcome_code(s.outcome))
+    b.push_u16_le(s.error_count)
+    b.push_u32_le(s.budget_ns)
+}
+
+/// Clears b, writes canonical frame header + facts + hashed summaries (never cost_ns), and returns BLAKE3-256.
+pub fn causal_frame_hash_into(mut b: std.bytes.Bytes, prev_hash: [u8; 32], frame: u64, state_hash: [u8; 32],
+    facts: view Vec<CausalFact>, fact_start: u64, fact_count: u64, summaries: view Vec<DispatchSummary>, summary_start: u64, summary_count: u64) -> [u8; 32] {
+    b.clear()
+    b.push_u32_le(CAUSAL_FORMAT_VERSION)
+    b.push_u64_le(frame)
+    b.push_bytes(prev_hash)
+    b.push_bytes(state_hash)
+    b.push_u64_le(fact_count)
+    b.push_u64_le(summary_count)
+    let f_lim = if fact_start <= facts.len() { std.num.min(fact_count, facts.len() - fact_start) } else { 0 }
+    let s_lim = if summary_start <= summaries.len() { std.num.min(summary_count, summaries.len() - summary_start) } else { 0 }
+    let i: u64 = 0
+    while i < f_lim {
+        if facts.get_view(fact_start + i) is .Some(f) { put_causal_fact(mut b, f) }
+        i = i + 1
+    }
+    let j: u64 = 0
+    while j < s_lim {
+        if summaries.get_view(summary_start + j) is .Some(s) { put_dispatch_summary(mut b, s) }
+        j = j + 1
+    }
+    gaia.core.blake3_256(b.view_of())
+}
+
+/// Verifies every CausalFrame from frame 0 and GENESIS_HASH, returning Intact or the first Gap/PrevHash/RecordHash break.
+pub fn verify_causal_chain(l: CausalLedger) -> Verdict {
+    let scratch = std.bytes.Bytes.with_capacity(CAUSAL_SCRATCH_DEFAULT_BYTES)
+    let next_frame: u64 = 0
+    let prev = GENESIS_HASH
+    let i: u64 = 0
+    while i < l.frames.len() {
+        let .Some(cf) = l.frames.get_view(i) else { break }
+        if cf.frame != next_frame { return Verdict.Broken { index: i, first_frame: cf.frame, kind: BreakKind.Gap } }
+        if cf.prev_hash != prev { return Verdict.Broken { index: i, first_frame: cf.frame, kind: BreakKind.PrevHash } }
+        if cf.fact_start > l.facts.len() || cf.fact_count > l.facts.len() - cf.fact_start { return Verdict.Broken { index: i, first_frame: cf.frame, kind: BreakKind.RecordHash } }
+        if cf.summary_start > l.summaries.len() || cf.summary_count > l.summaries.len() - cf.summary_start { return Verdict.Broken { index: i, first_frame: cf.frame, kind: BreakKind.RecordHash } }
+        let h = causal_frame_hash_into(mut scratch, cf.prev_hash, cf.frame, cf.state_hash, l.facts, cf.fact_start, cf.fact_count, l.summaries, cf.summary_start, cf.summary_count)
+        if h != cf.causal_hash { return Verdict.Broken { index: i, first_frame: cf.frame, kind: BreakKind.RecordHash } }
+        next_frame = cf.frame + 1
+        prev = cf.causal_hash
+        i = i + 1
+    }
+    Verdict.Intact { records: i }
+}

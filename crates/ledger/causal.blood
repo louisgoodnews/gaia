@@ -1,0 +1,146 @@
+// Causal fact stream types, pre-sized ledger, and zero-alloc canonical frame sealing (TASK-045).
+namespace gaia.ledger
+
+/// Format version of causal ledger records covered by BLAKE3-256.
+pub const CAUSAL_FORMAT_VERSION: u32 = 1
+
+/// Maximum number of consumer system IDs stored inline on a DispatchSummary.
+pub const MAX_SUMMARY_CONSUMERS: u64 = 4
+
+/// Default scratch buffer size in bytes for causal frame hashing.
+pub const CAUSAL_SCRATCH_DEFAULT_BYTES: u64 = 4096
+
+/// Serialized byte size per CausalFact in causal_encode.blood.
+pub const CAUSAL_FACT_BYTES: u64 = 60
+
+/// Hashed serialized byte size per DispatchSummary (excluding cost_ns) in causal_encode.blood.
+pub const CAUSAL_SUMMARY_BYTES: u64 = 34
+
+@derive(Copy, Eq)
+/// Typed outcome of a phase event stream dispatch.
+pub enum DispatchOutcome { Ok, Overflow, AccessDenied, InvalidParent, StaleStream }
+
+@derive(Copy, Eq)
+/// One deterministic causal fact recorded during a frame.
+pub struct CausalFact {
+    pub fact_id: u64,
+    pub has_parent: bool,
+    pub causal_parent: u64,
+    pub frame: u64,
+    pub namespace_id: u16,
+    pub system_id: u16,
+    pub stream_id: u16,
+    pub sequence: u32,
+    pub stage_tag: u8,
+    pub entity: u64,
+    pub value_a: i64,
+    pub value_b: i64,
+}
+
+@derive(Copy, Eq)
+/// Summary of a phase event stream dispatch; cost_ns is strictly non-hashed telemetry.
+pub struct DispatchSummary {
+    pub frame: u64,
+    pub phase_id: u16,
+    pub stream_id: u16,
+    pub event_count: u32,
+    pub consumer_count: u16,
+    pub consumers: [u16; 4],
+    pub outcome: DispatchOutcome,
+    pub error_count: u16,
+    pub cost_ns: u32,
+    pub budget_ns: u32,
+}
+
+/// Sealed hash-chained frame span covering canonicalized CausalFacts and DispatchSummaries.
+pub struct CausalFrame {
+    pub frame: u64,
+    pub prev_hash: [u8; 32],
+    pub state_hash: [u8; 32],
+    pub causal_hash: [u8; 32],
+    pub fact_start: u64,
+    pub fact_count: u64,
+    pub summary_start: u64,
+    pub summary_count: u64,
+}
+
+/// Flat-stored, hash-chained causal fact ledger with reusable scratch buffer for zero-alloc sealing.
+pub struct CausalLedger {
+    pub frames: Vec<CausalFrame>,
+    pub facts: Vec<CausalFact>,
+    pub summaries: Vec<DispatchSummary>,
+    pub scratch: std.bytes.Bytes,
+    pub tip_hash: [u8; 32],
+}
+
+/// Creates an empty CausalLedger with the default scratch capacity.
+pub fn new_causal_ledger() -> CausalLedger {
+    let scratch = std.bytes.Bytes.with_capacity(CAUSAL_SCRATCH_DEFAULT_BYTES)
+    CausalLedger { frames: Vec.new(), facts: Vec.new(), summaries: Vec.new(), scratch: scratch, tip_hash: GENESIS_HASH }
+}
+
+/// Creates a CausalLedger pre-sized for the given capacities so seal_causal_frame allocates nothing.
+pub fn new_causal_ledger_for(frames: u64, facts_cap: u64, summaries_cap: u64) -> CausalLedger {
+    let denom = std.num.max(frames, 1)
+    let fpf = facts_cap / denom + 4
+    let spf = summaries_cap / denom + 4
+    let scratch = std.bytes.Bytes.with_capacity(std.num.max(96 + fpf * CAUSAL_FACT_BYTES + spf * CAUSAL_SUMMARY_BYTES, CAUSAL_SCRATCH_DEFAULT_BYTES))
+    CausalLedger {
+        frames: Vec.with_capacity(frames), facts: Vec.with_capacity(facts_cap),
+        summaries: Vec.with_capacity(summaries_cap), scratch: scratch, tip_hash: GENESIS_HASH,
+    }
+}
+
+/// Marks the starting fact index for a new causal frame.
+pub fn begin_causal_frame(l: CausalLedger) -> u64 { l.facts.len() }
+
+/// Marks the starting summary index for a new causal frame.
+pub fn begin_causal_summaries(l: CausalLedger) -> u64 { l.summaries.len() }
+
+/// Appends one CausalFact to the open frame.
+pub fn push_causal_fact(mut l: CausalLedger, f: CausalFact) { l.facts.push(f) }
+
+/// Appends one DispatchSummary to the open frame.
+pub fn push_dispatch_summary(mut l: CausalLedger, s: DispatchSummary) { l.summaries.push(s) }
+
+/// Sorts consumers[0..consumer_count] ascending in place on a DispatchSummary copy.
+priv fn sort_consumers(s: DispatchSummary) -> DispatchSummary {
+    let out = s
+    let n = std.num.min(out.consumer_count.to_u64(), MAX_SUMMARY_CONSUMERS)
+    let i: u64 = 1
+    while i < n {
+        let j = i
+        while j > 0 && out.consumers[j] < out.consumers[j - 1] {
+            let tmp = out.consumers[j - 1]
+            out.consumers[j - 1] = out.consumers[j]
+            out.consumers[j] = tmp
+            j = j - 1
+        }
+        i = i + 1
+    }
+    out
+}
+
+/// Canonicalizes facts[f_start..], summaries[s_start..], hashes excluding cost_ns, and chains tip_hash.
+pub fn seal_causal_frame(mut l: CausalLedger, frame: u64, state_hash: [u8; 32], fact_start: u64, summary_start: u64) -> [u8; 32] {
+    let f_start = std.num.min(fact_start, l.facts.len())
+    let s_start = std.num.min(summary_start, l.summaries.len())
+    let k = s_start
+    while k < l.summaries.len() {
+        let .Some(sum) = l.summaries.get_view(k) else { break }
+        if sum.consumer_count > 1 { l.summaries[k] = sort_consumers(l.summaries[k]) }
+        k = k + 1
+    }
+    sort_causal_facts(mut l.facts, f_start)
+    sort_dispatch_summaries(mut l.summaries, s_start)
+    let fact_count = l.facts.len() - f_start
+    let summary_count = l.summaries.len() - s_start
+    let prev = l.tip_hash
+    let h = causal_frame_hash_into(mut l.scratch, prev, frame, state_hash, l.facts, f_start, fact_count, l.summaries, s_start, summary_count)
+    l.frames.push(CausalFrame {
+        frame: frame, prev_hash: prev, state_hash: state_hash, causal_hash: h,
+        fact_start: f_start, fact_count: fact_count, summary_start: s_start, summary_count: summary_count,
+    })
+    l.tip_hash = h
+    h
+}

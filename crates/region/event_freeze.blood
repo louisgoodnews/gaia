@@ -1,0 +1,113 @@
+// Write-to-read canonicalization and zero-copy frozen read views for EventStream<T>.
+namespace gaia.region
+
+@derive(Copy)
+/// A read-only frozen borrow of an EventStream<T>. While live, Blood's borrow checker forbids mutating the stream.
+pub struct FrozenStream<T: Discard> {
+    priv stream: view EventStream<T>,
+}
+
+/// Reverses elements in `items` across the half-open index range [lo, hi_excl) in place.
+priv fn reverse_range<T>(mut items: Vec<EventEnvelope<T>>, lo: u64, hi_excl: u64) {
+    if hi_excl <= lo + 1 {
+        return
+    }
+    let i = lo
+    let j = hi_excl - 1
+    while i < j {
+        items.swap(i, j)
+        i = i + 1
+        j = j - 1
+    }
+}
+
+/// Total deterministic ordering key: (frame, namespace_id, system_id, sequence) ascending.
+priv fn env_less<T>(a: view EventEnvelope<T>, b: view EventEnvelope<T>) -> bool {
+    if a.frame != b.frame {
+        return a.frame < b.frame
+    }
+    if a.namespace_id != b.namespace_id {
+        return a.namespace_id < b.namespace_id
+    }
+    if a.system_id != b.system_id {
+        return a.system_id < b.system_id
+    }
+    a.sequence < b.sequence
+}
+
+/// Returns true if the adjacent pair at (pos - 1, pos) is out of canonical order.
+priv fn pair_inverted<T>(items: Vec<EventEnvelope<T>>, pos: u64) -> bool {
+    let prev = items.get_view(pos - 1)
+    let curr = items.get_view(pos)
+    match (prev, curr) {
+        (.Some(a), .Some(b)) => env_less(b, a),
+        _ => false,
+    }
+}
+
+/// Shifts element at `start` leftward via adjacent swaps until it reaches its sorted position.
+priv fn sift_left<T>(mut items: Vec<EventEnvelope<T>>, start: u64) {
+    let j = start
+    while j > 0 {
+        if !pair_inverted(items, j) {
+            break
+        }
+        items.swap(j - 1, j)
+        j = j - 1
+    }
+}
+
+/// Mandatory write-to-read phase transition: rotates any RingDrop wrap so head == 0 and
+/// insertion-sorts buffered envelopes in-place by (frame, namespace_id, system_id, sequence).
+pub fn canonicalize<T>(mut s: EventStream<T>) {
+    let n = s.items.len()
+    if s.head != 0 && n > 0 {
+        let h = s.head % n
+        if h != 0 {
+            reverse_range(mut s.items, 0, h)
+            reverse_range(mut s.items, h, n)
+            reverse_range(mut s.items, 0, n)
+        }
+    }
+    s.head = 0
+    let i: u64 = 1
+    while i < n {
+        sift_left(mut s.items, i)
+        i = i + 1
+    }
+}
+
+/// Freezes an EventStream<T> into a read-only FrozenStream<T> borrowing `s` via view.
+pub fn freeze_stream<T>(s: view EventStream<T>) -> FrozenStream<T> {
+    FrozenStream { stream: s }
+}
+
+/// Returns the number of buffered envelopes visible through the frozen stream.
+pub fn FrozenStream.len<T>(f: view FrozenStream<T>) -> u64 {
+    f.stream.count
+}
+
+/// Returns a view of the logical `index`-th envelope, mapping through (head + index) % capacity, or None if out of bounds.
+pub fn FrozenStream.at<T>(f: view FrozenStream<T>, index: u64) -> Option<view EventEnvelope<T>> {
+    if index >= f.stream.count || f.stream.capacity == 0 {
+        return Option.None
+    }
+    let phys = (f.stream.head + index) % f.stream.capacity
+    f.stream.items.get_view(phys)
+}
+
+/// Returns a contiguous read-only slice over the frozen stream, or Err(NotLinearized) if head != 0.
+pub fn FrozenStream.as_slice<T>(f: view FrozenStream<T>) -> Result<[EventEnvelope<T>], StreamError> {
+    if f.stream.head != 0 {
+        return Result.Err(StreamError.NotLinearized { stream_id: f.stream.stream_id })
+    }
+    Result.Ok(f.stream.items.view_of())
+}
+
+/// Passes a contiguous read-only slice over the frozen stream to `body`. Fails with NotLinearized if head != 0.
+pub fn FrozenStream.with_slice<T, R>(f: view FrozenStream<T>, body: |[EventEnvelope<T>]| -> R) -> R fails { StreamError } {
+    if f.stream.head != 0 {
+        fail StreamError.NotLinearized { stream_id: f.stream.stream_id }
+    }
+    body(f.stream.items.view_of())
+}

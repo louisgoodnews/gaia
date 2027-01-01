@@ -1,0 +1,11 @@
+# Emits typed CollisionFact events into EventStream<CollisionFact> and marks dirty spatial chunks.
+system: collision_emit
+owns: EventStream<CollisionFact>
+reads:
+writes: EventStream<CollisionFact>
+observed_writes: EventStream<CollisionFact>
+priority: 10
+namespace_id: 1
+system_id: 10
+budget_us: 60
+determinism: strict

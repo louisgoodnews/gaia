@@ -1,0 +1,29 @@
+# The query_lineage command's schema: its version, and the fields of its request and response.
+# The gate (scripts/protocol/check_schema.py) checks it against schema/lock.toml. Field types: str, u32, u64, i64, bool.
+# Reconstructs causal lineage (Input -> System -> Fact -> StateHash) from a fact_id or frame, served under read_frames rights.
+command = "query_lineage"
+version = 1
+
+[request]
+fact_id = "u64"
+frame = "u64"
+index = "u32"
+
+[response]
+chain_len = "u32"
+index = "u32"
+fact_id = "u64"
+has_parent = "bool"
+causal_parent = "u64"
+frame = "u64"
+stage = "str"
+namespace_id = "u32"
+system_id = "u32"
+stream_id = "u32"
+sequence = "u32"
+event_count = "u32"
+error_code = "u32"
+error_name = "str"
+consumers = "str"
+state_hash = "str"
+lineage_summary = "str"

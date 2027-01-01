@@ -1,0 +1,121 @@
+// Edge-case and regression tests for CausalLedger: cycles, consumer clamping, summary sorting, and span bounds.
+namespace gaia.ledger
+
+priv fn edge_hash(tag: u8) -> [u8; 32] {
+    let h: [u8; 32] = [0; 32]
+    h[0] = tag
+    h
+}
+
+priv fn edge_fact(id: u64, has_p: bool, parent: u64, frame: u64, sys: u16, stream: u16, seq: u32, stage: u8) -> CausalFact {
+    CausalFact {
+        fact_id: id, has_parent: has_p, causal_parent: parent, frame: frame,
+        namespace_id: 1, system_id: sys, stream_id: stream, sequence: seq,
+        stage_tag: stage, entity: id, value_a: 1, value_b: 2,
+    }
+}
+
+test "3-node causal_parent cycle in lineage_of terminates finitely" {
+    let l = new_causal_ledger()
+    let fs = begin_causal_frame(l)
+    let ss = begin_causal_summaries(l)
+    push_causal_fact(mut l, edge_fact(1, true, 3, 0, 1, 1, 0, 1))
+    push_causal_fact(mut l, edge_fact(2, true, 1, 0, 1, 1, 1, 1))
+    push_causal_fact(mut l, edge_fact(3, true, 2, 0, 1, 1, 2, 1))
+    let _ = seal_causal_frame(mut l, 0, edge_hash(1), fs, ss)
+    let .Some(lin) = lineage_of(l, 3) else { assert false; return }
+    assert lin.nodes.len() == 3
+}
+
+test "seal_causal_frame sorts 4 consumers and clamps consumer_count above MAX_SUMMARY_CONSUMERS" {
+    let l = new_causal_ledger()
+    let fs = begin_causal_frame(l)
+    let ss = begin_causal_summaries(l)
+    push_causal_fact(mut l, edge_fact(10, false, 0, 0, 1, 1, 0, 1))
+    let s4 = DispatchSummary {
+        frame: 0, phase_id: 1, stream_id: 1, event_count: 1,
+        consumer_count: 4, consumers: [40, 10, 30, 20],
+        outcome: DispatchOutcome.Ok, error_count: 0, cost_ns: 0, budget_ns: 100,
+    }
+    let s6 = DispatchSummary {
+        frame: 0, phase_id: 2, stream_id: 1, event_count: 1,
+        consumer_count: 6, consumers: [90, 50, 70, 60],
+        outcome: DispatchOutcome.Ok, error_count: 0, cost_ns: 0, budget_ns: 100,
+    }
+    push_dispatch_summary(mut l, s4)
+    push_dispatch_summary(mut l, s6)
+    let _ = seal_causal_frame(mut l, 0, edge_hash(1), fs, ss)
+    assert l.summaries[0].consumers[0] == 10 && l.summaries[0].consumers[1] == 20
+    assert l.summaries[0].consumers[2] == 30 && l.summaries[0].consumers[3] == 40
+    assert l.summaries[1].consumers[0] == 50 && l.summaries[1].consumers[1] == 60
+    assert l.summaries[1].consumers[2] == 70 && l.summaries[1].consumers[3] == 90
+}
+
+test "permutation invariance across multiple streams and shared (phase_id, stream_id) summaries" {
+    let a = new_causal_ledger()
+    let b = new_causal_ledger()
+    let fa = begin_causal_frame(a)
+    let sa = begin_causal_summaries(a)
+    push_causal_fact(mut a, edge_fact(1, false, 0, 0, 1, 1, 0, 1))
+    push_causal_fact(mut a, edge_fact(2, false, 0, 0, 2, 1, 0, 1))
+    push_causal_fact(mut a, edge_fact(3, true, 1, 0, 3, 2, 0, 2))
+    push_dispatch_summary(mut a, DispatchSummary { frame: 0, phase_id: 1, stream_id: 1, event_count: 2, consumer_count: 2, consumers: [20, 10, 0, 0], outcome: DispatchOutcome.Ok, error_count: 0, cost_ns: 10, budget_ns: 100 })
+    push_dispatch_summary(mut a, DispatchSummary { frame: 0, phase_id: 1, stream_id: 1, event_count: 1, consumer_count: 1, consumers: [30, 0, 0, 0], outcome: DispatchOutcome.Overflow, error_count: 1, cost_ns: 20, budget_ns: 100 })
+    push_dispatch_summary(mut a, DispatchSummary { frame: 0, phase_id: 2, stream_id: 2, event_count: 1, consumer_count: 1, consumers: [40, 0, 0, 0], outcome: DispatchOutcome.Ok, error_count: 0, cost_ns: 30, budget_ns: 100 })
+    let ha = seal_causal_frame(mut a, 0, edge_hash(5), fa, sa)
+
+    let fb = begin_causal_frame(b)
+    let sb = begin_causal_summaries(b)
+    push_causal_fact(mut b, edge_fact(3, true, 1, 0, 3, 2, 0, 2))
+    push_causal_fact(mut b, edge_fact(2, false, 0, 0, 2, 1, 0, 1))
+    push_causal_fact(mut b, edge_fact(1, false, 0, 0, 1, 1, 0, 1))
+    push_dispatch_summary(mut b, DispatchSummary { frame: 0, phase_id: 2, stream_id: 2, event_count: 1, consumer_count: 1, consumers: [40, 0, 0, 0], outcome: DispatchOutcome.Ok, error_count: 0, cost_ns: 999, budget_ns: 100 })
+    push_dispatch_summary(mut b, DispatchSummary { frame: 0, phase_id: 1, stream_id: 1, event_count: 1, consumer_count: 1, consumers: [30, 0, 0, 0], outcome: DispatchOutcome.Overflow, error_count: 1, cost_ns: 888, budget_ns: 100 })
+    push_dispatch_summary(mut b, DispatchSummary { frame: 0, phase_id: 1, stream_id: 1, event_count: 2, consumer_count: 2, consumers: [10, 20, 0, 0], outcome: DispatchOutcome.Ok, error_count: 0, cost_ns: 777, budget_ns: 100 })
+    let hb = seal_causal_frame(mut b, 0, edge_hash(5), fb, sb)
+    assert ha == hb
+}
+
+test "verify_causal_chain rejects corrupted fact_start and summary_count bounds without overflowing" {
+    let l = new_causal_ledger()
+    let fs = begin_causal_frame(l)
+    let ss = begin_causal_summaries(l)
+    push_causal_fact(mut l, edge_fact(1, false, 0, 0, 1, 1, 0, 1))
+    push_dispatch_summary(mut l, DispatchSummary { frame: 0, phase_id: 1, stream_id: 1, event_count: 1, consumer_count: 1, consumers: [1, 0, 0, 0], outcome: DispatchOutcome.Ok, error_count: 0, cost_ns: 0, budget_ns: 100 })
+    let _ = seal_causal_frame(mut l, 0, edge_hash(1), fs, ss)
+
+    let bad_fs = new_causal_ledger()
+    bad_fs.frames = l.frames.clone(); bad_fs.facts = l.facts.clone(); bad_fs.summaries = l.summaries.clone()
+    bad_fs.frames[0].fact_start = 50
+    assert verify_causal_chain(bad_fs) == Verdict.Broken { index: 0, first_frame: 0, kind: BreakKind.RecordHash }
+
+    let bad_sc = new_causal_ledger()
+    bad_sc.frames = l.frames.clone(); bad_sc.facts = l.facts.clone(); bad_sc.summaries = l.summaries.clone()
+    bad_sc.frames[0].summary_count = 50
+    assert verify_causal_chain(bad_sc) == Verdict.Broken { index: 0, first_frame: 0, kind: BreakKind.RecordHash }
+
+    // Regression: u64::MAX fact_start + fact_count must return Broken(RecordHash), not trap on integer_overflow.
+    let ovf = new_causal_ledger()
+    ovf.frames = l.frames.clone(); ovf.facts = l.facts.clone(); ovf.summaries = l.summaries.clone()
+    ovf.frames[0].fact_start = 18446744073709551615
+    assert verify_causal_chain(ovf) == Verdict.Broken { index: 0, first_frame: 0, kind: BreakKind.RecordHash }
+}
+
+test "permutation invariance holds when summaries differ only in error_count or budget_ns" {
+    let a = new_causal_ledger()
+    let b = new_causal_ledger()
+    let s1 = DispatchSummary { frame: 0, phase_id: 1, stream_id: 1, event_count: 1, consumer_count: 1, consumers: [10, 0, 0, 0], outcome: DispatchOutcome.Overflow, error_count: 1, cost_ns: 0, budget_ns: 100 }
+    let s2 = DispatchSummary { frame: 0, phase_id: 1, stream_id: 1, event_count: 1, consumer_count: 1, consumers: [10, 0, 0, 0], outcome: DispatchOutcome.Overflow, error_count: 2, cost_ns: 0, budget_ns: 200 }
+    let fa = begin_causal_frame(a)
+    let sa = begin_causal_summaries(a)
+    push_dispatch_summary(mut a, s1)
+    push_dispatch_summary(mut a, s2)
+    let ha = seal_causal_frame(mut a, 0, edge_hash(2), fa, sa)
+
+    let fb = begin_causal_frame(b)
+    let sb = begin_causal_summaries(b)
+    push_dispatch_summary(mut b, s2)
+    push_dispatch_summary(mut b, s1)
+    let hb = seal_causal_frame(mut b, 0, edge_hash(2), fb, sb)
+    assert ha == hb
+}

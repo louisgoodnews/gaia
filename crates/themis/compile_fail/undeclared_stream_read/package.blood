@@ -1,0 +1,7 @@
+// Compile-fail fixture: reading an undeclared EventStream through EventCtx. Not a workspace member.
+Package {
+    name: "gaia.themis.undeclared_stream_read"
+    version: "0.1.0"
+    deps: [Dep { name: "gaia.themis" }, Dep { name: "gaia.region" }]
+    caps: []
+}

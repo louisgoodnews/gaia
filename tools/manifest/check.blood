@@ -59,7 +59,7 @@ priv fn check_writes(e: Entry, mut out: Vec<Violation>) {
     let observed: Vec<str> = names_of(e, "observed_writes")
     let i: u64 = 0
     while i < observed.len() {
-        if !listed(declared, observed[i]) {
+        if !is_stream_token(observed[i]) && !listed(declared, observed[i]) {
             add_violation(e, ViolationKind.UndeclaredWrite, "writes ${observed[i]}, which it does not declare", mut out)
         }
         i = i + 1
@@ -87,10 +87,12 @@ pub fn check_owners(entries: Vec<Entry>, mut out: Vec<Violation>) {
             let mine: Vec<str> = names_of(entries[i].clone(), "owns")
             let j: u64 = 0
             while j < mine.len() {
-                if listed(owned, mine[j]) {
-                    add_violation(entries[i].clone(), ViolationKind.DuplicateOwner, "owns ${mine[j]}, which another system owns", mut out)
-                } else {
-                    owned.push(mine[j].clone())
+                if !is_stream_token(mine[j]) {
+                    if listed(owned, mine[j]) {
+                        add_violation(entries[i].clone(), ViolationKind.DuplicateOwner, "owns ${mine[j]}, which another system owns", mut out)
+                    } else {
+                        owned.push(mine[j].clone())
+                    }
                 }
                 j = j + 1
             }
@@ -118,7 +120,7 @@ priv fn check_users(e: Entry, owned: Vec<str>, mut out: Vec<Violation>) {
     }
     let j: u64 = 0
     while j < all.len() {
-        if !listed(owned, all[j]) {
+        if !is_stream_token(all[j]) && !listed(owned, all[j]) {
             add_violation(e, ViolationKind.NoOwner, "uses ${all[j]}, which no system owns", mut out)
         }
         j = j + 1
@@ -134,5 +136,6 @@ pub fn check_entries(entries: Vec<Entry>) -> Vec<Violation> {
         i = i + 1
     }
     check_owners(entries, mut out)
+    check_stream_entries(entries, mut out)
     out
 }

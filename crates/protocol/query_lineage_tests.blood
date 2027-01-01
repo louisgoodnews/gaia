@@ -1,0 +1,136 @@
+// Acceptance tests for query_lineage and trace_lineage: causal chain lookup, observer access, and protocol refusals.
+namespace gaia.protocol
+
+/// Creates an operator session and steps `frames` frames so both ledgers are populated.
+priv fn stepped_lineage_session(frames: u32) -> Session fails { Refusal } {
+    let s = Session.new(Rights.operator()) catch { _ => fail Refusal.Failed }
+    let e = Envelope { version: STEP_VERSION, request: Request.Step(StepRequest { frames: frames }) }
+    let _ = handle(mut s, e)?
+    s
+}
+
+/// Sends a single query_lineage envelope at the given version.
+priv fn send_lineage(mut s: Session, ver: u32, fact_id: u64, frame: u64, index: u32) -> QueryLineageResponse fails { Refusal } {
+    let e = Envelope {
+        version: ver,
+        request: Request.QueryLineage(QueryLineageRequest { fact_id: fact_id, frame: frame, index: index }),
+    }
+    match handle(mut s, e)? {
+        Response.QueryLineage(r) => r,
+        _ => fail Refusal.Failed,
+    }
+}
+
+test "observer traces full Input -> System(kick) -> System(motion) -> StateHash lineage by frame and by fact_id" {
+    let s = stepped_lineage_session(5)?
+    let obs = Session.restrict(move s, Rights.observer())
+    let c = Client.new(move obs)
+
+    let by_frame = trace_lineage(mut c, 0, 2)?
+    assert by_frame.len() == 3
+    assert by_frame[0].chain_len == 3 && by_frame[0].index == 0
+    assert by_frame[0].stage == "input" && !by_frame[0].has_parent && by_frame[0].causal_parent == 0
+    assert by_frame[0].error_code == 0 && by_frame[0].error_name == "ok"
+
+    assert by_frame[1].index == 1 && by_frame[1].stage == "system"
+    assert by_frame[1].has_parent && by_frame[1].causal_parent == by_frame[0].fact_id
+    assert by_frame[1].system_id == gaia.scene.KICK_SYSTEM.to_u32()
+    assert by_frame[1].consumers == "1,2" && by_frame[1].error_code == 0 && by_frame[1].error_name == "ok"
+
+    assert by_frame[2].index == 2 && by_frame[2].stage == "system"
+    assert by_frame[2].has_parent && by_frame[2].causal_parent == by_frame[1].fact_id
+    assert by_frame[2].system_id == gaia.scene.MOTION_SYSTEM.to_u32()
+    assert by_frame[2].consumers == "1,2" && by_frame[2].state_hash.len() == 64
+    assert by_frame[2].lineage_summary.contains("input:")
+    assert by_frame[2].lineage_summary.contains("system:")
+    assert by_frame[2].lineage_summary.contains("->state:")
+
+    let by_fact = trace_lineage(mut c, by_frame[2].fact_id, 0)?
+    assert by_fact.len() == 3
+    let i: u64 = 0
+    while i < 3 {
+        assert by_fact[i].fact_id == by_frame[i].fact_id
+        assert by_fact[i].causal_parent == by_frame[i].causal_parent
+        assert by_fact[i].state_hash == by_frame[i].state_hash
+        assert by_fact[i].lineage_summary == by_frame[i].lineage_summary
+        i = i + 1
+    }
+}
+
+test "query_lineage refuses Rights.none() with NotPermitted and bad version with UnknownVersion" {
+    let s = stepped_lineage_session(2)?
+    let none_s = Session.restrict(move s, Rights.none())
+    let no_perm = try {
+        let _r = send_lineage(mut none_s, QUERY_LINEAGE_VERSION, 0, 0, 0)?
+        false
+    } catch {
+        Refusal.NotPermitted { command } => command == Command.ReadFrames,
+        _ => ?,
+    }
+    assert no_perm
+    assert none_s.refusals.len() == 1 && none_s.refusals[0] == Command.ReadFrames
+
+    let op = stepped_lineage_session(1)?
+    let bad_ver = try {
+        let _r = send_lineage(mut op, QUERY_LINEAGE_VERSION + 1, 0, 0, 0)?
+        false
+    } catch {
+        Refusal.UnknownVersion { asked, speaks } => asked == 2 && speaks == 1,
+        _ => ?,
+    }
+    assert bad_ver
+}
+
+test "query_lineage refuses unknown fact_id, unknown frame, and out-of-range index" {
+    let s = stepped_lineage_session(2)?
+
+    let no_fact = try {
+        let _r = send_lineage(mut s, QUERY_LINEAGE_VERSION, 987654321, 0, 0)?
+        false
+    } catch {
+        Refusal.NoSuchFact { fact_id } => fact_id == 987654321,
+        _ => ?,
+    }
+    assert no_fact
+
+    let no_frame = try {
+        let _r = send_lineage(mut s, QUERY_LINEAGE_VERSION, 0, 99, 0)?
+        false
+    } catch {
+        Refusal.NoSuchFrame { frame } => frame == 99,
+        _ => ?,
+    }
+    assert no_frame
+
+    let no_idx = try {
+        let _r = send_lineage(mut s, QUERY_LINEAGE_VERSION, 0, 0, 3)?
+        false
+    } catch {
+        Refusal.NoSuchFrameSystem { index, count } => index == 3 && count == 3,
+        _ => ?,
+    }
+    assert no_idx
+}
+
+test "query_lineage refuses fact_id 0 frame 0 on empty session and traces input frame 0 vs frame 3" {
+    let empty = Session.new(Rights.observer()) catch { _ => fail Refusal.Failed }
+    let empty_err = try {
+        let _r = send_lineage(mut empty, QUERY_LINEAGE_VERSION, 0, 0, 0)?
+        false
+    } catch {
+        Refusal.NoSuchFrame { frame: 0 } => true,
+        _ => ?,
+    }
+    assert empty_err
+
+    let op = stepped_lineage_session(6)?
+    let obs = Session.restrict(move op, Rights.observer())
+    let c = Client.new(move obs)
+    let f0 = trace_lineage(mut c, 0, 0)?
+    let f3 = trace_lineage(mut c, 0, 3)?
+    assert f0.len() == 3 && f3.len() == 3
+    assert f0[0].frame == 0 && f3[0].frame == 3
+    assert f0[0].fact_id != f3[0].fact_id && f0[2].state_hash != f3[2].state_hash
+    let by_f3 = trace_lineage(mut c, f3[2].fact_id, 0)?
+    assert by_f3.len() == 3 && by_f3[0].frame == 3 && by_f3[2].fact_id == f3[2].fact_id
+}

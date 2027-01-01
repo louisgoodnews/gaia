@@ -1,0 +1,150 @@
+// Checks EventStream<T> declarations, stream ownership/access, and priority tie-breaking (TASK-044).
+namespace gaia.manifest
+
+/// True when the token begins with `EventStream` (whether valid or malformed).
+pub fn is_stream_token(token: str) -> bool {
+    token.starts_with("EventStream")
+}
+
+/// True when the token matches strict `EventStream<TypeName>` syntax with a non-empty inner name.
+pub fn is_valid_stream(token: str) -> bool {
+    if !token.starts_with("EventStream<") || !token.ends_with(">") || token.len() <= 13 {
+        return false
+    }
+    let inner: str = token[12..token.len() - 1].clone()
+    !inner.contains("<") && !inner.contains(">") && !inner.contains(" ") && !inner.contains("\t")
+}
+
+/// Adds one stream or priority violation for the entry's file.
+priv fn push_sv(e: Entry, kind: ViolationKind, detail: str, mut out: Vec<Violation>) {
+    out.push(Violation { file: e.file.clone(), kind: kind, detail: detail.clone() })
+}
+
+/// Reports malformed `EventStream` tokens in one named list field.
+priv fn check_syntax_field(e: Entry, key: str, mut out: Vec<Violation>) {
+    let names: Vec<str> = names_of(e, key)
+    let i: u64 = 0
+    while i < names.len() {
+        if is_stream_token(names[i]) && !is_valid_stream(names[i]) {
+            push_sv(e, ViolationKind.MalformedStream, "malformed stream '${names[i]}' in '${key}'", mut out)
+        }
+        i = i + 1
+    }
+}
+
+/// Reports valid `EventStream<T>` entries in `obs_key` missing from `decl_key`.
+priv fn check_access_pair(e: Entry, decl_key: str, obs_key: str, kind: ViolationKind, verb: str, mut out: Vec<Violation>) {
+    if !e.fields.contains(obs_key.clone()) || !e.fields.contains(decl_key.clone()) { return }
+    let decl: Vec<str> = names_of(e, decl_key)
+    let obs: Vec<str> = names_of(e, obs_key)
+    let i: u64 = 0
+    while i < obs.len() {
+        if is_valid_stream(obs[i]) && !listed(decl, obs[i]) {
+            push_sv(e, kind, "${verb} stream ${obs[i]}, which it does not declare", mut out)
+        }
+        i = i + 1
+    }
+}
+
+/// Checks that an optional integer field, if present, parses as a non-negative whole number.
+priv fn check_nonneg(e: Entry, key: str, mut out: Vec<Violation>) -> bool {
+    if !e.fields.contains(key.clone()) { return true }
+    let val: i64 = std.num.parse_i64(text_of(e, key)) ?? -1
+    if val >= 0 { return true }
+    push_sv(e, ViolationKind.BadPriority, "${key} must be a non-negative whole number", mut out)
+    false
+}
+
+/// Checks stream ownership across all valid entries (duplicate owners and unowned stream uses).
+priv fn check_stream_owners(entries: Vec<Entry>, mut out: Vec<Violation>) {
+    let owned: Vec<str> = Vec.new()
+    let i: u64 = 0
+    while i < entries.len() {
+        if entries[i].refusal.is_empty() {
+            let mine: Vec<str> = names_of(entries[i].clone(), "owns")
+            let j: u64 = 0
+            while j < mine.len() {
+                if is_valid_stream(mine[j]) && listed(owned, mine[j]) {
+                    push_sv(entries[i].clone(), ViolationKind.DuplicateOwner, "owns ${mine[j]}, which another system owns", mut out)
+                } else if is_valid_stream(mine[j]) {
+                    owned.push(mine[j].clone())
+                }
+                j = j + 1
+            }
+        }
+        i = i + 1
+    }
+    let k: u64 = 0
+    while k < entries.len() {
+        if entries[k].refusal.is_empty() {
+            let used: Vec<str> = names_of(entries[k].clone(), "reads")
+            let written: Vec<str> = names_of(entries[k].clone(), "writes")
+            let m: u64 = 0
+            while m < written.len() { used.push(written[m].clone()); m = m + 1 }
+            let n: u64 = 0
+            while n < used.len() {
+                if is_valid_stream(used[n]) && !listed(owned, used[n]) {
+                    push_sv(entries[k].clone(), ViolationKind.NoOwner, "uses ${used[n]}, which no system owns", mut out)
+                }
+                n = n + 1
+            }
+        }
+        k = k + 1
+    }
+}
+
+/// Parses an integer field or returns -1 if absent/invalid.
+priv fn int_field(e: Entry, key: str) -> i64 {
+    std.num.parse_i64(text_of(e, key)) ?? -1
+}
+
+/// True when entry i shares its priority with another entry lacking distinct (namespace_id, system_id).
+priv fn has_priority_conflict(entries: Vec<Entry>, valid: Vec<bool>, i: u64) -> bool {
+    let prio_i: i64 = int_field(entries[i].clone(), "priority")
+    let tie_i: bool = entries[i].fields.contains("namespace_id") && entries[i].fields.contains("system_id")
+    let ns_i: i64 = int_field(entries[i].clone(), "namespace_id")
+    let sys_i: i64 = int_field(entries[i].clone(), "system_id")
+    let k: u64 = 0
+    while k < entries.len() {
+        if k != i && valid[k] && entries[k].fields.contains("priority") && int_field(entries[k].clone(), "priority") == prio_i {
+            if !tie_i { return true }
+            let tie_k: bool = entries[k].fields.contains("namespace_id") && entries[k].fields.contains("system_id")
+            if k < i && tie_k && ns_i == int_field(entries[k].clone(), "namespace_id") && sys_i == int_field(entries[k].clone(), "system_id") {
+                return true
+            }
+        }
+        k = k + 1
+    }
+    false
+}
+
+/// Runs all stream syntax, stream access, stream ownership, and priority checks across entries.
+pub fn check_stream_entries(entries: Vec<Entry>, mut out: Vec<Violation>) {
+    let valid: Vec<bool> = Vec.new()
+    let i: u64 = 0
+    while i < entries.len() {
+        let e: Entry = entries[i].clone()
+        if e.refusal.is_empty() {
+            check_syntax_field(e, "owns", mut out)
+            check_syntax_field(e, "reads", mut out)
+            check_syntax_field(e, "writes", mut out)
+            check_syntax_field(e, "observed_reads", mut out)
+            check_syntax_field(e, "observed_writes", mut out)
+            check_access_pair(e, "reads", "observed_reads", ViolationKind.UndeclaredStreamRead, "reads", mut out)
+            check_access_pair(e, "writes", "observed_writes", ViolationKind.UndeclaredStreamWrite, "writes", mut out)
+            let ok_p: bool = check_nonneg(e, "priority", mut out)
+            let ok_n: bool = check_nonneg(e, "namespace_id", mut out)
+            let ok_s: bool = check_nonneg(e, "system_id", mut out)
+            valid.push(ok_p && ok_n && ok_s)
+        } else { valid.push(false) }
+        i = i + 1
+    }
+    check_stream_owners(entries, mut out)
+    let j: u64 = 0
+    while j < entries.len() {
+        if valid[j] && entries[j].fields.contains("priority") && has_priority_conflict(entries, valid, j) {
+            push_sv(entries[j].clone(), ViolationKind.AmbiguousPriority, "equal priority lacks distinct (namespace_id, system_id)", mut out)
+        }
+        j = j + 1
+    }
+}

@@ -1,0 +1,144 @@
+// Region-backed typed append-only event stream with deterministic fact IDs and bounded capacity.
+namespace gaia.region
+
+@derive(Copy, Eq)
+/// Controls whether an event stream resets automatically at frame boundaries or persists across frames.
+pub enum StreamLifetime {
+    Frame,
+    Persistent,
+}
+
+@derive(Copy, Eq)
+/// Controls how an event stream behaves when an emit reaches its bounded capacity.
+pub enum OverflowPolicy {
+    Error,
+    RingDrop,
+}
+
+@derive(Copy, Eq)
+/// Errors returned by event stream operations. Overflow: stream is at capacity (or zero capacity).
+/// NotLinearized: as_slice or with_slice was called on a wrapped RingDrop stream before canonicalize rotated head to 0.
+pub enum StreamError {
+    Overflow { stream_id: u16, capacity: u64 },
+    NotLinearized { stream_id: u16 },
+}
+
+@derive(Copy)
+/// One emitted event envelope carrying deterministic identity, causal parent, canonical order keys, and payload.
+pub struct EventEnvelope<T: Discard> {
+    pub fact_id: u64,
+    pub causal_parent: Option<u64>,
+    pub frame: u64,
+    pub namespace_id: u16,
+    pub system_id: u16,
+    pub sequence: u32,
+    pub payload: T,
+}
+
+/// A pre-allocated, bounded typed event stream backed by a contiguous buffer. Zero heap allocations occur after new.
+pub struct EventStream<T: Discard> {
+    pub stream_id: u16,
+    pub capacity: u64,
+    pub generation: u64,
+    pub lifetime: StreamLifetime,
+    pub overflow: OverflowPolicy,
+    pub dropped: u64,
+    priv head: u64,
+    priv count: u64,
+    priv items: Vec<EventEnvelope<T>>,
+}
+
+/// SplitMix64 mixing step using full-width wrapping arithmetic and odd Weyl/avalanche constants.
+priv fn splitmix64(x: u64) -> u64 {
+    let z = x.wrapping_add(0x9e3779b97f4a7c15)
+    let a = (z ^ (z >> 30)).wrapping_mul(0xbf58476d1ce4e5b9)
+    let b = (a ^ (a >> 27)).wrapping_mul(0x94d049bb133111eb)
+    b ^ (b >> 31)
+}
+
+/// Derives a non-zero deterministic fact_id from the full width of all five identity inputs.
+pub fn derive_fact_id(frame: u64, stream_id: u16, namespace_id: u16, system_id: u16, sequence: u32) -> u64 {
+    let k1: u64 = (stream_id.to_u64() << 32) | (namespace_id.to_u64() << 16) | system_id.to_u64()
+    let h0 = splitmix64(frame)
+    let h1 = splitmix64(h0 ^ k1)
+    let h2 = splitmix64(h1 ^ sequence.to_u64())
+    h2 | (1u64 << 63)
+}
+
+/// Allocates a bounded EventStream with backing storage for `capacity` envelopes up front.
+pub fn EventStream.new<T>(stream_id: u16, capacity: u64, lifetime: StreamLifetime, overflow: OverflowPolicy) -> EventStream<T> {
+    EventStream {
+        stream_id: stream_id,
+        capacity: capacity,
+        generation: 0,
+        lifetime: lifetime,
+        overflow: overflow,
+        dropped: 0,
+        head: 0,
+        count: 0,
+        items: Vec.with_capacity(capacity),
+    }
+}
+
+/// Appends one event envelope to the stream and returns its deterministic fact_id.
+/// Fails with StreamError.Overflow if capacity is zero or if a full Error-policy stream overflows.
+pub fn EventStream.emit<T>(
+    mut s: EventStream<T>,
+    frame: u64,
+    namespace_id: u16,
+    system_id: u16,
+    sequence: u32,
+    causal_parent: Option<u64>,
+    move payload: T,
+) -> u64 fails { StreamError } {
+    if s.capacity == 0 {
+        fail StreamError.Overflow { stream_id: s.stream_id, capacity: 0 }
+    }
+    let id = derive_fact_id(frame, s.stream_id, namespace_id, system_id, sequence)
+    let env = EventEnvelope {
+        fact_id: id,
+        causal_parent: causal_parent,
+        frame: frame,
+        namespace_id: namespace_id,
+        system_id: system_id,
+        sequence: sequence,
+        payload: move payload,
+    }
+    if s.count < s.capacity {
+        s.items.push(move env)
+        s.count = s.count + 1
+        return id
+    }
+    if s.overflow is .Error {
+        fail StreamError.Overflow { stream_id: s.stream_id, capacity: s.capacity }
+    }
+    try {
+        s.items.set(s.head, move env)?
+    } catch {
+        std.NotFound => fail StreamError.Overflow { stream_id: s.stream_id, capacity: s.capacity }
+    }
+    s.head = (s.head + 1) % s.capacity
+    s.dropped = s.dropped + 1
+    id
+}
+
+/// Returns the number of live envelopes currently buffered in the stream.
+pub fn EventStream.len<T>(s: view EventStream<T>) -> u64 {
+    s.count
+}
+
+/// Resets the stream in O(1) without freeing backing capacity, incrementing generation.
+pub fn EventStream.reset<T>(mut s: EventStream<T>) {
+    s.generation = s.generation + 1
+    s.head = 0
+    s.count = 0
+    s.dropped = 0
+    s.items.clear()
+}
+
+/// Ends a frame: resets Frame-lifetime streams in O(1) and preserves Persistent streams across frames.
+pub fn EventStream.end_frame<T>(mut s: EventStream<T>) {
+    if s.lifetime is .Frame {
+        EventStream.reset(mut s)
+    }
+}

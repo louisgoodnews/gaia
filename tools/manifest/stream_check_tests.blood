@@ -1,0 +1,94 @@
+// Tests for manifest event-stream rules, priority tie-breaking, clean/violation fixtures, and suppression invariants.
+namespace gaia.manifest
+
+/// Single-folder root list for audit_folders.
+priv fn stream_root(path: str) -> Vec<str> {
+    let roots: Vec<str> = Vec.new()
+    roots.push(path.clone())
+    roots
+}
+
+/// Counts violations matching a given kind label.
+priv fn stream_count_of(vs: Vec<Violation>, name: str) -> u64 {
+    let n: u64 = 0
+    let i: u64 = 0
+    while i < vs.len() {
+        if label(vs[i].kind) == name { n = n + 1 }
+        i = i + 1
+    }
+    n
+}
+
+/// Space-joined violation kind labels for a list of entries.
+priv fn stream_kinds_of(entries: Vec<Entry>) -> str {
+    let found: Vec<str> = Vec.new()
+    let vs: Vec<Violation> = check_entries(entries)
+    let i: u64 = 0
+    while i < vs.len() {
+        found.push(label(vs[i].kind))
+        i = i + 1
+    }
+    std.text.join(found, " ")
+}
+
+test "events_clean fixtures pass with zero violations" {
+    provide { std.sys.Host } {
+        let audit: Audit = audit_folders(stream_root("tools/manifest/fixtures/events_clean"))?
+        assert audit.files == 3
+        assert audit.violations.len() == 0
+    }
+}
+
+test "events_violations fixtures trigger every stream and priority violation without double-reporting" {
+    provide { std.sys.Host } {
+        let audit: Audit = audit_folders(stream_root("tools/manifest/fixtures/events_violations"))?
+        assert audit.files == 6
+        assert audit.violations.len() == 5
+        assert stream_count_of(audit.violations, "undeclared-stream-read") == 1
+        assert stream_count_of(audit.violations, "undeclared-stream-write") == 1
+        assert stream_count_of(audit.violations, "undeclared-write") == 0
+        assert stream_count_of(audit.violations, "malformed-stream") == 1
+        assert stream_count_of(audit.violations, "no-owner") == 0
+        assert stream_count_of(audit.violations, "bad-priority") == 1
+        assert stream_count_of(audit.violations, "ambiguous-priority") == 1
+    }
+}
+
+test "undeclared stream write reports undeclared-stream-write only, never undeclared-write" {
+    let txt = "system: s\nowns: EventStream<Hit>\nreads:\nwrites:\nobserved_writes: EventStream<Hit>\nbudget_us: 10\ndeterminism: strict\n"
+    let entries: Vec<Entry> = Vec.new()
+    entries.push(parse_entry("s.manifest", txt))
+    assert stream_kinds_of(entries) == "undeclared-stream-write"
+}
+
+test "malformed EventStream tokens suppress cascading no-owner and undeclared stream errors" {
+    let txt = "system: s\nowns:\nreads: EventStream<Bad Type>\nwrites: EventStream<>\nobserved_reads: EventStream<Bad Type>\nobserved_writes: EventStream<>\nbudget_us: 10\ndeterminism: strict\n"
+    let entries: Vec<Entry> = Vec.new()
+    entries.push(parse_entry("s.manifest", txt))
+    let vs: Vec<Violation> = check_entries(entries)
+    assert vs.len() == 4
+    assert stream_count_of(vs, "malformed-stream") == 4
+    assert stream_count_of(vs, "no-owner") == 0
+    assert stream_count_of(vs, "undeclared-stream-read") == 0
+    assert stream_count_of(vs, "undeclared-stream-write") == 0
+}
+
+test "priority validation accepts distinct tie-breakers and rejects negative or ambiguous priorities" {
+    let a = "system: a\nowns:\nreads:\nwrites:\nobserved_writes:\npriority: 5\nnamespace_id: 1\nsystem_id: 1\nbudget_us: 10\ndeterminism: strict\n"
+    let b = "system: b\nowns:\nreads:\nwrites:\nobserved_writes:\npriority: 5\nnamespace_id: 1\nsystem_id: 2\nbudget_us: 10\ndeterminism: strict\n"
+    let ok_entries: Vec<Entry> = Vec.new()
+    ok_entries.push(parse_entry("a.manifest", a))
+    ok_entries.push(parse_entry("b.manifest", b))
+    assert stream_kinds_of(ok_entries) == ""
+
+    let no_tie = "system: c\nowns:\nreads:\nwrites:\nobserved_writes:\npriority: 5\nbudget_us: 10\ndeterminism: strict\n"
+    let ambig: Vec<Entry> = Vec.new()
+    ambig.push(parse_entry("a.manifest", a))
+    ambig.push(parse_entry("c.manifest", no_tie))
+    assert stream_kinds_of(ambig) == "ambiguous-priority"
+
+    let bad = "system: d\nowns:\nreads:\nwrites:\nobserved_writes:\npriority: 1\nnamespace_id: nope\nbudget_us: 10\ndeterminism: strict\n"
+    let bad_entries: Vec<Entry> = Vec.new()
+    bad_entries.push(parse_entry("d.manifest", bad))
+    assert stream_kinds_of(bad_entries) == "bad-priority"
+}

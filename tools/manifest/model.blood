@@ -11,6 +11,11 @@ pub enum ViolationKind {
     UndeclaredWrite,
     NoOwner,
     DuplicateOwner,
+    UndeclaredStreamRead,
+    UndeclaredStreamWrite,
+    MalformedStream,
+    BadPriority,
+    AmbiguousPriority,
 }
 
 /// One manifest as read from its file: its fields by key, and the refusal that stopped the read ("" when none).
@@ -49,6 +54,11 @@ pub fn label(kind: ViolationKind) -> str {
         ViolationKind.UndeclaredWrite => "undeclared-write",
         ViolationKind.NoOwner => "no-owner",
         ViolationKind.DuplicateOwner => "duplicate-owner",
+        ViolationKind.UndeclaredStreamRead => "undeclared-stream-read",
+        ViolationKind.UndeclaredStreamWrite => "undeclared-stream-write",
+        ViolationKind.MalformedStream => "malformed-stream",
+        ViolationKind.BadPriority => "bad-priority",
+        ViolationKind.AmbiguousPriority => "ambiguous-priority",
     }
 }
 
@@ -62,6 +72,16 @@ pub fn required_keys() -> Vec<str> {
     keys.push("observed_writes")
     keys.push("budget_us")
     keys.push("determinism")
+    keys
+}
+
+/// The optional keys a manifest may hold for event streams and deterministic tie-breaking.
+pub fn optional_keys() -> Vec<str> {
+    let keys: Vec<str> = Vec.new()
+    keys.push("observed_reads")
+    keys.push("priority")
+    keys.push("namespace_id")
+    keys.push("system_id")
     keys
 }
 

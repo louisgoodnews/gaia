@@ -1,0 +1,12 @@
+# Clean reactive consumer/emitter: reads CollisionFact and writes FractureFact at equal priority 10 with (1, 11).
+system: reactive_fracture
+owns: EventStream<FractureFact>
+reads: EventStream<CollisionFact>
+writes: EventStream<FractureFact>
+observed_reads: EventStream<CollisionFact>
+observed_writes: EventStream<FractureFact>
+priority: 10
+namespace_id: 1
+system_id: 11
+budget_us: 80
+determinism: strict
