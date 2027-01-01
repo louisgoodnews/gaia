@@ -2,25 +2,28 @@
 
 # Board
 
-142 work items. Closed items stay in the Closed column so their resolution is visible.
+146 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (25)
+## Backlog (28)
 
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
-- [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · epic · medium
-- [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) Post-M7 performance · epic · medium
+- [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · epic · medium · blocked by EPIC-030
+- [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) Post-M7 performance · epic · medium · blocked by EPIC-031
 - [EPIC-028](issues/epics/EPIC-028-causal-fact-stream-in-the-ledger.md) Causal fact stream in the ledger · epic · medium · blocked by EPIC-027
 - [EPIC-029](issues/epics/EPIC-029-reactive-rules-and-verification-suite.md) Reactive rules and verification suite · epic · medium · blocked by EPIC-027, EPIC-028
+- [EPIC-030](issues/epics/EPIC-030-rollback-and-merkle-desync.md) Rollback and Merkle desync · epic · medium
+- [EPIC-031](issues/epics/EPIC-031-one-measured-explore-prototype.md) One measured explore prototype · epic · medium · blocked by EPIC-030
 - [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) The NVIDIA Vulkan run on Arch has not been done · gap · medium
 - [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) The two-machine determinism check has not been run · gap · medium
-- [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) Three milestones have no epics · gap · medium
 - [STORY-017](issues/stories/STORY-017-post-m4-performance.md) Post-M4 performance · story · medium · blocked by EPIC-005, EPIC-011
 - [STORY-018](issues/stories/STORY-018-post-m5-performance.md) Post-M5 performance · story · medium · blocked by EPIC-002, EPIC-003, EPIC-004
-- [STORY-019](issues/stories/STORY-019-post-m6-performance.md) Post-M6 performance · story · medium
-- [STORY-020](issues/stories/STORY-020-post-m7-performance.md) Post-M7 performance · story · medium
+- [STORY-019](issues/stories/STORY-019-post-m6-performance.md) Post-M6 performance · story · medium · blocked by EPIC-030
+- [STORY-020](issues/stories/STORY-020-post-m7-performance.md) Post-M7 performance · story · medium · blocked by EPIC-031
 - [STORY-032](issues/stories/STORY-032-causal-lineage-in-the-frame-ledger.md) Causal lineage in the frame ledger · story · medium · blocked by STORY-031
 - [STORY-033](issues/stories/STORY-033-reactive-rules-and-determinism-verification.md) Reactive rules and determinism verification · story · medium · blocked by STORY-031, STORY-032
+- [STORY-034](issues/stories/STORY-034-rollback-and-merkle-desync.md) Rollback and Merkle desync · story · medium
+- [STORY-035](issues/stories/STORY-035-one-measured-explore-prototype.md) One measured explore prototype · story · medium · blocked by EPIC-030
 - [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) Post-M4 performance optimisation · task · medium · blocked by EPIC-005, EPIC-011
 - [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) Post-M5 performance optimisation · task · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
@@ -59,7 +62,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (99)
+## Closed (100)
 
 - [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
@@ -124,6 +127,7 @@
 - [GAP-016](issues/gaps/GAP-016-how-does-blood-dispatch-for-the-interaction-rules.md) How does Blood dispatch for the interaction rules? · gap · medium
 - [GAP-017](issues/gaps/GAP-017-does-the-dual-licence-still-apply-and-who-is-the-copyright-h.md) Does the dual licence still apply, and who is the copyright holder? · gap · medium
 - [GAP-018](issues/gaps/GAP-018-the-agent-control-milestone-has-draft-criteria-and-no-protoc.md) The agent-control milestone has draft criteria and no protocol · gap · medium
+- [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) M6 and M7 had no epics for their exit lines · gap · medium
 - [GAP-020](issues/gaps/GAP-020-is-the-remaining-fixed-point-gap-worth-more-work.md) Is the remaining fixed-point gap worth more work? · gap · medium
 - [GAP-023](issues/gaps/GAP-023-the-m1-and-m2-labels-refer-to-the-same-scene-inconsistently.md) The M1 and M2 labels refer to the same scene inconsistently · gap · medium
 - [GAP-026](issues/gaps/GAP-026-should-the-ledger-fall-back-to-the-position-writer-when-no-d.md) Should the ledger fall back to the position writer when no digest differs? · gap · medium

@@ -15,37 +15,40 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 7 | [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) | Deterministic ordering | epic | medium | - | ready | - |
 | 8 | [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) | Post-M4 performance | epic | medium | - | backlog | EPIC-005, EPIC-011 |
 | 9 | [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) | Post-M5 performance | epic | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
-| 10 | [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) | Post-M6 performance | epic | medium | - | backlog | - |
-| 11 | [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) | Post-M7 performance | epic | medium | - | backlog | - |
+| 10 | [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) | Post-M6 performance | epic | medium | - | backlog | EPIC-030 |
+| 11 | [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) | Post-M7 performance | epic | medium | - | backlog | EPIC-031 |
 | 12 | [EPIC-027](issues/epics/EPIC-027-phase-delimited-event-streams.md) | Phase-delimited event streams | epic | medium | - | ready | - |
 | 13 | [EPIC-028](issues/epics/EPIC-028-causal-fact-stream-in-the-ledger.md) | Causal fact stream in the ledger | epic | medium | - | backlog | EPIC-027 |
 | 14 | [EPIC-029](issues/epics/EPIC-029-reactive-rules-and-verification-suite.md) | Reactive rules and verification suite | epic | medium | - | backlog | EPIC-027, EPIC-028 |
-| 15 | [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) | The NVIDIA Vulkan run on Arch has not been done | gap | medium | - | open | - |
-| 16 | [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) | The two-machine determinism check has not been run | gap | medium | - | open | - |
-| 17 | [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) | Three milestones have no epics | gap | medium | - | open | - |
-| 18 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | ready | - |
-| 19 | [STORY-004](issues/stories/STORY-004-shader-compiler.md) | Shader compiler | story | medium | - | ready | - |
-| 20 | [STORY-005](issues/stories/STORY-005-gpak-format.md) | gpak format | story | medium | - | ready | - |
-| 21 | [STORY-017](issues/stories/STORY-017-post-m4-performance.md) | Post-M4 performance | story | medium | - | backlog | EPIC-005, EPIC-011 |
-| 22 | [STORY-018](issues/stories/STORY-018-post-m5-performance.md) | Post-M5 performance | story | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
-| 23 | [STORY-019](issues/stories/STORY-019-post-m6-performance.md) | Post-M6 performance | story | medium | - | backlog | - |
-| 24 | [STORY-020](issues/stories/STORY-020-post-m7-performance.md) | Post-M7 performance | story | medium | - | backlog | - |
-| 25 | [STORY-031](issues/stories/STORY-031-declared-access-event-streams.md) | Declared-access event streams | story | medium | - | ready | - |
-| 26 | [STORY-032](issues/stories/STORY-032-causal-lineage-in-the-frame-ledger.md) | Causal lineage in the frame ledger | story | medium | - | backlog | STORY-031 |
-| 27 | [STORY-033](issues/stories/STORY-033-reactive-rules-and-determinism-verification.md) | Reactive rules and determinism verification | story | medium | - | backlog | STORY-031, STORY-032 |
-| 28 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
-| 29 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
-| 30 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
-| 31 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
-| 32 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
-| 33 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | EPIC-005, EPIC-011 |
-| 34 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
-| 35 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
-| 36 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |
-| 37 | [TASK-042](issues/tasks/TASK-042-specify-the-event-stream-contract-and-adr.md) | Specify the event stream contract and ADR | task | medium | - | ready | - |
-| 38 | [TASK-043](issues/tasks/TASK-043-implement-region-backed-event-streams.md) | Implement region-backed event streams | task | medium | - | backlog | TASK-042 |
-| 39 | [TASK-044](issues/tasks/TASK-044-enforce-event-stream-access-in-manifests.md) | Enforce event stream access in manifests | task | medium | - | backlog | TASK-043 |
-| 40 | [TASK-045](issues/tasks/TASK-045-add-causal-parent-facts-and-notification-summaries-to-ledger.md) | Add causal parent facts and notification summaries to ledger | task | medium | - | backlog | TASK-043 |
-| 41 | [TASK-046](issues/tasks/TASK-046-expose-causal-lineage-query-over-protocol.md) | Expose causal lineage query over the protocol | task | medium | - | backlog | TASK-045 |
-| 42 | [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) | Prototype dirty-chunk reactive rules in gaia.scene | task | medium | - | backlog | TASK-044, TASK-045 |
-| 43 | [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) | Verify event stream determinism and zero-alloc budget | task | medium | - | backlog | TASK-042 |
+| 15 | [EPIC-030](issues/epics/EPIC-030-rollback-and-merkle-desync.md) | Rollback and Merkle desync | epic | medium | - | backlog | - |
+| 16 | [EPIC-031](issues/epics/EPIC-031-one-measured-explore-prototype.md) | One measured explore prototype | epic | medium | - | backlog | EPIC-030 |
+| 17 | [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) | The NVIDIA Vulkan run on Arch has not been done | gap | medium | - | open | - |
+| 18 | [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) | The two-machine determinism check has not been run | gap | medium | - | open | - |
+| 19 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | ready | - |
+| 20 | [STORY-004](issues/stories/STORY-004-shader-compiler.md) | Shader compiler | story | medium | - | ready | - |
+| 21 | [STORY-005](issues/stories/STORY-005-gpak-format.md) | gpak format | story | medium | - | ready | - |
+| 22 | [STORY-017](issues/stories/STORY-017-post-m4-performance.md) | Post-M4 performance | story | medium | - | backlog | EPIC-005, EPIC-011 |
+| 23 | [STORY-018](issues/stories/STORY-018-post-m5-performance.md) | Post-M5 performance | story | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
+| 24 | [STORY-019](issues/stories/STORY-019-post-m6-performance.md) | Post-M6 performance | story | medium | - | backlog | EPIC-030 |
+| 25 | [STORY-020](issues/stories/STORY-020-post-m7-performance.md) | Post-M7 performance | story | medium | - | backlog | EPIC-031 |
+| 26 | [STORY-031](issues/stories/STORY-031-declared-access-event-streams.md) | Declared-access event streams | story | medium | - | ready | - |
+| 27 | [STORY-032](issues/stories/STORY-032-causal-lineage-in-the-frame-ledger.md) | Causal lineage in the frame ledger | story | medium | - | backlog | STORY-031 |
+| 28 | [STORY-033](issues/stories/STORY-033-reactive-rules-and-determinism-verification.md) | Reactive rules and determinism verification | story | medium | - | backlog | STORY-031, STORY-032 |
+| 29 | [STORY-034](issues/stories/STORY-034-rollback-and-merkle-desync.md) | Rollback and Merkle desync | story | medium | - | backlog | - |
+| 30 | [STORY-035](issues/stories/STORY-035-one-measured-explore-prototype.md) | One measured explore prototype | story | medium | - | backlog | EPIC-030 |
+| 31 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
+| 32 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
+| 33 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
+| 34 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
+| 35 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
+| 36 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | EPIC-005, EPIC-011 |
+| 37 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
+| 38 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
+| 39 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |
+| 40 | [TASK-042](issues/tasks/TASK-042-specify-the-event-stream-contract-and-adr.md) | Specify the event stream contract and ADR | task | medium | - | ready | - |
+| 41 | [TASK-043](issues/tasks/TASK-043-implement-region-backed-event-streams.md) | Implement region-backed event streams | task | medium | - | backlog | TASK-042 |
+| 42 | [TASK-044](issues/tasks/TASK-044-enforce-event-stream-access-in-manifests.md) | Enforce event stream access in manifests | task | medium | - | backlog | TASK-043 |
+| 43 | [TASK-045](issues/tasks/TASK-045-add-causal-parent-facts-and-notification-summaries-to-ledger.md) | Add causal parent facts and notification summaries to ledger | task | medium | - | backlog | TASK-043 |
+| 44 | [TASK-046](issues/tasks/TASK-046-expose-causal-lineage-query-over-protocol.md) | Expose causal lineage query over the protocol | task | medium | - | backlog | TASK-045 |
+| 45 | [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) | Prototype dirty-chunk reactive rules in gaia.scene | task | medium | - | backlog | TASK-044, TASK-045 |
+| 46 | [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) | Verify event stream determinism and zero-alloc budget | task | medium | - | backlog | TASK-042 |
