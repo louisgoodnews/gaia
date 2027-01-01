@@ -4,7 +4,7 @@
 
 141 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (29)
+## Backlog (28)
 
 - [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
@@ -16,7 +16,6 @@
 - [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) The NVIDIA Vulkan run on Arch has not been done · gap · medium
 - [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) The two-machine determinism check has not been run · gap · medium
 - [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) Three milestones have no epics · gap · medium
-- [GAP-031](issues/gaps/GAP-031-handles-carry-no-store-identity.md) Handles carry no store identity, so a handle from another store can resolve · gap · medium
 - [STORY-016](issues/stories/STORY-016-post-m3-performance.md) Post-M3 performance · story · medium · blocked by EPIC-014
 - [STORY-017](issues/stories/STORY-017-post-m4-performance.md) Post-M4 performance · story · medium · blocked by EPIC-005, EPIC-011
 - [STORY-018](issues/stories/STORY-018-post-m5-performance.md) Post-M5 performance · story · medium · blocked by EPIC-002, EPIC-003, EPIC-004
@@ -68,7 +67,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (89)
+## Closed (90)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
@@ -136,6 +135,7 @@
 - [GAP-028](issues/gaps/GAP-028-which-statements-are-stale-after-the-ledger-changes.md) Which statements are stale after the ledger changes? · gap · medium
 - [GAP-029](issues/gaps/GAP-029-zero-allocation-budget-scope.md) Is the zero-allocation budget per frame or per run? · gap · medium
 - [GAP-030](issues/gaps/GAP-030-ledger-system-cap-per-frame.md) Should the ledger cap the systems per frame at four? · gap · medium
+- [GAP-031](issues/gaps/GAP-031-handles-carry-no-store-identity.md) Handles carry no store identity, so a handle from another store can resolve · gap · medium
 - [STORY-010](issues/stories/STORY-010-ordered-collections.md) Ordered collections · story · medium
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium · blocked by STORY-012
