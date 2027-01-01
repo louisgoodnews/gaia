@@ -12,7 +12,7 @@ blocks: [TASK-014]
 relates_to: []
 duplicate_of: null
 references: [docs/adr/0007-gpak-content-addressed-container.md, docs/engine/CONTRACT.md, docs/engine/gpak-v0.md]
-commits: []
+commits: [3ff18c6]
 pull_requests: []
 labels: []
 created: 2027-01-01
