@@ -95,8 +95,38 @@ The earlier claim that the ownership checker has known gaps is not in the reposi
 so the vision no longer states it. Gaia does not assume the checker is complete. Any unsound case it finds is recorded as a
 gap in the planning system.
 
-"Stupidly fast" is the project's own claim. Gaia treats performance as a measured question and schedules its
-first measurement in milestone M0.
+"Stupidly fast" is the project's own claim. Gaia treats performance as a measured question. The first measurement
+is the baseline of TASK-017, taken on one small scene: 4096 entities, each moved one step per frame, in fixed point
+(`crates/core/scene.blood`, `scene_bench.blood`).
+
+**Reference machine** (this development container, the only machine available; see the note below):
+Intel Xeon @ 2.10 GHz, 4 cores (1 thread per core), 15 GiB RAM, Linux 6.18, Blood 0.0.24 at `-O3`.
+
+**Measured** (`blood bench`, 30 samples, median ns per frame; three runs agreed within about 2%):
+
+| Variant | Median ns/frame | p95 ns/frame |
+|---|---|---|
+| Blood fixed point (`Fixed`, checked, with `try`/`catch` per entity) | about 7 700 | about 8 200 |
+| Blood raw `i64` (no checks, the baseline) | about 4 000 | about 4 150 |
+
+Rival, measured on the same machine (`rustc 1.100.1 -O -C overflow-checks=yes`, 30 batches of 200 frames, with
+wider spread than Blood's harness: one run had p95 near 9 000 ns on the raw path):
+
+| Variant | Median ns/frame |
+|---|---|
+| Rust raw `i64`, overflow-checked | about 4 900 to 5 070 |
+| Rust fixed point via `i128`, overflow-checked | about 4 810 to 4 830 |
+
+What the numbers say. Blood's raw path is at least as fast as the Rust rival here. Blood's fixed-point path is about
+1.6 times slower than the Rust `i128` version, which is the cost Gaia must reduce before its fixed-point choice (ADR
+0009) can be called fast. The Rust rival is not an identical program: it uses `i128` where Blood uses
+`std.u64.mul_wide`, and it counts overflow as a fault without Blood's `try`/`catch` structure. The comparison is a
+first measurement, not a verdict. A frame does not allocate: the `@budget(max_heap_allocs: 0)` test passes.
+
+**The machine is not a reference machine in the sense the vision needs.** It is a shared cloud container with no
+frequency pinning, so the figures are good for comparing variants on this machine, and not for comparing machines.
+Gaia needs a pinned reference machine before any absolute claim is published. Until then, the baseline is the
+ratio between variants, and the rule is to re-run the same bench on the same machine before and after each change.
 
 ### 3.2 The repository is Blood
 

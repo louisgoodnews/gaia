@@ -18,6 +18,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 - The gate's `deps` step: every package dependency must be a Gaia package in the workspace (ADR 0002, TASK-015).
 - `docs/vision/VISION.md` section 3.1: each Blood feature has a checked status and source (TASK-016). Refinement types
   and the ownership-checker gaps claim are corrected.
+- Baseline scene and benchmarks in `crates/core` (TASK-017). Frame times for fixed point and raw `i64` are recorded in vision section 3.1.
 - `docs/engine/CONTRACT.md`, the engine contract that binds agents to the approved technical decisions:
   platform, dependencies, numerics, graphics, input, shaders, assets, determinism and naming.
 - ADRs 0002 to 0007 and DEC-002 to DEC-007: every dependency is Gaia code; Q32.32 fixed-point simulation; Vulkan

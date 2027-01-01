@@ -1,0 +1,36 @@
+// A small scene for the baseline measurement: entities integrated in fixed point (TASK-017).
+namespace gaia.core
+
+/// The length of one step, one sixtieth of a second, in raw Q32.32 units.
+pub const DT_RAW: i64 = 71582788
+
+/// An entity that leaves ±1000 units is reset to the origin, so the scene stays in range.
+pub const BOUND_RAW: i64 = 4294967296000
+
+/// Moves each entity by its velocity times the step. Returns how many updates overflowed and were skipped.
+pub fn step_scene(mut pos: Vec<Fixed>, vel: Vec<Fixed>) -> u64 {
+    let dt = from_raw(DT_RAW)
+    let i: u64 = 0
+    let faults: u64 = 0
+    while i < pos.len() {
+        try {
+            let next = add(pos[i], mul(vel[i], dt)?)?
+            pos[i] = if to_raw(next) > BOUND_RAW || to_raw(next) < 0 - BOUND_RAW { from_raw(0) } else { next }
+        } catch {
+            FixedError.Overflow | FixedError.DivByZero | FixedError.NegativeRoot => faults = faults + 1
+        }
+        i = i + 1
+    }
+    faults
+}
+
+/// The same step in raw i64 arithmetic, with no overflow checks. It is the baseline for the fixed-point cost.
+pub fn step_scene_raw(mut pos: Vec<i64>, vel: Vec<i64>) -> u64 {
+    let i: u64 = 0
+    while i < pos.len() {
+        let next = pos[i] + (vel[i] * DT_RAW) / 4294967296
+        pos[i] = if next > BOUND_RAW || next < 0 - BOUND_RAW { 0 } else { next }
+        i = i + 1
+    }
+    0
+}

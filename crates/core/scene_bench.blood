@@ -1,0 +1,70 @@
+// Benchmarks and an allocation budget for the scene: the baseline measurement of TASK-017.
+namespace gaia.core
+
+/// Entities in the measured scene.
+priv const ENTITIES: u64 = 4096
+
+/// Starting positions: every entity at the origin.
+priv fn start_positions(n: u64) -> Vec<Fixed> {
+    let v: Vec<Fixed> = Vec.with_capacity(n)
+    let i: u64 = 0
+    while i < n {
+        v.push(from_raw(0))
+        i = i + 1
+    }
+    v
+}
+
+/// Starting velocities, spread over about ±3.9 units per second, from a fixed pattern so every run is the same.
+priv fn start_velocities(n: u64) -> Vec<Fixed> {
+    let v: Vec<Fixed> = Vec.with_capacity(n)
+    let i: u64 = 0
+    while i < n {
+        let k = ((i * 7919) % 2001).to_i64() - 1000
+        v.push(from_raw(k * 16777216))
+        i = i + 1
+    }
+    v
+}
+
+/// One frame of the fixed-point scene, timed per frame.
+pub fn bench_scene_fixed(mut b: std.perf.Bencher) -> u64 {
+    let pos = start_positions(ENTITIES)
+    let vel = start_velocities(ENTITIES)
+    let acc: u64 = 0
+    while b.step() {
+        acc = acc + step_scene(mut pos, vel)
+    }
+    acc
+}
+
+/// One frame of the raw i64 baseline, timed per frame.
+pub fn bench_scene_raw(mut b: std.perf.Bencher) -> u64 {
+    let pos: Vec<i64> = Vec.with_capacity(ENTITIES)
+    let vel: Vec<i64> = Vec.with_capacity(ENTITIES)
+    let i: u64 = 0
+    while i < ENTITIES {
+        pos.push(0)
+        let k = ((i * 7919) % 2001).to_i64() - 1000
+        vel.push(k * 16777216)
+        i = i + 1
+    }
+    let acc: u64 = 0
+    while b.step() {
+        acc = acc + step_scene_raw(mut pos, vel)
+    }
+    acc
+}
+
+@budget(max_heap_allocs: 0)
+/// A frame must not allocate. The budget traps if it does, so the test fails.
+priv fn frame_without_allocation(mut pos: Vec<Fixed>, vel: Vec<Fixed>) -> u64 {
+    step_scene(mut pos, vel)
+}
+
+test "a frame of the fixed-point scene allocates nothing" {
+    let pos = start_positions(ENTITIES)
+    let vel = start_velocities(ENTITIES)
+    let faults = frame_without_allocation(mut pos, vel)
+    assert faults == 0
+}

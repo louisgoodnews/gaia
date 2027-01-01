@@ -2,8 +2,8 @@
 id: TASK-017
 type: task
 title: "Measure the Blood baseline on one scene"
-status: blocked
-resolution: null
+status: done
+resolution: completed
 priority: high
 story: STORY-007
 milestone: MS-001
@@ -33,7 +33,7 @@ Write one small scene in Blood and measure frame time and allocation on the refe
 
 ## Resolution
 
-Not started.
+Delivered: `crates/core/scene.blood` (fixed-point and raw scene), `crates/core/scene_bench.blood` (two benchmarks and a zero-allocation budget test). The measurement and the machine are recorded in vision section 3.1. Fixed point is about 7 700 ns a frame against about 4 000 ns for raw `i64` on this container, and about 1.6 times the Rust `i128` rival. The reference machine is this container, which is not pinned, so the result is a baseline for comparing variants, not a reference for absolute speed.
 
 ## Notes
 
