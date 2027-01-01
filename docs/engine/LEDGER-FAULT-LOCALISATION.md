@@ -112,26 +112,76 @@ C is preferred to B-count for the reason in the risks of B (values, not counts).
 | C: per-system value digest | **20** | 10 | 3 | 103.3 | within noise (≈ 1 µs) |
 
 Time shares, against the loop frame with its trace hash (117 ms a 600-frame run, about 195 µs a frame) and the 5 percent
-budget:
+budget. These are the figures as TASK-028 recorded them. The current ledger's figure was not reproduced; see the
+reproduction section below, which gives the measured cost:
 
 | Configuration | Ledger time per frame | Share of loop frame | Against 5 percent |
 |---|---|---|---|
-| Current ledger | 83 µs | 43 percent | over |
+| Current ledger | 83 µs (not reproduced; measured median 131 µs) | 43 percent (measured 45 percent) | over |
 | A | 164 µs | 84 percent | over |
 | B-count | 88 µs | 45 percent | over |
 | C | 84 µs | 43 percent | over |
 
 The systems alone, with no trace hash, take about 6 µs a frame. Against that figure the current ledger is about 13 times the
-frame. The budget in the vision is a share of frame time, and which frame time is the right base is part of the open
+frame. Both ratios are TASK-028's; on the measured cost (131 µs) the ratio is about 22 times. The budget in the vision is a share of frame time, and which frame time is the right base is part of the open
 question below.
 
 ## Cost of the current ledger
 
 The measurements show that the ledger's cost is not the bytes. It is the positions hash, which re-hashes all 4096 positions
-with BLAKE3 every frame (about 83 µs a frame here, in the pure Blood implementation), plus the copy that builds the array.
-The loop's own trace hash (`hash_world`, over positions and velocities) costs about 190 µs a frame, so the loop is already
-dominated by hashing. FRAME-LEDGER.md says nothing has benchmarked the ledger's time; it now has, and it is over budget
-before any option is added.
+with BLAKE3 every frame (about 82 µs a frame when timed alone on this container, in the pure Blood implementation, STORY-021),
+plus the copy that builds the array. The loop's own trace hash (`hash_world`, over positions and velocities) costs about
+190 µs a frame, so the loop is already dominated by hashing. FRAME-LEDGER.md says nothing has benchmarked the ledger's time;
+it now has, and it is over budget before any option is added.
+
+### Reproduction of the 83 microsecond figure (STORY-021)
+
+**Status: not reproduced.** The current ledger's measured cost is a median of 131 µs a frame, and 83 µs lies below the
+interquartile range of the measurements.
+
+Method: one container, the fault-free M2 scene (4096 entities, 600 frames), 11 rounds. In each round every variant ran once,
+`blood bench --samples 9` per invocation, with the order rotated between rounds. The probe is a scratch copy of the branch's
+`HEAD` with one extra file (`crates/scene/probe_split.blood`); nothing was committed from it. Per frame, in microseconds:
+
+| Variant | Median | Interquartile range | Min to max |
+|---|---|---|---|
+| Loop alone (step with its trace hash) | 291 | 282 to 370 | 274 to 380 |
+| Loop plus positions copy and hash, no append | 408 | 400 to 459 | 393 to 533 |
+| Full ledger (`run_with_ledger`) | 433 | 408 to 525 | 398 to 529 |
+| Positions hash alone (fixed world, no loop) | 82 | 82 to 85 | 80 to 129 |
+| BLAKE3-256 on a fixed 65 552-byte buffer (one call) | 158 | 154 to 164 | 153 to 267 |
+
+Paired within each round (the variant minus the loop in the same round):
+
+| Difference | Median | Interquartile range | Min to max |
+|---|---|---|---|
+| Positions copy and hash | 119 | 43 to 170 | 20 to 242 |
+| **Full ledger (the ledger cost)** | **131** | **115 to 152** | **32 to 247** |
+| Full ledger minus positions hash | 22 | | −114 to 125 |
+
+**The ledger cost the budget decision relies on: 131 µs a frame** (median of 11 paired rounds; interquartile range 115 to
+152; min 32, max 247). That is 45 percent of the loop frame on this container (291 µs), and about 0.8 percent of a 60 Hz
+frame (16.7 ms).
+
+Explanation of the difference. The 83 µs figure matches the GAP-010 measurement in `docs/engine/RECOMMENDATIONS-MEASURE.md`,
+which TASK-028 quotes (loop 116.9 ms a run, ledger 167.1 ms a run, difference 83.6 µs). Its difference was taken between
+two separate invocations. The 210 µs figure in GAP-021 used the same method (loop 115.8 ms, ledger 242.7 ms, difference
+211 µs). So the two figures differ in their ledger invocations, not their loop invocations, which agree to 1 ms:
+
+- **Scope (hash only or whole ledger): not the cause.** Both figures measure the whole ledger minus the loop. The whole
+  ledger adds only about 22 µs over the positions hash (paired median), so scope alone cannot make a factor of about 1.6.
+- **Host speed: not supported.** The loop alone is 291 µs here, against about 195 µs in TASK-028. But the BLAKE3 throughput
+  on the fixed buffer is steady here (158 µs in 10 of 11 rounds), and the positions hash alone (82 µs) equals TASK-028's
+  83 µs. A host 1.5 times slower would have lengthened the hash too.
+- **Scene size and frame count: not the cause.** All three records use 4096 entities and 600 frames. This was not varied.
+- **Run state of the ledger invocation: the cause, most likely.** The two ledger invocations differ by 75 ms a run, while
+  the loop invocations do not. Within this session the loop invocations range 164 to 228 ms and the ledger invocations
+  239 to 317 ms, so an unpaired difference of two invocations swings by over 100 µs a frame. Paired within a round, the same
+  ledger cost is 32 to 247 µs. 210 µs is therefore a possible single round, but not the median; GAP-024's earlier
+  statement that it lay above every paired round is no longer true with 11 rounds.
+
+The 83 µs figure is not explained as a measurement of the hash alone. TASK-028's raw output is not in the repository, so
+whether it timed the hash alone cannot be checked, and it is not claimed.
 
 ## Recommendation
 
