@@ -49,7 +49,8 @@ apart. The steps run in the order the loop runs them, and the ledger records the
 
 The localisation rule (`crates/scene/fault_query.blood`): in the first frame where the state hashes differ, the query
 names the first system, in step order, whose own digest differs from the clean run's digest for that system. A system
-the clean run did not record counts as differing. When no digest differs, it names the writer of Position, as before.
+the clean run did not record counts as differing. When no listed digest differs, it names no system. It reads only the
+query interface, so it does not fall back to a component bit.
 
 The record's own hash is BLAKE3-256 of the covered bytes, stored after them. It is not part of the covered bytes.
 

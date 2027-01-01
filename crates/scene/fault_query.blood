@@ -66,10 +66,18 @@ priv fn digest_in(f: gaia.ledger.FrameFact, system: u16) -> Option<u64> {
     Option.None
 }
 
-/// The first system, in step order, whose digest in the faulty frame differs from its digest in the reference frame. A system
-/// the reference frame does not record counts as differing. Falls back to the Position writer when no digest differs.
-priv fn changed_writer(f: gaia.ledger.FrameFact, r: Option<gaia.ledger.FrameFact>) -> Option<u16> {
-    let .Some(rf) = r else { return writer_of(f, POSITION_BIT) }
+/// The system named when the reference frame is missing: the first system the faulty frame lists, or None when it lists none.
+priv fn first_listed(f: gaia.ledger.FrameFact) -> Option<u16> {
+    if f.systems.len() > 0 {
+        return Option.Some(f.systems[0].system)
+    }
+    Option.None
+}
+
+/// The first system, in the order the faulty frame lists them, whose digest differs from its digest in the reference frame. A
+/// system the reference frame does not record counts as differing. None when no listed system differs.
+priv fn changed_system(f: gaia.ledger.FrameFact, r: Option<gaia.ledger.FrameFact>) -> Option<u16> {
+    let .Some(rf) = r else { return first_listed(f) }
     for s in f.systems {
         let same = match digest_in(rf, s.system) {
             Option.Some(d) => d == s.digest,
@@ -79,21 +87,21 @@ priv fn changed_writer(f: gaia.ledger.FrameFact, r: Option<gaia.ledger.FrameFact
             return Option.Some(s.system)
         }
     }
-    writer_of(f, POSITION_BIT)
+    Option.None
 }
 
-/// Localises a fault from the faulty run's ledger and the clean run's ledger, with the per-system digests. The first differing
-/// frame comes from the state hash. In that frame the first system, in step order, whose own digest differs from the reference
-/// is named; when none differs, the Position writer is named. Three query calls: two range reads and one frame read.
-/// Never fails; an answer with no frame means the two ledgers agree.
+/// Localises a fault from the faulty run's ledger and the reference ledger, using only the query interface and the digests.
+/// The first differing frame comes from the state hash. In that frame the first system, in the order the frame lists them,
+/// whose own digest differs from the reference is named; when none differs, no system is named. Three query calls: two range
+/// reads over the whole ledger and one frame read. Never fails; an answer with no frame means the two ledgers agree.
 pub fn localise(faulty: gaia.ledger.Ledger, reference: gaia.ledger.Ledger) -> Answer {
-    let from_faulty = gaia.ledger.records_in_range(faulty, 0, FRAMES)
-    let from_reference = gaia.ledger.records_in_range(reference, 0, FRAMES)
+    let from_faulty = gaia.ledger.records_in_range(faulty, 0, std.u64.MAX)
+    let from_reference = gaia.ledger.records_in_range(reference, 0, std.u64.MAX)
     let .Some(frame) = first_difference(from_faulty, from_reference) else {
         return Answer { frame: Option.None, system: Option.None, calls: 2 }
     }
     let system: Option<u16> = match gaia.ledger.read_frame(faulty, frame) {
-        Option.Some(f) => changed_writer(f, fact_in(from_reference, frame)),
+        Option.Some(f) => changed_system(f, fact_in(from_reference, frame)),
         Option.None => Option.None,
     }
     Answer { frame: Option.Some(frame), system: system, calls: 3 }
