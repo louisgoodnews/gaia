@@ -1,0 +1,7 @@
+// The compile-fail fixture for the freeze: a write in a read-only phase, after the phase. Not a workspace member, so the gate never builds it.
+Package {
+    name: "gaia.store.write_in_phase"
+    version: "0.1.0"
+    deps: [Dep { name: "gaia.store", caps: [.Scheduler] }]
+    caps: [.Scheduler]
+}

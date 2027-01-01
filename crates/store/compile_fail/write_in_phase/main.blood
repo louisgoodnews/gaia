@@ -1,0 +1,13 @@
+// The write inside a frozen phase: the frozen borrow is used after the create, so the checker must refuse the create.
+namespace gaia.store.write_in_phase
+
+/// A frozen read, a write to the store while the frozen borrow is still used, then a second frozen read. Must be refused.
+pub fn write_while_frozen() -> u64 {
+    let s = gaia.store.Store.new()
+    let h = gaia.store.Store.create(mut s)
+    let f = gaia.store.freeze(s)
+    let a = gaia.store.Frozen.slot_of(f, h) ?? 9
+    gaia.store.Store.create(mut s)
+    let b = gaia.store.Frozen.slot_of(f, h) ?? 9
+    a + b
+}
