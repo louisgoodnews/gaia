@@ -1,6 +1,6 @@
 # 0012. Wayland host transport
 
-- **Status:** accepted. Decision record: [DEC-019](../decisions/DEC-019-wayland-host-transport.md).
+- **Status:** accepted. The symbol list in decision 2 is superseded by [ADR 0013](0013-wayland-transport-address.md). The rest stands. Decision record: [DEC-019](../decisions/DEC-019-wayland-host-transport.md).
 
 ## Context
 
