@@ -1,0 +1,32 @@
+// The hash of a world after a step: BLAKE3-256 over the step count and the state, in little-endian raw form.
+namespace gaia.phoebe
+
+@derive(Copy)
+/// A hash of a world: the 32 bytes of BLAKE3-256.
+pub struct Hash {
+    pub bytes: [u8; 32],
+}
+
+/// Appends the eight bytes of a raw value to the buffer, least significant byte first.
+priv fn push_u64(mut buf: std.bytes.Bytes, v: u64) {
+    let k: u64 = 0
+    while k < 8 {
+        buf.push_byte(((v >> (k * 8)) & 255).to_u8())
+        k = k + 1
+    }
+}
+
+/// The BLAKE3-256 hash of a world: its step count, its entity count, then each entity's position and velocity.
+/// Two worlds hash the same when their state is the same, so a hash compares runs step by step.
+pub fn hash_world(w: World) -> Hash {
+    let buf = std.bytes.Bytes.new()
+    push_u64(mut buf, w.tick)
+    push_u64(mut buf, w.pos.len())
+    let i: u64 = 0
+    while i < w.pos.len() {
+        push_u64(mut buf, w.pos[i].to_u64())
+        push_u64(mut buf, w.vel[i].to_u64())
+        i = i + 1
+    }
+    Hash { bytes: gaia.core.blake3_256(buf.view_of()) }
+}

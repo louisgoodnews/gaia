@@ -1,0 +1,67 @@
+// Tests for the fixed-step loop: determinism, replay from a recorded log, divergence at one changed input, and refusals.
+namespace gaia.phoebe
+
+test "two runs of the same log give the same hash at every step" {
+    let w1 = start_world()?
+    let w2 = start_world()?
+    let a = run(mut w1, move fixture_log(200, 0, 0), integrate)?
+    let b = run(mut w2, move fixture_log(200, 0, 0), integrate)?
+    assert Trace.step_count(a.trace) == 200
+    assert first_divergence(a.trace, b.trace) == .None
+}
+
+test "a run replayed from its recorded log reproduces its hashes" {
+    let w1 = start_world()?
+    let r = run(mut w1, move fixture_log(200, 0, 0), integrate)?
+    assert InputLog.step_count(r.log) == 200
+    let w2 = start_world()?
+    let again = replay(mut w2, move r.log, integrate)?
+    assert first_divergence(r.trace, again) == .None
+}
+
+test "a change to one input at step k makes the first differing step k" {
+    let w1 = start_world()?
+    let w2 = start_world()?
+    let base = run(mut w1, move fixture_log(200, 0, 0), integrate)?
+    let k: u64 = 137
+    let changed = run(mut w2, move fixture_log(200, k, 1), integrate)?
+    assert first_divergence(base.trace, changed.trace) == .Some(k)
+}
+
+test "a change at step zero is reported as step zero" {
+    let w1 = start_world()?
+    let w2 = start_world()?
+    let base = run(mut w1, move fixture_log(50, 0, 0), integrate)?
+    let changed = run(mut w2, move fixture_log(50, 0, 1), integrate)?
+    assert first_divergence(base.trace, changed.trace) == .Some(0)
+}
+
+test "the step length is the one gaia.core uses for its scene" {
+    assert STEP_RAW == gaia.core.DT_RAW
+}
+
+test "an input that names a missing entity is refused" {
+    let log = InputLog.new()
+    let inputs: Vec<Input> = Vec.with_capacity(1)
+    inputs.push(Input { target: 4, kick: 1 })
+    InputLog.push_step(mut log, move inputs)
+    let w = start_world()?
+    match try run(mut w, move log, integrate) {
+        .Ok(_) => assert false,
+        .Err(e) => assert e == .TargetOutOfRange { step: 0, target: 4 },
+    }
+}
+
+test "a kick past the limit is refused at the step it appears" {
+    let log = InputLog.new()
+    let first: Vec<Input> = Vec.with_capacity(1)
+    InputLog.push_step(mut log, move first)
+    let second: Vec<Input> = Vec.with_capacity(1)
+    second.push(Input { target: 0, kick: KICK_LIMIT_RAW + 1 })
+    InputLog.push_step(mut log, move second)
+    let w = start_world()?
+    match try run(mut w, move log, integrate) {
+        .Ok(_) => assert false,
+        .Err(e) => assert e == .KickOutOfRange { step: 1, kick: KICK_LIMIT_RAW + 1 },
+    }
+}

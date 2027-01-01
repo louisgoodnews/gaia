@@ -1,0 +1,2 @@
+// The fixed-step loop of gaia, the replay context of the vision (6.1): the world, its input log, and the per-step hash.
+namespace gaia.phoebe

@@ -1,0 +1,17 @@
+# gaia.phoebe
+
+The fixed-step loop: the replay context of [vision 6.1](../../docs/vision/VISION.md#61-declared-access-systems-with-swappable-contexts).
+It advances a world one constant step at a time, records the inputs of each step, and hashes the world after each step
+with BLAKE3-256 from `gaia.core`. All state is Q32.32 raw `i64`; no floating-point value is used.
+
+| Item | File | Role |
+|------|------|------|
+| `World` | `world.blood` | Step count, positions and velocities; `World.from_parts` checks the limits that keep a step from overflowing. |
+| `Input`, `InputLog` | `input.blood` | One kick to one entity; the inputs of every step, in order. |
+| `step`, `run`, `replay` | `loop.blood` | One step; a whole log, returning the recorded log and a `Trace`; replaying a log from the same start. |
+| `Trace`, `first_divergence` | `trace.blood` | The hash after each step; the first step at which two runs differ. |
+| `hash_world`, `Hash` | `hash.blood` | The hash of a world after a step. |
+| `integrate` | `systems.blood` | A sample system the tests run. |
+
+A system is any function of type `(mut World, Vec<Input>) -> ()`; the loop calls it once per step. A run that names a
+missing entity, or kicks past `KICK_LIMIT_RAW`, fails at that step before any system runs.

@@ -1,0 +1,57 @@
+// The world the fixed-step loop advances: entity positions and velocities in Q32.32 raw units, and a step count.
+namespace gaia.phoebe
+
+/// The length of one step in raw Q32.32 units: one sixtieth of a second, the same as gaia.core.DT_RAW.
+pub const STEP_RAW: i64 = 71582788
+
+/// The largest raw velocity, 2^36 (about 16 units a second). Keeps velocity times step inside i64.
+pub const VEL_LIMIT_RAW: i64 = 68719476736
+
+/// The largest raw kick one input may give, 2^40. Bigger kicks are refused before any system runs.
+pub const KICK_LIMIT_RAW: i64 = 1099511627776
+
+/// The position bound, about 1000 units. A position outside it resets to the origin, as in gaia.core.scene.
+pub const BOUND_RAW: i64 = 4294967296000
+
+/// The state one step advances. Positions and velocities are raw Q32.32 values, one pair per entity.
+pub struct World {
+    priv tick: u64,
+    priv pos: Vec<i64>,
+    priv vel: Vec<i64>,
+}
+
+@derive(Copy)
+/// Why a world could not be built: the two lists differ in length, or a value is past its limit so a step could overflow.
+pub enum WorldError {
+    LengthMismatch,
+    OutOfRange { index: u64 },
+}
+
+/// Builds a world at step zero from positions and velocities of equal length. Fails when the lengths differ, or when a
+/// velocity is past VEL_LIMIT_RAW or a position is past BOUND_RAW, so that no step can overflow.
+pub fn World.from_parts(move pos: Vec<i64>, move vel: Vec<i64>) -> World fails { WorldError } {
+    if pos.len() != vel.len() {
+        fail .LengthMismatch
+    }
+    let i: u64 = 0
+    while i < pos.len() {
+        if pos[i] > BOUND_RAW || pos[i] < 0 - BOUND_RAW {
+            fail .OutOfRange { index: i }
+        }
+        if vel[i] > VEL_LIMIT_RAW || vel[i] < 0 - VEL_LIMIT_RAW {
+            fail .OutOfRange { index: i }
+        }
+        i = i + 1
+    }
+    World { tick: 0, pos: pos, vel: vel }
+}
+
+/// The number of entities in the world.
+pub fn World.entity_count(w: World) -> u64 {
+    w.pos.len()
+}
+
+/// The number of steps the world has taken.
+pub fn World.step_count(w: World) -> u64 {
+    w.tick
+}

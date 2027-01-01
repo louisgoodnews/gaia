@@ -1,0 +1,54 @@
+// The hashes of a run, one per step, and the comparison of two runs that finds the first step where they differ.
+namespace gaia.phoebe
+
+/// The hash after each step of a run, in step order.
+pub struct Trace {
+    priv hashes: Vec<Hash>,
+}
+
+/// Builds a trace from the hashes of its steps, in step order.
+pub fn Trace.from_hashes(move hashes: Vec<Hash>) -> Trace {
+    Trace { hashes: hashes }
+}
+
+/// The number of steps in the trace.
+pub fn Trace.step_count(t: Trace) -> u64 {
+    t.hashes.len()
+}
+
+/// The hash after step i, or None when the trace has no step i.
+pub fn Trace.hash_at(t: Trace, i: u64) -> Option<Hash> {
+    if i < t.hashes.len() {
+        return .Some(t.hashes[i])
+    }
+    .None
+}
+
+/// True when two hashes hold the same 32 bytes.
+priv fn same_hash(a: Hash, b: Hash) -> bool {
+    let i: u64 = 0
+    while i < 32 {
+        if a.bytes[i] != b.bytes[i] {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+/// The first step at which two traces differ, or None when they are the same length and agree at every step.
+/// A trace that is longer than the other differs at the first step the shorter one does not have.
+pub fn first_divergence(a: Trace, b: Trace) -> Option<u64> {
+    let n = if a.hashes.len() < b.hashes.len() { a.hashes.len() } else { b.hashes.len() }
+    let i: u64 = 0
+    while i < n {
+        if !same_hash(a.hashes[i], b.hashes[i]) {
+            return .Some(i)
+        }
+        i = i + 1
+    }
+    if a.hashes.len() != b.hashes.len() {
+        return .Some(n)
+    }
+    .None
+}
