@@ -55,12 +55,12 @@ priv fn frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.SystemDi
 }
 
 /// Steps the session's scene by one frame, records the frame in its ledger, and returns the frame's state hash.
-pub fn Session.step_frame(mut s: Session) -> gaia.phoebe.Hash fails { gaia.phoebe.LoopError } {
+pub fn Session.step_frame(mut s: Session) -> gaia.phoebe.Hash fails { gaia.phoebe.LoopError, gaia.ledger.AppendError } {
     let frame = gaia.phoebe.World.step_count(s.world)
     gaia.scene.frame_inputs_into(frame, mut s.inputs)
     let f = s.fault
     let h = gaia.phoebe.step_into(mut s.world, s.inputs, s.order, { (mut ww: gaia.phoebe.World, inp: Vec<gaia.phoebe.Input>, sys: u16) -> () => gaia.scene.run_system_with_fault(mut ww, inp, sys, f) }, mut s.buf)?
     let closed = gaia.phoebe.World.take_digests(mut s.world)
-    gaia.ledger.append_frame(mut s.ledger, frame_fact(frame, h.bytes, closed))
+    gaia.ledger.append_frame(mut s.ledger, frame_fact(frame, h.bytes, closed))?
     h
 }

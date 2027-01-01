@@ -17,13 +17,13 @@ priv fn names_fault(a: Answer, f: Fault) -> bool {
 
 /// Runs every fault of the table with the per-system digest query, and scores the answers against the ground truth.
 /// Fails only if a run cannot be built, which the fixed scene never causes.
-pub fn score_table() -> Score fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
+pub fn score_table() -> Score fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError, gaia.ledger.AppendError } {
     score_with(localise)?
 }
 
 /// Runs every fault of the table, localises each with the given procedure against the clean run's ledger, and scores the answers.
 /// Fails only if a run cannot be built, which the fixed scene never causes.
-pub fn score_with(localiser: (gaia.ledger.Ledger, gaia.ledger.Ledger) -> Answer) -> Score fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
+pub fn score_with(localiser: (gaia.ledger.Ledger, gaia.ledger.Ledger) -> Answer) -> Score fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError, gaia.ledger.AppendError } {
     let reference = run_with_ledger(clean_fault())?.ledger
     let table = fault_table()
     let total = table.len()

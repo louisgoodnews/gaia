@@ -2,7 +2,7 @@
 
 # Board
 
-147 work items. Closed items stay in the Closed column so their resolution is visible.
+148 work items. Closed items stay in the Closed column so their resolution is visible.
 
 ## Backlog (28)
 
@@ -61,9 +61,10 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (102)
+## Closed (103)
 
 - [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
+- [BUG-003](issues/bugs/BUG-003-reject-invalid-ledger-frames.md) Reject invalid ledger frame sequences · bug · high
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
 - [EPIC-007](issues/epics/EPIC-007-blood-baseline.md) Blood baseline · epic · high

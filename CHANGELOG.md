@@ -6,6 +6,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Fixed
 
+- Ledger appends reject nonconsecutive frames and verification rejects malformed sealed batches.
 - Cover equal-write-count value replacement in the two-writer ledger fault fixture (STORY-022).
 - Return no records for empty or reversed half-open ledger ranges.
 - Keep unmerged worktree commits by checking exact PR head and ancestry; isolate worktree Git invocations and test fixtures from inherited hook variables.
