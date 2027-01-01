@@ -1,0 +1,33 @@
+---
+id: MS-008
+type: milestone
+title: "M7: Agent control"
+status: planned
+target_date: null
+references: [docs/vision/VISION.md, docs/engine/CONTRACT.md, docs/engine/FRAME-LEDGER.md, docs/engine/SYSTEM-MANIFEST.md]
+created: 2027-01-01
+updated: 2027-01-01
+---
+# MS-008: M7: Agent control
+
+## Goal
+
+An AI agent can observe, control and check a running Gaia scene through a versioned control protocol, without direct access to the engine's internals.
+
+## Exit criteria
+
+- [ ] An agent can list a running scene's systems and manifests, step the scene, and read the frame ledger, using only the protocol.
+- [ ] Every protocol command is versioned, and its request and response schemas are checked in the gate.
+- [ ] A scripted agent finds and explains a seeded fault through the protocol alone, and the protocol refuses any command outside the agent's declared rights.
+
+## Out of scope
+
+- A graphical interface for people.
+- Any command that changes engine source code or the repository.
+- Remote control over a network, until the protocol's local form is measured.
+
+## Risks
+
+- The protocol may grow past what the ledger and manifests can back, so each command needs a reason to exist.
+- Giving an agent control of a running scene is a security surface, so the rights model must be tested, not assumed.
+- Exit criterion 3 is a scripted agent, not an LLM, until an LLM is measured against the same task.

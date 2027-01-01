@@ -66,6 +66,14 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - [EPIC-019](issues/epics/EPIC-019-post-m5-performance.md) Post-M5 performance · backlog · 0/1 stories closed
 - [EPIC-020](issues/epics/EPIC-020-post-m6-performance.md) Post-M6 performance · backlog · 0/1 stories closed
 
+## [MS-008](milestones/MS-008-m7-agent-control.md) M7: Agent control
+
+- Status: planned
+- Target: not set
+
+_No epics assigned._
+
+
 ## Unscheduled epics
 
 _None._
