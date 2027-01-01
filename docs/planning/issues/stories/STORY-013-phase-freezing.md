@@ -2,8 +2,8 @@
 id: STORY-013
 type: story
 title: "Phase freezing"
-status: backlog
-resolution: null
+status: done
+resolution: completed
 epic: EPIC-013
 priority: medium
 milestone: MS-003
@@ -28,7 +28,7 @@ The freeze of a read-only phase: the store is borrowed read-only for the phase, 
 
 - [x] A read-only phase performs no locking on its read path.
 - [x] A write inside a frozen phase fails to compile, with a compile-fail test.
-- [ ] Parallel readers match a serial run over the M2 scene.
+- [x] Parallel readers match a serial run over the M2 scene.
 
 ## Design
 
@@ -77,16 +77,23 @@ The store itself has no lock, so its read path is lock-free by construction; the
   Median of round medians: frozen 1.92 ns (round range 1.69 to 2.97), locked 22.90 ns (round range 22.33 to 23.81). The locked
   baseline is a `std.sync.Mutex` around the store. Frozen reads are about 12 times faster here. The loop shapes differ only
   by the lock.
-- Parallel versus serial: checked over a 4096-entity store, the same count as the M2 scene. The M2 scene's positions are
-  `gaia.phoebe` world fields, not store entities, so the scene itself is not read. The acceptance box below stays open for
-  that reason.
+- Parallel versus serial over the M2 scene (third criterion): the scene's positions are phoebe world fields, so the store is
+  not used for this check. `crates/scene/frozen_world.blood` adds `FrozenWorld`, a read-only view that holds a shared borrow
+  (`view gaia.phoebe.World`) of the world, with `read_positions_parallel` (`std.tasks.par_map` on `PoolTasks`) and
+  `read_positions_serial`. `crates/scene/frozen_tests.blood` steps the scene's world with the scripted inputs and, at frames
+  1, 300 and 600, reads all 4096 entity positions both ways and asserts every index matches. It also asserts the world has
+  moved (at least one non-zero position), so an all-zero match cannot pass. The same test checks the serial read against a
+  direct `World.position_at` read at the start world. The scene's package grants `.Scheduler`, which `PoolTasks` needs; no
+  scene logic, constant or system changed.
+  `BLOOD_NO_VERDICT_CACHE=1 blood test crates/scene`: 40 of 40 pass (38 existing, 2 new), including the pinned hash,
+  trace digest and fault score tests.
 - `blood lint`: 0 findings for the workspace.
 
 ## Not verified and not expressible
 
-- The acceptance box "Parallel readers match a serial run over the M2 scene" is not ticked. The check is over a store of
-  the same size, not the scene. Freezing the scene's world would need the phoebe world to be a store or to share its
-  handles, which is not in this story.
+- The check reads positions, not velocities, and at three frames (1, 300, 600), not every frame.
+- The read goes through a view of the phoebe world, not through the store. The store's `freeze` is unchanged and still covers
+  store entities only. Making the scene's entities store handles would need a store that carries values, which is not in this story.
 - Blood's checker forbids a write only while the frozen value is used. If the phase is to cover a whole lexical block, the
   last use must be the block's end; a caller that drops the `Frozen` early lets writes through. The rule is enforced, but the
   phase's end is the last use, not a written scope.
