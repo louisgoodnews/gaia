@@ -9,6 +9,12 @@ pub fn header(version: str) -> str {
 /// Lines of enum constants from the VkResult enum, and the structure-type values the subset uses.
 pub fn enum_lines(xml: str) -> Vec<str> fails { std.NotFound, std.Malformed, std.Overflow } {
     let lines: Vec<str> = Vec.new()
+    // Refuse a registry with a different version definition rather than emitting a guessed value.
+    if !xml.contains("<name>VK_API_VERSION_1_3</name> <type>VK_MAKE_API_VERSION</type>(0, 1, 3, 0)") {
+        fail std.NotFound {}
+    }
+    lines.push("/// Vulkan VK_API_VERSION_1_3, variant zero, major 1, minor 3, patch 0.")
+    lines.push("pub const VK_API_VERSION_1_3: u32 = 4206592")
     let values: Vec<EnumValue> = enum_values(xml, "VkResult")?
     let i: u64 = 0
     while i < values.len() {

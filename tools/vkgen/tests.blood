@@ -20,6 +20,8 @@ test "the C layout of each subset struct matches x86-64" {
         assert extent.size == 12 && extent.align == 4
         let qfp: Layout = struct_layout(xml, "VkQueueFamilyProperties")?
         assert qfp.size == 24 && qfp.align == 4
+        let app: Layout = struct_layout(xml, "VkApplicationInfo")?
+        assert app.size == 48 && app.align == 8
         let info: Layout = struct_layout(xml, "VkInstanceCreateInfo")?
         assert info.size == 64 && info.align == 8
         let dev: Layout = struct_layout(xml, "VkDeviceCreateInfo")?

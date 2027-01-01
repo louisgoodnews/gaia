@@ -21,6 +21,7 @@ pub fn subset_structs() -> Vec<str> {
     let v: Vec<str> = Vec.new()
     v.push("VkExtent3D")
     v.push("VkQueueFamilyProperties")
+    v.push("VkApplicationInfo")
     v.push("VkInstanceCreateInfo")
     v.push("VkDeviceCreateInfo")
     v.push("VkDeviceQueueCreateInfo")
@@ -40,6 +41,7 @@ pub fn subset_flag_values() -> Vec<str> {
 /// The structure-type values the generator emits as constants.
 pub fn subset_struct_values() -> Vec<str> {
     let v: Vec<str> = Vec.new()
+    v.push("VK_STRUCTURE_TYPE_APPLICATION_INFO")
     v.push("VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO")
     v.push("VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO")
     v.push("VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO")

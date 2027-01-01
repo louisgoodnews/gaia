@@ -19,6 +19,23 @@ test "a validated instance, a device and a graphics queue are created, and every
     provide { VkIndirect } {
     provide { Libc } {
         let g: Global = open()?
+        let loader_version: u32 = 0
+        assert vk_enumerate_instance_version(g.enumerate_instance_version, mut loader_version)? == VK_SUCCESS
+        assert supports_vulkan_1_3(loader_version)
+
+        let app_info: [ApplicationInfo; 1] = [ApplicationInfo {
+            s_type: VK_STRUCTURE_TYPE_APPLICATION_INFO,
+            p_next: 0,
+            p_application_name: 0,
+            application_version: 0,
+            p_engine_name: 0,
+            engine_version: 0,
+            api_version: VK_API_VERSION_1_3,
+        }]
+        let app_info_unused: [ApplicationInfo; 1] = [zero_application_info()]
+        let app_info_addr: u64 = Libc.addr_of_application_info(mut app_info, app_info_unused, 0)
+        defer keep(app_info)
+        defer keep(app_info_unused)
 
         // The Khronos validation layer must be present: creation fails with VK_ERROR_LAYER_NOT_PRESENT otherwise.
         let layer_names: [u64; 1] = [c"VK_LAYER_KHRONOS_validation".as_ptr()]
@@ -31,7 +48,7 @@ test "a validated instance, a device and a graphics queue are created, and every
             s_type: VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
             p_next: 0,
             flags: 0,
-            p_application_info: 0,
+            p_application_info: app_info_addr,
             enabled_layer_count: 1,
             pp_enabled_layer_names: layers_addr,
             enabled_extension_count: 0,
@@ -55,6 +72,7 @@ test "a validated instance, a device and a graphics queue are created, and every
         vk_get_physical_device_properties(ins.get_physical_device_properties, phys, mut props)?
         dbg(device_name(props.device_name)?)
         dbg(props.api_version)
+        assert supports_vulkan_1_3(props.api_version)
         dbg(props.driver_version)
         dbg(props.vendor_id)
         dbg(props.device_id)
