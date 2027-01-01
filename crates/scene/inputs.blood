@@ -17,12 +17,19 @@ pub fn kick_input(kick_index: u64) -> gaia.phoebe.Input {
     gaia.phoebe.Input { target: kick_target(kick_index), kick: pattern_value(kick_index * 3 + 1) * KICK_UNIT_RAW }
 }
 
-/// The inputs of one frame: one kick on every KICK_EVERY-th frame, none on the others.
-pub fn frame_inputs(frame: u64) -> Vec<gaia.phoebe.Input> {
-    let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+/// Fills the caller's buffer with the inputs of one frame: one kick on every KICK_EVERY-th frame, none on the others.
+/// The buffer is cleared first and keeps its capacity, so a run that reuses one buffer allocates nothing per frame.
+pub fn frame_inputs_into(frame: u64, mut inputs: Vec<gaia.phoebe.Input>) {
+    inputs.clear()
     if frame % KICK_EVERY == 0 {
         inputs.push(kick_input(frame / KICK_EVERY))
     }
+}
+
+/// The inputs of one frame in a new buffer. A run should call frame_inputs_into with one buffer instead.
+pub fn frame_inputs(frame: u64) -> Vec<gaia.phoebe.Input> {
+    let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+    frame_inputs_into(frame, mut inputs)
     inputs
 }
 
