@@ -35,7 +35,7 @@
 - [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) Prototype dirty-chunk reactive rules in gaia.scene · task · medium · blocked by TASK-044, TASK-045
 - [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) Verify event stream determinism and zero-alloc budget · task · medium · blocked by TASK-042
 
-## Ready (15)
+## Ready (14)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
@@ -48,14 +48,14 @@
 - [STORY-004](issues/stories/STORY-004-shader-compiler.md) Shader compiler · story · medium
 - [STORY-005](issues/stories/STORY-005-gpak-format.md) gpak format · story · medium
 - [STORY-031](issues/stories/STORY-031-declared-access-event-streams.md) Declared-access event streams · story · medium
-- [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) Generate Wayland bindings · task · medium
 - [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) Gamepad input with hot-plug · task · medium
 - [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) Specify the shader IR subset · task · medium
 - [TASK-042](issues/tasks/TASK-042-specify-the-event-stream-contract-and-adr.md) Specify the event stream contract and ADR · task · medium
 
-## In Progress (1)
+## In Progress (2)
 
 - [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
+- [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) Generate Wayland bindings · task · medium
 
 ## Blocked (2)
 

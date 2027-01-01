@@ -152,6 +152,14 @@ def build_steps(python: str) -> List[Step]:
             ((BLOOD, "run", "tools/vkgen", "--", "crates/prometheus/spec/vk.xml", "crates/prometheus", "--check"),),
         ),
         Step(
+            "wayland",
+            "generated Wayland client bindings are current with the vendored protocol XML (TASK-007)",
+            (
+                (python, "tools/wlgen/main.py", "--check"),
+                (python, "-m", "unittest", "discover", "-s", "tools/wlgen", "-p", "test_*.py"),
+            ),
+        ),
+        Step(
             "manifests",
             "system manifests under crates and app meet the contract (TASK-021)",
             ((BLOOD, "run", "tools/manifest"),),
