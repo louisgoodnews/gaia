@@ -1,14 +1,14 @@
 ---
 id: MS-008
 type: milestone
-title: "M7: Agent control"
+title: "M8: Agent control"
 status: planned
 target_date: null
 references: [docs/vision/VISION.md, docs/engine/CONTRACT.md, docs/engine/FRAME-LEDGER.md, docs/engine/SYSTEM-MANIFEST.md]
 created: 2027-01-01
 updated: 2027-01-01
 ---
-# MS-008: M7: Agent control
+# MS-008: M8: Agent control
 
 ## Goal
 

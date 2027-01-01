@@ -616,6 +616,8 @@ These are stages of proof, not dates. Each ends with a measurement that either s
 - **M4, Render.** The reference rasteriser draws the M1 scene. One neural pass is added behind its reference (6.6).
 - **M5, Network.** Rollback over the M1 scene, with desync detection through the Merkle roots (6.3).
 - **M6, Explore.** One of 6.5, 6.7 or 6.8 is chosen for a measured prototype, based on M1 to M5.
+- **M8, Agent control.** An AI agent can observe, control and check a running scene through a versioned control protocol,
+  without direct access to the engine's internals. Its exit criteria are in MS-008; the protocol is not yet specified in section 6.
 
 ## 12. What this vision is not
 
