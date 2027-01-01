@@ -27,7 +27,7 @@ Inject 20 known faults into the M2 scene. Measure whether an agent with only the
 ## Definition of done
 
 - [x] Code implemented
-- [ ] Unit and integration tests added or updated
+- [x] Unit and integration tests added or updated
 - [x] `scripts/check.sh` passes
 - [x] Docs updated if behaviour changed
 
@@ -38,6 +38,8 @@ Completed. The scripted procedure, fixed in [docs/engine/FAULT-PROCEDURE.md](../
 ## Notes
 
 Follows from the approved recommendations in the engine contract ([docs/engine/CONTRACT.md](../../engine/CONTRACT.md)).
+
+The unit-test box is ticked on GAP-028 (not by adding a test): `crates/scene/fault_tests.blood` already asserts the score, in the test `the per-system digest query names 20 of the 20 faults, with at most five query calls each`, which passes when run alone with a 400 s timeout. It exceeds the default 180 s on this machine.
 
 ## Outcome so far
 
