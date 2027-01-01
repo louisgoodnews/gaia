@@ -2,7 +2,7 @@
 id: TASK-026
 type: task
 title: "Optimise the fixed-point scene step against the M0 baseline"
-status: ready
+status: in-progress
 priority: medium
 story: STORY-007
 milestone: MS-001
@@ -37,4 +37,12 @@ The M0 baseline (TASK-017) measured the fixed-point scene step at about 7 700 ns
 
 ## Notes
 
-The container is not pinned, so compare variants measured in the same run, not against earlier absolute numbers.
+The container is not pinned, and single runs of the same code vary by about 30 percent (the raw variant ranged from about 4 000 to 6 900 ns). Compare variants by running them alternately, several times each.
+
+Findings so far, all on the committed `step_scene`, with no change kept:
+
+- Interleaved median: committed about 8 300 ns, with no overflow checks, no try and no calls about 4 200 ns. The raw variant is about 4 000 ns. So almost all of the gap is the checked path per entity.
+- Removing the `try` and keeping the checked `mul` and `add` removed about 3 000 ns (single run). Keeping the `try` and the checked `mul` but replacing the checked `add` with raw addition about 4 700 ns (single run). So the checked `add` with its overflow comparisons is the largest part.
+- Tried and not kept, none shown to be a clear gain: reading the raw value once in the bounds check; a 64-bit fast path in `mul` (slower); inlining the add overflow test; moving that test out of the `try`; branch-free sign handling in the overflow test (slower); a precheck that skips the overflow test for operands below 2^62 (no clear gain).
+
+Next: the cost is the overflow comparisons and checked subtractions, which is the price of the overflow traps in ADR 0009. Any change has to keep those traps, so the next idea is a cheaper check that the optimiser can prove, measured with more interleaved runs or on a pinned machine.
