@@ -146,7 +146,7 @@ median of run medians, ns per call, spread in brackets; one hash call is one ste
   and GAP-020) and is a separate task.
 
 **Update (TASK-029, second pass).** The per-frame input vectors are gone: `run_scene` builds one input buffer and one
-hash buffer and runs the frames through `run_frames`, so a full run makes 5 heap allocations (was 614 at `main`), all in
+hash buffer and runs the frames through `run_frames`, so a full run makes 7 heap allocations (was 614 at `main`; 5 before STORY-023 added the digest list and frame order), all in
 setup, and the 600-frame loop under `@budget(max_heap_allocs: 0)` passes. The fault-code step callers reuse one hash
 buffer. The trace digest of the 600 frames is pinned (`hash_tests.blood`).
 

@@ -54,10 +54,11 @@ Reopened, then closed on a second pass on branch `task/task-029-zero-alloc` (fro
 | Frame loop of `run_scene` (`run_frames`, 600 frames) | 600 input vectors | 0 (`@budget(max_heap_allocs: 0)`) |
 | Fault-code step callers (`run_with_ledger`, `tw_run`) | one hash buffer per frame | one per run |
 
-The 5 remaining allocations are the run's setup, none per frame: the start world's position and velocity lists
-(`crates/scene/world.blood`), the input buffer, the hash buffer and the trace's hash vector (`crates/scene/scene.blood`).
+The 7 remaining allocations are the run's setup, none per frame: the start world's position and velocity lists
+(`crates/scene/world.blood`), the input buffer, the hash buffer and the trace's hash vector (`crates/scene/scene.blood`), and
+the world's digest list and the frame order added by STORY-023. (This count was 5 when TASK-029 first closed.)
 They are the scene's output and the buffers its loop needs; removing them would change `run_scene`'s signature, so
-they are left and reported. `scene_tests.blood` asserts the count is 5 and does not grow with the frames. Reading:
+they are left and reported. `scene_tests.blood` asserts the count is 7 and does not grow with the frames. Reading:
 the budget applies to the stepping, as `docs/engine/RECOMMENDATIONS-MEASURE.md` says; if it is read as zero for the
 whole `run_scene` call, this criterion is not met.
 
