@@ -59,4 +59,3 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 51 | [TASK-037](issues/tasks/TASK-037-use-the-loops-step-hash-as-the-ledger-state-hash.md) | Use the loop's step hash as the ledger state hash | task | medium | - | ready | - |
 | 52 | [TASK-038](issues/tasks/TASK-038-remove-per-frame-allocations-from-the-ledger-path.md) | Remove per-frame allocations from the ledger path | task | medium | - | ready | - |
 | 53 | [TASK-039](issues/tasks/TASK-039-merge-the-slow-scene-tests-change-and-reduce-repeated-fault.md) | Merge the slow-scene-tests change and reduce repeated fault runs | task | medium | - | ready | - |
-| 54 | [TASK-040](issues/tasks/TASK-040-correct-the-story-024-measurement-text.md) | Correct the STORY-024 measurement text | task | medium | - | ready | - |
