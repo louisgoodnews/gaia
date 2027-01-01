@@ -270,6 +270,6 @@ digests with a fixed pairing are not used: GAP-025 showed they misattribute when
 - **Time: not measured in STORY-022.** The budget question is GAP-021's, and the ledger's time was measured only on the
   prototype (option C at about 210 µs a frame, paired, against the loop's 193 µs). That figure has not been re-measured
   on this layout.
-- **Limits.** The engine does not own the system boundaries. The loop still runs every system inside one closure, so a
-  scene must close each system's digest itself, as the fault harness and the two-writer scene do. A scene that never
-  takes its digests keeps them in the world's list. The state hash and the trace hash are unchanged.
+- **Limits (resolved by STORY-023).** The loop now owns the system boundaries: it runs each system by its ledger id and
+  opens and closes that system's digest around the call, so no scene closes a digest. A step refuses untaken digests,
+  and a system that closes its own digest fails the step. The state hash, the trace hash and the score are unchanged.
