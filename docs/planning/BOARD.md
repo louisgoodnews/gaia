@@ -2,15 +2,20 @@
 
 # Board
 
-118 work items. Closed items stay in the Closed column so their resolution is visible.
+128 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (19)
+## Backlog (29)
 
 - [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · epic · medium
 - [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) Post-M7 performance · epic · medium
+- [EPIC-022](issues/epics/EPIC-022-control-protocol-and-versioning.md) Control protocol and versioning · epic · medium
+- [EPIC-023](issues/epics/EPIC-023-observe-and-step-over-the-protocol.md) Observe and step over the protocol · epic · medium · blocked by EPIC-022
+- [EPIC-024](issues/epics/EPIC-024-rights-model-for-agent-commands.md) Rights model for agent commands · epic · medium · blocked by EPIC-022
+- [EPIC-025](issues/epics/EPIC-025-cli-parity-with-the-protocol.md) CLI parity with the protocol · epic · medium · blocked by EPIC-022
+- [EPIC-026](issues/epics/EPIC-026-scripted-fault-diagnosis-through-the-protocol.md) Scripted fault diagnosis through the protocol · epic · medium · blocked by EPIC-023, EPIC-024
 - [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) The NVIDIA Vulkan run on Arch has not been done · gap · medium
 - [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) The two-machine determinism check has not been run · gap · medium
 - [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) Three milestones have no epics · gap · medium
@@ -20,6 +25,11 @@
 - [STORY-018](issues/stories/STORY-018-post-m5-performance.md) Post-M5 performance · story · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [STORY-019](issues/stories/STORY-019-post-m6-performance.md) Post-M6 performance · story · medium
 - [STORY-020](issues/stories/STORY-020-post-m7-performance.md) Post-M7 performance · story · medium
+- [STORY-026](issues/stories/STORY-026-control-protocol-and-versioning.md) Control protocol and versioning · story · medium
+- [STORY-027](issues/stories/STORY-027-observe-and-step-over-the-protocol.md) Observe and step over the protocol · story · medium · blocked by EPIC-022
+- [STORY-028](issues/stories/STORY-028-rights-model-for-agent-commands.md) Rights model for agent commands · story · medium · blocked by EPIC-022
+- [STORY-029](issues/stories/STORY-029-cli-parity-with-the-protocol.md) CLI parity with the protocol · story · medium · blocked by EPIC-022
+- [STORY-030](issues/stories/STORY-030-scripted-fault-diagnosis-through-the-protocol.md) Scripted fault diagnosis through the protocol · story · medium · blocked by EPIC-023, EPIC-024
 - [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) Post-M3 performance optimisation · task · medium · blocked by EPIC-014
 - [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) Post-M4 performance optimisation · task · medium · blocked by EPIC-005, EPIC-011
 - [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) Post-M5 performance optimisation · task · medium · blocked by EPIC-002, EPIC-003, EPIC-004
