@@ -8,7 +8,7 @@ priority: high
 story: STORY-002
 milestone: MS-001
 blocked_by: []
-blocks: [TASK-005]
+blocks: []
 relates_to: []
 duplicate_of: null
 references: [docs/adr/0004-vulkan-through-owned-bindings.md, docs/engine/CONTRACT.md]

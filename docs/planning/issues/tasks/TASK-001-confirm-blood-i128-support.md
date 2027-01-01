@@ -8,7 +8,7 @@ priority: high
 story: STORY-001
 milestone: MS-001
 blocked_by: []
-blocks: [TASK-002]
+blocks: []
 relates_to: []
 duplicate_of: null
 references: [docs/adr/0003-fixed-point-numerics.md, docs/engine/CONTRACT.md]

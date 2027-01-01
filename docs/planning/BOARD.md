@@ -22,8 +22,8 @@ _None._
 - [STORY-007](issues/stories/STORY-007-baseline-measurement.md) Baseline measurement · story · high
 - [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) Default and replay contexts · story · high
 - [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) Ledger and manifests · story · high
-- [TASK-002](issues/tasks/TASK-002-implement-q32-32-fixed-point.md) Implement Q32.32 fixed-point · task · high · blocked by TASK-001
-- [TASK-005](issues/tasks/TASK-005-write-the-vk-xml-binding-generator.md) Write the vk.xml binding generator · task · high · blocked by TASK-004
+- [TASK-002](issues/tasks/TASK-002-implement-q32-32-fixed-point.md) Implement Q32.32 fixed-point · task · high
+- [TASK-005](issues/tasks/TASK-005-write-the-vk-xml-binding-generator.md) Write the vk.xml binding generator · task · high
 - [TASK-013](issues/tasks/TASK-013-implement-blake3-256-in-crates-core.md) Implement BLAKE3-256 in crates/core · task · high
 - [TASK-015](issues/tasks/TASK-015-add-the-dependency-check-to-the-gate.md) Add the dependency check to the gate · task · high
 - [TASK-016](issues/tasks/TASK-016-confirm-the-blood-features-in-vision-3-1.md) Confirm the Blood features in vision 3.1 · task · high

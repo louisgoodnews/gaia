@@ -7,7 +7,7 @@ resolution: null
 priority: high
 story: STORY-002
 milestone: MS-001
-blocked_by: [TASK-004]
+blocked_by: []
 blocks: [TASK-006]
 relates_to: []
 duplicate_of: null
