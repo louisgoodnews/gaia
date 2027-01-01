@@ -2,7 +2,7 @@
 
 # Board
 
-99 work items. Closed items stay in the Closed column so their resolution is visible.
+101 work items. Closed items stay in the Closed column so their resolution is visible.
 
 ## Backlog (28)
 
@@ -35,12 +35,14 @@
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
 - [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) Post-M7 performance optimisation · task · medium
 
-## Ready (18)
+## Ready (20)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [EPIC-009](issues/epics/EPIC-009-frame-ledger-and-system-contracts.md) Frame ledger and system contracts · epic · high
 - [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
 - [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) Ledger and manifests · story · high
+- [STORY-021](issues/stories/STORY-021-explain-the-83-and-210-microsecond-ledger-figures.md) Explain the 83 and 210 microsecond ledger figures · story · high
+- [STORY-022](issues/stories/STORY-022-implement-the-per-system-digest-rule-in-ledger-format-version-2.md) Implement the per-system digest rule in ledger format version 2 · story · high
 - [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · epic · medium
 - [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · epic · medium
 - [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · epic · medium
