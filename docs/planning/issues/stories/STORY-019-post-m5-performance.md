@@ -1,0 +1,29 @@
+---
+id: STORY-019
+type: story
+title: "Post-M5 performance"
+status: backlog
+resolution: null
+priority: medium
+epic: null
+milestone: MS-007
+blocked_by: []
+blocks: []
+relates_to: [TASK-033]
+duplicate_of: null
+references: [docs/vision/VISION.md]
+commits: []
+pull_requests: []
+labels: [performance]
+created: 2027-01-01
+updated: 2027-01-01
+---
+# STORY-019: Post-M5 performance
+
+## Summary
+
+After M5, measure and reduce the cost of rollback: the re-simulation per step, the incremental Merkle root (vision 6.3), and desync detection through the Merkle roots.
+
+## Acceptance criteria
+
+- [ ] Rollback costs are measured, and desync detection still works after optimisation.

@@ -1,0 +1,29 @@
+---
+id: STORY-020
+type: story
+title: "Post-M6 performance"
+status: backlog
+resolution: null
+priority: medium
+epic: null
+milestone: MS-007
+blocked_by: []
+blocks: []
+relates_to: [TASK-034]
+duplicate_of: null
+references: [docs/vision/VISION.md]
+commits: []
+pull_requests: []
+labels: [performance]
+created: 2027-01-01
+updated: 2027-01-01
+---
+# STORY-020: Post-M6 performance
+
+## Summary
+
+After M6, measure and reduce the cost of the prototype chosen in M6 (one of vision 6.5, 6.7 or 6.8).
+
+## Acceptance criteria
+
+- [ ] The prototype's cost is measured, and its success test still passes after optimisation.

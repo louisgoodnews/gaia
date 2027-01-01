@@ -1,0 +1,29 @@
+---
+id: STORY-016
+type: story
+title: "Post-M2 performance"
+status: backlog
+resolution: null
+priority: medium
+epic: null
+milestone: MS-004
+blocked_by: [EPIC-014]
+blocks: []
+relates_to: [TASK-030]
+duplicate_of: null
+references: [docs/vision/VISION.md]
+commits: []
+pull_requests: []
+labels: [performance]
+created: 2027-01-01
+updated: 2027-01-01
+---
+# STORY-016: Post-M2 performance
+
+## Summary
+
+After M2, measure and reduce the cost of the entity store: stale-handle checks on the hot path, the cost of the phase freeze, and the frame-region reset.
+
+## Acceptance criteria
+
+- [ ] Store hot-path costs are measured, and the success tests still pass after optimisation.

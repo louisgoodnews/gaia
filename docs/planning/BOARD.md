@@ -2,9 +2,9 @@
 
 # Board
 
-61 work items. Closed items stay in the Closed column so their resolution is visible.
+71 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (9)
+## Backlog (19)
 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
@@ -14,7 +14,17 @@
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium
 - [STORY-014](issues/stories/STORY-014-frame-regions.md) Frame regions · story · medium
 - [STORY-015](issues/stories/STORY-015-post-m1-performance.md) Post-M1 performance · story · medium · blocked by TASK-023
+- [STORY-016](issues/stories/STORY-016-post-m2-performance.md) Post-M2 performance · story · medium · blocked by EPIC-014
+- [STORY-017](issues/stories/STORY-017-post-m3-performance.md) Post-M3 performance · story · medium · blocked by EPIC-005, EPIC-011
+- [STORY-018](issues/stories/STORY-018-post-m4-performance.md) Post-M4 performance · story · medium · blocked by EPIC-002, EPIC-003, EPIC-004
+- [STORY-019](issues/stories/STORY-019-post-m5-performance.md) Post-M5 performance · story · medium
+- [STORY-020](issues/stories/STORY-020-post-m6-performance.md) Post-M6 performance · story · medium
 - [TASK-029](issues/tasks/TASK-029-post-m1-performance-optimisation.md) Post-M1 performance optimisation · task · medium · blocked by TASK-023
+- [TASK-030](issues/tasks/TASK-030-post-m2-performance-optimisation.md) Post-M2 performance optimisation · task · medium · blocked by EPIC-014
+- [TASK-031](issues/tasks/TASK-031-post-m3-performance-optimisation.md) Post-M3 performance optimisation · task · medium · blocked by EPIC-005, EPIC-011
+- [TASK-032](issues/tasks/TASK-032-post-m4-performance-optimisation.md) Post-M4 performance optimisation · task · medium · blocked by EPIC-002, EPIC-003, EPIC-004
+- [TASK-033](issues/tasks/TASK-033-post-m5-performance-optimisation.md) Post-M5 performance optimisation · task · medium
+- [TASK-034](issues/tasks/TASK-034-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
 
 ## Ready (18)
 
