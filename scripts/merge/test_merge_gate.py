@@ -21,11 +21,31 @@ CONFIRM = f"## 2026-12-25T10:00:00+00:00 | COORD | main | DECISION\n\nConfirm: P
 class ProtectedPathTests(unittest.TestCase):
     def test_gate_contract_and_rules_are_protected(self):
         for path in ("scripts/ci/ci.py", "scripts/merge/merge_gate.py", "docs/rules/git.md",
-                     "docs/agents/CONTRACT.md", "WORKFLOW.md", "project.toml"):
+                     "docs/agents/CONTRACT.md", "WORKFLOW.md", "project.toml",
+                     "docs/engine/CONTRACT.md", "docs/adr/0002-dependency-sovereignty.md",
+                     "docs/decisions/DEC-001.md", "scripts/deps/check_deps.py",
+                     "scripts/source/check_source.py", ".githooks/pre-push",
+                     "tools/manifest/check.blood", "tools/vkgen/main.blood"):
             self.assertTrue(mg.is_protected(path), path)
 
     def test_ordinary_code_is_not_protected(self):
         self.assertFalse(mg.is_protected("crates/core/lib.blood"))
+        self.assertFalse(mg.is_protected("docs/engine/CONTRACT.md.notes"))
+        self.assertFalse(mg.is_protected("scripts-extra/check.py"))
+
+    def test_renamed_protected_source_is_checked(self):
+        files = mg.changed_paths([
+            {"filename": "docs/archive/contract.md", "previous_filename": "docs/engine/CONTRACT.md"},
+            {"filename": "crates/core/lib.blood"},
+        ])
+        self.assertIn("docs/engine/CONTRACT.md", files)
+        self.assertTrue(any("protected paths" in r for r in refusals(files=files)))
+
+    def test_renamed_protected_destination_is_checked(self):
+        files = mg.changed_paths([
+            {"filename": "scripts/check_new.py", "previous_filename": "archive/check.py"},
+        ])
+        self.assertTrue(any("protected paths" in r for r in refusals(files=files)))
 
 
 class ItemTests(unittest.TestCase):

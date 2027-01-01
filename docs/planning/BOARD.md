@@ -2,10 +2,11 @@
 
 # Board
 
-101 work items. Closed items stay in the Closed column so their resolution is visible.
+102 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (28)
+## Backlog (29)
 
+- [BUG-001](issues/bugs/BUG-001-protect-engine-contract-and-verification.md) Protect engine contract and verification · bug · high
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
 - [GAP-003](issues/gaps/GAP-003-ledger-cannot-localise-kick-vs-motion-faults.md) The frame ledger cannot tell a kick fault from a motion fault · gap · high
