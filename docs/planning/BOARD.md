@@ -2,9 +2,9 @@
 
 # Board
 
-60 work items. Closed items stay in the Closed column so their resolution is visible.
+61 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (8)
+## Backlog (9)
 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
@@ -13,6 +13,7 @@
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium
 - [STORY-014](issues/stories/STORY-014-frame-regions.md) Frame regions · story · medium
+- [STORY-015](issues/stories/STORY-015-post-m1-performance.md) Post-M1 performance · story · medium · blocked by TASK-023
 - [TASK-029](issues/tasks/TASK-029-post-m1-performance-optimisation.md) Post-M1 performance optimisation · task · medium · blocked by TASK-023
 
 ## Ready (18)

@@ -29,11 +29,12 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 21 | [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) | Stale-safe handles | story | medium | - | backlog | - |
 | 22 | [STORY-013](issues/stories/STORY-013-phase-freezing.md) | Phase freezing | story | medium | - | backlog | - |
 | 23 | [STORY-014](issues/stories/STORY-014-frame-regions.md) | Frame regions | story | medium | - | backlog | - |
-| 24 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
-| 25 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
-| 26 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
-| 27 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
-| 28 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
-| 29 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
-| 30 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
-| 31 | [TASK-029](issues/tasks/TASK-029-post-m1-performance-optimisation.md) | Post-M1 performance optimisation | task | medium | - | backlog | TASK-023 |
+| 24 | [STORY-015](issues/stories/STORY-015-post-m1-performance.md) | Post-M1 performance | story | medium | - | backlog | TASK-023 |
+| 25 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
+| 26 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
+| 27 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
+| 28 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
+| 29 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
+| 30 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
+| 31 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
+| 32 | [TASK-029](issues/tasks/TASK-029-post-m1-performance-optimisation.md) | Post-M1 performance optimisation | task | medium | - | backlog | TASK-023 |
