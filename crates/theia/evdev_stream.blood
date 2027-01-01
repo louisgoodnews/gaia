@@ -1,0 +1,41 @@
+// Reads a buffer of evdev events into a list, and names the state of a key event. A read from an event device returns
+// whole input_event records, so a buffer that is not a whole number of records is refused.
+namespace gaia.theia
+
+@derive(Copy, Eq)
+/// The state a key or button event reports. Release is 0, press is 1 and autorepeat is 2, as the kernel defines them.
+pub enum KeyState {
+    Release,
+    Press,
+    Repeat,
+}
+
+/// Names the state in a key event's value. Returns None for any value the kernel does not define.
+pub fn key_state(value: i32) -> Option<KeyState> {
+    match value {
+        0 => .Some(KeyState.Release),
+        1 => .Some(KeyState.Press),
+        2 => .Some(KeyState.Repeat),
+        _ => .None,
+    }
+}
+
+/// Decodes every event in `bytes`, in order. Returns None when the length is not a multiple of 24, because a partial
+/// record means the read was cut short and the events cannot be trusted.
+pub fn decode_events(bytes: [u8]) -> Option<Vec<InputEvent>> {
+    if bytes.len() % INPUT_EVENT_SIZE != 0 { return .None }
+    let out = Vec.new<InputEvent>()
+    let at: u64 = 0
+    while at < bytes.len() {
+        let end = at + INPUT_EVENT_SIZE
+        let .Some(event) = decode_event(bytes[at..end]) else { return .None }
+        out.push(event)
+        at = end
+    }
+    .Some(out)
+}
+
+/// Reports whether an event ends a packet: a synchronisation marker of type EV_SYN.
+pub fn is_sync(event: InputEvent) -> bool {
+    event.kind == EV_SYN
+}
