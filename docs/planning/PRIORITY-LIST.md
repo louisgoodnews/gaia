@@ -52,9 +52,8 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 44 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
 | 45 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
 | 46 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
-| 47 | [TASK-029](issues/tasks/TASK-029-post-m2-performance-optimisation.md) | Post-M2 performance optimisation | task | medium | - | in-progress | - |
-| 48 | [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) | Post-M3 performance optimisation | task | medium | - | backlog | EPIC-014 |
-| 49 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | EPIC-005, EPIC-011 |
-| 50 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
-| 51 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
-| 52 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |
+| 47 | [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) | Post-M3 performance optimisation | task | medium | - | backlog | EPIC-014 |
+| 48 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | EPIC-005, EPIC-011 |
+| 49 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
+| 50 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
+| 51 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |
