@@ -2,12 +2,13 @@
 
 # Board
 
-103 work items. Closed items stay in the Closed column so their resolution is visible.
+106 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (24)
+## Backlog (27)
 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
+- [GAP-027](issues/gaps/GAP-027-can-the-ledgers-state-hash-reuse-the-loops-per-frame-hash.md) Can the ledger's state hash reuse the loop's per-frame hash? · gap · high
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · epic · medium
 - [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
@@ -17,6 +18,8 @@
 - [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) The NVIDIA Vulkan run on Arch has not been done · gap · medium
 - [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) The two-machine determinism check has not been run · gap · medium
 - [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) Three milestones have no epics · gap · medium
+- [GAP-026](issues/gaps/GAP-026-should-the-ledger-fall-back-to-the-position-writer-when-no-d.md) Should the ledger fall back to the position writer when no digest differs? · gap · medium
+- [GAP-028](issues/gaps/GAP-028-which-statements-are-stale-after-the-ledger-changes.md) Which statements are stale after the ledger changes? · gap · medium
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium
 - [STORY-014](issues/stories/STORY-014-frame-regions.md) Frame regions · story · medium
