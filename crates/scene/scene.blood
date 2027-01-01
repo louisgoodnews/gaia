@@ -7,27 +7,42 @@ pub struct SceneRun {
     pub trace: gaia.phoebe.Trace,
 }
 
-/// One frame of the scene: applies the frame's kicks, then moves every entity, each system through its Themis context.
-/// The loop calls it once per frame.
-pub fn advance(mut world: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>) {
-    apply_kicks(kick_context(), mut world, inputs)
-    move_entities(motion_velocity_context(), motion_position_context(), mut world)
+/// The systems of one frame, by ledger id, in the order the loop runs them: the kick system, then the motion system.
+pub fn frame_order() -> Vec<u16> {
+    let order: Vec<u16> = Vec.with_capacity(2)
+    order.push(KICK_SYSTEM)
+    order.push(MOTION_SYSTEM)
+    order
+}
+
+/// Runs one system of a frame, chosen by its ledger id, each through its Themis context. The loop opens and closes the
+/// system's digest around this call, so the system does not close it, and cannot name another system's id.
+pub fn run_system(mut world: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>, system: u16) {
+    if system == KICK_SYSTEM {
+        apply_kicks(kick_context(), mut world, inputs)
+    }
+    if system == MOTION_SYSTEM {
+        move_entities(motion_velocity_context(), motion_position_context(), mut world)
+    }
 }
 
 /// Runs the frames of the scene on a world with the scripted inputs, using the caller's buffers: one input buffer and one
 /// hash buffer for all frames, and hashes, which the caller sized for FRAMES and which ends holding one hash per frame.
-/// Allocates nothing per frame. The caller builds the trace from hashes.
+/// The loop takes each frame's digests itself, so none stay in the world's list. The caller builds order once with frame_order.
+/// Allocates nothing per frame.
 pub fn run_frames(
     mut world: gaia.phoebe.World,
     mut inputs: Vec<gaia.phoebe.Input>,
+    order: Vec<u16>,
     mut buf: std.bytes.Bytes,
     mut hashes: Vec<gaia.phoebe.Hash>,
 ) fails { gaia.phoebe.LoopError } {
     let frame: u64 = 0
     while frame < FRAMES {
         frame_inputs_into(frame, mut inputs)
-        let h = gaia.phoebe.step_into(mut world, inputs, advance, mut buf)?
+        let h = gaia.phoebe.step_into(mut world, inputs, order, run_system, mut buf)?
         hashes.push(h)
+        gaia.phoebe.World.clear_digests(mut world)
         frame = frame + 1
     }
 }
@@ -40,6 +55,6 @@ pub fn run_scene() -> SceneRun fails { gaia.phoebe.WorldError, gaia.phoebe.LoopE
     let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
     let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(world))
     let hashes: Vec<gaia.phoebe.Hash> = Vec.with_capacity(FRAMES)
-    run_frames(mut world, mut inputs, mut buf, mut hashes)?
+    run_frames(mut world, mut inputs, frame_order(), mut buf, mut hashes)?
     SceneRun { world: world, trace: gaia.phoebe.Trace.from_hashes(move hashes) }
 }

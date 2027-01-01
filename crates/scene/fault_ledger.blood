@@ -45,11 +45,12 @@ pub fn run_with_ledger(fault: Fault) -> LedgerRun fails { gaia.phoebe.WorldError
     let l = gaia.ledger.new_ledger()
     let hashes: Vec<gaia.phoebe.Hash> = Vec.with_capacity(FRAMES)
     let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+    let order = frame_order()
     let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(w))
     let frame: u64 = 0
     while frame < FRAMES {
         frame_inputs_into(frame, mut inputs)
-        let h = gaia.phoebe.step_into(mut w, inputs, { (mut ww: gaia.phoebe.World, inp: Vec<gaia.phoebe.Input>) -> () => advance_with_fault(mut ww, inp, fault) }, mut buf)?
+        let h = gaia.phoebe.step_into(mut w, inputs, order, { (mut ww: gaia.phoebe.World, inp: Vec<gaia.phoebe.Input>, sys: u16) -> () => run_system_with_fault(mut ww, inp, sys, fault) }, mut buf)?
         hashes.push(h)
         let closed = gaia.phoebe.World.take_digests(mut w)
         gaia.ledger.append_frame(mut l, frame_fact(frame, gaia.ledger.positions_hash(positions_of(w)), closed))

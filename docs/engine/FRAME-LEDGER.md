@@ -39,8 +39,11 @@ apart. The steps run in the order the loop runs them, and the ledger records the
   order, the component tag (`DIGEST_VELOCITY` or `DIGEST_POSITION`), the entity index and the raw value, each by an
   xor and a multiply with the 64-bit FNV prime. Writes to a different component, or in a different order, give a
   different digest. A write that sets a value the entity already had is still a write and is folded in.
-- A system closes its digest with `World.close_system(system)` when its step ends. The close records the system's id
-  and the open digest, and starts an empty digest for the next system. A system that wrote nothing closes zero.
+- The loop owns each system's digest. Before a system's step it opens the digest (`World.open_system`), so writes made
+  before the step are not counted; after the step it closes the digest under the system's id (`World.close_system`).
+  A system that wrote nothing closes zero. A scene names its systems only by id, and never closes a digest itself.
+- A system that closes or takes digests itself fails the step with `DigestMisrouted`. A step that starts while digests
+  are untaken fails with `DigestsNotTaken`, before the world changes, so digests never pile up in the world's list.
 - The frame ledger reads the closed digests once per frame with `World.take_digests`, and stores each system's digest
   in its system fact.
 - The state hash is unchanged. It is still BLAKE3-256 of the raw positions (`positions_hash`), and the loop's trace
