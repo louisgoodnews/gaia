@@ -7,15 +7,6 @@ pub struct LedgerRun {
     pub trace: gaia.phoebe.Trace,
 }
 
-/// The inputs of one frame, the same as the scripted log: a kick on every KICK_EVERY-th frame.
-priv fn inputs_of_frame(frame: u64) -> Vec<gaia.phoebe.Input> {
-    let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
-    if frame % KICK_EVERY == 0 {
-        inputs.push(kick_input(frame / KICK_EVERY))
-    }
-    inputs
-}
-
 /// The positions of a world in entity order, as fixed-point values, for the ledger's state hash.
 pub fn positions_of(w: gaia.phoebe.World) -> Vec<gaia.core.Fixed> {
     let n = gaia.phoebe.World.entity_count(w)
@@ -53,9 +44,12 @@ pub fn run_with_ledger(fault: Fault) -> LedgerRun fails { gaia.phoebe.WorldError
     let w = start_world()?
     let l = gaia.ledger.new_ledger()
     let hashes: Vec<gaia.phoebe.Hash> = Vec.with_capacity(FRAMES)
+    let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+    let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(w))
     let frame: u64 = 0
     while frame < FRAMES {
-        let h = gaia.phoebe.step(mut w, inputs_of_frame(frame), { (mut ww: gaia.phoebe.World, inp: Vec<gaia.phoebe.Input>) -> () => advance_with_fault(mut ww, inp, fault) })?
+        frame_inputs_into(frame, mut inputs)
+        let h = gaia.phoebe.step_into(mut w, inputs, { (mut ww: gaia.phoebe.World, inp: Vec<gaia.phoebe.Input>) -> () => advance_with_fault(mut ww, inp, fault) }, mut buf)?
         hashes.push(h)
         let closed = gaia.phoebe.World.take_digests(mut w)
         gaia.ledger.append_frame(mut l, frame_fact(frame, gaia.ledger.positions_hash(positions_of(w)), closed))
