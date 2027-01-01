@@ -2,6 +2,6 @@
 Package {
     name: "gaia.scene"
     version: "0.1.0"
-    deps: [Dep { name: "gaia.core" }, Dep { name: "gaia.phoebe" }]
+    deps: [Dep { name: "gaia.core" }, Dep { name: "gaia.phoebe" }, Dep { name: "gaia.themis" }]
     caps: []
 }

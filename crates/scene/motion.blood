@@ -7,16 +7,17 @@ priv fn next_position(p: i64, v: i64) -> i64 {
 }
 
 /// Moves every entity by its velocity over one step. A position past BOUND_RAW in either direction resets to the origin.
-/// Stops early only if an index is missing, which cannot happen: every index is below the entity count.
-pub fn move_entities(mut world: gaia.phoebe.World) {
+/// Velocities come through `vel` and positions through `pos`: Themis allows one read and one write per context, so the
+/// system takes two contexts. Stops early only if an index is missing, which cannot happen: every index is below the count.
+pub fn move_entities(vel: gaia.themis.Ctx<gaia.themis.Reads<Velocity>, gaia.themis.Nothing>, pos: gaia.themis.Ctx<gaia.themis.Reads<Position>, gaia.themis.Writes<Position>>, mut world: gaia.phoebe.World) {
     let n = gaia.phoebe.World.entity_count(world)
     let i: u64 = 0
     while i < n {
-        let .Some(p) = gaia.phoebe.World.position_at(world, i) else { return }
-        let .Some(v) = gaia.phoebe.World.velocity_at(world, i) else { return }
+        let .Some(p) = read_position(pos, world, i) else { return }
+        let .Some(v) = read_velocity(vel, world, i) else { return }
         let next = next_position(p, v)
         let bounded = if next > gaia.phoebe.BOUND_RAW || next < 0 - gaia.phoebe.BOUND_RAW { 0 } else { next }
-        if !gaia.phoebe.World.set_position(mut world, i, bounded) {
+        if !write_position(pos, mut world, i, bounded) {
             return
         }
         i = i + 1

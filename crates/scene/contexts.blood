@@ -1,0 +1,50 @@
+// The capability contexts of the M1 scene: the components each system declares, and the gates its world accesses pass through.
+namespace gaia.scene
+
+@derive(Copy)
+/// The velocity component. A marker: the values stay in the world, and the declaration is what the gates check.
+pub struct Velocity {
+}
+
+@derive(Copy)
+/// The position component. A marker: the values stay in the world, and the declaration is what the gates check.
+pub struct Position {
+}
+
+/// The context of the kick system: it reads and writes Velocity, and nothing else.
+pub fn kick_context() -> gaia.themis.Ctx<gaia.themis.Reads<Velocity>, gaia.themis.Writes<Velocity>> {
+    gaia.themis.Ctx.open(gaia.themis.Reads { }, gaia.themis.Writes { })
+}
+
+/// The context the motion system reads velocities through. It writes no velocity.
+pub fn motion_velocity_context() -> gaia.themis.Ctx<gaia.themis.Reads<Velocity>, gaia.themis.Nothing> {
+    gaia.themis.Ctx.open(gaia.themis.Reads { }, gaia.themis.Nothing { })
+}
+
+/// The context the motion system reads and writes positions through. It reads no velocity.
+pub fn motion_position_context() -> gaia.themis.Ctx<gaia.themis.Reads<Position>, gaia.themis.Writes<Position>> {
+    gaia.themis.Ctx.open(gaia.themis.Reads { }, gaia.themis.Writes { })
+}
+
+/// Reads the raw velocity of entity i, or None when the world has no entity i. The context must declare Reads<Velocity>,
+/// so a system that did not declare it cannot call this.
+pub fn read_velocity<W>(ctx: gaia.themis.Ctx<gaia.themis.Reads<Velocity>, W>, w: gaia.phoebe.World, i: u64) -> Option<i64> {
+    gaia.phoebe.World.velocity_at(w, i)
+}
+
+/// Sets the raw velocity of entity i and returns true, or returns false when the world has no entity i. The context must
+/// declare Writes<Velocity>.
+pub fn write_velocity<R>(ctx: gaia.themis.Ctx<R, gaia.themis.Writes<Velocity>>, mut w: gaia.phoebe.World, i: u64, v: i64) -> bool {
+    gaia.phoebe.World.set_velocity(mut w, i, v)
+}
+
+/// Reads the raw position of entity i, or None when the world has no entity i. The context must declare Reads<Position>.
+pub fn read_position<W>(ctx: gaia.themis.Ctx<gaia.themis.Reads<Position>, W>, w: gaia.phoebe.World, i: u64) -> Option<i64> {
+    gaia.phoebe.World.position_at(w, i)
+}
+
+/// Sets the raw position of entity i and returns true, or returns false when the world has no entity i. The context must
+/// declare Writes<Position>.
+pub fn write_position<R>(ctx: gaia.themis.Ctx<R, gaia.themis.Writes<Position>>, mut w: gaia.phoebe.World, i: u64, v: i64) -> bool {
+    gaia.phoebe.World.set_position(mut w, i, v)
+}

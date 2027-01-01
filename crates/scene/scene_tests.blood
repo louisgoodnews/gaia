@@ -49,7 +49,7 @@ test "a kick adds its value to the velocity of its target" {
     let w = one_entity(0, 0)?
     let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
     inputs.push(gaia.phoebe.Input { target: 0, kick: 1073741824 })
-    apply_kicks(mut w, inputs)
+    apply_kicks(kick_context(), mut w, inputs)
     assert gaia.phoebe.World.velocity_at(w, 0) == .Some(1073741824)
 }
 
@@ -57,19 +57,19 @@ test "a kick cannot push a velocity past the limit" {
     let w = one_entity(0, gaia.phoebe.VEL_LIMIT_RAW)?
     let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
     inputs.push(gaia.phoebe.Input { target: 0, kick: 1 })
-    apply_kicks(mut w, inputs)
+    apply_kicks(kick_context(), mut w, inputs)
     assert gaia.phoebe.World.velocity_at(w, 0) == .Some(gaia.phoebe.VEL_LIMIT_RAW)
 }
 
 test "an entity moves by its velocity times one step" {
     let w = one_entity(0, 4294967296)?
-    move_entities(mut w)
+    move_entities(motion_velocity_context(), motion_position_context(), mut w)
     assert gaia.phoebe.World.position_at(w, 0) == .Some(gaia.phoebe.STEP_RAW)
 }
 
 test "a position that leaves the bound resets to the origin" {
     let w = one_entity(gaia.phoebe.BOUND_RAW, gaia.phoebe.VEL_LIMIT_RAW)?
-    move_entities(mut w)
+    move_entities(motion_velocity_context(), motion_position_context(), mut w)
     assert gaia.phoebe.World.position_at(w, 0) == .Some(0)
 }
 

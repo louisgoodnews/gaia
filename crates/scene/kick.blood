@@ -12,12 +12,13 @@ priv fn clamp_velocity(v: i64) -> i64 {
     v
 }
 
-/// Adds each kick of the step to the velocity of its target, clamped. The loop has already refused any target the world
-/// lacks, so the two early exits below cannot run; they keep the system from trapping if that check ever changes.
-pub fn apply_kicks(mut world: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>) {
+/// Adds each kick of the step to the velocity of its target, clamped. The context is the only route to the velocities,
+/// so the system cannot touch a component it did not declare. The loop has already refused any target the world lacks,
+/// so the two early exits below cannot run; they keep the system from trapping if that check ever changes.
+pub fn apply_kicks(ctx: gaia.themis.Ctx<gaia.themis.Reads<Velocity>, gaia.themis.Writes<Velocity>>, mut world: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>) {
     for inp in inputs {
-        let .Some(v) = gaia.phoebe.World.velocity_at(world, inp.target) else { continue }
-        if !gaia.phoebe.World.set_velocity(mut world, inp.target, clamp_velocity(v + inp.kick)) {
+        let .Some(v) = read_velocity(ctx, world, inp.target) else { continue }
+        if !write_velocity(ctx, mut world, inp.target, clamp_velocity(v + inp.kick)) {
             continue
         }
     }

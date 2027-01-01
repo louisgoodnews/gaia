@@ -7,10 +7,11 @@ pub struct SceneRun {
     pub trace: gaia.phoebe.Trace,
 }
 
-/// One frame of the scene: applies the frame's kicks, then moves every entity. The loop calls it once per frame.
+/// One frame of the scene: applies the frame's kicks, then moves every entity, each system through its Themis context.
+/// The loop calls it once per frame.
 pub fn advance(mut world: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>) {
-    apply_kicks(mut world, inputs)
-    move_entities(mut world)
+    apply_kicks(kick_context(), mut world, inputs)
+    move_entities(motion_velocity_context(), motion_position_context(), mut world)
 }
 
 /// Runs the scene for FRAMES frames from the start world, with the scripted inputs. Every call gives the same world and
