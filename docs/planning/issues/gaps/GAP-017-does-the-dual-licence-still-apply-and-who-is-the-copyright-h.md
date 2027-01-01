@@ -2,8 +2,8 @@
 id: GAP-017
 type: gap
 title: "Does the dual licence still apply, and who is the copyright holder?"
-status: open
-resolution: null
+status: accepted
+resolution: accepted
 priority: medium
 area: docs
 epic: null
@@ -30,6 +30,10 @@ Vision section 10, question 8: the template is MIT or Apache-2.0. LICENSE-MIT na
 ## Desired state
 
 A confirmed licence for Gaia, recorded in the README.
+
+## Decision
+
+Accepted by the project owner: Gaia keeps both licences, MIT and Apache-2.0, as in the template. LICENSE-MIT already names the copyright holder.
 
 ## Notes
 

@@ -2,8 +2,8 @@
 id: GAP-018
 type: gap
 title: "The agent-control milestone has draft criteria and no protocol"
-status: open
-resolution: null
+status: accepted
+resolution: accepted
 priority: medium
 area: docs
 epic: null
@@ -30,6 +30,10 @@ M8's exit criteria were drafted by the agent, not confirmed by the user, and the
 ## Desired state
 
 Confirmed criteria for M8, and a protocol specification in vision section 6 or an ADR.
+
+## Decision
+
+Accepted by the project owner: the M8 protocol lets an agent fully control Gaia through the CLI. Every action available through the CLI, now or in the future, is available to an agent through the protocol.
 
 ## Notes
 

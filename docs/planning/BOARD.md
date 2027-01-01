@@ -4,7 +4,7 @@
 
 94 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (42)
+## Backlog (40)
 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
@@ -29,8 +29,6 @@
 - [GAP-014](issues/gaps/GAP-014-what-chunk-size-does-content-defined-chunking-use.md) What chunk size does content-defined chunking use? · gap · medium
 - [GAP-015](issues/gaps/GAP-015-what-does-the-declared-access-context-cost-in-a-release-buil.md) What does the declared-access context cost in a release build? · gap · medium
 - [GAP-016](issues/gaps/GAP-016-how-does-blood-dispatch-for-the-interaction-rules.md) How does Blood dispatch for the interaction rules? · gap · medium
-- [GAP-017](issues/gaps/GAP-017-does-the-dual-licence-still-apply-and-who-is-the-copyright-h.md) Does the dual licence still apply, and who is the copyright holder? · gap · medium
-- [GAP-018](issues/gaps/GAP-018-the-agent-control-milestone-has-draft-criteria-and-no-protoc.md) The agent-control milestone has draft criteria and no protocol · gap · medium
 - [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) Three milestones have no epics · gap · medium
 - [GAP-020](issues/gaps/GAP-020-is-the-remaining-fixed-point-gap-worth-more-work.md) Is the remaining fixed-point gap worth more work? · gap · medium
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
@@ -81,7 +79,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (29)
+## Closed (31)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
@@ -108,6 +106,8 @@
 - [TASK-021](issues/tasks/TASK-021-system-manifests-checked-in-ci.md) System manifests checked in CI · task · high
 - [TASK-022](issues/tasks/TASK-022-frame-ledger-format.md) Frame ledger format · task · high
 - [TASK-027](issues/tasks/TASK-027-build-the-m2-scene.md) Build the M2 scene · task · high
+- [GAP-017](issues/gaps/GAP-017-does-the-dual-licence-still-apply-and-who-is-the-copyright-h.md) Does the dual licence still apply, and who is the copyright holder? · gap · medium
+- [GAP-018](issues/gaps/GAP-018-the-agent-control-milestone-has-draft-criteria-and-no-protoc.md) The agent-control milestone has draft criteria and no protocol · gap · medium
 - [STORY-010](issues/stories/STORY-010-ordered-collections.md) Ordered collections · story · medium
 - [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) Generate trigonometry tables · task · medium
 - [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium

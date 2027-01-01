@@ -12,13 +12,14 @@ updated: 2027-01-01
 
 ## Goal
 
-An AI agent can observe, control and check a running Gaia scene through a versioned control protocol, without direct access to the engine's internals.
+An AI agent can fully control Gaia through a versioned control protocol: every action available through the CLI, now or in the future, is available to the agent, and it can observe and check a running scene without direct access to the engine's internals.
 
 ## Exit criteria
 
 - [ ] An agent can list a running scene's systems and manifests, step the scene, and read the frame ledger, using only the protocol.
 - [ ] Every protocol command is versioned, and its request and response schemas are checked in the gate.
 - [ ] A scripted agent finds and explains a seeded fault through the protocol alone, and the protocol refuses any command outside the agent's declared rights.
+- [ ] Every action in the Gaia CLI has a protocol command with the same effect, and a test checks that no CLI action is missing from the protocol.
 
 ## Out of scope
 
