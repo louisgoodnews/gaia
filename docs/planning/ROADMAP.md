@@ -44,7 +44,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 
 ## [MS-005](milestones/MS-005-m5-render.md) M5: Render
 
-- Status: planned
+- Status: active
 - Target: not set
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · ready · 0/1 stories closed

@@ -2,7 +2,7 @@
 id: MS-005
 type: milestone
 title: "M5: Render"
-status: planned
+status: active
 target_date: null
 references: [docs/vision/VISION.md, docs/engine/CONTRACT.md]
 created: 2027-01-01
