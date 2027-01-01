@@ -4,7 +4,7 @@
 
 128 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (25)
+## Backlog (24)
 
 - [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
@@ -23,7 +23,6 @@
 - [STORY-018](issues/stories/STORY-018-post-m5-performance.md) Post-M5 performance · story · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [STORY-019](issues/stories/STORY-019-post-m6-performance.md) Post-M6 performance · story · medium
 - [STORY-020](issues/stories/STORY-020-post-m7-performance.md) Post-M7 performance · story · medium
-- [STORY-028](issues/stories/STORY-028-rights-model-for-agent-commands.md) Rights model for agent commands · story · medium · blocked by EPIC-022
 - [STORY-029](issues/stories/STORY-029-cli-parity-with-the-protocol.md) CLI parity with the protocol · story · medium · blocked by EPIC-022
 - [STORY-030](issues/stories/STORY-030-scripted-fault-diagnosis-through-the-protocol.md) Scripted fault diagnosis through the protocol · story · medium · blocked by EPIC-023, EPIC-024
 - [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) Post-M3 performance optimisation · task · medium · blocked by EPIC-014
@@ -62,7 +61,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (82)
+## Closed (83)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
@@ -137,6 +136,7 @@
 - [STORY-025](issues/stories/STORY-025-ledger-follow-ups.md) Ledger follow-ups · story · medium
 - [STORY-026](issues/stories/STORY-026-control-protocol-and-versioning.md) Control protocol and versioning · story · medium
 - [STORY-027](issues/stories/STORY-027-observe-and-step-over-the-protocol.md) Observe and step over the protocol · story · medium · blocked by EPIC-022
+- [STORY-028](issues/stories/STORY-028-rights-model-for-agent-commands.md) Rights model for agent commands · story · medium · blocked by EPIC-022
 - [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) Generate trigonometry tables · task · medium
 - [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium
 - [TASK-026](issues/tasks/TASK-026-optimise-the-fixed-point-scene-step.md) Optimise the fixed-point scene step against the M1 baseline · task · medium
