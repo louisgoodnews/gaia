@@ -49,7 +49,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · ready · 0/1 stories closed
 - [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · ready · 0/1 stories closed
-- [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · ready · 1/1 stories closed
+- [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · done · 1/1 stories closed
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · backlog · 0/1 stories closed
 
 ## [MS-006](milestones/MS-006-m6-network.md) M6: Network
