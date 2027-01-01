@@ -16,8 +16,8 @@ A scripted scene runs under the default and replay contexts with matching hashes
 
 ## Exit criteria
 
-- [ ] Default and replay contexts produce matching per-step hashes on the M1 scene.
-- [ ] Five seeded manifest violations are caught; five clean systems raise no alarm.
+- [x] Default and replay contexts produce matching per-step hashes on the M1 scene.
+- [x] Five seeded manifest violations are caught; five clean systems raise no alarm.
 - [ ] An agent names the correct system and frame in at least 18 of 20 injected faults.
 
 ## Out of scope
