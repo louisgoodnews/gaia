@@ -1,0 +1,18 @@
+[package]
+name = "gaia-debugging"
+version = "0.1.0"
+edition = "2024"
+description = "Debugging toolkit: crash reports, invariants, timing, snapshots and health checks."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+
+[dependencies]
+gaia-logging = { path = "../logging" }
+serde = { version = "1", features = ["derive"] }
+
+[features]
+# Turns invariant checks on in release builds too. Debug builds always check.
+invariants = []
+
+[dev-dependencies]
+tempfile = "3.27.0"

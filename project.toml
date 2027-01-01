@@ -1,0 +1,4 @@
+# The project's name. Scripts read it from here, so a rename changes it in one place.
+# The Cargo manifests cannot read this file. Rename the root package and the three crates to match,
+# then run `python3 scripts/project/project.py check`, which says which ones still differ.
+name = "gaia"

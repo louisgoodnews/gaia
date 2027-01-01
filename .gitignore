@@ -1,0 +1,25 @@
+# Build output
+/target
+
+# Agent deployment: worktrees and the live forum are local to this checkout
+/worktrees/
+/docs/agents/FORUM.md
+
+# Python tooling caches
+__pycache__/
+*.pyc
+
+# Personal Claude Code settings for this checkout
+/.claude/settings.local.json
+
+# Editor / OS files
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# Local environment
+.env
+.env.*
+!.env.example

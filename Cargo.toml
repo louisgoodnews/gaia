@@ -1,0 +1,14 @@
+[package]
+name = "gaia"
+version = "0.1.0"
+edition = "2024"
+description = "A template for agentic Rust development."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+
+[workspace]
+members = ["crates/cli", "crates/logging", "crates/debugging"]
+resolver = "3"
+
+[dependencies]
+gaia-cli = { path = "crates/cli" }
