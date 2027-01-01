@@ -2,7 +2,7 @@
 id: STORY-034
 type: story
 title: "Rollback and Merkle desync"
-status: backlog
+status: in-progress
 resolution: null
 priority: medium
 epic: EPIC-030

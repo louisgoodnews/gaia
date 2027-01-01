@@ -1,0 +1,71 @@
+// The leaf and node bytes of the off-path Merkle root: one prefix, then little-endian fields, hashed with BLAKE3-256.
+namespace gaia.phoebe
+
+/// Prefix byte of a leaf. A node uses MERKLE_NODE_PREFIX, so a leaf never collides with a parent of the same bytes.
+pub const MERKLE_LEAF_PREFIX: u8 = 0
+
+/// Prefix byte of a parent. The world root uses it on the position root and then the velocity root.
+pub const MERKLE_NODE_PREFIX: u8 = 1
+
+/// Bytes one leaf may write: the prefix, the tag, the chunk index, and one raw value per entity in a full chunk.
+priv const MERKLE_LEAF_BYTES: u64 = 1 + 8 + 8 + MERKLE_CHUNK_ENTITIES * 8
+
+/// How many chunks cover entities. Zero entities is zero chunks. The last chunk is short when the count is not a multiple.
+priv fn merkle_chunk_count(entities: u64) -> u64 {
+    if entities == 0 {
+        return 0
+    }
+    (entities + MERKLE_CHUNK_ENTITIES - 1) / MERKLE_CHUNK_ENTITIES
+}
+
+/// Slots one component tree needs: every level, including promoted odd children. Zero leaves need none.
+priv fn merkle_tree_slots(leaves: u64) -> u64 {
+    let total: u64 = 0
+    let n = leaves
+    while n > 0 {
+        total = total + n
+        if n == 1 {
+            return total
+        }
+        n = (n + 1) / 2
+    }
+    total
+}
+
+/// The index just past chunk's entities. A short last chunk stops at the entity count, with no padding slot.
+priv fn merkle_chunk_end(values: Vec<i64>, chunk: u64) -> u64 {
+    let end = chunk * MERKLE_CHUNK_ENTITIES + MERKLE_CHUNK_ENTITIES
+    if end > values.len() {
+        return values.len()
+    }
+    end
+}
+
+/// Writes the raw values of one chunk. A chunk that starts past the end writes nothing.
+priv fn merkle_push_chunk(mut buf: std.bytes.Bytes, values: Vec<i64>, chunk: u64) {
+    let i = chunk * MERKLE_CHUNK_ENTITIES
+    let end = merkle_chunk_end(values, chunk)
+    while i < end {
+        buf.push_u64_le(values[i].to_u64())
+        i = i + 1
+    }
+}
+
+/// The leaf hash of one chunk: prefix 0, the digest tag, the chunk index, then that chunk's raw values, each little-endian.
+priv fn merkle_leaf(mut buf: std.bytes.Bytes, values: Vec<i64>, tag: u64, chunk: u64) -> Hash {
+    buf.clear()
+    buf.push_byte(MERKLE_LEAF_PREFIX)
+    buf.push_u64_le(tag)
+    buf.push_u64_le(chunk)
+    merkle_push_chunk(mut buf, values, chunk)
+    Hash { bytes: gaia.core.blake3_256(buf.view_of()) }
+}
+
+/// The parent hash: prefix 1, then the left child hash, then the right child hash. A single child is not passed here.
+priv fn merkle_node(mut buf: std.bytes.Bytes, left: Hash, right: Hash) -> Hash {
+    buf.clear()
+    buf.push_byte(MERKLE_NODE_PREFIX)
+    buf.push_bytes(left.bytes)
+    buf.push_bytes(right.bytes)
+    Hash { bytes: gaia.core.blake3_256(buf.view_of()) }
+}
