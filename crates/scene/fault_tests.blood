@@ -1,0 +1,40 @@
+// Tests for the fault injection: the injected runs differ from the clean run at each fault's frame, and the scripted procedure's score is pinned.
+namespace gaia.scene
+
+test "the loop with no fault gives the scene's own trace" {
+    let r = run_with_ledger(clean_fault())?
+    let s = run_scene()?
+    assert gaia.phoebe.first_divergence(r.trace, s.trace) == .None
+}
+
+test "the clean run's ledger verifies, with one record per second" {
+    let r = run_with_ledger(clean_fault())?
+    assert gaia.ledger.verify_chain(r.ledger) == gaia.ledger.Verdict.Intact { records: 10 }
+}
+
+@timeout(ms: 180000)
+test "each fault first changes the run at its own frame" {
+    let clean = run_with_ledger(clean_fault())?
+    let table = fault_table()
+    for f in table {
+        let faulty = run_with_ledger(f)?
+        assert gaia.phoebe.first_divergence(clean.trace, faulty.trace) == .Some(f.frame)
+    }
+}
+
+test "a velocity fault is localised to its frame, but to the motion system, because the ledger hashes Position only" {
+    let clean = run_with_ledger(clean_fault())?
+    let faulty = run_with_ledger(fault_table()[0])?
+    let a = localise(faulty.ledger, clean.ledger)
+    assert a.frame == .Some(3)
+    assert a.system == .Some(MOTION_SYSTEM)
+}
+
+@timeout(ms: 180000)
+test "the scripted procedure names 10 of the 20 faults, with at most five query calls each" {
+    let s = score_table()?
+    assert s.total == 20
+    assert s.max_calls <= 5
+    assert s.correct == 10
+    assert s.missed.len() == 10
+}

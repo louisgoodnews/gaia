@@ -1,0 +1,83 @@
+// The fault model of the M1 scene: the 20 injected faults, their ground truth, and the system ids the ledger records.
+namespace gaia.scene
+
+/// The ledger id of the kick system. The ledger stores ids, and the query procedure maps them back to systems.
+pub const KICK_SYSTEM: u16 = 1
+
+/// The ledger id of the motion system.
+pub const MOTION_SYSTEM: u16 = 2
+
+/// The declared write set of the kick system as a bit set: bit 1 is Velocity.
+pub const VELOCITY_BIT: u64 = 2
+
+/// The declared write set of the motion system as a bit set: bit 0 is Position.
+pub const POSITION_BIT: u64 = 1
+
+/// The frame budget of the kick system in nanoseconds, from kick.manifest (budget_us 50).
+pub const KICK_BUDGET_NS: u32 = 50000
+
+/// The frame budget of the motion system in nanoseconds, from motion.manifest (budget_us 150).
+pub const MOTION_BUDGET_NS: u32 = 150000
+
+@derive(Copy, Eq)
+/// The kinds of injected fault. A velocity fault is a wrong write by the kick system; a position fault is a wrong write by
+/// the motion system. Each is applied after the real code of its system has run in the fault's frame.
+pub enum FaultKind {
+    KickVelocityOffset,
+    MotionPositionOffset,
+    MotionPositionPastBound,
+    MotionPositionStuck,
+}
+
+@derive(Copy)
+/// One injected fault: its kind, the frame it lands in, the entity it writes, and the raw amount it uses.
+/// The ground truth of the fault is its system (from its kind) and its frame.
+pub struct Fault {
+    pub id: u64,
+    pub kind: FaultKind,
+    pub frame: u64,
+    pub entity: u64,
+    pub amount: i64,
+}
+
+/// The system that ground truth names for a fault: the kick system for a velocity fault, the motion system for a position fault.
+pub fn fault_system(f: Fault) -> u16 {
+    match f.kind {
+        FaultKind.KickVelocityOffset => KICK_SYSTEM,
+        FaultKind.MotionPositionOffset => MOTION_SYSTEM,
+        FaultKind.MotionPositionPastBound => MOTION_SYSTEM,
+        FaultKind.MotionPositionStuck => MOTION_SYSTEM,
+    }
+}
+
+/// The fault that changes nothing: its frame is past the scene, so it never lands. The clean run uses it.
+pub fn clean_fault() -> Fault {
+    Fault { id: 0, kind: FaultKind.MotionPositionOffset, frame: FRAMES, entity: 0, amount: 0 }
+}
+
+/// The 20 injected faults: ten velocity writes by the kick system and ten position writes by the motion system, at
+/// frames spread over the scene. Every call gives the same table.
+pub fn fault_table() -> Vec<Fault> {
+    let t: Vec<Fault> = Vec.with_capacity(20)
+    t.push(Fault { id: 1, kind: FaultKind.KickVelocityOffset, frame: 3, entity: 17, amount: 268435456 })
+    t.push(Fault { id: 2, kind: FaultKind.KickVelocityOffset, frame: 47, entity: 905, amount: -268435456 })
+    t.push(Fault { id: 3, kind: FaultKind.KickVelocityOffset, frame: 120, entity: 1234, amount: 268435456 })
+    t.push(Fault { id: 4, kind: FaultKind.KickVelocityOffset, frame: 199, entity: 2048, amount: 536870912 })
+    t.push(Fault { id: 5, kind: FaultKind.KickVelocityOffset, frame: 260, entity: 77, amount: -536870912 })
+    t.push(Fault { id: 6, kind: FaultKind.KickVelocityOffset, frame: 333, entity: 3000, amount: 268435456 })
+    t.push(Fault { id: 7, kind: FaultKind.KickVelocityOffset, frame: 401, entity: 512, amount: 268435456 })
+    t.push(Fault { id: 8, kind: FaultKind.KickVelocityOffset, frame: 477, entity: 4000, amount: -268435456 })
+    t.push(Fault { id: 9, kind: FaultKind.KickVelocityOffset, frame: 540, entity: 321, amount: 268435456 })
+    t.push(Fault { id: 10, kind: FaultKind.KickVelocityOffset, frame: 588, entity: 610, amount: 536870912 })
+    t.push(Fault { id: 11, kind: FaultKind.MotionPositionOffset, frame: 12, entity: 5, amount: 1073741824 })
+    t.push(Fault { id: 12, kind: FaultKind.MotionPositionOffset, frame: 88, entity: 600, amount: -1073741824 })
+    t.push(Fault { id: 13, kind: FaultKind.MotionPositionOffset, frame: 175, entity: 1300, amount: 1073741824 })
+    t.push(Fault { id: 14, kind: FaultKind.MotionPositionOffset, frame: 250, entity: 2222, amount: 1073741824 })
+    t.push(Fault { id: 15, kind: FaultKind.MotionPositionOffset, frame: 310, entity: 3333, amount: -1073741824 })
+    t.push(Fault { id: 16, kind: FaultKind.MotionPositionPastBound, frame: 150, entity: 42, amount: 4294967296 })
+    t.push(Fault { id: 17, kind: FaultKind.MotionPositionPastBound, frame: 420, entity: 3001, amount: 4294967296 })
+    t.push(Fault { id: 18, kind: FaultKind.MotionPositionStuck, frame: 230, entity: 5, amount: 0 })
+    t.push(Fault { id: 19, kind: FaultKind.MotionPositionStuck, frame: 365, entity: 777, amount: 0 })
+    t.push(Fault { id: 20, kind: FaultKind.MotionPositionStuck, frame: 505, entity: 2900, amount: 0 })
+    t
+}
