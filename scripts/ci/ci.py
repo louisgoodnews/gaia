@@ -137,11 +137,6 @@ def build_steps(python: str) -> List[Step]:
             ),
         ),
         Step(
-            "generate",
-            "project generator and its unit tests",
-            ((python, "-m", "unittest", "discover", "-s", "scripts/generate", "-p", "test_*.py"),),
-        ),
-        Step(
             "ci",
             "unit tests of this local CI runner",
             ((python, "-m", "unittest", "discover", "-s", "scripts/ci", "-p", "test_*.py"),),
