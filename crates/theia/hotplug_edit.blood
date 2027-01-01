@@ -1,0 +1,91 @@
+// Slot edits for the gamepad table: fill, reuse, append and clear, without dropping the slot (TASK-009).
+namespace gaia.theia
+
+/// The slot index whose devpath matches, or None.
+priv fn find_path(t: PadTable, devpath: str) -> Option<u64> {
+    let i: u64 = 0
+    while i < t.slots.len() {
+        let .Some(slot) = t.slots.get_cloned(i) else { return .None }
+        if slot.devpath == devpath {
+            return .Some(i)
+        }
+        i = i + 1
+    }
+    .None
+}
+
+/// The first slot that is not present, or None when every slot is in use.
+priv fn free_index(t: PadTable) -> Option<u64> {
+    let i: u64 = 0
+    while i < t.slots.len() {
+        let .Some(slot) = t.slots.get_cloned(i) else { return .None }
+        if !slot.present {
+            return .Some(i)
+        }
+        i = i + 1
+    }
+    .None
+}
+
+/// A present slot filled from the uevent. The devpath is the slot's identity.
+priv fn fill(index: u64, e: Uevent) -> PadSlot {
+    PadSlot {
+        index: index,
+        devpath: e.devpath.clone(),
+        devname: e.devname.clone(),
+        name: e.name.clone(),
+        present: true,
+    }
+}
+
+/// Writes slot i. False only when i is past the table, which the callers have already excluded.
+priv fn store_slot(mut t: PadTable, i: u64, move slot: PadSlot) -> bool {
+    t.slots.set(i, move slot) catch { std.NotFound => return false }
+    true
+}
+
+/// Marks a known present slot absent. An unknown path, or a second remove, is Ignored.
+priv fn remove_at(mut t: PadTable, found: Option<u64>) -> Hotplug {
+    let .Some(i) = found else { return Hotplug.Ignored }
+    let .Some(slot) = t.slots.get_cloned(i) else { return Hotplug.Ignored }
+    if !slot.present {
+        return Hotplug.Ignored
+    }
+    let next = PadSlot { present: false, ..slot }
+    if !store_slot(mut t, i, move next) {
+        return Hotplug.Ignored
+    }
+    Hotplug.Removed { index: i }
+}
+
+/// Appends a new slot and returns Added.
+priv fn append_pad(mut t: PadTable, e: Uevent) -> Hotplug {
+    let i = t.slots.len()
+    t.slots.push(fill(i, e))
+    Hotplug.Added { index: i }
+}
+
+/// Reuses an absent slot, or appends one, and returns Added.
+priv fn insert_pad(mut t: PadTable, e: Uevent) -> Hotplug {
+    let .Some(i) = free_index(t) else { return append_pad(mut t, e) }
+    let slot = fill(i, e)
+    if !store_slot(mut t, i, move slot) {
+        return Hotplug.Ignored
+    }
+    Hotplug.Added { index: i }
+}
+
+/// Makes the pad present. A pad that was already present is Updated. One that was absent, or new, is Added.
+priv fn place_pad(mut t: PadTable, e: Uevent, found: Option<u64>) -> Hotplug {
+    let .Some(i) = found else { return insert_pad(mut t, e) }
+    let .Some(slot) = t.slots.get_cloned(i) else { return Hotplug.Ignored }
+    let was = slot.present
+    let next = fill(i, e)
+    if !store_slot(mut t, i, move next) {
+        return Hotplug.Ignored
+    }
+    if was {
+        return Hotplug.Updated { index: i }
+    }
+    Hotplug.Added { index: i }
+}

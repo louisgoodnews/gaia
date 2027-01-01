@@ -1,0 +1,105 @@
+// Folds evdev events into gamepad frames. Button state stays until a later event clears it (TASK-009).
+namespace gaia.theia
+
+@derive(Copy, Eq, Show)
+/// Absolute axes a gamepad frame carries. Unset axes stay 0.
+pub struct PadAxes {
+    pub x: i32,
+    pub y: i32,
+    pub z: i32,
+    pub rx: i32,
+    pub ry: i32,
+    pub rz: i32,
+    pub hat_x: i32,
+    pub hat_y: i32,
+}
+
+@derive(Copy, Eq, Show)
+/// The pad after one SYN_REPORT. buttons latches across reports. dropped is true only for the report that followed SYN_DROPPED.
+pub struct PadFrame {
+    /// Bit (code - BTN_SOUTH) for the face-button block, and bit 16 + (code - BTN_DPAD_UP) for the d-pad. Bit 15 is unused.
+    pub buttons: u64,
+    /// The latest absolute position of each axis this parser knows.
+    pub axes: PadAxes,
+    /// True when the kernel reported SYN_DROPPED since the previous frame.
+    pub dropped: bool,
+}
+
+/// A frame with no buttons, axes at 0, and dropped clear.
+pub fn empty_frame() -> PadFrame {
+    let axes = PadAxes { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, hat_x: 0, hat_y: 0 }
+    PadFrame { buttons: 0, axes: axes, dropped: false }
+}
+
+/// The bit in PadFrame.buttons for a gamepad or d-pad code, or None for a key this parser does not track.
+priv fn button_bit(code: u16) -> Option<u64> {
+    if code >= BTN_SOUTH && code <= BTN_THUMBR {
+        return .Some((code - BTN_SOUTH).to_u64())
+    }
+    if code >= BTN_DPAD_UP && code <= BTN_DPAD_RIGHT {
+        return .Some(16 + (code - BTN_DPAD_UP).to_u64())
+    }
+    .None
+}
+
+/// Sets or clears one button bit. value 0 releases. Any other value, including repeat, presses.
+priv fn apply_key(mut f: PadFrame, code: u16, value: i32) {
+    let .Some(bit) = button_bit(code) else { return }
+    let mask: u64 = 1 << bit
+    if value == 0 {
+        f.buttons = f.buttons & ~mask
+    } else {
+        f.buttons = f.buttons | mask
+    }
+}
+
+/// Writes one absolute axis. Codes outside the stick, trigger and hat set are ignored.
+priv fn apply_abs(mut f: PadFrame, code: u16, value: i32) {
+    if code == ABS_X {
+        f.axes.x = value
+    } else if code == ABS_Y {
+        f.axes.y = value
+    } else if code == ABS_Z {
+        f.axes.z = value
+    } else if code == ABS_RX {
+        f.axes.rx = value
+    } else if code == ABS_RY {
+        f.axes.ry = value
+    } else if code == ABS_RZ {
+        f.axes.rz = value
+    } else if code == ABS_HAT0X {
+        f.axes.hat_x = value
+    } else if code == ABS_HAT0Y {
+        f.axes.hat_y = value
+    }
+}
+
+/// Applies one event that is not a report boundary.
+priv fn apply_one(mut f: PadFrame, ev: EvdevEvent) {
+    if ev.kind == EV_KEY {
+        apply_key(mut f, ev.code, ev.value)
+    } else if ev.kind == EV_ABS {
+        apply_abs(mut f, ev.code, ev.value)
+    }
+}
+
+/// One PadFrame per SYN_REPORT, in order. Events after the last report are kept for the next call only in `events` itself:
+/// this function does not return a trailing partial frame. Button bits survive from one report to the next.
+pub fn frames_of(events: [EvdevEvent]) -> Vec<PadFrame> {
+    let out: Vec<PadFrame> = []
+    let cur = empty_frame()
+    let i: u64 = 0
+    while i < events.len() {
+        let ev = events[i]
+        if ev.kind == EV_SYN && ev.code == SYN_REPORT {
+            out.push(PadFrame { buttons: cur.buttons, axes: cur.axes, dropped: cur.dropped })
+            cur.dropped = false
+        } else if ev.kind == EV_SYN && ev.code == SYN_DROPPED {
+            cur.dropped = true
+        } else {
+            apply_one(mut cur, ev)
+        }
+        i = i + 1
+    }
+    out
+}
