@@ -1,0 +1,7 @@
+// The compile-fail fixture for the freeze: a write after the phase last uses its frozen borrow. Accepted: the control for write_in_phase. Not a workspace member.
+Package {
+    name: "gaia.store.write_after_phase"
+    version: "0.1.0"
+    deps: [Dep { name: "gaia.store", caps: [.Scheduler] }]
+    caps: [.Scheduler]
+}
