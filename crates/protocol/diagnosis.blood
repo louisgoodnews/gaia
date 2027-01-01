@@ -1,0 +1,73 @@
+// The scripted fault diagnosis: an agent that names a seeded fault's frame and system through its client, with protocol commands only.
+namespace gaia.protocol
+
+/// What the agent names for one fault: the frame and system id it found, the system's name from list_systems, whether its rights
+/// probe was refused for lack of the step right, and the protocol calls it made against both runs.
+pub struct Finding {
+    pub frame: Option<u64>,
+    pub system: Option<u32>,
+    pub name: str,
+    pub probe_refused: bool,
+    pub calls: u64,
+}
+
+/// The rights probe: sends one step to the client, which an observer may not call. True when the protocol refuses it as not permitted.
+pub fn rights_probe(mut c: Client) -> bool fails { Refusal } {
+    let e = Envelope { version: STEP_VERSION, request: Request.Step(StepRequest { frames: 1 }) }
+    try {
+        Client.send(mut c, e)?
+        false
+    } catch {
+        Refusal.NotPermitted { command } => command == Command.Step,
+        _ => ?,
+    }
+}
+
+/// One list_systems answer for an index through a client, or None when the protocol refuses it.
+fn system_at_index(mut c: Client, index: u32) -> Option<ListSystemsResponse> fails { Refusal } {
+    let e = Envelope { version: LIST_SYSTEMS_VERSION, request: Request.ListSystems(ListSystemsRequest { index: index }) }
+    match Client.try_send(mut c, e)? {
+        Option.Some(Response.ListSystems(r)) => Option.Some(r),
+        _ => Option.None,
+    }
+}
+
+/// The name the scene gives a system id, from list_systems. Empty when the list has no system with the id.
+pub fn name_of(mut c: Client, id: u32) -> str fails { Refusal } {
+    let n: u32 = match system_at_index(mut c, 0)? {
+        Option.Some(r) => r.count,
+        Option.None => 0,
+    }
+    let name: str = ""
+    let i: u32 = 0
+    while i < n {
+        match system_at_index(mut c, i)? {
+            Option.Some(r) => {
+                if r.id == id {
+                    name = r.name.clone()
+                }
+            }
+            Option.None => {}
+        }
+        i = i + 1
+    }
+    name
+}
+
+/// Diagnoses one fault from its faulty client and the reference client: probes the rights, finds the first frame that differs, and
+/// names the first system in that frame that differs. The calls are those the two clients made in the diagnosis.
+pub fn diagnose(mut faulty: Client, mut reference: Client) -> Finding fails { Refusal } {
+    let base = Client.sent(reference)
+    let probe_refused = rights_probe(mut faulty)?
+    let frame = first_differing_frame(mut faulty, mut reference)?
+    let system: Option<u32> = match frame {
+        Option.Some(f) => first_differing_system(mut faulty, mut reference, f)?,
+        Option.None => Option.None,
+    }
+    let name: str = match system {
+        Option.Some(id) => name_of(mut faulty, id)?,
+        Option.None => "",
+    }
+    let calls = Client.sent(faulty) + (Client.sent(reference) - base)
+    Finding { frame: frame, system: system, name: name, probe_refused: probe_refused, calls: calls }
+}

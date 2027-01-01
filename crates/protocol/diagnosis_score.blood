@@ -1,0 +1,73 @@
+// Scores the scripted protocol diagnosis over the 20 seeded faults, by the M2 rule: a fault is correct when both its frame and its system are right.
+namespace gaia.protocol
+
+/// The result of the diagnosis for one seeded fault: its id, the frame and system the agent named, whether both are the ground
+/// truth, and the protocol calls the diagnosis made.
+pub struct FaultResult {
+    pub id: u64,
+    pub frame: Option<u64>,
+    pub system: Option<u32>,
+    pub name: str,
+    pub correct: bool,
+    pub calls: u64,
+}
+
+/// The score of the diagnosis: how many faults were named right out of how many, the most protocol calls one diagnosis made, the
+/// ids of the faults it missed, and the per-fault results in table order.
+pub struct DiagnosisScore {
+    pub correct: u64,
+    pub total: u64,
+    pub max_calls: u64,
+    pub missed: Vec<u64>,
+    pub results: Vec<FaultResult>,
+}
+
+/// The reference run's client: the fault-free scene, stepped to the end of the run by an operator, then handed to the agent with
+/// observer rights.
+pub fn reference_client() -> Client fails { gaia.phoebe.WorldError, Refusal } {
+    let s = run_to_end(Session.new(Rights.operator())?)?
+    Client.new(Session.restrict(s, Rights.observer()))
+}
+
+/// A faulty run's client: the scene with one seeded fault, stepped to the end of the run by an operator, then handed to the agent
+/// with observer rights.
+pub fn faulty_client(f: gaia.scene.Fault) -> Client fails { gaia.phoebe.WorldError, Refusal } {
+    let s = run_to_end(Session.new_with_fault(Rights.operator(), f)?)?
+    Client.new(Session.restrict(s, Rights.observer()))
+}
+
+/// Steps a session by the scene's frames through the protocol, so its ledger holds the whole run.
+fn run_to_end(move s: Session) -> Session fails { Refusal } {
+    let e = Envelope { version: STEP_VERSION, request: Request.Step(StepRequest { frames: gaia.scene.FRAMES.to_u32() }) }
+    let _ = handle(mut s, e)?
+    s
+}
+
+/// True when a diagnosis names the fault's frame and the system the ground truth gives for its kind.
+fn names_fault(d: Finding, f: gaia.scene.Fault) -> bool {
+    d.frame == Option.Some(f.frame) && d.system == Option.Some(gaia.scene.fault_system(f).to_u32())
+}
+
+/// Runs the diagnosis on every fault of the table, against one reference client, and scores the answers.
+pub fn score_diagnosis() -> DiagnosisScore fails { gaia.phoebe.WorldError, Refusal } {
+    let reference = reference_client()?
+    let results: Vec<FaultResult> = Vec.new()
+    let correct: u64 = 0
+    let max_calls: u64 = 0
+    let missed: Vec<u64> = Vec.new()
+    for f in gaia.scene.fault_table() {
+        let faulty = faulty_client(f)?
+        let d = diagnose(mut faulty, mut reference)?
+        let ok = names_fault(d, f)
+        if d.calls > max_calls {
+            max_calls = d.calls
+        }
+        if ok {
+            correct = correct + 1
+        } else {
+            missed.push(f.id)
+        }
+        results.push(FaultResult { id: f.id, frame: d.frame, system: d.system, name: d.name, correct: ok, calls: d.calls })
+    }
+    DiagnosisScore { correct: correct, total: results.len(), max_calls: max_calls, missed: missed, results: results }
+}

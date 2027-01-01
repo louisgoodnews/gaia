@@ -1,0 +1,39 @@
+// The client a scripted agent holds: one session behind one call, send. The agent sees the protocol through it and nothing else of the session.
+namespace gaia.protocol
+
+/// A client: the session it talks to and the number of envelopes it has sent. Its only call is send, so the agent reads answers
+/// the protocol gives and nothing more of the session.
+pub struct Client { s: Session, calls: u64 }
+
+/// A client for a session, with no call sent yet.
+pub fn Client.new(move s: Session) -> Client {
+    Client { s: s, calls: 0 }
+}
+
+/// Sends an envelope to the session and returns its response, or the refusal it gets. Counts the call whether or not it is refused.
+pub fn Client.send(mut c: Client, e: Envelope) -> Response fails { Refusal } {
+    c.calls = c.calls + 1
+    handle(mut c.s, e)?
+}
+
+/// Sends an envelope and returns its response, or None when the protocol refuses it for a frame, system or record the read asks
+/// for. The call is counted either way. Any other refusal propagates.
+pub fn Client.try_send(mut c: Client, e: Envelope) -> Option<Response> fails { Refusal } {
+    try { Option.Some(Client.send(mut c, e)?) } catch {
+        Refusal.NoSuchFrame { frame } => Option.None,
+        Refusal.NoSuchFrameSystem { index, count } => Option.None,
+        Refusal.NoSuchSystem { index, count } => Option.None,
+        Refusal.NoSuchRecord { index, count } => Option.None,
+        _ => ?,
+    }
+}
+
+/// The number of envelopes the client has sent.
+pub fn Client.sent(c: Client) -> u64 {
+    c.calls
+}
+
+/// The session the client held, returned to the harness so it can read the session's own refusal log after the diagnosis.
+pub fn Client.close(move c: Client) -> Session {
+    c.s
+}

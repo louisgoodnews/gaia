@@ -1,8 +1,8 @@
-// The session the protocol holds: one scene run, kept between commands, with its frame ledger.
+// The session the protocol holds: one scene run, kept between commands, with its frame ledger, its fault and its refusal log.
 namespace gaia.protocol
 
 /// The scene a session holds: the agent's rights, the world, the input buffer and system order the loop uses, the hash buffer,
-/// and the frame ledger.
+/// the frame ledger, the fault written into the run (the clean fault when there is none), and the commands it refused for rights.
 pub struct Session {
     pub rights: Rights,
     pub world: gaia.phoebe.World,
@@ -10,14 +10,30 @@ pub struct Session {
     pub order: Vec<u16>,
     pub buf: std.bytes.Bytes,
     pub ledger: gaia.ledger.Ledger,
+    pub fault: gaia.scene.Fault,
+    pub refusals: Vec<Command>,
 }
 
-/// A session at the start of the scene, with no frame stepped yet, held for an agent with the given rights.
+/// A session at the start of the scene, with no frame stepped yet, held for an agent with the given rights. Its run has no fault.
 pub fn Session.new(rights: Rights) -> Session fails { gaia.phoebe.WorldError } {
+    Session.new_with_fault(rights, gaia.scene.clean_fault())?
+}
+
+/// A session at the start of the scene, held for an agent with the given rights, whose run has the given fault written in its frame.
+/// The harness sets the fault when it creates the session; no protocol command sets it.
+pub fn Session.new_with_fault(rights: Rights, fault: gaia.scene.Fault) -> Session fails { gaia.phoebe.WorldError } {
     let world = gaia.scene.start_world()?
     let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
     let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(world))
-    Session { rights: rights, world: world, inputs: inputs, order: gaia.scene.frame_order(), buf: buf, ledger: gaia.ledger.new_ledger() }
+    let refusals: Vec<Command> = Vec.new()
+    Session { rights: rights, world: world, inputs: inputs, order: gaia.scene.frame_order(), buf: buf, ledger: gaia.ledger.new_ledger(), fault: fault, refusals: refusals }
+}
+
+/// The session with its rights changed to the given ones, for the rest of its run. The harness uses it to hand an agent observer
+/// rights after the run is stepped.
+pub fn Session.restrict(move s: Session, rights: Rights) -> Session {
+    s.rights = rights
+    s
 }
 
 /// The facts one frame leaves in the ledger: the scene's two systems with their write sets, the digests they closed and their
@@ -42,7 +58,8 @@ priv fn frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.SystemDi
 pub fn Session.step_frame(mut s: Session) -> gaia.phoebe.Hash fails { gaia.phoebe.LoopError } {
     let frame = gaia.phoebe.World.step_count(s.world)
     gaia.scene.frame_inputs_into(frame, mut s.inputs)
-    let h = gaia.phoebe.step_into(mut s.world, s.inputs, s.order, gaia.scene.run_system, mut s.buf)?
+    let f = s.fault
+    let h = gaia.phoebe.step_into(mut s.world, s.inputs, s.order, { (mut ww: gaia.phoebe.World, inp: Vec<gaia.phoebe.Input>, sys: u16) -> () => gaia.scene.run_system_with_fault(mut ww, inp, sys, f) }, mut s.buf)?
     let closed = gaia.phoebe.World.take_digests(mut s.world)
     gaia.ledger.append_frame(mut s.ledger, frame_fact(frame, h.bytes, closed))
     h

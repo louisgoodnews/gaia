@@ -1,0 +1,35 @@
+// The read_frame command: reads one frame of the frame ledger, its state hash and one of its system facts. Its schema is schema/read_frame.toml.
+namespace gaia.protocol
+
+/// The version of the read_frame command's schema. Bump it, and record the change with the gate, when the schema changes.
+pub const READ_FRAME_VERSION: u32 = 1
+
+@derive(Copy)
+/// The read_frame request: the frame to read, and the index of its system fact to read, in the frame's own order from zero.
+pub struct ReadFrameRequest { frame: u64, index: u32 }
+
+/// The read_frame response: the frame's number, its state hash as 64 lowercase hex digits, how many systems it ran, and the
+/// system fact at the index: the system's ledger id, the components it declared it writes, and its digest.
+pub struct ReadFrameResponse {
+    frame: u64,
+    state_hash: str,
+    system_count: u32,
+    system: u32,
+    writes: u64,
+    digest: u64,
+}
+
+/// Reads a frame and one of its system facts from the session's ledger. Refuses a frame the ledger does not hold, and an index
+/// past the frame's systems.
+pub fn read_frame(s: Session, r: ReadFrameRequest) -> ReadFrameResponse fails { Refusal } {
+    let f = match gaia.ledger.read_frame(s.ledger, r.frame) {
+        Option.Some(f) => f,
+        Option.None => fail Refusal.NoSuchFrame { frame: r.frame },
+    }
+    if r.index.to_u64() >= f.system_count {
+        fail Refusal.NoSuchFrameSystem { index: r.index, count: f.system_count.to_u32() }
+    }
+    let sys = gaia.ledger.system_at(f, r.index.to_u64())
+    let text = hex_of(f.state_hash) catch { _ => fail Refusal.Failed }
+    ReadFrameResponse { frame: f.frame, state_hash: text, system_count: f.system_count.to_u32(), system: sys.system.to_u32(), writes: sys.writes, digest: sys.digest }
+}

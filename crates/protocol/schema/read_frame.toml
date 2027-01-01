@@ -1,0 +1,18 @@
+# The read_frame command's schema: its version, and the fields of its request and response.
+# The gate (scripts/protocol/check_schema.py) checks it against schema/lock.toml. Field types: str, u32, u64, i64, bool.
+# One frame of the frame ledger: its state hash, and one of its system facts by index, in the frame's own order. It is served
+# under the read_frames right, since it reads the same ledger.
+command = "read_frame"
+version = 1
+
+[request]
+frame = "u64"
+index = "u32"
+
+[response]
+frame = "u64"
+state_hash = "str"
+system_count = "u32"
+system = "u32"
+writes = "u64"
+digest = "u64"

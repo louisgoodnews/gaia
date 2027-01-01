@@ -3,10 +3,10 @@ namespace gaia.protocol
 
 @derive(Copy)
 /// A request: one variant per command, holding that command's typed request.
-pub enum Request { Banner(BannerRequest), ListSystems(ListSystemsRequest), Step(StepRequest), ReadFrames(ReadFramesRequest) }
+pub enum Request { Banner(BannerRequest), ListSystems(ListSystemsRequest), Step(StepRequest), ReadFrames(ReadFramesRequest), ReadFrame(ReadFrameRequest) }
 
 /// A response: one variant per command, holding that command's typed response.
-pub enum Response { Banner(BannerResponse), ListSystems(ListSystemsResponse), Step(StepResponse), ReadFrames(ReadFramesResponse) }
+pub enum Response { Banner(BannerResponse), ListSystems(ListSystemsResponse), Step(StepResponse), ReadFrames(ReadFramesResponse), ReadFrame(ReadFrameResponse) }
 
 @derive(Copy)
 /// An envelope: the schema version the client speaks for the request's command, and the request itself.
@@ -23,5 +23,7 @@ pub enum Refusal {
     NoSuchSystem { index: u32, count: u32 },
     NoFrames,
     NoSuchRecord { index: u32, count: u32 },
+    NoSuchFrame { frame: u64 },
+    NoSuchFrameSystem { index: u32, count: u32 },
     Failed,
 }
