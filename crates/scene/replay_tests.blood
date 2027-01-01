@@ -27,13 +27,13 @@ priv fn log_with_change(changed: u64, delta: i64) -> gaia.phoebe.InputLog {
 /// The default run: the scripted inputs from the start world, recording the input log and the trace.
 priv fn default_run() -> gaia.phoebe.Run fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
     let w = start_world()?
-    gaia.phoebe.run(mut w, move scripted_inputs(), advance)?
+    gaia.phoebe.run(mut w, move scripted_inputs(), frame_order(), run_system)?
 }
 
 /// Replays a log from the start world through the scene's frame.
 priv fn replay_of(move log: gaia.phoebe.InputLog) -> gaia.phoebe.Trace fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
     let w = start_world()?
-    gaia.phoebe.replay(mut w, move log, advance)?
+    gaia.phoebe.replay(mut w, move log, frame_order(), run_system)?
 }
 
 test "a default run and its replay from the recorded log give the same hash at every frame" {

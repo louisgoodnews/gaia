@@ -1,0 +1,45 @@
+// The token cursor the parser walks. It holds the tokens and a position, and never moves past the final Eof token.
+namespace gaia.shader
+
+/// A position in a list of tokens. The list always ends with an Eof token, and the position stops on it.
+pub struct Cursor {
+    toks: Vec<Token>,
+    at: u64,
+}
+
+/// The kind of the token at the cursor.
+pub fn Cursor.kind(c: Cursor) -> Kind {
+    c.toks[c.at].kind
+}
+
+/// The text of the token at the cursor, as an owned string.
+pub fn Cursor.text(c: Cursor) -> str {
+    c.toks[c.at].text.clone()
+}
+
+/// The line of the token at the cursor, for error messages.
+pub fn Cursor.line(c: Cursor) -> u64 {
+    c.toks[c.at].line
+}
+
+/// Moves the cursor past the current token. The cursor stays on the Eof token at the end.
+pub fn Cursor.next(mut c: Cursor) {
+    if c.kind() != Kind.Eof {
+        c.at = c.at + 1
+    }
+}
+
+/// Whether the cursor is on the symbol s.
+pub fn Cursor.is_sym(c: Cursor, s: str) -> bool {
+    c.kind() == Kind.Sym && c.text() == s
+}
+
+/// Whether the cursor is on the name w, such as a keyword.
+pub fn Cursor.is_word(c: Cursor, w: str) -> bool {
+    c.kind() == Kind.Ident && c.text() == w
+}
+
+/// Whether the token after the cursor is the symbol s.
+pub fn Cursor.ahead_is_sym(c: Cursor, s: str) -> bool {
+    c.at + 1 < c.toks.len() && c.toks[c.at + 1].kind == Kind.Sym && c.toks[c.at + 1].text == s
+}

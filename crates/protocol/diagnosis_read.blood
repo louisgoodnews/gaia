@@ -1,0 +1,84 @@
+// The frame and system reads of the scripted fault diagnosis: the first frame that differs from the reference, and the system in it.
+namespace gaia.protocol
+
+/// One frame read through a client, at a system index: the frame's read, or None when the protocol refuses it.
+pub fn frame_at(mut c: Client, frame: u64, index: u32) -> Option<ReadFrameResponse> fails { Refusal } {
+    let e = Envelope { version: READ_FRAME_VERSION, request: Request.ReadFrame(ReadFrameRequest { frame: frame, index: index }) }
+    match Client.try_send(mut c, e)? {
+        Option.Some(Response.ReadFrame(r)) => Option.Some(r),
+        Option.Some(Response.QueryLineage(_)) => Option.None,
+        _ => Option.None,
+    }
+}
+
+/// Whether a frame differs between the faulty and the reference run by its state hash. A frame either run does not hold counts as
+/// a difference.
+fn frame_differs(mut faulty: Client, mut reference: Client, frame: u64) -> bool fails { Refusal } {
+    match frame_at(mut faulty, frame, 0)? {
+        Option.Some(a) => match frame_at(mut reference, frame, 0)? {
+            Option.Some(b) => a.state_hash != b.state_hash,
+            Option.None => true,
+        },
+        Option.None => true,
+    }
+}
+
+/// The first frame, in frame order, whose state hash differs between the faulty and the reference run, over the scene's frames.
+/// None when the two agree on every frame.
+pub fn first_differing_frame(mut faulty: Client, mut reference: Client) -> Option<u64> fails { Refusal } {
+    let f: u64 = 0
+    while f < gaia.scene.FRAMES {
+        if frame_differs(mut faulty, mut reference, f)? {
+            return Option.Some(f)
+        }
+        f = f + 1
+    }
+    Option.None
+}
+
+/// The digest the reference run records for a system id in a frame, or None when the frame does not list it.
+fn reference_digest(mut reference: Client, frame: u64, system: u32) -> Option<u64> fails { Refusal } {
+    let n = match frame_at(mut reference, frame, 0)? {
+        Option.Some(r) => r.system_count,
+        Option.None => 0,
+    }
+    let j: u32 = 0
+    while j < n {
+        match frame_at(mut reference, frame, j)? {
+            Option.Some(r) => {
+                if r.system == system {
+                    return Option.Some(r.digest)
+                }
+            }
+            Option.None => {}
+        }
+        j = j + 1
+    }
+    Option.None
+}
+
+/// The first system the faulty run lists in a frame, in its own order, whose digest differs from the reference run's digest for
+/// the same id. A system id the reference run does not list counts as differing. None when no listed system differs.
+pub fn first_differing_system(mut faulty: Client, mut reference: Client, frame: u64) -> Option<u32> fails { Refusal } {
+    let n = match frame_at(mut faulty, frame, 0)? {
+        Option.Some(r) => r.system_count,
+        Option.None => 0,
+    }
+    let j: u32 = 0
+    while j < n {
+        match frame_at(mut faulty, frame, j)? {
+            Option.Some(a) => {
+                let same = match reference_digest(mut reference, frame, a.system)? {
+                    Option.Some(d) => d == a.digest,
+                    Option.None => false,
+                }
+                if !same {
+                    return Option.Some(a.system)
+                }
+            }
+            Option.None => {}
+        }
+        j = j + 1
+    }
+    Option.None
+}

@@ -45,7 +45,7 @@ pub fn World.from_parts(move pos: Vec<i64>, move vel: Vec<i64>) -> World fails {
         }
         i = i + 1
     }
-    World { tick: 0, pos: pos, vel: vel, open_digest: 0, closed: Vec.new() }
+    World { tick: 0, pos: pos, vel: vel, open_digest: 0, closed: Vec.with_capacity(DIGEST_CAPACITY) }
 }
 
 /// The number of entities in the world.
@@ -57,6 +57,9 @@ pub fn World.entity_count(w: World) -> u64 {
 pub fn World.step_count(w: World) -> u64 {
     w.tick
 }
+
+/// Digests the world holds before any is taken: room for the systems of one step, so a step does not allocate.
+pub const DIGEST_CAPACITY: u64 = 4
 
 /// The raw position of entity i, or None when the world has no entity i. A system reads positions through this.
 pub fn World.position_at(w: World, i: u64) -> Option<i64> {

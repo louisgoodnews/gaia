@@ -1,0 +1,6 @@
+Package {
+    name: "gaia.protocol"
+    version: "0.1.0"
+    deps: [Dep { name: "gaia.core" }, Dep { name: "gaia.ledger" }, Dep { name: "gaia.phoebe" }, Dep { name: "gaia.scene", caps: [.Scheduler] }]
+    caps: [.Scheduler]
+}

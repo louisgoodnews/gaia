@@ -38,13 +38,12 @@ pub fn tw_start() -> gaia.phoebe.World fails { gaia.phoebe.WorldError } {
     gaia.phoebe.World.from_parts(move pos, move vel)?
 }
 
-/// Writes the fault offset to its entity, if this is the writer it names and the frame it lands in.
-priv fn inject(mut w: gaia.phoebe.World, fault: TwoWriterFault, writer: u16) {
-    if fault.writer != writer || gaia.phoebe.World.step_count(w) - 1 != fault.frame {
-        return
+/// The fault offset for one existing write, or zero. Replaces the value without increasing write count.
+priv fn replacement(w: gaia.phoebe.World, fault: TwoWriterFault, writer: u16, entity: u64) -> i64 {
+    if fault.writer == writer && fault.entity == entity && gaia.phoebe.World.step_count(w) - 1 == fault.frame {
+        return fault.amount
     }
-    let .Some(v) = gaia.phoebe.World.velocity_at(w, fault.entity) else { return }
-    let _ = gaia.phoebe.World.set_velocity(mut w, fault.entity, v + fault.amount)
+    0
 }
 
 /// The first velocity writer: adds one unit to every entity's velocity.
@@ -52,10 +51,10 @@ priv fn first_writes(mut w: gaia.phoebe.World, fault: TwoWriterFault) {
     let i: u64 = 0
     while i < TW_ENTITIES {
         let .Some(v) = gaia.phoebe.World.velocity_at(w, i) else { return }
-        let _ = gaia.phoebe.World.set_velocity(mut w, i, v + 16777216)
+        let value = v + 16777216 + replacement(w, fault, TW_FIRST, i)
+        let _ = gaia.phoebe.World.set_velocity(mut w, i, value)
         i = i + 1
     }
-    inject(mut w, fault, TW_FIRST)
 }
 
 /// The second velocity writer: halves the velocity of every even entity. It writes Velocity after the first writer.
@@ -64,22 +63,41 @@ priv fn second_writes(mut w: gaia.phoebe.World, fault: TwoWriterFault) {
     while i < TW_ENTITIES {
         let .Some(v) = gaia.phoebe.World.velocity_at(w, i) else { return }
         if i % 2 == 0 {
-            let _ = gaia.phoebe.World.set_velocity(mut w, i, v / 2)
+            let value = v / 2 + replacement(w, fault, TW_SECOND, i)
+            let _ = gaia.phoebe.World.set_velocity(mut w, i, value)
         }
         i = i + 1
     }
-    inject(mut w, fault, TW_SECOND)
+    // An odd entity is normally not touched by the second writer; retain this added-write negative control.
+    if fault.entity % 2 == 1 {
+        let .Some(v) = gaia.phoebe.World.velocity_at(w, fault.entity) else { return }
+        let amount = replacement(w, fault, TW_SECOND, fault.entity)
+        if amount != 0 {
+            let _ = gaia.phoebe.World.set_velocity(mut w, fault.entity, v + amount)
+        }
+    }
 }
 
-/// One frame of the two-writer scene: the first writer, the second writer, then motion. Each system closes its own digest
-/// at the end of its step.
-pub fn tw_advance(mut w: gaia.phoebe.World, fault: TwoWriterFault) {
-    first_writes(mut w, fault)
-    gaia.phoebe.World.close_system(mut w, TW_FIRST)
-    second_writes(mut w, fault)
-    gaia.phoebe.World.close_system(mut w, TW_SECOND)
-    move_entities(motion_velocity_context(), motion_position_context(), mut w)
-    gaia.phoebe.World.close_system(mut w, TW_MOTION)
+/// The ledger ids of the two-writer scene's systems in step order: the first writer, the second writer, then motion.
+pub fn tw_order() -> Vec<u16> {
+    let order: Vec<u16> = Vec.with_capacity(3)
+    order.push(TW_FIRST)
+    order.push(TW_SECOND)
+    order.push(TW_MOTION)
+    order
+}
+
+/// One system of a two-writer frame, by ledger id. The loop opens and closes its digest around this call.
+pub fn tw_run_system(mut w: gaia.phoebe.World, fault: TwoWriterFault, system: u16) {
+    if system == TW_FIRST {
+        first_writes(mut w, fault)
+    }
+    if system == TW_SECOND {
+        second_writes(mut w, fault)
+    }
+    if system == TW_MOTION {
+        move_entities(motion_velocity_context(), motion_position_context(), mut w)
+    }
 }
 
 /// The digest each of the three systems closed, found by id. Zero for a system that closed none.
@@ -102,23 +120,24 @@ priv fn tw_digests(closed: Vec<gaia.phoebe.SystemDigest>) -> [u64; 3] {
 /// The facts one two-writer frame leaves in the ledger: the three systems in step order, with their write sets and digests.
 priv fn tw_frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.SystemDigest>) -> gaia.ledger.FrameFact {
     let d = tw_digests(closed)
-    let systems: Vec<gaia.ledger.SystemFact> = Vec.with_capacity(3)
-    systems.push(gaia.ledger.SystemFact { system: TW_FIRST, writes: VELOCITY_BIT, digest: d[0], cost_ns: 0, budget_ns: KICK_BUDGET_NS })
-    systems.push(gaia.ledger.SystemFact { system: TW_SECOND, writes: VELOCITY_BIT, digest: d[1], cost_ns: 0, budget_ns: KICK_BUDGET_NS })
-    systems.push(gaia.ledger.SystemFact { system: TW_MOTION, writes: POSITION_BIT, digest: d[2], cost_ns: 0, budget_ns: MOTION_BUDGET_NS })
-    gaia.ledger.FrameFact { frame: frame, state_hash: state, entities: TW_ENTITIES.to_u32(), faults: 0, systems: move systems }
+    let fact = gaia.ledger.new_frame(frame, state, TW_ENTITIES.to_u32(), 0)
+    let f1 = gaia.ledger.with_system(move fact, gaia.ledger.SystemFact { system: TW_FIRST, writes: VELOCITY_BIT, digest: d[0], cost_ns: 0, budget_ns: KICK_BUDGET_NS })
+    let f2 = gaia.ledger.with_system(move f1, gaia.ledger.SystemFact { system: TW_SECOND, writes: VELOCITY_BIT, digest: d[1], cost_ns: 0, budget_ns: KICK_BUDGET_NS })
+    gaia.ledger.with_system(move f2, gaia.ledger.SystemFact { system: TW_MOTION, writes: POSITION_BIT, digest: d[2], cost_ns: 0, budget_ns: MOTION_BUDGET_NS })
 }
 
 /// Runs the two-writer scene for TW_FRAMES frames with the fault, and returns its frame ledger, flushed.
 pub fn tw_run(fault: TwoWriterFault) -> gaia.ledger.Ledger fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
     let w = tw_start()?
     let l = gaia.ledger.new_ledger()
+    let order = tw_order()
+    let none: Vec<gaia.phoebe.Input> = Vec.new()
+    let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(w))
     let frame: u64 = 0
     while frame < TW_FRAMES {
-        let none: Vec<gaia.phoebe.Input> = Vec.new()
-        let _h = gaia.phoebe.step(mut w, none, { (mut ww: gaia.phoebe.World, _inp: Vec<gaia.phoebe.Input>) -> () => tw_advance(mut ww, fault) })?
+        let h = gaia.phoebe.step_into(mut w, none, order, { (mut ww: gaia.phoebe.World, _inp: Vec<gaia.phoebe.Input>, sys: u16) -> () => tw_run_system(mut ww, fault, sys) }, mut buf)?
         let closed = gaia.phoebe.World.take_digests(mut w)
-        gaia.ledger.append_frame(mut l, tw_frame_fact(frame, gaia.ledger.positions_hash(positions_of(w)), closed))
+        gaia.ledger.append_frame(mut l, tw_frame_fact(frame, h.bytes, closed))
         frame = frame + 1
     }
     gaia.ledger.flush_ledger(mut l)

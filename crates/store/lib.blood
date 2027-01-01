@@ -1,0 +1,2 @@
+// The store: a slot table that hands out generational entity handles, and refuses any handle whose slot has moved on.
+namespace gaia.store

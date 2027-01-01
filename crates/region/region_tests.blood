@@ -1,0 +1,88 @@
+// Tests for the frame region: reset with few and with many objects, refusal of a Ref after reset, and the allocation count of reset.
+namespace gaia.region
+
+/// Stores n objects in the region, object i holding (i, i times 2), and returns the Ref of the first one.
+priv fn fill(mut r: FrameRegion, n: u64) -> Ref {
+    let first = alloc(mut r, Object { a: 0, b: 0 })
+    let i: u64 = 1
+    while i < n {
+        let _h = alloc(mut r, Object { a: i.to_i64(), b: i.to_i64() * 2 })
+        i = i + 1
+    }
+    first
+}
+
+/// The reset of a region, in a function whose budget traps on any allocation.
+@budget(max_heap_allocs: 0)
+priv fn reset_without_allocation(mut r: FrameRegion) {
+    reset(mut r)
+}
+
+test "a new region holds no objects and starts at generation zero" {
+    let r = new_region(4)
+    assert held(r) == 0
+    assert r.generation == 0
+}
+
+test "an object stored in the region reads back as it was stored" {
+    let r = new_region(4)
+    let h = alloc(mut r, Object { a: 7, b: -3 })
+    let o = read(r, h)?
+    assert o.a == 7
+    assert o.b == -3
+}
+
+test "a reset with few objects empties the list and refuses a Ref made before it" {
+    let r = new_region(4)
+    let h = fill(mut r, 10)
+    assert held(r) == 10
+    reset(mut r)
+    assert held(r) == 0
+    assert r.generation == 1
+    let got = try read(r, h)
+    assert got.is_err()
+    assert got.err() == Option.Some(RegionError.Stale)
+}
+
+test "a reset with many objects empties the list and refuses a Ref made before it" {
+    let r = new_region(100000)
+    let h = fill(mut r, 100000)
+    assert held(r) == 100000
+    reset(mut r)
+    assert held(r) == 0
+    let got = try read(r, h)
+    assert got.err() == Option.Some(RegionError.Stale)
+}
+
+test "a Ref made after a reset reads the new object, and an old Ref whose index is back in range is still refused" {
+    let r = new_region(4)
+    let old = fill(mut r, 3)
+    reset(mut r)
+    let fresh = alloc(mut r, Object { a: 42, b: 1 })
+    assert fresh.index == old.index
+    assert read(r, fresh)?.a == 42
+    let got = try read(r, old)
+    assert got.err() == Option.Some(RegionError.Stale)
+}
+
+test "a Ref past the objects the region holds is refused as out of range" {
+    let r = new_region(4)
+    let h = fill(mut r, 2)
+    let beyond = Ref { index: h.index + 5, generation: h.generation }
+    let got = try read(r, beyond)
+    assert got.err() == Option.Some(RegionError.OutOfRange)
+}
+
+test "a reset allocates nothing, with few objects or many" {
+    let small = new_region(16)
+    let _a = fill(mut small, 10)
+    let big = new_region(100000)
+    let _b = fill(mut big, 100000)
+    let before = std.perf.heap_allocs()
+    reset_without_allocation(mut small)
+    let mid = std.perf.heap_allocs()
+    reset_without_allocation(mut big)
+    let after = std.perf.heap_allocs()
+    assert mid - before == 0
+    assert after - mid == 0
+}

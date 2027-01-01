@@ -1,15 +1,24 @@
-// The ledger: appends frames into batches, and seals each batch into a record chained to the one before it (TASK-022).
+// The ledger: appends frames into one flat store, and seals each batch of them into a record chained to the one before it (TASK-022).
 namespace gaia.ledger
 
-/// A frame ledger: its sealed records in frame order, and the frames still waiting for a full batch.
+/// A frame ledger: every frame in frame order in one flat store, and the records that cover spans of it. The frames after the
+/// last record's end are open, waiting for a full batch. The scratch buffer holds a record's bytes while it is hashed.
 pub struct Ledger {
+    pub facts: Vec<FrameFact>,
     pub records: Vec<Record>,
-    pub open: Vec<FrameFact>,
+    pub scratch: std.bytes.Bytes,
 }
 
-/// An empty ledger, with no records and no open frames.
+/// An empty ledger, with no records and no open frames. Its storage grows as frames arrive; see new_ledger_for for a run.
 pub fn new_ledger() -> Ledger {
-    Ledger { records: Vec.new(), open: Vec.new() }
+    Ledger { facts: Vec.new(), records: Vec.new(), scratch: std.bytes.Bytes.with_capacity(MAX_RECORD_BYTES) }
+}
+
+/// An empty ledger whose storage is reserved for the given number of frames, so appending up to that many frames allocates
+/// nothing. A run of frames frames uses it, and its sealed records are spans, so sealing allocates nothing either.
+pub fn new_ledger_for(frames: u64) -> Ledger {
+    let records = Vec.with_capacity(frames / BATCH_FRAMES + 1)
+    Ledger { facts: Vec.with_capacity(frames), records: records, scratch: std.bytes.Bytes.with_capacity(MAX_RECORD_BYTES) }
 }
 
 /// The hash the next record must chain from: the last record's hash, or the genesis hash for a ledger with no records.
@@ -21,26 +30,37 @@ pub fn tip_hash(l: Ledger) -> [u8; 32] {
     l.records[n - 1].hash
 }
 
-/// Seals the open frames into a record chained from the tip, and empties the open batch.
-priv fn seal_open(mut l: Ledger) {
-    let first = l.open[0].frame
+/// The index in the flat store just past the last sealed frame. The frames from here to the end are open.
+pub fn sealed_end(l: Ledger) -> u64 {
+    let n = l.records.len()
+    if n == 0 {
+        return 0
+    }
+    l.records[n - 1].first + l.records[n - 1].count
+}
+
+/// Seals the next count open frames into a record chained from the tip. Sealing writes no frame: the record is a span.
+priv fn seal(mut l: Ledger, count: u64) {
+    let first = sealed_end(l)
+    let first_frame = l.facts[first].frame
     let prev = tip_hash(l)
-    let frames = std.mem.take(mut l.open)
-    let hash = record_hash(first, prev, frames)
-    l.records.push(Record { first_frame: first, prev_hash: prev, frames: move frames, hash: hash })
+    let hash = record_hash_into(mut l.scratch, first_frame, prev, l.facts, first, count)
+    l.records.push(Record { first_frame: first_frame, prev_hash: prev, first: first, count: count, hash: hash })
 }
 
 /// Adds one frame to the open batch, and seals the batch into a record once it holds BATCH_FRAMES frames.
 pub fn append_frame(mut l: Ledger, move f: FrameFact) {
-    l.open.push(f)
-    if l.open.len() == BATCH_FRAMES {
-        seal_open(mut l)
+    l.facts.push(f)
+    let open = l.facts.len() - sealed_end(l)
+    if open == BATCH_FRAMES {
+        seal(mut l, BATCH_FRAMES)
     }
 }
 
 /// Seals any open frames into a final, shorter record. Does nothing when no frame is open.
 pub fn flush_ledger(mut l: Ledger) {
-    if l.open.len() > 0 {
-        seal_open(mut l)
+    let open = l.facts.len() - sealed_end(l)
+    if open > 0 {
+        seal(mut l, open)
     }
 }

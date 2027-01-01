@@ -1,0 +1,59 @@
+// Tests for the read_frames command: the records the protocol reads are the ledger's own records for the same range.
+namespace gaia.protocol
+
+/// Steps the session through the protocol by a number of frames, so the session's ledger holds them.
+priv fn step_frames(mut s: Session, frames: u32) fails { Refusal } {
+    let e = Envelope { version: STEP_VERSION, request: Request.Step(StepRequest { frames: frames }) }
+    let _ = handle(mut s, e)?
+}
+
+/// Reads the record at an index of a frame range through the protocol, at the served version.
+priv fn read_at(mut s: Session, from: u64, to: u64, index: u32) -> ReadFramesResponse fails { Refusal } {
+    let e = Envelope { version: READ_FRAMES_VERSION, request: Request.ReadFrames(ReadFramesRequest { from: from, to: to, index: index }) }
+    match handle(mut s, e)? {
+        Response.ReadFrames(r) => r,
+        _ => fail Refusal.Failed,
+    }
+}
+
+test "reading the whole run's records through the protocol matches the ledger's own records" {
+    let s = Session.new(Rights.operator())?
+    step_frames(mut s, gaia.scene.FRAMES.to_u32())?
+    let own = gaia.ledger.records_in_range(s.ledger, 0, gaia.scene.FRAMES)
+    assert own.len() == 10
+    let i: u32 = 0
+    while i < own.len().to_u32() {
+        let r = read_at(mut s, 0, gaia.scene.FRAMES, i)?
+        let o = own[i.to_u64()]
+        assert r.count == 10
+        assert r.first_frame == o.first_frame
+        assert r.frame_count == o.count
+        assert r.prev_hash == gaia.protocol.hex_of(o.prev_hash)?
+        assert r.hash == gaia.protocol.hex_of(o.hash)?
+        i = i + 1
+    }
+}
+
+test "a range inside two records reads the records that overlap it" {
+    let s = Session.new(Rights.operator())?
+    step_frames(mut s, gaia.scene.FRAMES.to_u32())?
+    let own = gaia.ledger.records_in_range(s.ledger, 100, 130)
+    assert own.len() == 2
+    let r = read_at(mut s, 100, 130, 1)?
+    assert r.count == 2
+    assert r.first_frame == own[1].first_frame
+    assert r.hash == gaia.protocol.hex_of(own[1].hash)?
+}
+
+test "a record index past the range's records is refused" {
+    let s = Session.new(Rights.operator())?
+    step_frames(mut s, gaia.scene.FRAMES.to_u32())?
+    let refused = try {
+        read_at(mut s, 0, 60, 1)?
+        false
+    } catch {
+        Refusal.NoSuchRecord { index, count } => index == 1 && count == 1,
+        _ => ?,
+    }
+    assert refused
+}

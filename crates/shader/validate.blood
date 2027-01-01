@@ -1,0 +1,61 @@
+// Gaia's validator, part one: the header, and the walk over the instructions. Each instruction must be in the subset,
+// have the word count its opcode takes, and keep the sections in the order SPIR-V requires.
+namespace gaia.shader
+
+@derive(Copy)
+/// One instruction of a module: the index of its first word, its word count, and its opcode.
+pub struct Inst {
+    at: u64,
+    wc: u64,
+    op: u32,
+}
+
+/// Checks the five header words: the magic number, the version, the bound, and the reserved schema word.
+pub fn check_header(words: [u32]) fails { Invalid } {
+    if words.len() < 5 {
+        fail Invalid { word: 0, what: "the module is shorter than its header" }
+    }
+    if words[0] != SPIRV_MAGIC {
+        fail Invalid { word: 0, what: "the magic number is wrong" }
+    }
+    if words[1] != SPIRV_VERSION {
+        fail Invalid { word: 1, what: "only SPIR-V 1.0 is supported" }
+    }
+    if words[3] == 0 {
+        fail Invalid { word: 3, what: "the bound must be at least 1" }
+    }
+    if words[4] != 0 {
+        fail Invalid { word: 4, what: "the schema word must be 0" }
+    }
+}
+
+/// Splits the instructions after the header. Fails on an opcode outside the subset, a word count that does not
+/// match, an instruction that runs past the end, or a section out of order.
+pub fn scan(words: [u32]) -> Vec<Inst> fails { Invalid } {
+    let out: Vec<Inst> = Vec.new()
+    let n: u64 = words.len()
+    let at: u64 = 5
+    let last_rank: u64 = 0
+    while at < n {
+        let first: u32 = words[at]
+        let wc: u64 = (first >> 16).to_u64()
+        let op: u32 = first & 65535
+        if wc == 0 || at + wc > n {
+            fail Invalid { word: at, what: "an instruction has no words or runs past the end" }
+        }
+        let lay: Layout = layout_of(op)
+        if lay.rank == 99 {
+            fail Invalid { word: at, what: "the opcode is outside the subset Gaia validates" }
+        }
+        if (lay.fixed != 0 && wc != lay.fixed) || wc < lay.min {
+            fail Invalid { word: at, what: "the word count does not match the instruction" }
+        }
+        if lay.rank < last_rank {
+            fail Invalid { word: at, what: "the instruction is out of section order" }
+        }
+        last_rank = lay.rank
+        out.push(Inst { at: at, wc: wc, op: op })
+        at = at + wc
+    }
+    out
+}

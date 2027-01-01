@@ -1,0 +1,56 @@
+// Causal lineage queries over stored facts. Format 3 and the causal hash input are unchanged (TASK-046).
+namespace gaia.ledger
+
+@derive(Copy, Eq)
+/// Why a parent walk stopped. Missing: the start id is not stored. MissingParent: has_parent is set and that id is absent.
+/// Cycle: a fact_id repeated, so the walk stopped.
+pub enum LineageError {
+    Missing { fact_id: u64 },
+    MissingParent { fact_id: u64, parent: u64 },
+    Cycle { fact_id: u64 },
+}
+
+/// A copy of the first stored fact with fact_id, or none. The id is the stored one. cost_ns is not read.
+pub fn find_fact(l: CausalLedger, fact_id: u64) -> Option<CausalFact> {
+    let i: u64 = 0
+    while i < l.facts.len() {
+        let .Some(f) = l.facts.get_cloned(i) else { return Option.None }
+        if f.fact_id == fact_id {
+            return Option.Some(f)
+        }
+        i = i + 1
+    }
+    Option.None
+}
+
+/// Copies from the root to fact_id, root first. Fails when the id is absent, a parent id is absent, or a fact_id repeats.
+pub fn lineage_of(l: CausalLedger, fact_id: u64) -> Vec<CausalFact> fails { LineageError } {
+    let chain = walk_lineage(l, fact_id)?
+    reverse_lineage(move chain)
+}
+
+/// Copies of one sealed frame's facts, in stored order. Empty when that frame was not sealed.
+pub fn frame_lineage(l: CausalLedger, frame: u64) -> Vec<CausalFact> {
+    let (start, count) = lineage_span(l, frame)
+    copy_lineage_span(l.facts, start, count)
+}
+
+/// The first sealed frame whose stored causal hash differs, or none when both chains match. A longer chain diverges at its
+/// first extra frame. The frame number comes from a when both sides have the index. Nothing is rehashed and no clock is read.
+pub fn first_causal_divergence(a: CausalLedger, b: CausalLedger) -> Option<u64> {
+    let n = shorter_chain(a.frames.len(), b.frames.len())
+    let i: u64 = 0
+    while i < n {
+        if hashes_differ_at(a, b, i) {
+            return chain_frame_no(a, i)
+        }
+        i = i + 1
+    }
+    if a.frames.len() == b.frames.len() {
+        return Option.None
+    }
+    if a.frames.len() > n {
+        return chain_frame_no(a, n)
+    }
+    chain_frame_no(b, n)
+}

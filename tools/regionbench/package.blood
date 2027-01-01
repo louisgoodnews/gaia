@@ -1,0 +1,7 @@
+Package {
+    name: "gaia.regionbench",
+    version: "0.1.0",
+    entry: "gaia.regionbench.main",
+    deps: [Dep { name: "gaia.region" }],
+    caps: [.Stdio],
+}

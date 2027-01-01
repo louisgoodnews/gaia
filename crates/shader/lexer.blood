@@ -1,0 +1,105 @@
+// The lexer: turns shader source into tokens, each with its line. Comments run from // to the end of the line.
+namespace gaia.shader
+
+@derive(Copy, Eq)
+/// The kinds of token: a name or keyword, an integer, a float, a symbol, and the end of the input.
+pub enum Kind { Ident, Int, Float, Sym, Eof }
+
+/// One token: its kind, its text, and the 1-based line it starts on.
+pub struct Token {
+    kind: Kind,
+    text: str,
+    line: u64,
+}
+
+/// Whether a byte can start a name: a letter or an underscore.
+priv fn is_start(c: u8) -> bool {
+    (c >= 97 && c <= 122) || (c >= 65 && c <= 90) || c == 95
+}
+
+/// Whether a byte can continue a name or a number: a start byte or a digit.
+priv fn is_word(c: u8) -> bool {
+    is_start(c) || (c >= 48 && c <= 57)
+}
+
+/// Whether a byte is a decimal digit.
+priv fn is_digit(c: u8) -> bool {
+    c >= 48 && c <= 57
+}
+
+/// Whether a byte is a one-byte symbol of the language.
+priv fn is_sym(c: u8) -> bool {
+    c == 123 || c == 125 || c == 40 || c == 41 || c == 44 || c == 58 || c == 61 || c == 43 || c == 45 || c == 42 || c == 38
+}
+
+/// Returns the index of the end of the line that holds byte i (the newline itself, or the end of the source).
+priv fn line_end(src: str, i: u64) -> u64 {
+    let j: u64 = i
+    while j < src.len() && src.byte(j) != 10 {
+        j = j + 1
+    }
+    j
+}
+
+/// Returns the index just past the name that starts at i.
+priv fn word_end(src: str, i: u64) -> u64 {
+    let j: u64 = i
+    while j < src.len() && is_word(src.byte(j)) {
+        j = j + 1
+    }
+    j
+}
+
+/// Returns the index just past the number that starts at i, and whether the number has a fraction part.
+priv fn number_end(src: str, i: u64) -> (u64, bool) {
+    let j: u64 = i
+    while j < src.len() && is_digit(src.byte(j)) {
+        j = j + 1
+    }
+    if j + 1 < src.len() && src.byte(j) == 46 && is_digit(src.byte(j + 1)) {
+        j = j + 1
+        while j < src.len() && is_digit(src.byte(j)) {
+            j = j + 1
+        }
+        return (j, true)
+    }
+    (j, false)
+}
+
+/// Splits shader source into tokens, ending with an Eof token. Fails with a syntax error at the line of a byte
+/// the language does not use.
+pub fn lex(src: str) -> Vec<Token> fails { ShaderError } {
+    let toks: Vec<Token> = Vec.new()
+    let i: u64 = 0
+    let line: u64 = 1
+    while i < src.len() {
+        let c: u8 = src.byte(i)
+        if c == 10 {
+            line = line + 1
+            i = i + 1
+        } else if c == 32 || c == 9 || c == 13 {
+            i = i + 1
+        } else if c == 47 && i + 1 < src.len() && src.byte(i + 1) == 47 {
+            i = line_end(src, i)
+        } else if is_start(c) {
+            let end: u64 = word_end(src, i)
+            toks.push(Token { kind: Kind.Ident, text: src[i..end].clone(), line: line })
+            i = end
+        } else if is_digit(c) {
+            let (end, frac) = number_end(src, i)
+            let kind: Kind = if frac { Kind.Float } else { Kind.Int }
+            toks.push(Token { kind: kind, text: src[i..end].clone(), line: line })
+            i = end
+        } else if c == 60 && i + 1 < src.len() && src.byte(i + 1) == 60 {
+            toks.push(Token { kind: Kind.Sym, text: "<<", line: line })
+            i = i + 2
+        } else if is_sym(c) {
+            toks.push(Token { kind: Kind.Sym, text: src[i..i + 1].clone(), line: line })
+            i = i + 1
+        } else {
+            fail ShaderError.Syntax { line: line, what: "unexpected byte in shader source" }
+        }
+    }
+    toks.push(Token { kind: Kind.Eof, text: "", line: line })
+    toks
+}

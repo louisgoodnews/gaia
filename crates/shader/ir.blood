@@ -1,0 +1,60 @@
+// The shader IR: the typed program the parser builds and the checker and emitter read. Each let names one SSA
+// value, so the emitter needs no register allocation. The subset is one stage: vertex or fragment.
+namespace gaia.shader
+
+@derive(Copy, Eq)
+/// The value types of the IR: a 32-bit float, a 32-bit signed integer, and a vector of four floats.
+pub enum Ty { F32, I32, Vec4 }
+
+@derive(Copy, Eq)
+/// The two stages the subset compiles: a vertex stage and a fragment stage.
+pub enum Stage { Vertex, Fragment }
+
+@derive(Copy, Eq)
+/// The binary operators: + - * on f32 or i32, and & and << on i32.
+pub enum BinOp { Add, Sub, Mul, And, Shl }
+
+/// An operand: the name of an earlier let or of a builtin input, an integer literal, or a float literal.
+pub enum Atom {
+    Name(str),
+    Int(u64),
+    Float(f32),
+}
+
+/// The right-hand side of a let: one operand, a binary operation, a cast, or a four-float vector built from operands.
+pub enum Rhs {
+    Plain(Atom),
+    Binary { op: BinOp, lhs: Atom, rhs: Atom },
+    Cast { to: Ty, arg: Atom },
+    Vec4 { a: Atom, b: Atom, c: Atom, d: Atom },
+}
+
+/// One statement that defines a value: its name, its declared type, its right-hand side, and its line.
+pub struct Let {
+    name: str,
+    ty: Ty,
+    rhs: Rhs,
+    line: u64,
+}
+
+@derive(Copy)
+/// Where an output goes: the builtin position of a vertex stage, or a numbered location of a fragment stage.
+pub enum Sink {
+    Position,
+    Location(u64),
+}
+
+/// One output statement: the sink, the name of the value it writes, and its line.
+pub struct Output {
+    sink: Sink,
+    name: str,
+    line: u64,
+}
+
+/// A whole program: its stage, its entry name, its lets in order, and its outputs.
+pub struct Program {
+    stage: Stage,
+    entry: str,
+    lets: Vec<Let>,
+    outputs: Vec<Output>,
+}

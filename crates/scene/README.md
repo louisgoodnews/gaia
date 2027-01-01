@@ -10,7 +10,7 @@ and the same inputs, so two runs give the same hash at every frame. All state is
 | `scripted_inputs`, `kick_input` | `inputs.blood` | The input log: a kick every 20 frames, on an entity picked by a fixed formula. |
 | `apply_kicks` | `kick.blood`, `kick.manifest` | The kick system: adds each kick to its target's velocity, clamped. |
 | `move_entities` | `motion.blood`, `motion.manifest` | The motion system: moves each entity by its velocity; a position past the bound resets to the origin. |
-| `advance` | `scene.blood` | One frame: the kick system, then the motion system. The loop calls it once per frame. |
+| `frame_order`, `run_system` | `scene.blood` | The frame's systems by ledger id, kick then motion; `run_system` runs one of them. The loop calls it once per system per frame and owns each system's digest. |
 | `run_scene`, `SceneRun` | `scene.blood` | The entry point: runs the frames, returns the final world and the trace of one hash per frame. |
 | `kick_context`, `motion_velocity_context`, `motion_position_context` | `contexts.blood` | The `gaia.themis` contexts each system is given. |
 | `read_velocity`, `write_velocity`, `read_position`, `write_position` | `contexts.blood` | The gates: the only way a system reaches a component, typed by its context. |
@@ -27,8 +27,11 @@ The default context is the `gaia.themis` wiring above, run by `gaia.phoebe.run`.
 at every frame, and a one-raw change to one input is reported at its own frame by `first_divergence`.
 
 The frame body allocates nothing: `scene_tests.blood` runs the two systems under `@budget(max_heap_allocs: 0)`. The
-loop's hashing does allocate (`hash_world` builds a byte buffer each step), so a full `run_scene` call does not meet
-that budget. Removing that allocation is a change to `gaia.phoebe`, not to this package.
+loop's hashing allocates nothing per step once `run` owns its buffer, and `hash_tests.blood` checks one step with a
+reused buffer under the same budget. A full `run_scene` call still allocates 614 times (measured, TASK-029): 600 are the
+per-frame input vectors that `scripted_inputs` builds, and about 14 are the world, the run's buffers and the log's growth.
+The input vectors are the caller's, so a full run does not meet a zero-allocation budget yet.
+`hash_tests.blood` also checks the loop's hash against the committed byte layout at every frame of the scene.
 
 ## Fault injection (TASK-023)
 
@@ -38,7 +41,7 @@ fault after the system it belongs to. The scene's normal code path is unchanged.
 | Item | File | Role |
 |------|------|------|
 | `Fault`, `FaultKind`, `fault_table`, `fault_system` | `fault_model.blood` | The 20 faults (10 velocity, 10 position) and their ground truth: the system and the frame. |
-| `advance_with_fault`, `kick_with_fault`, `motion_with_fault` | `fault_inject.blood` | The faulted frame. |
+| `run_system_with_fault`, `kick_with_fault`, `motion_with_fault` | `fault_inject.blood` | One faulted system, run by the loop under its id. |
 | `run_with_ledger`, `LedgerRun` | `fault_ledger.blood` | Runs the frames and writes a `gaia.ledger` frame ledger, one frame fact per step. |
 | `localise`, `Answer` | `fault_query.blood` | The scripted query procedure: three ledger query calls per fault. Names the first system in step order whose own digest differs from the clean run (format version 2). |
 | `localise_by_state` | `fault_query.blood` | The TASK-023 procedure, kept for comparison: it names the Position writer, which is motion for every fault. |
@@ -53,5 +56,5 @@ the system that wrote the value: the kick system for a velocity fault, the motio
 
 | Item | File | Role |
 |------|------|------|
-| `tw_advance`, `tw_run`, `TwoWriterFault` | `two_writer.blood` | A small scene: two systems write Velocity (the first and the second writer), and motion writes Position. |
+| `tw_order`, `tw_run_system`, `tw_run`, `TwoWriterFault` | `two_writer.blood` | A small scene: two systems write Velocity (the first and the second writer), and motion writes Position. The loop runs each by id. |
 | two-writer tests | `two_writer_tests.blood` | Each fault is named at the system that wrote it, and the other writer's digest is unchanged. |

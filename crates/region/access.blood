@@ -1,0 +1,15 @@
+// Reads an object through a Ref. A Ref from before a reset is refused with Stale, and is never read.
+namespace gaia.region
+
+/// Copies out the object a Ref names. Fails with Stale when the region was reset after the Ref was made, and with
+/// OutOfRange when the Ref's index is past the objects the region holds. The stale check comes first, so a reset that
+/// left the index in range is still refused.
+pub fn read(r: FrameRegion, handle: Ref) -> Object fails { RegionError } {
+    if handle.generation != r.generation {
+        fail RegionError.Stale {}
+    }
+    if handle.index >= r.items.len() {
+        fail RegionError.OutOfRange {}
+    }
+    r.items[handle.index]
+}

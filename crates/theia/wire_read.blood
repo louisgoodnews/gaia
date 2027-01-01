@@ -1,0 +1,31 @@
+// Decodes the arguments of a Wayland message body. Each reader takes a cursor and moves it past what it read, and
+// returns None when the body is too short or its bytes break the wire format.
+namespace gaia.theia
+
+/// Reads a `string` argument: a length that counts the NUL, the bytes, the NUL, and padding to four. Returns None when
+/// the length is zero, the NUL is missing, the text is not UTF-8, or the padding runs past the body.
+pub fn read_string(mut r: std.bytes.Reader) -> Option<str> {
+    let .Some(len) = r.u32_le() else { return .None }
+    if len == 0 { return .None }
+    let padded = ((len + 3) / 4) * 4
+    let .Some(field) = r.take(padded.to_u64()) else { return .None }
+    let body = field[0..len.to_u64() - 1]
+    if field[len.to_u64() - 1] != 0 { return .None }
+    text_of(body)
+}
+
+/// Reads an `int` argument: four bytes, little-endian, two's complement.
+pub fn read_int(mut r: std.bytes.Reader) -> Option<i32> {
+    let .Some(raw) = r.u32_le() else { return .None }
+    .Some(raw.to_i32())
+}
+
+/// Reads a `fixed` argument: a signed 24.8 value in four bytes. The result is the raw value, with 256 units to one.
+pub fn read_fixed(mut r: std.bytes.Reader) -> Option<i32> {
+    read_int(mut r)
+}
+
+/// Converts UTF-8 bytes to text. Returns None when the bytes are not valid UTF-8.
+priv fn text_of(d: [u8]) -> Option<str> {
+    try { .Some(std.text.from_utf8_slice(d)?) } catch { std.Malformed { at: _ } => .None }
+}

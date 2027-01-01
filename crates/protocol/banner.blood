@@ -1,0 +1,17 @@
+// The banner command: the line the gaia command prints. Its schema is schema/banner.toml.
+namespace gaia.protocol
+
+/// The version of the banner command's schema. Bump it, and record the change with the gate, when the schema changes.
+pub const BANNER_VERSION: u32 = 1
+
+@derive(Copy)
+/// The banner request. It has no fields.
+pub struct BannerRequest { }
+
+/// The banner response: the text the gaia command prints.
+pub struct BannerResponse { text: str }
+
+/// Answers a banner request with the banner the core produces.
+pub fn banner(r: BannerRequest) -> BannerResponse {
+    BannerResponse { text: gaia.core.banner() }
+}

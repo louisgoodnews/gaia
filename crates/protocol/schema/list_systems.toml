@@ -1,0 +1,19 @@
+# The list_systems command's schema: its version, and the fields of its request and response.
+# The gate (scripts/protocol/check_schema.py) checks it against schema/lock.toml. Field types: str, u32, u64, i64, bool.
+# A scene's systems are listed one per call, by index in run order, so each field is a scalar.
+command = "list_systems"
+version = 1
+
+[request]
+index = "u32"
+
+[response]
+count = "u32"
+id = "u32"
+name = "str"
+owns = "str"
+reads = "str"
+writes = "str"
+observed_writes = "str"
+budget_us = "u32"
+determinism = "str"

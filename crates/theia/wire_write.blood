@@ -1,0 +1,38 @@
+// Encodes Wayland messages: the eight-byte header, then a body whose arguments follow the wire format's rules.
+namespace gaia.theia
+
+/// The largest message the header can name. Its size field is sixteen bits wide.
+pub const MAX_MESSAGE_SIZE: u64 = 65535
+
+/// Builds one message for `object` with `opcode` and `body`. Returns None when the body is not a multiple of four bytes,
+/// or when the whole message would exceed the sixteen-bit size field.
+pub fn encode_message(object: u32, opcode: u16, body: [u8]) -> Option<Vec<u8>> {
+    let size = body.len() + 8
+    if body.len() % 4 != 0 || size > MAX_MESSAGE_SIZE { return .None }
+    let w = std.bytes.Writer.new()
+    w.push_u32_le(object)
+    w.push_u32_le((size.to_u32() << 16) | opcode.to_u32())
+    w.push_bytes(body)
+    .Some(w.into_vec())
+}
+
+/// Appends a `uint` argument: four bytes, little-endian.
+pub fn push_uint(move w: std.bytes.Writer, v: u32) -> std.bytes.Writer {
+    w.push_u32_le(v)
+    w
+}
+
+/// Appends a `string` argument: a length that counts the terminating NUL, the bytes, the NUL, and zero padding to a
+/// multiple of four. An empty string is sent as a length of one, as the wire format requires.
+pub fn push_string(move w: std.bytes.Writer, s: str) -> std.bytes.Writer {
+    let n = s.len() + 1
+    w.push_u32_le(n.to_u32())
+    w.push_bytes(std.bytes.of_str(s))
+    w.push_u8(0)
+    let pad = (4 - n % 4) % 4
+    while pad > 0 {
+        w.push_u8(0)
+        pad = pad - 1
+    }
+    w
+}

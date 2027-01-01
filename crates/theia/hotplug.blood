@@ -1,0 +1,73 @@
+// Gamepad slots. A uevent updates the table in place, so a pad can arrive or leave without restarting the engine (TASK-009).
+namespace gaia.theia
+
+@derive(Copy, Eq, Show)
+/// What one uevent did to the table. index is the slot, and it stays put when the pad is unplugged.
+pub enum Hotplug {
+    /// A pad became present. The slot may be new or a slot that had been unplugged.
+    Added { index: u64 },
+    /// A present pad was unplugged. The slot remains, with present clear, so a later add can reuse it.
+    Removed { index: u64 },
+    /// A pad that was already present changed its name or device node.
+    Updated { index: u64 },
+    /// Not a gamepad event node, or a remove for a path the table does not hold.
+    Ignored,
+}
+
+/// One gamepad slot. index does not change, including across unplug and replug.
+pub struct PadSlot {
+    pub index: u64,
+    pub devpath: str,
+    pub devname: str,
+    pub name: str,
+    pub present: bool,
+}
+
+/// The pads the engine currently knows. Slots are not dropped on remove, so indexes stay stable.
+pub struct PadTable {
+    priv slots: Vec<PadSlot>,
+}
+
+/// A table with no slots.
+pub fn PadTable.new() -> PadTable {
+    PadTable { slots: [] }
+}
+
+/// How many slots exist, including pads that are not present.
+pub fn PadTable.len(t: PadTable) -> u64 {
+    t.slots.len()
+}
+
+/// The slot at index, present or not. None when index is past the table.
+pub fn PadTable.slot(t: PadTable, index: u64) -> Option<PadSlot> {
+    t.slots.get_cloned(index)
+}
+
+/// True when devname is an evdev event node, not a joydev js node. Relative and /dev paths both count.
+priv fn is_event_node(devname: str) -> bool {
+    devname.starts_with("input/event") || devname.starts_with("/dev/input/event")
+}
+
+/// True when the uevent is an input event node that udev or the KEY bitmap called a joystick.
+priv fn is_pad(e: Uevent) -> bool {
+    e.subsystem == "input" && e.joystick && is_event_node(e.devname)
+}
+
+/// Applies one parsed uevent. add and change of a gamepad event node make a slot present. remove clears it.
+/// The table is the same value afterwards: nothing here restarts the engine or opens a device.
+pub fn PadTable.apply(mut t: PadTable, e: Uevent) -> Hotplug {
+    if e.devpath.is_empty() {
+        return Hotplug.Ignored
+    }
+    let found = find_path(t, e.devpath)
+    if e.action == "remove" {
+        return remove_at(mut t, found)
+    }
+    if e.action != "add" && e.action != "change" {
+        return Hotplug.Ignored
+    }
+    if !is_pad(e) {
+        return Hotplug.Ignored
+    }
+    place_pad(mut t, e, found)
+}

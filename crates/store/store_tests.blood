@@ -1,0 +1,87 @@
+// Tests for the store's generational handles: a live handle resolves, a stale one is refused, and a recycled index is not reachable by its old handle.
+namespace gaia.store
+
+/// The error a handle gets from resolve, or None when it resolves.
+priv fn refusal_of(s: Store, h: Handle) -> Option<HandleError> {
+    try {
+        let _ = Store.resolve(s, h)?
+        .None
+    } catch {
+        e => .Some(e)
+    }
+}
+
+test "a live handle resolves to its slot" {
+    let s = Store.new()
+    let a = Store.create(mut s)
+    let b = Store.create(mut s)
+    assert Store.resolve(s, a)? == 0
+    assert Store.resolve(s, b)? == 1
+}
+
+test "a stale handle is refused after its entity is removed" {
+    let s = Store.new()
+    let a = Store.create(mut s)
+    Store.remove(mut s, a)?
+    assert refusal_of(s, a) == .Some(.Stale { index: 0, generation: 0 })
+    assert Store.is_live(s, a) == false
+}
+
+test "a removal of a stale handle is refused and changes nothing" {
+    let s = Store.new()
+    let a = Store.create(mut s)
+    Store.remove(mut s, a)?
+    assert refusal_of(s, a) == .Some(.Stale { index: 0, generation: 0 })
+    let c = Store.create(mut s)
+    let d = Store.create(mut s)
+    assert c.index != d.index
+}
+
+test "a recycled index gets a new generation and refuses the old handle" {
+    let s = Store.new()
+    let a = Store.create(mut s)
+    Store.remove(mut s, a)?
+    let b = Store.create(mut s)
+    assert b.index == a.index
+    assert b.generation != a.generation
+    assert refusal_of(s, a) == .Some(.Stale { index: 0, generation: 0 })
+    assert Store.resolve(s, b)? == 0
+}
+
+test "the live handle still works after other entities are removed" {
+    let s = Store.new()
+    let a = Store.create(mut s)
+    let b = Store.create(mut s)
+    let c = Store.create(mut s)
+    Store.remove(mut s, a)?
+    Store.remove(mut s, c)?
+    assert Store.resolve(s, b)? == 1
+    assert refusal_of(s, b) == .None
+}
+
+test "a handle past the slot table is unknown, not stale" {
+    let s = Store.new()
+    let other = Store.new()
+    let _ = Store.create(mut other)
+    let h = Store.create(mut other)
+    let _ = Store.create(mut s)
+    assert refusal_of(s, h) == .Some(.Unknown { index: 1 })
+}
+
+/// The live check, in a function whose budget traps on any allocation.
+@budget(max_heap_allocs: 0)
+priv fn live_without_allocation(s: Store, h: Handle) -> bool {
+    Store.is_live(s, h)
+}
+
+test "a live lookup allocates nothing" {
+    let s = Store.new()
+    let h = Store.create(mut s)
+    let before = std.perf.heap_allocs()
+    let live = live_without_allocation(s, h)
+    let slot = Store.resolve(s, h)?
+    let after = std.perf.heap_allocs()
+    assert live
+    assert slot == h.index
+    assert after - before == 0
+}

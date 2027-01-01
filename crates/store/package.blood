@@ -1,0 +1,7 @@
+// The store package: generational entity handles and the slot table that checks them. Depends on no other package.
+Package {
+    name: "gaia.store"
+    version: "0.1.0"
+    deps: []
+    caps: [.Scheduler]
+}

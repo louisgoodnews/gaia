@@ -1,0 +1,85 @@
+// The body emitter: turns each let into instructions of the one function, and each output into a store to a module
+// variable. The builtin vertex_index is declared here too, and loaded into the body under its name.
+namespace gaia.shader
+
+/// Declares the vertex_index builtin input, and loads it into the body under the name vertex_index.
+priv fn emit_vertex_index(mut g: Gen) {
+    let var: u32 = g.fresh()
+    put(mut g.vars, OP_VARIABLE, [ID_PTR_IN_I32, var, SC_INPUT])
+    put(mut g.decor, OP_DECORATE, [var, DEC_BUILTIN, BUILTIN_VERTEX_INDEX])
+    g.ifaces.push(var)
+    let loaded: u32 = g.fresh()
+    put(mut g.body, OP_LOAD, [ID_I32, loaded, var])
+    g.bind("vertex_index", loaded, Ty.I32)
+}
+
+/// Emits the instructions of one right-hand side, and returns the id of its value. A plain operand adds no
+/// instruction, so its value is the id of the operand itself.
+priv fn emit_let(mut g: Gen, ty: Ty, rhs: Rhs) -> u32 fails { ShaderError } {
+    match rhs {
+        Rhs.Plain(a) => atom_id(mut g, a)?,
+        Rhs.Binary { op: o, lhs: l, rhs: r } => {
+            let x: u32 = atom_id(mut g, l)?
+            let y: u32 = atom_id(mut g, r)?
+            let id: u32 = g.fresh()
+            put(mut g.body, binary_opcode(o, ty), [Gen.type_id(g, ty), id, x, y])
+            id
+        }
+        Rhs.Cast { to, arg } => {
+            let x: u32 = atom_id(mut g, arg)?
+            let id: u32 = g.fresh()
+            let code: u32 = if to == Ty.F32 { OP_CONVERT_S_TO_F } else { OP_CONVERT_F_TO_S }
+            put(mut g.body, code, [Gen.type_id(g, to), id, x])
+            id
+        }
+        Rhs.Vec4 { a, b, c, d } => {
+            let x1: u32 = atom_id(mut g, a)?
+            let x2: u32 = atom_id(mut g, b)?
+            let x3: u32 = atom_id(mut g, c)?
+            let x4: u32 = atom_id(mut g, d)?
+            let id: u32 = g.fresh()
+            put(mut g.body, OP_COMPOSITE_CONSTRUCT, [ID_VEC4, id, x1, x2, x3, x4])
+            id
+        }
+    }
+}
+
+/// The SPIR-V opcode of a binary operation on a value of type ty.
+priv fn binary_opcode(op: BinOp, ty: Ty) -> u32 {
+    let is_float: bool = ty == Ty.F32
+    match op {
+        BinOp.Add => if is_float { OP_F_ADD } else { OP_I_ADD },
+        BinOp.Sub => if is_float { OP_F_SUB } else { OP_I_SUB },
+        BinOp.Mul => if is_float { OP_F_MUL } else { OP_I_MUL },
+        BinOp.And => OP_BITWISE_AND,
+        BinOp.Shl => OP_SHIFT_LEFT_LOGICAL,
+    }
+}
+
+/// The id of an operand: the id of a name in scope, or the id of a constant for a literal.
+priv fn atom_id(mut g: Gen, a: Atom) -> u32 fails { ShaderError } {
+    match a {
+        Atom.Name(n) => match g.name_id(n) {
+            .Some(id) => id,
+            .None => fail ShaderError.Type { line: 0, what: "a name is used before it is defined" },
+        },
+        Atom.Int(n) => g.const_id(Ty.I32, n.to_u32()),
+        Atom.Float(f) => g.const_id(Ty.F32, f.to_bits()),
+    }
+}
+
+/// Declares the output variable for one output, decorates it, and stores the value of its name into it.
+priv fn emit_output(mut g: Gen, o: Output) fails { ShaderError } {
+    let value: u32 = match g.name_id(o.name) {
+        .Some(id) => id,
+        .None => fail ShaderError.Type { line: o.line, what: "an output names a value that is not defined" },
+    }
+    let var: u32 = g.fresh()
+    put(mut g.vars, OP_VARIABLE, [ID_PTR_OUT_VEC4, var, SC_OUTPUT])
+    match o.sink {
+        Sink.Position => put(mut g.decor, OP_DECORATE, [var, DEC_BUILTIN, BUILTIN_POSITION]),
+        Sink.Location(n) => put(mut g.decor, OP_DECORATE, [var, DEC_LOCATION, n.to_u32()]),
+    }
+    g.ifaces.push(var)
+    put(mut g.body, OP_STORE, [var, value])
+}

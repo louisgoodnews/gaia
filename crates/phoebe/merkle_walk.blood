@@ -1,0 +1,89 @@
+// One walk down two component trees, low chunk index first, then the entities of the one differing chunk.
+namespace gaia.phoebe
+
+/// How many levels a tree of leaves has. One leaf is one level.
+priv fn merkle_level_count(leaves: u64) -> u64 {
+    let n = leaves
+    let count: u64 = 1
+    while n > 1 {
+        n = (n + 1) / 2
+        count = count + 1
+    }
+    count
+}
+
+/// How many nodes sit on level. Level 0 is the leaves.
+priv fn merkle_level_len(leaves: u64, level: u64) -> u64 {
+    let n = leaves
+    let i: u64 = 0
+    while i < level {
+        n = (n + 1) / 2
+        i = i + 1
+    }
+    n
+}
+
+/// Where level begins in the flat tree built by merkle_build.
+priv fn merkle_level_start(leaves: u64, level: u64) -> u64 {
+    let sum: u64 = 0
+    let i: u64 = 0
+    while i < level {
+        sum = sum + merkle_level_len(leaves, i)
+        i = i + 1
+    }
+    sum
+}
+
+/// The child index of a differing node. A promoted child is the left slot only. Otherwise the left child is tried first.
+priv fn merkle_descend(a: Vec<Hash>, b: Vec<Hash>, leaves: u64, level: u64, idx: u64) -> u64 {
+    let prev = merkle_level_len(leaves, level - 1)
+    let child = idx * 2
+    if child + 1 >= prev {
+        return child
+    }
+    let start = merkle_level_start(leaves, level - 1)
+    if !same_hash(a[start + child], b[start + child]) {
+        return child
+    }
+    child + 1
+}
+
+/// The lowest leaf whose hash differs. The caller has already seen that the roots differ.
+priv fn merkle_find_chunk(a: Vec<Hash>, b: Vec<Hash>, leaves: u64) -> u64 {
+    let level = merkle_level_count(leaves) - 1
+    let idx: u64 = 0
+    while level > 0 {
+        idx = merkle_descend(a, b, leaves, level, idx)
+        level = level - 1
+    }
+    idx
+}
+
+/// The lowest entity in the chunk whose raw value differs. The chunk start, when every value matches, is only a hash collision.
+priv fn merkle_first_entity(a: Vec<i64>, b: Vec<i64>, chunk: u64) -> u64 {
+    let i = chunk * MERKLE_CHUNK_ENTITIES
+    let end = merkle_chunk_end(a, chunk)
+    while i < end {
+        if a[i] != b[i] {
+            return i
+        }
+        i = i + 1
+    }
+    chunk * MERKLE_CHUNK_ENTITIES
+}
+
+/// The lowest index whose raw values differ, or the first index only one side has. None when the lists match.
+priv fn merkle_scan_values(a: Vec<i64>, b: Vec<i64>) -> Option<u64> {
+    let n = if a.len() < b.len() { a.len() } else { b.len() }
+    let i: u64 = 0
+    while i < n {
+        if a[i] != b[i] {
+            return .Some(i)
+        }
+        i = i + 1
+    }
+    if a.len() != b.len() {
+        return .Some(n)
+    }
+    .None
+}

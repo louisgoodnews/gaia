@@ -1,0 +1,43 @@
+// The list_systems command: lists the scene's systems one per call, by index, with their manifest fields. Its schema is schema/list_systems.toml.
+namespace gaia.protocol
+
+/// The version of the list_systems command's schema. Bump it, and record the change with the gate, when the schema changes.
+pub const LIST_SYSTEMS_VERSION: u32 = 1
+
+@derive(Copy)
+/// The list_systems request: the index of the system to list, in run order from zero.
+pub struct ListSystemsRequest { index: u32 }
+
+/// The list_systems response: how many systems the scene has, and the ledger id and manifest fields of the one at the index.
+pub struct ListSystemsResponse {
+    count: u32,
+    id: u32,
+    name: str,
+    owns: str,
+    reads: str,
+    writes: str,
+    observed_writes: str,
+    budget_us: u32,
+    determinism: str,
+}
+
+/// Lists the system at the requested index of the scene, with its manifest fields. Refuses an index past the last system.
+pub fn list_systems(r: ListSystemsRequest) -> ListSystemsResponse fails { Refusal } {
+    let systems = gaia.scene.scene_systems()
+    let count = systems.len().to_u32()
+    if r.index >= count {
+        fail Refusal.NoSuchSystem { index: r.index, count: count }
+    }
+    let s = systems[r.index.to_u64()]
+    ListSystemsResponse {
+        count: count,
+        id: s.id.to_u32(),
+        name: s.name.clone(),
+        owns: s.owns.clone(),
+        reads: s.reads.clone(),
+        writes: s.writes.clone(),
+        observed_writes: s.observed_writes.clone(),
+        budget_us: s.budget_us,
+        determinism: s.determinism.clone(),
+    }
+}

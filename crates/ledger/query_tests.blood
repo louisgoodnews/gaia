@@ -5,9 +5,8 @@ namespace gaia.ledger
 priv fn frame_for_query(f: u64) -> FrameFact {
     let h: [u8; 32] = [0; 32]
     h[0] = (f % 256).to_u8()
-    let systems: Vec<SystemFact> = Vec.new()
-    systems.push(SystemFact { system: 1, writes: 1, digest: 0, cost_ns: 900, budget_ns: 16000000 })
-    FrameFact { frame: f, state_hash: h, entities: 4096, faults: 0, systems: move systems }
+    let fact = new_frame(f, h, 4096, 0)
+    with_system(move fact, SystemFact { system: 1, writes: 1, digest: 0, cost_ns: 900, budget_ns: 16000000 })
 }
 
 /// A ledger with three complete records, frames zero to 179.
@@ -49,4 +48,12 @@ test "a range inside one record returns that record alone" {
     let rs = records_in_range(l, 60, 120)
     assert rs.len() == 1
     assert rs[0].first_frame == 60
+}
+
+test "empty and reversed ledger ranges return no records" {
+    let l = three_records()
+    assert records_in_range(l, 25, 25).len() == 0
+    assert records_in_range(l, 25, 20).len() == 0
+    assert records_in_range(l, 60, 60).len() == 0
+    assert records_in_range(new_ledger(), 0, 60).len() == 0
 }

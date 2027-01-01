@@ -1,0 +1,8 @@
+# Seeded violation: malformed EventStream<> declaration (must not cascade into no-owner or undeclared-stream-write).
+system: malformed_stream
+owns:
+reads:
+writes: EventStream<>
+observed_writes:
+budget_us: 50
+determinism: strict

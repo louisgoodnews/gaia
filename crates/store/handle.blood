@@ -1,0 +1,16 @@
+// Generational handles: a slot index and the generation the slot had when the handle was issued, and the errors a stale one returns.
+namespace gaia.store
+
+@derive(Copy, Eq, Show)
+/// A handle to an entity: the index of its slot, and the generation that slot had when the handle was issued.
+pub struct Handle {
+    pub index: u64,
+    pub generation: u32,
+}
+
+@derive(Copy, Eq, Show)
+/// Why a handle names no live entity. Unknown: its index is past the slot table. Stale: its slot was removed or reissued.
+pub enum HandleError {
+    Unknown { index: u64 },
+    Stale { index: u64, generation: u32 },
+}

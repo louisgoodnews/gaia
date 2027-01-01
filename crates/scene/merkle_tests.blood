@@ -1,0 +1,45 @@
+// Tests that the M2 start world names one changed raw value, and that a reused Merkle scratch allocates nothing.
+namespace gaia.scene
+
+test "identical start worlds share a merkle root" {
+    let a = start_world()?
+    let b = start_world()?
+    let scratch = gaia.phoebe.MerkleScratch.for_world(a)
+    let ra = gaia.phoebe.merkle_root_into(mut scratch, a)
+    let rb = gaia.phoebe.merkle_root_into(mut scratch, b)
+    assert same_hash(ra, rb)
+    assert gaia.phoebe.merkle_diff(mut scratch, a, b) == .Same
+}
+
+test "a one-raw position change is named as position and that entity" {
+    let a = start_world()?
+    let b = start_world()?
+    assert gaia.phoebe.World.set_position(mut b, 100, 1) == true
+    let scratch = gaia.phoebe.MerkleScratch.for_world(a)
+    assert gaia.phoebe.merkle_diff(mut scratch, a, b) == .Position { entity: 100 }
+}
+
+test "a one-raw velocity change is named as velocity and that entity" {
+    let a = start_world()?
+    let b = start_world()?
+    let got = gaia.phoebe.World.velocity_at(b, 70)
+    assert got != .None
+    let .Some(v) = got else { return }
+    assert gaia.phoebe.World.set_velocity(mut b, 70, v + 1) == true
+    let scratch = gaia.phoebe.MerkleScratch.for_world(a)
+    assert gaia.phoebe.merkle_diff(mut scratch, a, b) == .Velocity { entity: 70 }
+}
+
+/// One more root of the start world. The budget traps if the reused scratch allocates.
+@budget(max_heap_allocs: 0)
+priv fn merkle_hash_again(mut scratch: gaia.phoebe.MerkleScratch, w: gaia.phoebe.World) -> gaia.phoebe.Hash {
+    gaia.phoebe.merkle_root_into(mut scratch, w)
+}
+
+test "hashing the start world again with the same scratch allocates nothing" {
+    let w = start_world()?
+    let scratch = gaia.phoebe.MerkleScratch.for_world(w)
+    let first = gaia.phoebe.merkle_root_into(mut scratch, w)
+    let second = merkle_hash_again(mut scratch, w)
+    assert same_hash(first, second)
+}

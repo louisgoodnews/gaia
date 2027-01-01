@@ -1,0 +1,15 @@
+// Renders a hash as lowercase hex, so a response can carry it as a string.
+namespace gaia.protocol
+
+/// The 64 lowercase hex digits of a 32-byte hash, high nibble first.
+pub fn hex_of(out: [u8; 32]) -> str fails { std.Malformed } {
+    let s = std.bytes.Bytes.new()
+    let i: u64 = 0
+    while i < 32 {
+        let v = out[i]
+        s.push_byte("0123456789abcdef".byte((v >> 4).to_u64()))
+        s.push_byte("0123456789abcdef".byte((v & 15).to_u64()))
+        i = i + 1
+    }
+    s.to_str()?
+}

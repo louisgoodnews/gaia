@@ -1,0 +1,64 @@
+// The slot table of the store: create, remove and resolve. A removed slot gets a new generation before it is reused.
+namespace gaia.store
+
+/// The largest generation. A slot that reaches it is retired, so its generation never wraps back to an old handle's.
+pub const MAX_GENERATION: u32 = 4294967295
+
+/// The slot table. Each slot has a generation and a live flag. Removing an entity bumps its slot's generation and frees
+/// the slot, so a handle issued before the removal no longer matches the slot.
+pub struct Store {
+    priv generations: Vec<u32>,
+    priv live: Vec<bool>,
+    priv free: Vec<u64>,
+}
+
+/// An empty store, with no slots.
+pub fn Store.new() -> Store {
+    Store { generations: Vec.new(), live: Vec.new(), free: Vec.new() }
+}
+
+/// Adds an entity and returns its handle. A freed slot is reused under the generation its removal gave it, so no handle
+/// issued before that removal can reach the new entity.
+pub fn Store.create(mut s: Store) -> Handle {
+    if s.free.len() > 0 {
+        let index = s.free.pop() ?? 0
+        s.live[index] = true
+        return Handle { index: index, generation: s.generations[index] }
+    }
+    let index = s.generations.len()
+    s.generations.push(0)
+    s.live.push(true)
+    Handle { index: index, generation: 0 }
+}
+
+/// True when the handle names a live entity: its index is in the table, its slot is live, and the generations agree.
+pub fn Store.is_live(s: Store, h: Handle) -> bool {
+    if h.index >= s.generations.len() {
+        return false
+    }
+    s.live[h.index] && s.generations[h.index] == h.generation
+}
+
+/// The slot of the entity a handle names. A stale handle fails with Stale, and a handle past the table fails with Unknown.
+/// The check is a run-time check in every build, so a release build refuses a stale handle as a debug build does.
+pub fn Store.resolve(s: Store, h: Handle) -> u64 fails { HandleError } {
+    if Store.is_live(s, h) {
+        return h.index
+    }
+    if h.index >= s.generations.len() {
+        fail .Unknown { index: h.index }
+    }
+    fail .Stale { index: h.index, generation: h.generation }
+}
+
+/// Removes the entity a handle names and frees its slot under a new generation, so the handle is stale from now on.
+/// A stale handle fails as resolve does and changes nothing. A slot at MAX_GENERATION is retired instead of reused.
+pub fn Store.remove(mut s: Store, h: Handle) -> () fails { HandleError } {
+    let index = Store.resolve(s, h)?
+    s.live[index] = false
+    if s.generations[index] == MAX_GENERATION {
+        return
+    }
+    s.generations[index] = s.generations[index] + 1
+    s.free.push(index)
+}

@@ -1,0 +1,11 @@
+// Tests for the banner command: it answers with the text the gaia command prints, which is the core's banner.
+namespace gaia.protocol
+
+test "the banner command returns the text the gaia command prints" {
+    let s = Session.new(Rights.operator())?
+    let e = Envelope { version: BANNER_VERSION, request: Request.Banner(BannerRequest { }) }
+    match handle(mut s, e)? {
+        Response.Banner(b) => assert b.text == gaia.core.banner(),
+        _ => assert false,
+    }
+}

@@ -8,7 +8,7 @@ priority: high
 story: STORY-005
 milestone: MS-001
 blocked_by: []
-blocks: [TASK-014]
+blocks: []
 relates_to: []
 duplicate_of: null
 references: [docs/adr/0007-gpak-content-addressed-container.md, docs/engine/CONTRACT.md]
@@ -38,3 +38,5 @@ Delivered in `crates/core`: `blake3_compress.blood` (the compression function), 
 ## Notes
 
 Follows from the approved recommendations in the engine contract ([docs/engine/CONTRACT.md](../../engine/CONTRACT.md)).
+
+TASK-014 no longer lists this task as a blocker. The hash it needs is in `crates/core`.

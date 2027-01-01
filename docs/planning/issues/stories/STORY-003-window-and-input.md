@@ -2,7 +2,7 @@
 id: STORY-003
 type: story
 title: "Window and input"
-status: ready
+status: in-progress
 resolution: null
 priority: medium
 epic: EPIC-003
@@ -27,3 +27,40 @@ Wayland client, keymap decision, gamepads.
 ## Acceptance criteria
 
 - [ ] The epic's acceptance criteria for this part are met.
+
+## Progress
+
+Done in `crates/theia` (package `gaia.theia`, no caps, no FFI). The pure-Blood layer only: it reads and writes bytes and
+opens no socket or device.
+
+- Wayland wire header (`lib.blood`): read with size and opcode checks.
+- Message encoder and argument writers (`wire_write.blood`): `uint`, `string`, and the request `wl_display.get_registry`
+  (`registry.blood`).
+- Argument readers (`wire_read.blood`) and the `wl_registry.global` decoder (`registry.blood`).
+- `zwp_relative_pointer_v1.relative_motion` decoder and fixed-point conversion (`pointer.blood`).
+- evdev `input_event` decoder, key states, stream decoder (`evdev.blood`, `evdev_stream.blood`).
+- Gamepad key-bitmap check for BTN_SOUTH (`gamepad.blood`).
+
+## Evidence
+
+- `BLOOD_NO_VERDICT_CACHE=1 blood test crates/theia`: 20 of 20 pass. Fixtures are byte sequences written out by hand
+  from the wire format and the kernel's 64-bit `input_event` layout. They were not recorded from a live compositor or
+  device.
+- `blood lint crates/theia`: 0 findings. Every file is at most 150 lines.
+
+## Criteria not met
+
+The epic's criterion is not met. Each part below is listed with the reason.
+
+- A window opens under Wayland: not done. Opening it needs a Unix socket to `$XDG_RUNTIME_DIR`, `sendmsg` with file
+  descriptors, and `mmap` for shared memory. Blood's std has none of these, so they need FFI, and FFI needs an ADR under
+  `docs/rules/blood.md`. No ADR exists yet. The protocol XML from `wayland-protocols` is not in this container, so the
+  bindings TASK-007 asks for are not generated. No display exists here.
+- Relative mouse motion works when pointer-locked: not done. The decoder for `relative_motion` is tested from bytes
+  only. The `wp_pointer_constraints` and `wp_relative_pointer` requests need a live compositor and the socket above.
+- A gamepad hot-plugs: not done. Reading `/dev/input` and the EVIOCGBIT bitmap need FFI (ioctl). Hot-plug needs udev or
+  netlink, which also need FFI. No input device exists here. The capability check is in place; the hot-plug source is not.
+- Keyboard keymap (TASK-008 decided on an owned XKB v1 parser): the parser is not written, so keyboard text input is not
+  implemented.
+
+Not run here: a live window, pointer lock, gamepad hot-plug, and any `wl_keyboard` keymap.
