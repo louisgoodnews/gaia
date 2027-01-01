@@ -4,11 +4,10 @@
 
 106 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (27)
+## Backlog (26)
 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
-- [GAP-027](issues/gaps/GAP-027-can-the-ledgers-state-hash-reuse-the-loops-per-frame-hash.md) Can the ledger's state hash reuse the loop's per-frame hash? · gap · high
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · epic · medium
 - [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
@@ -67,7 +66,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (55)
+## Closed (56)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
@@ -80,6 +79,7 @@
 - [GAP-022](issues/gaps/GAP-022-which-base-does-the-5-percent-frame-time-budget-use.md) Which base does the 5 percent frame-time budget use? · gap · high
 - [GAP-024](issues/gaps/GAP-024-the-83-microsecond-ledger-cost-in-task-028-did-not-reproduce.md) The 83 microsecond ledger cost in TASK-028 did not reproduce · gap · high
 - [GAP-025](issues/gaps/GAP-025-per-component-digests-are-untested-with-two-writers-on-one-c.md) Per-component digests are untested with two writers on one component · gap · high
+- [GAP-027](issues/gaps/GAP-027-can-the-ledgers-state-hash-reuse-the-loops-per-frame-hash.md) Can the ledger's state hash reuse the loop's per-frame hash? · gap · high
 - [STORY-001](issues/stories/STORY-001-integer-math.md) Integer math · story · high
 - [STORY-006](issues/stories/STORY-006-dependency-check.md) Dependency check · story · high
 - [STORY-007](issues/stories/STORY-007-baseline-measurement.md) Baseline measurement · story · high
