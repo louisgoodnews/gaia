@@ -53,13 +53,12 @@
 - [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) Generate Wayland bindings · task · medium
 - [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) Gamepad input with hot-plug · task · medium
 - [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) Specify the shader IR subset · task · medium
-- [TASK-043](issues/tasks/TASK-043-implement-region-backed-event-streams.md) Implement region-backed event streams · task · medium
 
 ## Blocked (1)
 
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 
-## Closed (105)
+## Closed (106)
 
 - [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
@@ -165,5 +164,6 @@
 - [TASK-039](issues/tasks/TASK-039-merge-the-slow-scene-tests-change-and-reduce-repeated-fault.md) Merge the slow-scene-tests change and reduce repeated fault runs · task · medium
 - [TASK-040](issues/tasks/TASK-040-correct-the-story-024-measurement-text.md) Correct the STORY-024 measurement text · task · medium
 - [TASK-042](issues/tasks/TASK-042-specify-the-event-stream-contract-and-adr.md) Specify the event stream contract and ADR · task · medium
+- [TASK-043](issues/tasks/TASK-043-implement-region-backed-event-streams.md) Implement region-backed event streams · task · medium
 - [TASK-041](issues/tasks/TASK-041-store-ledger-records-in-run-owned-storage.md) Store ledger records in run-owned storage · task · low
 
