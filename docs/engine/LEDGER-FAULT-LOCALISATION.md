@@ -131,7 +131,8 @@ question below.
 The measurements show that the ledger's cost is not the bytes. It is the positions hash, which re-hashes all 4096 positions
 with BLAKE3 every frame (about 82 µs a frame when timed alone on this container, in the pure Blood implementation, STORY-021),
 plus the copy that builds the array. The loop's own trace hash (`hash_world`, over positions and velocities) costs about
-190 µs a frame, so the loop is already dominated by hashing. FRAME-LEDGER.md says nothing has benchmarked the ledger's time;
+190 µs a frame before TASK-029 and about 162 µs after it (`hash_world_into` with a buffer the loop owns; same machine,
+interleaved rounds), so the loop is already dominated by hashing. FRAME-LEDGER.md says nothing has benchmarked the ledger's time;
 it now has, and it is over budget before any option is added.
 
 ### Reproduction of the 83 microsecond figure (STORY-021)

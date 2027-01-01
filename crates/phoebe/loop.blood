@@ -27,22 +27,36 @@ priv fn check_inputs(world: World, inputs: Vec<Input>, step: u64) -> () fails { 
     }
 }
 
-/// Advances the world by one step: checks the inputs, counts the step, runs the system, and returns the hash of the result.
-/// Fails when an input is out of range, before the world changes.
-pub fn step(mut world: World, inputs: Vec<Input>, system: (mut World, Vec<Input>) -> ()) -> Hash fails { LoopError } {
+/// Advances the world by one step with a caller-owned hash buffer: checks the inputs, counts the step, runs the system,
+/// and returns the hash of the result. Fails when an input is out of range, before the world changes.
+pub fn step_into(
+    mut world: World,
+    inputs: Vec<Input>,
+    system: (mut World, Vec<Input>) -> (),
+    mut buf: std.bytes.Bytes,
+) -> Hash fails { LoopError } {
     check_inputs(world, inputs, world.tick)?
     world.tick = world.tick + 1
     system(mut world, inputs)
-    hash_world(world)
+    hash_world_into(mut buf, world)
+}
+
+/// Advances the world by one step, as step_into does, with a hash buffer for this one call. A loop of many steps
+/// should call run, or step_into with one buffer, so that it allocates the buffer once.
+pub fn step(mut world: World, inputs: Vec<Input>, system: (mut World, Vec<Input>) -> ()) -> Hash fails { LoopError } {
+    let buf = std.bytes.Bytes.with_capacity(hash_buffer_capacity(world))
+    step_into(mut world, inputs, system, mut buf)?
 }
 
 /// Runs every step of a log from the world, in order. Records the inputs each step applied, and the hash after each step.
+/// The loop owns one hash buffer for the whole run, so the hashing does not allocate per step.
 /// Fails with the first step whose inputs are refused; the steps before it are not returned.
 pub fn run(mut world: World, move log: InputLog, system: (mut World, Vec<Input>) -> ()) -> Run fails { LoopError } {
-    let hashes: Vec<Hash> = Vec.with_capacity(64)
+    let hashes: Vec<Hash> = Vec.with_capacity(log.steps.len())
     let recorded = InputLog.new()
+    let buf = std.bytes.Bytes.with_capacity(hash_buffer_capacity(world))
     for inputs in move log.steps {
-        let h = step(mut world, inputs, system)?
+        let h = step_into(mut world, inputs, system, mut buf)?
         hashes.push(h)
         InputLog.push_step(mut recorded, move inputs)
     }

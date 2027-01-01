@@ -44,7 +44,7 @@ apart. The steps run in the order the loop runs them, and the ledger records the
 - The frame ledger reads the closed digests once per frame with `World.take_digests`, and stores each system's digest
   in its system fact.
 - The state hash is unchanged. It is still BLAKE3-256 of the raw positions (`positions_hash`), and the loop's trace
-  hash (`hash_world`) is unchanged.
+  hash (`hash_world_into`, formerly `hash_world`) is unchanged in its bytes.
 - The digest is not cryptographic. It is a localisation aid; the record's BLAKE3 hash is the integrity check.
 
 The localisation rule (`crates/scene/fault_query.blood`): in the first frame where the state hashes differ, the query
