@@ -1,0 +1,42 @@
+// Content hashes of ordered maps and entry sequences: fixed-width bytes in a defined order, so the hash never varies by machine.
+namespace gaia.core
+
+/// The two's complement bit pattern of v as a u64, so a negative value hashes as its eight stored bytes.
+priv fn raw_bits(v: i64) -> u64 {
+    if v < 0 {
+        return std.u64.MAX - (-(v + 1)).to_u64()
+    }
+    v.to_u64()
+}
+
+/// BLAKE3-256 over a sequence of entries, each as eight little-endian bytes of key then of value, in the order given.
+pub fn hash_entry_sequence(entries: [Entry]) -> [u8; 32] {
+    let b = std.bytes.Bytes.with_capacity(entries.len() * 16)
+    let i: u64 = 0
+    while i < entries.len() {
+        b.push_u64_le(entries[i].key)
+        b.push_u64_le(raw_bits(entries[i].value))
+        i = i + 1
+    }
+    blake3_256(b.view_of())
+}
+
+/// BLAKE3-256 over the entries of a map in key order. Two maps with the same contents give the same hash, whatever
+/// order they were built in.
+pub fn hash_entries(m: OrderedMap) -> [u8; 32] {
+    let all: Vec<Entry> = Vec.new()
+    append_entries(mut all, m)
+    hash_entry_sequence(all.view_of())
+}
+
+/// True when two 32-byte hashes are equal, byte for byte.
+pub fn hashes_equal(a: [u8; 32], b: [u8; 32]) -> bool {
+    let i: u64 = 0
+    while i < 32 {
+        if a[i] != b[i] {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}

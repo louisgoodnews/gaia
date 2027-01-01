@@ -1,0 +1,47 @@
+// Tests for the chunked run: the merged hash must not depend on the number of chunks, and the control must be able to fail.
+namespace gaia.core
+
+test "the run order visits every chunk exactly once" {
+    let n: u64 = 1
+    while n <= 4 {
+        let order = run_order(n)
+        assert order.len() == n
+        let seen: Vec<u64> = Vec.new()
+        let k: u64 = 0
+        while k < n {
+            assert !seen.contains(order[k])
+            seen.push(order[k])
+            k = k + 1
+        }
+        n = n + 1
+    }
+}
+
+test "the merged hash is the same for one, two, three and four chunks" {
+    let reference = chunked_hash(1)?
+    assert hashes_equal(chunked_hash(2)?, reference)
+    assert hashes_equal(chunked_hash(3)?, reference)
+    assert hashes_equal(chunked_hash(4)?, reference)
+}
+
+test "the merged result holds every item once, in key order" {
+    let items = work_items()
+    let order = run_order(3)
+    let parts: Vec<OrderedMap> = Vec.new()
+    let k: u64 = 0
+    while k < 3 {
+        parts.push(run_chunk(items, order[k], 3))
+        k = k + 1
+    }
+    let all = merge_in_index_order(parts, order, 3)?
+    assert len(all) == ITEM_COUNT
+    let i: u64 = 0
+    while i + 1 < ITEM_COUNT {
+        assert entry_at(all, i).unwrap_or(Entry { key: 0, value: 0 }).key < entry_at(all, i + 1).unwrap_or(Entry { key: 0, value: 0 }).key
+        i = i + 1
+    }
+}
+
+test "the unmerged concatenation changes with the chunk count, so the check can fail" {
+    assert !hashes_equal(unmerged_hash(1), unmerged_hash(2))
+}
