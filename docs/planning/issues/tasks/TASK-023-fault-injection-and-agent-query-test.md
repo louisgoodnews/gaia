@@ -2,12 +2,12 @@
 id: TASK-023
 type: task
 title: "Fault injection and agent query test"
-status: in-progress
+status: blocked
 resolution: null
 priority: high
 story: STORY-009
 milestone: MS-002
-blocked_by: [TASK-022, TASK-027]
+blocked_by: [TASK-022, TASK-027, GAP-003, TASK-028]
 blocks: []
 relates_to: []
 duplicate_of: null

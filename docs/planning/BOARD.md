@@ -2,11 +2,11 @@
 
 # Board
 
-51 work items. Closed items stay in the Closed column so their resolution is visible.
+53 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (0)
+## Backlog (1)
 
-_None._
+- [GAP-003](issues/gaps/GAP-003-ledger-cannot-localise-kick-vs-motion-faults.md) The frame ledger cannot tell a kick fault from a motion fault · gap · high
 
 ## Ready (27)
 
@@ -41,10 +41,11 @@ _None._
 ## In Progress (2)
 
 - [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
-- [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) Fault injection and agent query test · task · high · blocked by TASK-022, TASK-027
+- [TASK-028](issues/tasks/TASK-028-research-ledger-fault-localisation-options.md) Research the ledger format options for localising faults · task · high
 
-## Blocked (2)
+## Blocked (3)
 
+- [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) Fault injection and agent query test · task · high · blocked by TASK-022, TASK-027, GAP-003, TASK-028
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
