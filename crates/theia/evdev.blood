@@ -4,18 +4,12 @@ namespace gaia.theia
 
 /// The byte size of one input_event on a 64-bit Linux system.
 pub const INPUT_EVENT_SIZE: u64 = 24
-/// The event type of a synchronisation marker, which ends each packet of events.
-pub const EV_SYN: u16 = 0
-/// The event type of a key or button, such as a keyboard key or a gamepad button.
-pub const EV_KEY: u16 = 1
 /// The event type of a relative axis, such as mouse motion.
 pub const EV_REL: u16 = 2
 /// The relative axis code of horizontal motion.
 pub const REL_X: u16 = 0
 /// The relative axis code of vertical motion.
 pub const REL_Y: u16 = 1
-/// The first button code of the gamepad range. The kernel names it BTN_GAMEPAD, and it is also BTN_SOUTH, the bottom face button.
-pub const BTN_SOUTH: u16 = 0x130
 
 @derive(Copy, Eq)
 /// One decoded evdev event: its time in microseconds since the epoch, its type and code, and its value.
