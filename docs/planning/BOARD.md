@@ -6,7 +6,7 @@
 
 ## Backlog (21)
 
-- [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
+- [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · epic · medium
 - [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) Post-M7 performance · epic · medium · blocked by EPIC-031
@@ -16,26 +16,24 @@
 - [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) The NVIDIA Vulkan run on Arch has not been done · gap · medium
 - [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) The two-machine determinism check has not been run · gap · medium
 - [GAP-032](issues/gaps/GAP-032-gamepad-reads-need-a-host-service.md) Gamepad reads need a host service for evdev and uevent · gap · medium
-- [STORY-017](issues/stories/STORY-017-post-m4-performance.md) Post-M4 performance · story · medium · blocked by EPIC-005, EPIC-011
+- [STORY-017](issues/stories/STORY-017-post-m4-performance.md) Post-M4 performance · story · medium
 - [STORY-018](issues/stories/STORY-018-post-m5-performance.md) Post-M5 performance · story · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [STORY-019](issues/stories/STORY-019-post-m6-performance.md) Post-M6 performance · story · medium
 - [STORY-020](issues/stories/STORY-020-post-m7-performance.md) Post-M7 performance · story · medium · blocked by EPIC-031
 - [STORY-032](issues/stories/STORY-032-causal-lineage-in-the-frame-ledger.md) Causal lineage in the frame ledger · story · medium · blocked by STORY-031
 - [STORY-033](issues/stories/STORY-033-reactive-rules-and-determinism-verification.md) Reactive rules and determinism verification · story · medium · blocked by STORY-031, STORY-032
 - [STORY-035](issues/stories/STORY-035-one-measured-explore-prototype.md) One measured explore prototype · story · medium
-- [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) Post-M4 performance optimisation · task · medium · blocked by EPIC-005, EPIC-011
+- [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) Post-M4 performance optimisation · task · medium
 - [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) Post-M5 performance optimisation · task · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
 - [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) Post-M7 performance optimisation · task · medium
 
-## Ready (7)
+## Ready (5)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · epic · medium
-- [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · epic · medium
 - [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · epic · medium
 - [EPIC-027](issues/epics/EPIC-027-phase-delimited-event-streams.md) Phase-delimited event streams · epic · medium
-- [STORY-005](issues/stories/STORY-005-gpak-format.md) gpak format · story · medium
 - [STORY-031](issues/stories/STORY-031-declared-access-event-streams.md) Declared-access event streams · story · medium
 
 ## In Progress (6)
@@ -51,7 +49,7 @@
 
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 
-## Closed (114)
+## Closed (116)
 
 - [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
 - [BUG-003](issues/bugs/BUG-003-reject-invalid-ledger-frames.md) Reject invalid ledger frame sequences · bug · high
@@ -96,6 +94,7 @@
 - [TASK-028](issues/tasks/TASK-028-research-ledger-fault-localisation-options.md) Research the ledger format options for localising faults · task · high
 - [BUG-004](issues/bugs/BUG-004-return-empty-ledger-ranges.md) Return no records for empty or reversed ledger ranges · bug · medium
 - [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · epic · medium
+- [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · epic · medium
 - [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · epic · medium
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · epic · medium
 - [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · epic · medium
@@ -129,6 +128,7 @@
 - [GAP-030](issues/gaps/GAP-030-ledger-system-cap-per-frame.md) Should the ledger cap the systems per frame at four? · gap · medium
 - [GAP-031](issues/gaps/GAP-031-handles-carry-no-store-identity.md) Handles carry no store identity, so a handle from another store can resolve · gap · medium
 - [STORY-004](issues/stories/STORY-004-shader-compiler.md) Shader compiler · story · medium
+- [STORY-005](issues/stories/STORY-005-gpak-format.md) gpak format · story · medium
 - [STORY-010](issues/stories/STORY-010-ordered-collections.md) Ordered collections · story · medium
 - [STORY-011](issues/stories/STORY-011-build-gate.md) Build gate · story · medium
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
