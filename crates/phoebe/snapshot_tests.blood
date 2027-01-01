@@ -1,0 +1,41 @@
+// Tests that restore puts back the step count, positions, and velocities, and drops digests the snapshot did not keep.
+namespace gaia.phoebe
+
+/// Two entities at rest, so a restore that wrote only one side, or only one entity, would fail.
+priv fn snap_world() -> World fails { WorldError } {
+    let pos: Vec<i64> = Vec.with_capacity(2)
+    let vel: Vec<i64> = Vec.with_capacity(2)
+    pos.push(3)
+    pos.push(5)
+    vel.push(7)
+    vel.push(9)
+    World.from_parts(move pos, move vel)?
+}
+
+test "restore brings back the step count, positions, and velocities, and clears a digest closed before the snapshot" {
+    let w = snap_world()?
+    w.tick = 4
+    assert World.set_velocity(mut w, 1, 13) == true
+    World.close_system(mut w, 2)
+    assert World.set_position(mut w, 0, 11) == true
+    assert World.closed_count(w) == 1
+    assert w.open_digest != 0
+    let snap = snapshot_world(w)
+    w.tick = 9
+    assert World.set_position(mut w, 0, 1) == true
+    assert World.set_position(mut w, 1, 2) == true
+    assert World.set_velocity(mut w, 1, 4) == true
+    World.close_system(mut w, 3)
+    assert World.set_velocity(mut w, 0, 8) == true
+    assert World.step_count(w) == 9
+    assert World.closed_count(w) == 2
+    assert w.open_digest != 0
+    restore_world(mut w, move snap)
+    assert World.step_count(w) == 4
+    assert World.position_at(w, 0) == .Some(11)
+    assert World.position_at(w, 1) == .Some(5)
+    assert World.velocity_at(w, 0) == .Some(7)
+    assert World.velocity_at(w, 1) == .Some(13)
+    assert World.closed_count(w) == 0
+    assert w.open_digest == 0
+}
