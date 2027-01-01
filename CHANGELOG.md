@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- `gaia.atlas`: the gpak version-0 reader and writer, and `gaia inspect`, which prints a pack's index as text or JSON (TASK-014).
 - Evdev gamepad records and hot-plug in `crates/theia`: parsers for Linux `input_event` bytes and for kernel uevent or libudev monitor messages, and a slot table that adds and removes pads without restarting (TASK-009). The package does not open `/dev/input` or a netlink socket.
 - Event stream contract (TASK-042, ADR 0011, DEC-013): typed plain-data `EventStream<T>` payloads, `Frame` and `Persistent` lifetimes, bounded capacity (`OverflowPolicy.Error` or `RingDrop`), tie-break (`namespace_id`, `system_id`, `sequence`), and dynamic `subscribe`/`dispatch` kept at the cold edges. Specified in `docs/engine/CONTRACT.md`, `docs/engine/SYSTEM-MANIFEST.md`, and `docs/engine/FRAME-LEDGER.md`.
 - `docs/engine/shader-ir.md`: the shader IR text syntax and the vertex, fragment, and compute subset, with three example shaders (TASK-010). Mesh-shader syntax stays deferred, and SPIR-V emission stays TASK-011.

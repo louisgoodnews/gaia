@@ -1,0 +1,27 @@
+// The command with no arguments still prints gaia.core.banner, and a bad pack prints the reader error.
+namespace gaia
+
+test "no arguments print the banner and return zero" {
+    provide { std.sys.Stdio.Capture, std.sys.MemFs } {
+        let args: Vec<str> = []
+        let code = run(args)
+        assert code == 0
+        assert std.sys.Stdio.Capture.stdout_text()? == gaia.core.banner()
+        assert std.sys.Stdio.Capture.stderr_text()? == ""
+    }
+}
+
+test "inspect of a short file prints BadHeader and returns one" {
+    provide { std.sys.Stdio.Capture, std.sys.MemFs } {
+        let bytes: Vec<u8> = []
+        bytes.push(0)
+        std.sys.Fs.write("short.gpak", bytes)?
+        let args: Vec<str> = []
+        args.push("inspect")
+        args.push("short.gpak")
+        let code = run(args)
+        assert code == 1
+        assert std.sys.Stdio.Capture.stdout_text()? == ""
+        assert std.sys.Stdio.Capture.stderr_text()? == "BadHeader\n"
+    }
+}

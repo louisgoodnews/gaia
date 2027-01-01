@@ -1,0 +1,59 @@
+// The canonical manifest a writer emits: compact JSON, keys in spec order, controls escaped.
+namespace gaia.atlas
+
+/// Appends one canonical JSON string. Quote, backslash, and controls use the spec's escapes. Every other byte is copied.
+priv fn push_json_char(mut b: std.bytes.Bytes, c: u8) {
+    if c == '"' || c == '\\' {
+        b.push_byte('\\')
+        b.push_byte(c)
+        return
+    }
+    if c < 32 {
+        b.push_byte('\\')
+        b.push_byte('u')
+        b.push_byte('0')
+        b.push_byte('0')
+        b.push_byte(nibble_byte(c >> 4))
+        b.push_byte(nibble_byte(c & 15))
+        return
+    }
+    b.push_byte(c)
+}
+
+/// Appends text as a canonical JSON string, including the quotes.
+priv fn push_json_string(mut b: std.bytes.Bytes, text: str) {
+    b.push_byte('"')
+    let i: u64 = 0
+    while i < text.len() {
+        push_json_char(mut b, text.byte(i))
+        i = i + 1
+    }
+    b.push_byte('"')
+}
+
+/// Appends asset i. The hash is BLAKE3-256 of that asset's bytes, written as 64 lowercase hex digits.
+priv fn push_asset(mut b: std.bytes.Bytes, assets: Vec<Blob>, i: u64) {
+    let .Some(blob) = assets.get_view(i) else { return }
+    let hash = gaia.core.blake3_256(blob.bytes)
+    b.push_str("{\"name\":")
+    push_json_string(mut b, blob.name)
+    b.push_str(",\"type\":\"blob\",\"hash\":\"")
+    push_hex_bytes(mut b, hash)
+    b.push_str("\"}")
+}
+
+/// The canonical manifest for assets, in their order. Returns those JSON bytes. An empty list is the empty-pack manifest.
+priv fn manifest_bytes(assets: Vec<Blob>) -> Vec<u8> {
+    let b = std.bytes.Bytes.new()
+    b.push_str("{\"format\":\"gpak\",\"version\":0,\"assets\":[")
+    let i: u64 = 0
+    while i < assets.len() {
+        if i > 0 {
+            b.push_byte(',')
+        }
+        push_asset(mut b, assets, i)
+        i = i + 1
+    }
+    b.push_str("]}")
+    std.bytes.Bytes.into_vec(move b)
+}
