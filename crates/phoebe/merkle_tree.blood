@@ -1,0 +1,57 @@
+// Builds one component tree into a caller-owned list. An odd child is copied up unchanged.
+namespace gaia.phoebe
+
+/// Appends the parent of the pair at i. The children are copied out before the list grows.
+priv fn merkle_push_pair(mut buf: std.bytes.Bytes, mut nodes: Vec<Hash>, start: u64, i: u64) {
+    let left = nodes[start + i]
+    let right = nodes[start + i + 1]
+    nodes.push(merkle_node(mut buf, left, right))
+}
+
+/// Appends the only child at i. The hash is the child's hash, not a new parent.
+priv fn merkle_push_one(mut nodes: Vec<Hash>, start: u64, i: u64) {
+    let child = nodes[start + i]
+    nodes.push(child)
+}
+
+/// Folds the level that begins at start. A pair becomes a node. A leftover child is promoted unchanged.
+priv fn merkle_fold_level(mut buf: std.bytes.Bytes, mut nodes: Vec<Hash>, start: u64, len: u64) {
+    let i: u64 = 0
+    while i < len {
+        if i + 1 < len {
+            merkle_push_pair(mut buf, mut nodes, start, i)
+            i = i + 2
+        } else {
+            merkle_push_one(mut nodes, start, i)
+            i = i + 1
+        }
+    }
+}
+
+/// Clears nodes and writes every level of one component, leaves first. One leaf stays that leaf: it is not rehashed.
+priv fn merkle_build(mut buf: std.bytes.Bytes, mut nodes: Vec<Hash>, values: Vec<i64>, tag: u64) {
+    nodes.clear()
+    let leaves = merkle_chunk_count(values.len())
+    let c: u64 = 0
+    while c < leaves {
+        nodes.push(merkle_leaf(mut buf, values, tag, c))
+        c = c + 1
+    }
+    let start: u64 = 0
+    let len = leaves
+    while len > 1 {
+        merkle_fold_level(mut buf, mut nodes, start, len)
+        start = start + len
+        len = (len + 1) / 2
+    }
+}
+
+/// The root of one component. No entities is an empty leaf at chunk 0, so a world root still has two children.
+priv fn merkle_component_root(mut buf: std.bytes.Bytes, mut nodes: Vec<Hash>, values: Vec<i64>, tag: u64) -> Hash {
+    if values.len() == 0 {
+        return merkle_leaf(mut buf, values, tag, 0)
+    }
+    merkle_build(mut buf, mut nodes, values, tag)
+    let last = nodes.len() - 1
+    nodes[last]
+}
