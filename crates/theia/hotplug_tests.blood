@@ -1,21 +1,21 @@
 // Tests that a fake uevent sequence adds and removes pads on one table. No socket is opened (TASK-009).
 namespace gaia.theia
 
-priv fn push_field(mut b: std.bytes.Bytes, field: str) {
+priv fn push_hotplug_field(mut b: std.bytes.Bytes, field: str) {
     b.push_str(field)
     b.push_byte(0)
 }
 
 priv fn kernel(action: str, path: str, devname: str, name: str, joystick: bool) -> std.bytes.Bytes {
     let b = std.bytes.Bytes.new()
-    push_field(mut b, "${action}@${path}")
-    push_field(mut b, "ACTION=${action}")
-    push_field(mut b, "DEVPATH=${path}")
-    push_field(mut b, "SUBSYSTEM=input")
-    push_field(mut b, "DEVNAME=${devname}")
-    push_field(mut b, "NAME=${name}")
+    push_hotplug_field(mut b, "${action}@${path}")
+    push_hotplug_field(mut b, "ACTION=${action}")
+    push_hotplug_field(mut b, "DEVPATH=${path}")
+    push_hotplug_field(mut b, "SUBSYSTEM=input")
+    push_hotplug_field(mut b, "DEVNAME=${devname}")
+    push_hotplug_field(mut b, "NAME=${name}")
     if joystick {
-        push_field(mut b, "ID_INPUT_JOYSTICK=1")
+        push_hotplug_field(mut b, "ID_INPUT_JOYSTICK=1")
     }
     b
 }
@@ -85,12 +85,12 @@ test "pads come and go on one table, and a joydev node is ignored" {
 test "a kernel KEY bitmap adds a pad without the udev joystick flag" {
     let seq = std.bytes.Bytes.new()
     let body = std.bytes.Bytes.new()
-    push_field(mut body, "add@/devices/key")
-    push_field(mut body, "ACTION=add")
-    push_field(mut body, "DEVPATH=/devices/key")
-    push_field(mut body, "SUBSYSTEM=input")
-    push_field(mut body, "DEVNAME=input/event8")
-    push_field(mut body, "KEY=1000000000000 0 0 0 0")
+    push_hotplug_field(mut body, "add@/devices/key")
+    push_hotplug_field(mut body, "ACTION=add")
+    push_hotplug_field(mut body, "DEVPATH=/devices/key")
+    push_hotplug_field(mut body, "SUBSYSTEM=input")
+    push_hotplug_field(mut body, "DEVNAME=input/event8")
+    push_hotplug_field(mut body, "KEY=1000000000000 0 0 0 0")
     push_msg(mut seq, body)
     let table = PadTable.new()
     let effects = table.apply_sequence(seq.view_of())?
