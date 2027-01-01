@@ -2,13 +2,16 @@
 
 # Board
 
-95 work items. Closed items stay in the Closed column so their resolution is visible.
+99 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (34)
+## Backlog (38)
 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
 - [GAP-003](issues/gaps/GAP-003-ledger-cannot-localise-kick-vs-motion-faults.md) The frame ledger cannot tell a kick fault from a motion fault · gap · high
+- [GAP-022](issues/gaps/GAP-022-which-base-does-the-5-percent-frame-time-budget-use.md) Which base does the 5 percent frame-time budget use? · gap · high
+- [GAP-024](issues/gaps/GAP-024-the-83-microsecond-ledger-cost-in-task-028-did-not-reproduce.md) The 83 microsecond ledger cost in TASK-028 did not reproduce · gap · high
+- [GAP-025](issues/gaps/GAP-025-per-component-digests-are-untested-with-two-writers-on-one-c.md) Per-component digests are untested with two writers on one component · gap · high
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · epic · medium
 - [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · epic · medium · blocked by TASK-023
 - [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
@@ -25,6 +28,7 @@
 - [GAP-015](issues/gaps/GAP-015-what-does-the-declared-access-context-cost-in-a-release-buil.md) What does the declared-access context cost in a release build? · gap · medium
 - [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) Three milestones have no epics · gap · medium
 - [GAP-020](issues/gaps/GAP-020-is-the-remaining-fixed-point-gap-worth-more-work.md) Is the remaining fixed-point gap worth more work? · gap · medium
+- [GAP-023](issues/gaps/GAP-023-the-m1-and-m2-labels-refer-to-the-same-scene-inconsistently.md) The M1 and M2 labels refer to the same scene inconsistently · gap · medium
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium
 - [STORY-014](issues/stories/STORY-014-frame-regions.md) Frame regions · story · medium
