@@ -106,8 +106,13 @@ Intel Xeon @ 2.10 GHz, 4 cores (1 thread per core), 15 GiB RAM, Linux 6.18, Bloo
 
 | Variant | Median ns/frame | p95 ns/frame |
 |---|---|---|
-| Blood fixed point (`Fixed`, checked, with `try`/`catch` per entity) | about 7 700 | about 8 200 |
+| Blood fixed point (`Fixed`, checked, with `try`/`catch` per entity), before TASK-026 | about 8 600 | not recorded |
+| Blood fixed point, after TASK-026 (fast path when the scene is in range) | about 5 600 | not recorded |
 | Blood raw `i64` (no checks, the baseline) | about 4 000 | about 4 150 |
+
+The before and after rows were measured in one session, alternating the two versions several times each; the
+figures are rounded medians across those runs. The p95 was not recorded for them. Single runs on this container vary by about 30 percent, so compare rows
+measured together, not against numbers from another session.
 
 Rival, measured on the same machine (`rustc 1.100.1 -O -C overflow-checks=yes`, 30 batches of 200 frames, with
 wider spread than Blood's harness: one run had p95 near 9 000 ns on the raw path):
@@ -117,9 +122,11 @@ wider spread than Blood's harness: one run had p95 near 9 000 ns on the raw path
 | Rust raw `i64`, overflow-checked | about 4 900 to 5 070 |
 | Rust fixed point via `i128`, overflow-checked | about 4 810 to 4 830 |
 
-What the numbers say. Blood's raw path is at least as fast as the Rust rival here. Blood's fixed-point path is about
-1.6 times slower than the Rust `i128` version, which is the cost Gaia must reduce before its fixed-point choice (ADR
-0009) can be called fast. The Rust rival is not an identical program: it uses `i128` where Blood uses
+What the numbers say. Blood's raw path is at least as fast as the Rust rival here. Blood's fixed-point path was about
+1.6 times slower than the Rust `i128` version before TASK-026. After TASK-026 the scene checks its range once, when
+it is built, and runs the unchecked loop while every value is inside the fast range (ADR 0009 keeps the checks for
+any other scene). It is now about 1.2 times the Rust figure, which was measured in an earlier session, so the ratio
+is indicative only. The Rust rival is not an identical program: it uses `i128` where Blood uses
 `std.u64.mul_wide`, and it counts overflow as a fault without Blood's `try`/`catch` structure. The comparison is a
 first measurement, not a verdict. A frame does not allocate: the `@budget(max_heap_allocs: 0)` test passes.
 

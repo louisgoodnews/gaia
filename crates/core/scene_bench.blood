@@ -29,11 +29,10 @@ priv fn start_velocities(n: u64) -> Vec<Fixed> {
 
 /// One frame of the fixed-point scene, timed per frame.
 pub fn bench_scene_fixed(mut b: std.perf.Bencher) -> u64 {
-    let pos = start_positions(ENTITIES)
-    let vel = start_velocities(ENTITIES)
+    let scene = new_scene(move start_positions(ENTITIES), move start_velocities(ENTITIES))
     let acc: u64 = 0
     while b.step() {
-        acc = acc + step_scene(mut pos, vel)
+        acc = acc + step_scene(mut scene)
     }
     acc
 }
@@ -58,13 +57,12 @@ pub fn bench_scene_raw(mut b: std.perf.Bencher) -> u64 {
 
 @budget(max_heap_allocs: 0)
 /// A frame must not allocate. The budget traps if it does, so the test fails.
-priv fn frame_without_allocation(mut pos: Vec<Fixed>, vel: Vec<Fixed>) -> u64 {
-    step_scene(mut pos, vel)
+priv fn frame_without_allocation(mut s: Scene) -> u64 {
+    step_scene(mut s)
 }
 
 test "a frame of the fixed-point scene allocates nothing" {
-    let pos = start_positions(ENTITIES)
-    let vel = start_velocities(ENTITIES)
-    let faults = frame_without_allocation(mut pos, vel)
+    let scene = new_scene(move start_positions(ENTITIES), move start_velocities(ENTITIES))
+    let faults = frame_without_allocation(mut scene)
     assert faults == 0
 }

@@ -1,0 +1,36 @@
+// Tests for the scene: the fast path must match the checked path, and the fault path must still fire.
+namespace gaia.core
+
+test "the fast path gives the same positions as the checked path, frame after frame" {
+    let a: Vec<Fixed> = Vec.with_capacity(64)
+    let b: Vec<Fixed> = Vec.with_capacity(64)
+    let v: Vec<Fixed> = Vec.with_capacity(64)
+    let i: u64 = 0
+    while i < 64 {
+        a.push(from_raw(i.to_i64() * 1000000007))
+        b.push(from_raw(i.to_i64() * 1000000007))
+        v.push(from_raw((i.to_i64() * 7919) % 2001 * 16777216 - 1000 * 16777216))
+        i = i + 1
+    }
+    let frame: u64 = 0
+    while frame < 30 {
+        let fa = step_scene_fast(mut a, v)
+        let fb = step_scene_checked(mut b, v)
+        assert fa == 0 && fb == 0
+        i = 0
+        while i < 64 {
+            assert to_raw(a[i]) == to_raw(b[i])
+            i = i + 1
+        }
+        frame = frame + 1
+    }
+}
+
+test "a scene outside the fast range takes the checked path and counts the overflow" {
+    let pos: Vec<Fixed> = Vec.with_capacity(1)
+    pos.push(from_raw(RAW_MAX))
+    let vel: Vec<Fixed> = Vec.with_capacity(1)
+    vel.push(from_raw(FAST_VEL_RAW * 4))
+    let scene = new_scene(move pos, move vel)
+    assert step_scene(mut scene) == 1
+}

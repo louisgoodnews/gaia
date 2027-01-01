@@ -43,4 +43,3 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 35 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
 | 36 | [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) | Deterministic iteration in engine collections | task | medium | - | ready | - |
 | 37 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
-| 38 | [TASK-026](issues/tasks/TASK-026-optimise-the-fixed-point-scene-step.md) | Optimise the fixed-point scene step against the M0 baseline | task | medium | - | in-progress | - |

@@ -1,4 +1,4 @@
-// A small scene for the baseline measurement: entities integrated in fixed point (TASK-017).
+// A scene for the baseline measurement: entities integrated in fixed point (TASK-017).
 namespace gaia.core
 
 /// The length of one step, one sixtieth of a second, in raw Q32.32 units.
@@ -7,15 +7,71 @@ pub const DT_RAW: i64 = 71582788
 /// An entity that leaves ±1000 units is reset to the origin, so the scene stays in range.
 pub const BOUND_RAW: i64 = 4294967296000
 
+/// Largest raw velocity the fast path accepts: 2^36, about 16 units a second.
+pub const FAST_VEL_RAW: i64 = 68719476736
+
+/// Largest raw position the fast path accepts: 2^62. Adding a fast velocity to it cannot overflow.
+pub const FAST_POS_RAW: i64 = 4611686018427387904
+
+/// A scene of entities. The fast flag is set once, when the scene is built, if every velocity and
+/// position is inside the fast range; positions only move within the reset bound, so it stays true.
+pub struct Scene {
+    priv pos: Vec<Fixed>,
+    priv vel: Vec<Fixed>,
+    priv fast: bool,
+}
+
+/// Builds a scene, checking the fast range once: a pass over the entities at construction.
+pub fn new_scene(move pos: Vec<Fixed>, move vel: Vec<Fixed>) -> Scene {
+    let fast = within_fast_range(pos, vel)
+    Scene { pos: move pos, vel: move vel, fast: fast }
+}
+
+/// True when every velocity and position is small enough that a frame cannot overflow.
+fn within_fast_range(pos: Vec<Fixed>, vel: Vec<Fixed>) -> bool {
+    let ok = true
+    let i: u64 = 0
+    while i < pos.len() {
+        let p = to_raw(pos[i])
+        let v = to_raw(vel[i])
+        if p > FAST_POS_RAW || p < 0 - FAST_POS_RAW || v > FAST_VEL_RAW || v < 0 - FAST_VEL_RAW {
+            ok = false
+        }
+        i = i + 1
+    }
+    ok
+}
+
 /// Moves each entity by its velocity times the step. Returns how many updates overflowed and were skipped.
-pub fn step_scene(mut pos: Vec<Fixed>, vel: Vec<Fixed>) -> u64 {
+pub fn step_scene(mut s: Scene) -> u64 {
+    if s.fast {
+        return step_scene_fast(mut s.pos, s.vel)
+    }
+    step_scene_checked(mut s.pos, s.vel)
+}
+
+/// The fast path: raw arithmetic with no overflow checks. Exact when the scene is in the fast range, so it
+/// gives the same positions as the checked path and no faults.
+pub fn step_scene_fast(mut pos: Vec<Fixed>, vel: Vec<Fixed>) -> u64 {
+    let i: u64 = 0
+    while i < pos.len() {
+        let next = to_raw(pos[i]) + (to_raw(vel[i]) * DT_RAW) / RAW_ONE
+        pos[i] = if next > BOUND_RAW || next < 0 - BOUND_RAW { from_raw(0) } else { from_raw(next) }
+        i = i + 1
+    }
+    0
+}
+
+/// The checked path, for any input: each overflow is a fault, and the entity keeps its position.
+pub fn step_scene_checked(mut pos: Vec<Fixed>, vel: Vec<Fixed>) -> u64 {
     let dt = from_raw(DT_RAW)
     let i: u64 = 0
     let faults: u64 = 0
     while i < pos.len() {
         try {
             let next = add(pos[i], mul(vel[i], dt)?)?
-            pos[i] = if to_raw(next) > BOUND_RAW || to_raw(next) < 0 - BOUND_RAW { from_raw(0) } else { next }
+            let r = to_raw(next)
+            pos[i] = if r > BOUND_RAW || r < 0 - BOUND_RAW { from_raw(0) } else { next }
         } catch {
             FixedError.Overflow | FixedError.DivByZero | FixedError.NegativeRoot => faults = faults + 1
         }
