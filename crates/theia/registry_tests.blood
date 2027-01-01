@@ -1,0 +1,53 @@
+// Tests for the registry messages and the relative-pointer event, on recorded byte sequences.
+namespace gaia.theia
+
+test "a string read back from its encoding is the same string" {
+    let w = push_string(std.bytes.Writer.new(), "wl_compositor")
+    let bytes = w.into_vec()
+    let r = std.bytes.Reader.new(bytes.view_of())
+    let got = read_string(mut r).get()?
+    assert got == "wl_compositor"
+}
+
+test "a string whose NUL is missing is refused" {
+    let bytes: [u8; 8] = [0x03, 0x00, 0x00, 0x00, 0x61, 0x62, 0x63, 0x64]
+    let r = std.bytes.Reader.new(bytes)
+    assert read_string(mut r) == .None
+}
+
+test "a wl_registry.global body decodes to its name, version and interface" {
+    let body: [u8; 28] = [
+        0x01, 0x00, 0x00, 0x00,
+        0x0e, 0x00, 0x00, 0x00,
+        0x77, 0x6c, 0x5f, 0x63, 0x6f, 0x6d, 0x70, 0x6f, 0x73, 0x69, 0x74, 0x6f, 0x72, 0x00, 0x00, 0x00,
+        0x06, 0x00, 0x00, 0x00,
+    ]
+    let (g, iface) = decode_global(body).get()?
+    assert g.name == 1
+    assert g.version == 6
+    assert iface == "wl_compositor"
+}
+
+test "a relative_motion body decodes its time and its four motions" {
+    let body: [u8; 24] = [
+        0x00, 0x00, 0x00, 0x00,
+        0x40, 0x42, 0x0f, 0x00,
+        0x80, 0x01, 0x00, 0x00,
+        0x00, 0xfe, 0xff, 0xff,
+        0x80, 0x01, 0x00, 0x00,
+        0x00, 0xfe, 0xff, 0xff,
+    ]
+    let m = decode_relative_motion(body).get()?
+    assert m.time_us == 1000000
+    assert m.dx == 384
+    assert m.dy == -512
+    assert m.dx_unaccel == 384
+    assert m.dy_unaccel == -512
+    assert fixed_to_milli(m.dx) == 1500
+    assert fixed_to_milli(m.dy) == -2000
+}
+
+test "a relative_motion body of the wrong length is refused" {
+    let body: [u8; 20] = [0; 20]
+    assert decode_relative_motion(body) == .None
+}

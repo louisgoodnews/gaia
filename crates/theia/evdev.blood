@@ -1,0 +1,39 @@
+// Decodes Linux evdev events, the records read from a /dev/input/event* device. This file reads the 64-bit layout of
+// struct input_event, which is 24 bytes: a timeval of two 64-bit words, then type and code as u16, then value as i32.
+namespace gaia.theia
+
+/// The byte size of one input_event on a 64-bit Linux system.
+pub const INPUT_EVENT_SIZE: u64 = 24
+/// The event type of a synchronisation marker, which ends each packet of events.
+pub const EV_SYN: u16 = 0
+/// The event type of a key or button, such as a keyboard key or a gamepad button.
+pub const EV_KEY: u16 = 1
+/// The event type of a relative axis, such as mouse motion.
+pub const EV_REL: u16 = 2
+/// The relative axis code of horizontal motion.
+pub const REL_X: u16 = 0
+/// The relative axis code of vertical motion.
+pub const REL_Y: u16 = 1
+/// The first button code of the gamepad range. The kernel names it BTN_GAMEPAD, and it is also BTN_SOUTH, the bottom face button.
+pub const BTN_SOUTH: u16 = 0x130
+
+@derive(Copy, Eq)
+/// One decoded evdev event: its time in microseconds since the epoch, its type and code, and its value.
+pub struct InputEvent {
+    pub time_us: i64,
+    pub kind: u16,
+    pub code: u16,
+    pub value: i32,
+}
+
+/// Decodes one input_event from the first 24 bytes of `bytes`. Returns None when fewer than 24 bytes are present.
+pub fn decode_event(bytes: [u8]) -> Option<InputEvent> {
+    let r = std.bytes.Reader.new(bytes)
+    let .Some(sec) = r.u64_le() else { return .None }
+    let .Some(usec) = r.u64_le() else { return .None }
+    let .Some(kind) = r.u16_le() else { return .None }
+    let .Some(code) = r.u16_le() else { return .None }
+    let .Some(value) = r.u32_le() else { return .None }
+    let time_us = sec.to_i64() * 1000000 + usec.to_i64()
+    .Some(InputEvent { time_us, kind, code, value: value.to_i32() })
+}
