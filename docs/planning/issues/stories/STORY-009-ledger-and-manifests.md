@@ -2,8 +2,8 @@
 id: STORY-009
 type: story
 title: "Ledger and manifests"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 epic: EPIC-009
 milestone: MS-002
@@ -26,4 +26,4 @@ Ledger format, manifests and fault injection.
 
 ## Acceptance criteria
 
-- [ ] The epic's acceptance criteria for this part are met.
+- [x] The epic's acceptance criteria for this part are met: the manifest checker catches the five seeded violations (TASK-021), and the fault query names the correct system in 20 of 20 injected faults (TASK-023).
