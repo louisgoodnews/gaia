@@ -14,15 +14,21 @@ checked.
 ## Format
 
 One `key: value` pair per line. A line that starts with `#` is a comment, and a blank line is ignored.
-The keys are fixed. A key the format does not define, or a key written twice, refuses the whole file.
+The keys are mostly fixed: seven required keys define every system manifest, and four optional keys support
+`EventStream<T>` read auditing and deterministic equal-priority scheduling. A key the format does not define, or a key
+written twice, refuses the whole file.
 
 | Key | Value | Meaning |
 |---|---|---|
 | `system` | a name | The system's name, as it appears in reports. Required. |
-| `owns` | comma-separated components | The components this system owns. Each component has exactly one owner. Required; may be empty. |
-| `reads` | comma-separated components | The components the system reads. Required; may be empty. |
-| `writes` | comma-separated components | The components the system is allowed to write. Required; may be empty. |
-| `observed_writes` | comma-separated components | The components the system's code writes, recorded by the system's author. Required; may be empty. |
+| `owns` | comma-separated components or `EventStream<T>` | The components and event streams this system owns. Each item has exactly one owner. Required; may be empty. |
+| `reads` | comma-separated components or `EventStream<T>` | The components and event streams the system reads. Required; may be empty. |
+| `writes` | comma-separated components or `EventStream<T>` | The components and event streams the system is allowed to write. Required; may be empty. |
+| `observed_writes` | comma-separated components or `EventStream<T>` | The components and event streams the system's code writes, recorded by the system's author. Required; may be empty. |
+| `observed_reads` | comma-separated components or `EventStream<T>` | Optional. The components and event streams the system's code reads. |
+| `priority` | non-negative whole number (`>= 0`) | Optional. Schedule priority for phase ordering. |
+| `namespace_id` | non-negative whole number (`>= 0`) | Optional. Namespace identifier used to tie-break equal `priority` systems. |
+| `system_id` | non-negative whole number (`>= 0`) | Optional. System identifier used to tie-break equal `(priority, namespace_id)` systems. |
 | `budget_us` | a whole number | The frame-time budget in microseconds. Must be greater than zero. |
 | `determinism` | `strict`, `ordered` or `external` | The determinism class (see below). |
 
@@ -36,6 +42,49 @@ reads: Velocity, Position
 writes: Position
 observed_writes: Position
 budget_us: 150
+determinism: strict
+```
+
+## Event stream declarations and tie-breaking (ADR 0011)
+
+Typed simulation event streams are declared as `EventStream<TypeName>` inside `owns`, `reads`, `writes`,
+`observed_writes`, and `observed_reads`, where `TypeName` is a non-empty plain-data `@derive(Copy, Eq)` struct name with
+no spaces or nested angle brackets.
+
+- **Ownership:** Every `EventStream<T>` appearing in `reads`, `writes`, `observed_reads`, or `observed_writes` must have
+  exactly one manifest listing it in `owns`.
+- **Phase-delimited capability checks:** The specification pairs manifest declarations with `EventCtx<R, W>`
+  (`StreamReads<E>` / `StreamWrites<E>`) in `gaia.themis`, and has `tools/manifest` verify that every `EventStream<T>` in
+  `observed_reads` is listed in `reads` and every `EventStream<T>` in `observed_writes` is listed in `writes`.
+  That code is TASK-043 and TASK-044. It is not in the tree yet.
+- **Deterministic tie-breaking:** When two or more manifests declare the same `priority`, every equal-priority manifest
+  must provide `namespace_id` and `system_id`, and no two systems may share the same `(priority, namespace_id, system_id)`
+  tuple. That tuple orders systems. It is not the event tie-break. Within a stream the tie-break is
+  (`namespace_id`, `system_id`, `sequence`) ascending, never registration order. `sequence` restarts each frame, so the
+  canonical key prefixes `frame`: `(frame, namespace_id, system_id, sequence)`.
+- **Lifetimes and capacity are not manifest keys.** The stream still has one explicit lifetime and a bounded capacity,
+  as ADR 0011 defines them. `Frame` resets in O(1) at frame end and keeps its capacity. `Persistent` keeps entries
+  across frames until reset or rotated, and stays within `capacity`. `OverflowPolicy.Error` (the simulation default)
+  fails with a typed overflow and does not allocate, including when `capacity == 0`. `OverflowPolicy.RingDrop`
+  overwrites the oldest slot when `capacity > 0`, and still overflows when `capacity == 0`.
+- **Cold edges are not streams.** Classic dynamic `subscribe`/`dispatch` stays at `gaia.theia`, `.gpak` hot-reload, and
+  `gaia.protocol` (optional `gaia.metis` debug hooks included). A manifest MUST NOT declare those edges as
+  `EventStream<T>`.
+
+Example with event streams and tie-breakers:
+
+```text
+# Evaluates reactive fracture rules over dirty chunks.
+system: reactive_fracture
+owns: EventStream<FractureFact>
+reads: EventStream<CollisionFact>
+writes: EventStream<FractureFact>
+observed_reads: EventStream<CollisionFact>
+observed_writes: EventStream<FractureFact>
+priority: 20
+namespace_id: 1
+system_id: 11
+budget_us: 80
 determinism: strict
 ```
 
@@ -54,9 +103,15 @@ The checker reports each violation with its file, its rule name and a detail. Th
 2. `missing-field`: a required key is absent.
 3. `bad-budget`: `budget_us` is not a positive whole number.
 4. `unknown-determinism`: `determinism` is not one of the three classes.
-5. `undeclared-write`: `observed_writes` names a component that `writes` does not list.
-6. `no-owner`: `reads` or `writes` names a component that no manifest owns.
-7. `duplicate-owner`: two manifests both list the same component in `owns`.
+5. `undeclared-write`: `observed_writes` names a component that `writes` does not list. Rules 8 to 12 are the
+   event-stream specification. TASK-044 adds them to the checker. The checker in this tree still stops at rule 7.
+6. `no-owner`: `reads`, `writes`, `observed_reads`, or `observed_writes` names a valid component or `EventStream<T>` that no manifest owns.
+7. `duplicate-owner`: two manifests both list the same component or `EventStream<T>` in `owns`.
+8. `undeclared-stream-read`: `observed_reads` names a valid `EventStream<T>` that `reads` does not list.
+9. `undeclared-stream-write`: `observed_writes` names a valid `EventStream<T>` that `writes` does not list (reported instead of `undeclared-write`).
+10. `malformed-stream`: a token beginning with `EventStream` does not match `EventStream<NonEmptyInner>` (missing `<`/`>`, empty inner name, spaces, or nested `<>`). Cascading `no-owner` and `undeclared-stream-*` violations are suppressed on that malformed token.
+11. `bad-priority`: `priority`, `namespace_id`, or `system_id` is present but is not a non-negative integer (`>= 0`).
+12. `ambiguous-priority`: two or more manifests share a valid `priority` and either lack `namespace_id`/`system_id` or collide on `(priority, namespace_id, system_id)`.
 
 A system with an empty `observed_writes` and an empty `writes` is valid: it writes nothing.
 
@@ -71,3 +126,4 @@ The checker prints one line per violation and a count of files read. It exits wi
 is any violation, and the gate then fails. The fixtures under `tools/manifest/fixtures/` are tested by
 `blood test tools/manifest`, separately from the gate: `clean/` must raise no violation, and
 `violations/` must raise exactly five, one of each rule above except `malformed` and `duplicate-owner`.
+TASK-044 adds `events_clean/` and `events_violations/` for rules 8 to 12. Those fixtures are not in this tree.
