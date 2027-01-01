@@ -10,6 +10,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- Wayland client bindings: `tools/wlgen` generates `crates/theia` from the vendored Wayland and wayland-protocols XML for xdg-shell, relative-pointer, pointer-constraints, `wl_seat` and `wl_keyboard` (TASK-007). The gate's `wayland` step checks the generated files are current.
 - Store hot-path measurements for handle lookup, freeze, and region reset (TASK-030).
 - The build-twice gate names an injected timestamp and passes a clean build (TASK-025).
 - `docs/engine/gpak-v0.md`: the byte layout, index, raw codec and test vectors for gpak version 0 (TASK-012).

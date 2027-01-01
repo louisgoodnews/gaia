@@ -1,0 +1,7 @@
+// Wayland client bindings for the window and keyboard protocols Gaia uses (ADR 0005).
+namespace gaia.theia
+
+/// The spec releases the bindings were generated from: Wayland, then wayland-protocols.
+pub fn spec_releases() -> str {
+    "${WAYLAND_RELEASE} ${WAYLAND_PROTOCOLS_RELEASE}"
+}
