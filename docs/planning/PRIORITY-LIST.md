@@ -28,29 +28,46 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 20 | [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) | Post-M5 performance | epic | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
 | 21 | [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) | Post-M6 performance | epic | medium | - | backlog | - |
 | 22 | [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) | Post-M7 performance | epic | medium | - | backlog | - |
-| 23 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | ready | - |
-| 24 | [STORY-004](issues/stories/STORY-004-shader-compiler.md) | Shader compiler | story | medium | - | ready | - |
-| 25 | [STORY-005](issues/stories/STORY-005-gpak-format.md) | gpak format | story | medium | - | ready | - |
-| 26 | [STORY-011](issues/stories/STORY-011-build-gate.md) | Build gate | story | medium | - | ready | - |
-| 27 | [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) | Stale-safe handles | story | medium | - | backlog | - |
-| 28 | [STORY-013](issues/stories/STORY-013-phase-freezing.md) | Phase freezing | story | medium | - | backlog | - |
-| 29 | [STORY-014](issues/stories/STORY-014-frame-regions.md) | Frame regions | story | medium | - | backlog | - |
-| 30 | [STORY-015](issues/stories/STORY-015-post-m2-performance.md) | Post-M2 performance | story | medium | - | backlog | TASK-023 |
-| 31 | [STORY-016](issues/stories/STORY-016-post-m3-performance.md) | Post-M3 performance | story | medium | - | backlog | EPIC-014 |
-| 32 | [STORY-017](issues/stories/STORY-017-post-m4-performance.md) | Post-M4 performance | story | medium | - | backlog | EPIC-005, EPIC-011 |
-| 33 | [STORY-018](issues/stories/STORY-018-post-m5-performance.md) | Post-M5 performance | story | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
-| 34 | [STORY-019](issues/stories/STORY-019-post-m6-performance.md) | Post-M6 performance | story | medium | - | backlog | - |
-| 35 | [STORY-020](issues/stories/STORY-020-post-m7-performance.md) | Post-M7 performance | story | medium | - | backlog | - |
-| 36 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
-| 37 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
-| 38 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
-| 39 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
-| 40 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
-| 41 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
-| 42 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
-| 43 | [TASK-029](issues/tasks/TASK-029-post-m2-performance-optimisation.md) | Post-M2 performance optimisation | task | medium | - | backlog | TASK-023 |
-| 44 | [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) | Post-M3 performance optimisation | task | medium | - | backlog | EPIC-014 |
-| 45 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | EPIC-005, EPIC-011 |
-| 46 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
-| 47 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
-| 48 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |
+| 23 | [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) | The NVIDIA Vulkan run on Arch has not been done | gap | medium | - | open | - |
+| 24 | [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) | The two-machine determinism check has not been run | gap | medium | - | open | - |
+| 25 | [GAP-006](issues/gaps/GAP-006-which-name-should-the-ordered-collection-package-have.md) | Which name should the ordered-collection package have? | gap | medium | - | open | - |
+| 26 | [GAP-007](issues/gaps/GAP-007-gaias-capability-context-has-four-limits-that-need-a-decisio.md) | Gaia's capability context has four limits that need a decision | gap | medium | - | open | - |
+| 27 | [GAP-008](issues/gaps/GAP-008-does-the-fault-criterion-need-an-llm-agent-or-is-a-scripted.md) | Does the fault criterion need an LLM agent, or is a scripted procedure enough? | gap | medium | - | open | - |
+| 28 | [GAP-009](issues/gaps/GAP-009-hash_world-allocates-a-buffer-on-every-step.md) | hash_world allocates a buffer on every step | gap | medium | - | open | - |
+| 29 | [GAP-010](issues/gaps/GAP-010-the-ledgers-frame-time-share-is-not-measured.md) | The ledger's frame-time share is not measured | gap | medium | - | open | - |
+| 30 | [GAP-011](issues/gaps/GAP-011-system-manifests-are-partly-checked-by-hand.md) | System manifests are partly checked by hand | gap | medium | - | open | - |
+| 31 | [GAP-012](issues/gaps/GAP-012-the-per-step-hash-is-not-an-incremental-merkle-root.md) | The per-step hash is not an incremental Merkle root | gap | medium | - | open | - |
+| 32 | [GAP-013](issues/gaps/GAP-013-which-gpu-abstraction-does-the-first-render-target-use.md) | Which GPU abstraction does the first render target use? | gap | medium | - | open | - |
+| 33 | [GAP-014](issues/gaps/GAP-014-what-chunk-size-does-content-defined-chunking-use.md) | What chunk size does content-defined chunking use? | gap | medium | - | open | - |
+| 34 | [GAP-015](issues/gaps/GAP-015-what-does-the-declared-access-context-cost-in-a-release-buil.md) | What does the declared-access context cost in a release build? | gap | medium | - | open | - |
+| 35 | [GAP-016](issues/gaps/GAP-016-how-does-blood-dispatch-for-the-interaction-rules.md) | How does Blood dispatch for the interaction rules? | gap | medium | - | open | - |
+| 36 | [GAP-017](issues/gaps/GAP-017-does-the-dual-licence-still-apply-and-who-is-the-copyright-h.md) | Does the dual licence still apply, and who is the copyright holder? | gap | medium | - | open | - |
+| 37 | [GAP-018](issues/gaps/GAP-018-the-agent-control-milestone-has-draft-criteria-and-no-protoc.md) | The agent-control milestone has draft criteria and no protocol | gap | medium | - | open | - |
+| 38 | [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) | Three milestones have no epics | gap | medium | - | open | - |
+| 39 | [GAP-020](issues/gaps/GAP-020-is-the-remaining-fixed-point-gap-worth-more-work.md) | Is the remaining fixed-point gap worth more work? | gap | medium | - | open | - |
+| 40 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | ready | - |
+| 41 | [STORY-004](issues/stories/STORY-004-shader-compiler.md) | Shader compiler | story | medium | - | ready | - |
+| 42 | [STORY-005](issues/stories/STORY-005-gpak-format.md) | gpak format | story | medium | - | ready | - |
+| 43 | [STORY-011](issues/stories/STORY-011-build-gate.md) | Build gate | story | medium | - | ready | - |
+| 44 | [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) | Stale-safe handles | story | medium | - | backlog | - |
+| 45 | [STORY-013](issues/stories/STORY-013-phase-freezing.md) | Phase freezing | story | medium | - | backlog | - |
+| 46 | [STORY-014](issues/stories/STORY-014-frame-regions.md) | Frame regions | story | medium | - | backlog | - |
+| 47 | [STORY-015](issues/stories/STORY-015-post-m2-performance.md) | Post-M2 performance | story | medium | - | backlog | TASK-023 |
+| 48 | [STORY-016](issues/stories/STORY-016-post-m3-performance.md) | Post-M3 performance | story | medium | - | backlog | EPIC-014 |
+| 49 | [STORY-017](issues/stories/STORY-017-post-m4-performance.md) | Post-M4 performance | story | medium | - | backlog | EPIC-005, EPIC-011 |
+| 50 | [STORY-018](issues/stories/STORY-018-post-m5-performance.md) | Post-M5 performance | story | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
+| 51 | [STORY-019](issues/stories/STORY-019-post-m6-performance.md) | Post-M6 performance | story | medium | - | backlog | - |
+| 52 | [STORY-020](issues/stories/STORY-020-post-m7-performance.md) | Post-M7 performance | story | medium | - | backlog | - |
+| 53 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
+| 54 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
+| 55 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
+| 56 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
+| 57 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
+| 58 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
+| 59 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
+| 60 | [TASK-029](issues/tasks/TASK-029-post-m2-performance-optimisation.md) | Post-M2 performance optimisation | task | medium | - | backlog | TASK-023 |
+| 61 | [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) | Post-M3 performance optimisation | task | medium | - | backlog | EPIC-014 |
+| 62 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | EPIC-005, EPIC-011 |
+| 63 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
+| 64 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
+| 65 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |

@@ -1,0 +1,36 @@
+---
+id: GAP-015
+type: gap
+title: "What does the declared-access context cost in a release build?"
+status: open
+resolution: null
+priority: medium
+area: engine
+epic: null
+story: null
+milestone: MS-002
+blocked_by: []
+blocks: []
+relates_to: [TASK-018, TASK-020]
+duplicate_of: null
+references: [docs/vision/VISION.md]
+commits: []
+pull_requests: []
+labels: []
+created: 2027-01-01
+updated: 2027-01-01
+---
+
+# GAP-015: What does the declared-access context cost in a release build?
+
+## Current state
+
+Vision section 10, question 6: the measured overhead of passing contexts in Blood is not known, and it sets how far 6.1 can go in release builds. TASK-020 used contexts but did not time them.
+
+## Desired state
+
+A measured overhead of the contexts in release builds, and a decision on what the default context compiles to.
+
+## Notes
+
+Can be measured with the scene bench.

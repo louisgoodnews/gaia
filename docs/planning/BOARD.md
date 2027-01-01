@@ -2,9 +2,9 @@
 
 # Board
 
-77 work items. Closed items stay in the Closed column so their resolution is visible.
+94 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (25)
+## Backlog (42)
 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
@@ -16,6 +16,23 @@
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · epic · medium
 - [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) Post-M7 performance · epic · medium
+- [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) The NVIDIA Vulkan run on Arch has not been done · gap · medium
+- [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) The two-machine determinism check has not been run · gap · medium
+- [GAP-006](issues/gaps/GAP-006-which-name-should-the-ordered-collection-package-have.md) Which name should the ordered-collection package have? · gap · medium
+- [GAP-007](issues/gaps/GAP-007-gaias-capability-context-has-four-limits-that-need-a-decisio.md) Gaia's capability context has four limits that need a decision · gap · medium
+- [GAP-008](issues/gaps/GAP-008-does-the-fault-criterion-need-an-llm-agent-or-is-a-scripted.md) Does the fault criterion need an LLM agent, or is a scripted procedure enough? · gap · medium
+- [GAP-009](issues/gaps/GAP-009-hash_world-allocates-a-buffer-on-every-step.md) hash_world allocates a buffer on every step · gap · medium
+- [GAP-010](issues/gaps/GAP-010-the-ledgers-frame-time-share-is-not-measured.md) The ledger's frame-time share is not measured · gap · medium
+- [GAP-011](issues/gaps/GAP-011-system-manifests-are-partly-checked-by-hand.md) System manifests are partly checked by hand · gap · medium
+- [GAP-012](issues/gaps/GAP-012-the-per-step-hash-is-not-an-incremental-merkle-root.md) The per-step hash is not an incremental Merkle root · gap · medium
+- [GAP-013](issues/gaps/GAP-013-which-gpu-abstraction-does-the-first-render-target-use.md) Which GPU abstraction does the first render target use? · gap · medium
+- [GAP-014](issues/gaps/GAP-014-what-chunk-size-does-content-defined-chunking-use.md) What chunk size does content-defined chunking use? · gap · medium
+- [GAP-015](issues/gaps/GAP-015-what-does-the-declared-access-context-cost-in-a-release-buil.md) What does the declared-access context cost in a release build? · gap · medium
+- [GAP-016](issues/gaps/GAP-016-how-does-blood-dispatch-for-the-interaction-rules.md) How does Blood dispatch for the interaction rules? · gap · medium
+- [GAP-017](issues/gaps/GAP-017-does-the-dual-licence-still-apply-and-who-is-the-copyright-h.md) Does the dual licence still apply, and who is the copyright holder? · gap · medium
+- [GAP-018](issues/gaps/GAP-018-the-agent-control-milestone-has-draft-criteria-and-no-protoc.md) The agent-control milestone has draft criteria and no protocol · gap · medium
+- [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) Three milestones have no epics · gap · medium
+- [GAP-020](issues/gaps/GAP-020-is-the-remaining-fixed-point-gap-worth-more-work.md) Is the remaining fixed-point gap worth more work? · gap · medium
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium
 - [STORY-014](issues/stories/STORY-014-frame-regions.md) Frame regions · story · medium
