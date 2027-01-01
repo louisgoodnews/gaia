@@ -1,0 +1,8 @@
+// The TASK-030 measurement tool. Stdio prints the lines. Scheduler is granted because gaia.store declares it; this tool does not schedule work.
+Package {
+    name: "gaia.hotbench",
+    version: "0.1.0",
+    entry: "gaia.hotbench.main",
+    deps: [Dep { name: "gaia.store", caps: [.Scheduler] }, Dep { name: "gaia.region" }],
+    caps: [.Stdio, .Scheduler],
+}

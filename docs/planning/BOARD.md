@@ -4,9 +4,8 @@
 
 142 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (28)
+## Backlog (25)
 
-- [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · epic · medium
@@ -16,14 +15,12 @@
 - [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) The NVIDIA Vulkan run on Arch has not been done · gap · medium
 - [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) The two-machine determinism check has not been run · gap · medium
 - [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) Three milestones have no epics · gap · medium
-- [STORY-016](issues/stories/STORY-016-post-m3-performance.md) Post-M3 performance · story · medium · blocked by EPIC-014
 - [STORY-017](issues/stories/STORY-017-post-m4-performance.md) Post-M4 performance · story · medium · blocked by EPIC-005, EPIC-011
 - [STORY-018](issues/stories/STORY-018-post-m5-performance.md) Post-M5 performance · story · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [STORY-019](issues/stories/STORY-019-post-m6-performance.md) Post-M6 performance · story · medium
 - [STORY-020](issues/stories/STORY-020-post-m7-performance.md) Post-M7 performance · story · medium
 - [STORY-032](issues/stories/STORY-032-causal-lineage-in-the-frame-ledger.md) Causal lineage in the frame ledger · story · medium · blocked by STORY-031
 - [STORY-033](issues/stories/STORY-033-reactive-rules-and-determinism-verification.md) Reactive rules and determinism verification · story · medium · blocked by STORY-031, STORY-032
-- [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) Post-M3 performance optimisation · task · medium · blocked by EPIC-014
 - [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) Post-M4 performance optimisation · task · medium · blocked by EPIC-005, EPIC-011
 - [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) Post-M5 performance optimisation · task · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
@@ -63,7 +60,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (94)
+## Closed (98)
 
 - [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
@@ -108,6 +105,7 @@
 - [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · epic · medium
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · epic · medium
 - [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · epic · medium
+- [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium
 - [EPIC-021](issues/epics/EPIC-021-frame-ledger-follow-ups.md) Frame ledger follow-ups · epic · medium
 - [EPIC-022](issues/epics/EPIC-022-control-protocol-and-versioning.md) Control protocol and versioning · epic · medium
 - [EPIC-023](issues/epics/EPIC-023-observe-and-step-over-the-protocol.md) Observe and step over the protocol · epic · medium · blocked by EPIC-022
@@ -140,6 +138,7 @@
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium · blocked by STORY-012
 - [STORY-014](issues/stories/STORY-014-frame-regions.md) Frame regions · story · medium
 - [STORY-015](issues/stories/STORY-015-post-m2-performance.md) Post-M2 performance · story · medium
+- [STORY-016](issues/stories/STORY-016-post-m3-performance.md) Post-M3 performance · story · medium
 - [STORY-023](issues/stories/STORY-023-engine-owned-system-boundaries-for-the-frame-digest.md) Engine-owned system boundaries for the frame digest · story · medium
 - [STORY-024](issues/stories/STORY-024-measure-the-frame-digest-cost-against-the-budget.md) Measure the frame-digest cost against the budget · story · medium
 - [STORY-025](issues/stories/STORY-025-ledger-follow-ups.md) Ledger follow-ups · story · medium
@@ -154,6 +153,7 @@
 - [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) Build-twice reproducibility gate · task · medium
 - [TASK-026](issues/tasks/TASK-026-optimise-the-fixed-point-scene-step.md) Optimise the fixed-point scene step against the M1 baseline · task · medium
 - [TASK-029](issues/tasks/TASK-029-post-m2-performance-optimisation.md) Post-M2 performance optimisation · task · medium
+- [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) Post-M3 performance optimisation · task · medium
 - [TASK-035](issues/tasks/TASK-035-test-the-no-system-path-of-the-fault-query.md) Test the no-system path of the fault query · task · medium
 - [TASK-037](issues/tasks/TASK-037-use-the-loops-step-hash-as-the-ledger-state-hash.md) Use the loop's step hash as the ledger state hash · task · medium
 - [TASK-038](issues/tasks/TASK-038-remove-per-frame-allocations-from-the-ledger-path.md) Remove per-frame allocations from the ledger path · task · medium

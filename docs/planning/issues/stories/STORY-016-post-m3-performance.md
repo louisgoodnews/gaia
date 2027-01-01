@@ -2,12 +2,12 @@
 id: STORY-016
 type: story
 title: "Post-M3 performance"
-status: backlog
-resolution: null
+status: done
+resolution: completed
 priority: medium
 epic: EPIC-016
 milestone: MS-004
-blocked_by: [EPIC-014]
+blocked_by: []
 blocks: []
 relates_to: [TASK-030]
 duplicate_of: null
@@ -26,4 +26,8 @@ After M3, measure and reduce the cost of the entity store: stale-handle checks o
 
 ## Acceptance criteria
 
-- [ ] Store hot-path costs are measured, and the success tests still pass after optimisation.
+- [x] Store hot-path costs are measured, and the success tests still pass after optimisation.
+
+## Resolution
+
+No optimisation was taken. The three hot-path costs are measured in TASK-030, in nine interleaved rounds. The vision 6.2 tests are unchanged, and `scripts/check.sh --fast` passed.

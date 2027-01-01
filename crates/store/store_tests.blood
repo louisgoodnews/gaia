@@ -67,3 +67,21 @@ test "a handle past the slot table is unknown, not stale" {
     let _ = Store.create(mut s)
     assert refusal_of(s, h) == .Some(.Unknown { index: 1 })
 }
+
+/// The live check, in a function whose budget traps on any allocation.
+@budget(max_heap_allocs: 0)
+priv fn live_without_allocation(s: Store, h: Handle) -> bool {
+    Store.is_live(s, h)
+}
+
+test "a live lookup allocates nothing" {
+    let s = Store.new()
+    let h = Store.create(mut s)
+    let before = std.perf.heap_allocs()
+    let live = live_without_allocation(s, h)
+    let slot = Store.resolve(s, h)?
+    let after = std.perf.heap_allocs()
+    assert live
+    assert slot == h.index
+    assert after - before == 0
+}

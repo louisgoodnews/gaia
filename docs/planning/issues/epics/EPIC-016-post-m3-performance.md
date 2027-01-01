@@ -2,11 +2,11 @@
 id: EPIC-016
 type: epic
 title: "Post-M3 performance"
-status: backlog
-resolution: null
+status: done
+resolution: completed
 priority: medium
 milestone: MS-004
-blocked_by: [EPIC-014]
+blocked_by: []
 blocks: []
 relates_to: [STORY-016]
 duplicate_of: null
@@ -25,4 +25,8 @@ The performance pass that follows M3: measure the costs M3 left in place, and re
 
 ## Acceptance criteria
 
-- [ ] Store hot-path costs are measured, and the success tests still pass after optimisation.
+- [x] Store hot-path costs are measured, and the success tests still pass after optimisation.
+
+## Resolution
+
+No optimisation was taken. Delivered by STORY-016 and TASK-030: the hot-path costs are measured, and the vision 6.2 success tests are unchanged.
