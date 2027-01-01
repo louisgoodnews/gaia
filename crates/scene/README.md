@@ -27,8 +27,11 @@ The default context is the `gaia.themis` wiring above, run by `gaia.phoebe.run`.
 at every frame, and a one-raw change to one input is reported at its own frame by `first_divergence`.
 
 The frame body allocates nothing: `scene_tests.blood` runs the two systems under `@budget(max_heap_allocs: 0)`. The
-loop's hashing does allocate (`hash_world` builds a byte buffer each step), so a full `run_scene` call does not meet
-that budget. Removing that allocation is a change to `gaia.phoebe`, not to this package.
+loop's hashing allocates nothing per step once `run` owns its buffer, and `hash_tests.blood` checks one step with a
+reused buffer under the same budget. A full `run_scene` call still allocates 614 times (measured, TASK-029): 600 are the
+per-frame input vectors that `scripted_inputs` builds, and about 14 are the world, the run's buffers and the log's growth.
+The input vectors are the caller's, so a full run does not meet a zero-allocation budget yet.
+`hash_tests.blood` also checks the loop's hash against the committed byte layout at every frame of the scene.
 
 ## Fault injection (TASK-023)
 
