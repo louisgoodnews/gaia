@@ -25,7 +25,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 
 ## [MS-003](milestones/MS-003-m3-store.md) M3: Store
 
-- Status: active
+- Status: done
 - Target: not set
 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · done · 1/1 stories closed
