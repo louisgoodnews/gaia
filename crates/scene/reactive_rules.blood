@@ -1,0 +1,75 @@
+// Declarative dirty-chunk reactive rules over phase-delimited EventStream<T> buffers (TASK-047).
+namespace gaia.scene
+
+/// Emits one CollisionFact into `stream` through a StreamWrites<CollisionFact> context and marks
+/// the entity's spatial chunk dirty. Zero closures, zero callbacks, zero heap allocations.
+pub fn emit_collision_facts(
+    ctx: view gaia.themis.EventCtx<gaia.themis.Nothing, gaia.themis.StreamWrites<CollisionFact>>,
+    mut stream: gaia.region.EventStream<CollisionFact>,
+    mut dirty: DirtyChunks,
+    frame: u64,
+    sys_id: u16,
+    sequence: u32,
+    entity: u64,
+    impact_raw: i64,
+    fragile: bool,
+) -> u64 fails { gaia.region.StreamError } {
+    let chunk: u64 = entity / CHUNK_SIZE
+    DirtyChunks.mark(mut dirty, chunk)
+    let fact = CollisionFact {
+        entity: entity,
+        chunk: chunk,
+        impact_raw: impact_raw,
+        fragile: fragile,
+    }
+    gaia.themis.EventCtx.emit(ctx, mut stream, frame, NS_SIM, sys_id, sequence, Option.None, move fact)?
+}
+
+/// Write-to-read phase transition for the collision stream: canonicalizes event order in place
+/// before consumers freeze and read the stream.
+pub fn begin_collision_read_phase(mut collisions: gaia.region.EventStream<CollisionFact>) {
+    gaia.region.canonicalize(mut collisions)
+}
+
+/// Pure reactive rule: freezes `collisions`, scans only events whose chunk is dirty, and emits
+/// a FractureFact with causal_parent = Some(collision.fact_id) for fragile impacts at or above
+/// FRACTURE_THRESHOLD_RAW. Zero closures, zero callbacks, and zero re-entrant stream reads.
+pub fn evaluate_fracture_rule(
+    read_ctx: view gaia.themis.EventCtx<gaia.themis.StreamReads<CollisionFact>, gaia.themis.Nothing>,
+    write_ctx: view gaia.themis.EventCtx<gaia.themis.Nothing, gaia.themis.StreamWrites<FractureFact>>,
+    collisions: view gaia.region.EventStream<CollisionFact>,
+    mut fractures: gaia.region.EventStream<FractureFact>,
+    dirty: view DirtyChunks,
+    frame: u64,
+) -> u32 fails { gaia.region.StreamError } {
+    let frozen = gaia.themis.EventCtx.freeze(read_ctx, collisions)
+    let count = gaia.region.FrozenStream.len(frozen)
+    let emitted: u32 = 0
+    let i: u64 = 0
+    while i < count {
+        let .Some(ev) = gaia.themis.EventCtx.read_at(read_ctx, frozen, i) else { break }
+        if DirtyChunks.is_dirty(dirty, ev.payload.chunk) {
+            if ev.payload.fragile && ev.payload.impact_raw >= FRACTURE_THRESHOLD_RAW {
+                let sev: i64 = ev.payload.impact_raw - FRACTURE_THRESHOLD_RAW
+                let fact = FractureFact {
+                    entity: ev.payload.entity,
+                    chunk: ev.payload.chunk,
+                    severity_raw: sev,
+                }
+                let _id = gaia.themis.EventCtx.emit(
+                    write_ctx,
+                    mut fractures,
+                    frame,
+                    NS_SIM,
+                    SYS_REACTIVE_FRACTURE,
+                    emitted,
+                    Option.Some(ev.fact_id),
+                    move fact,
+                )?
+                emitted = emitted + 1
+            }
+        }
+        i = i + 1
+    }
+    emitted
+}

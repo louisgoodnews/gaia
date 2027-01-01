@@ -1,0 +1,24 @@
+// Undeclared stream write: context declares StreamWrites<PingA> but tries to emit to EventStream<PingB>.
+namespace gaia.themis.undeclared_stream_write
+
+@derive(Copy)
+/// Declared event type.
+pub struct PingA {
+    pub a: u64,
+}
+
+@derive(Copy)
+/// Undeclared event type.
+pub struct PingB {
+    pub b: u64,
+}
+
+/// Attempts to emit to an undeclared stream type; must be rejected by type-checking.
+pub fn undeclared_write() -> u64 fails { gaia.region.StreamError } {
+    let sb: gaia.region.EventStream<PingB> = gaia.region.EventStream.new(
+        2, 8, gaia.region.StreamLifetime.Frame, gaia.region.OverflowPolicy.Error
+    )
+    let ctx: gaia.themis.EventCtx<gaia.themis.Nothing, gaia.themis.StreamWrites<PingA>> =
+        gaia.themis.EventCtx.open(gaia.themis.Nothing {}, gaia.themis.StreamWrites {})
+    ctx.emit(mut sb, 0, 1, 1, 0, Option.None, PingB { b: 42 })?
+}

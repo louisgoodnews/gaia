@@ -1,0 +1,144 @@
+// Causal lineage queries over CausalLedger: fact lookup, summary join, cycle-safe trace, and divergence (TASK-046).
+namespace gaia.ledger
+
+@derive(Eq)
+/// One node along a causal lineage chain joining a CausalFact with its DispatchSummary and frame state hash.
+pub struct CausalNode {
+    pub fact: CausalFact,
+    pub outcome: DispatchOutcome,
+    pub event_count: u32,
+    pub consumer_count: u16,
+    pub consumers: [u16; 4],
+    pub state_hash: [u8; 32],
+}
+
+/// Ordered causal lineage chain from root to leaf (Input -> System -> Fact -> StateHash).
+pub struct CausalLineage {
+    pub nodes: Vec<CausalNode>,
+}
+
+/// Finds a CausalFact by its deterministic fact_id, or None if absent.
+pub fn find_fact(l: CausalLedger, fact_id: u64) -> Option<CausalFact> {
+    let i: u64 = 0
+    while i < l.facts.len() {
+        if l.facts.get_cloned(i) is .Some(f) {
+            if f.fact_id == fact_id { return Option.Some(f) }
+        }
+        i = i + 1
+    }
+    Option.None
+}
+
+/// Finds the CausalFrame for a given frame number, or None if absent.
+priv fn find_causal_frame(l: CausalLedger, frame: u64) -> Option<view CausalFrame> {
+    let i: u64 = 0
+    while i < l.frames.len() {
+        if l.frames.get_view(i) is .Some(cf) {
+            if cf.frame == frame { return Option.Some(cf) }
+        }
+        i = i + 1
+    }
+    Option.None
+}
+
+/// Default DispatchSummary synthesized when a frame has no matching summary for a fact.
+priv fn default_summary(fact: CausalFact) -> DispatchSummary {
+    DispatchSummary {
+        frame: fact.frame, phase_id: fact.stage_tag.to_u16(), stream_id: fact.stream_id,
+        event_count: 1, consumer_count: 0, consumers: [0; 4],
+        outcome: DispatchOutcome.Ok, error_count: 0, cost_ns: 0, budget_ns: 0,
+    }
+}
+
+/// Selects the DispatchSummary matching (frame, stream_id, stage_tag == phase_id), falling back to (frame, stream_id).
+pub fn summary_for_fact(l: CausalLedger, fact: CausalFact) -> DispatchSummary {
+    let .Some(cf) = find_causal_frame(l, fact.frame) else { return default_summary(fact) }
+    if cf.summary_start > l.summaries.len() { return default_summary(fact) }
+    let end = cf.summary_start + std.num.min(cf.summary_count, l.summaries.len() - cf.summary_start)
+    let fallback: Option<DispatchSummary> = Option.None
+    let k = cf.summary_start
+    while k < end {
+        if l.summaries.get_cloned(k) is .Some(s) {
+            if s.stream_id == fact.stream_id && s.phase_id == fact.stage_tag.to_u16() { return s }
+            if s.stream_id == fact.stream_id && fallback.is_none() { fallback = Option.Some(s) }
+        }
+        k = k + 1
+    }
+    fallback ?? default_summary(fact)
+}
+
+/// Builds a CausalNode by joining a fact with its DispatchSummary and frame state_hash.
+priv fn build_node(l: CausalLedger, fact: CausalFact) -> CausalNode {
+    let s = summary_for_fact(l, fact)
+    let sh = match find_causal_frame(l, fact.frame) {
+        .Some(cf) => cf.state_hash,
+        .None => GENESIS_HASH,
+    }
+    CausalNode {
+        fact: fact, outcome: s.outcome, event_count: s.event_count,
+        consumer_count: s.consumer_count, consumers: s.consumers, state_hash: sh,
+    }
+}
+
+/// Reverses a Vec<CausalNode> in place to convert leaf-to-root collection into root-to-leaf order.
+priv fn reverse_nodes(mut nodes: Vec<CausalNode>) {
+    let n = nodes.len()
+    let i: u64 = 0
+    while i < n / 2 {
+        nodes.swap(i, n - 1 - i)
+        i = i + 1
+    }
+}
+
+/// Reconstructs the root-to-leaf CausalLineage for fact_id, safely stopping on cycles, self-parents, or missing parents.
+pub fn lineage_of(l: CausalLedger, fact_id: u64) -> Option<CausalLineage> {
+    let .Some(start) = find_fact(l, fact_id) else { return Option.None }
+    let nodes: Vec<CausalNode> = Vec.new()
+    let curr = start
+    let hops: u64 = 0
+    let limit = l.facts.len()
+    while hops < limit {
+        nodes.push(build_node(l, curr))
+        if !curr.has_parent || curr.causal_parent == curr.fact_id { break }
+        let .Some(parent) = find_fact(l, curr.causal_parent) else { break }
+        curr = parent
+        hops = hops + 1
+    }
+    reverse_nodes(mut nodes)
+    Option.Some(CausalLineage { nodes: nodes })
+}
+
+/// Returns the ordered CausalLineage for all facts recorded in the given frame, or None if the frame is absent.
+pub fn frame_lineage(l: CausalLedger, frame: u64) -> Option<CausalLineage> {
+    let .Some(cf) = find_causal_frame(l, frame) else { return Option.None }
+    if cf.fact_start > l.facts.len() { return Option.Some(CausalLineage { nodes: Vec.new() }) }
+    let count = std.num.min(cf.fact_count, l.facts.len() - cf.fact_start)
+    let nodes: Vec<CausalNode> = Vec.with_capacity(count)
+    let end = cf.fact_start + count
+    let k = cf.fact_start
+    while k < end {
+        if l.facts.get_cloned(k) is .Some(f) { nodes.push(build_node(l, f)) }
+        k = k + 1
+    }
+    Option.Some(CausalLineage { nodes: nodes })
+}
+
+/// Returns the first frame number whose causal_hash, state_hash, or presence differs between two CausalLedgers.
+pub fn first_causal_divergence(a: CausalLedger, b: CausalLedger) -> Option<u64> {
+    let common = std.num.min(a.frames.len(), b.frames.len())
+    let i: u64 = 0
+    while i < common {
+        let .Some(fa) = a.frames.get_view(i) else { break }
+        let .Some(fb) = b.frames.get_view(i) else { break }
+        if fa.frame != fb.frame { return Option.Some(std.num.min(fa.frame, fb.frame)) }
+        if fa.causal_hash != fb.causal_hash || fa.state_hash != fb.state_hash { return Option.Some(fa.frame) }
+        i = i + 1
+    }
+    if a.frames.len() > common {
+        if a.frames.get_view(common) is .Some(fa) { return Option.Some(fa.frame) }
+    }
+    if b.frames.len() > common {
+        if b.frames.get_view(common) is .Some(fb) { return Option.Some(fb.frame) }
+    }
+    Option.None
+}

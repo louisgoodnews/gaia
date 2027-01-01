@@ -1,0 +1,141 @@
+// The query_lineage command: reconstructs causal lineage (Input -> System -> Fact -> StateHash) from a fact_id or frame.
+namespace gaia.protocol
+
+/// The version of the query_lineage command's schema. Bump it, and record the change with the gate, when the schema changes.
+pub const QUERY_LINEAGE_VERSION: u32 = 1
+
+@derive(Copy)
+/// The query_lineage request: set fact_id != 0 to trace a fact's parent chain, or fact_id == 0 to inspect a frame's chain.
+pub struct QueryLineageRequest { pub fact_id: u64, pub frame: u64, pub index: u32 }
+
+/// The query_lineage response: the causal chain length, the node at index, its dispatch outcome, state hash, and full summary.
+pub struct QueryLineageResponse {
+    pub chain_len: u32,
+    pub index: u32,
+    pub fact_id: u64,
+    pub has_parent: bool,
+    pub causal_parent: u64,
+    pub frame: u64,
+    pub stage: str,
+    pub namespace_id: u32,
+    pub system_id: u32,
+    pub stream_id: u32,
+    pub sequence: u32,
+    pub event_count: u32,
+    pub error_code: u32,
+    pub error_name: str,
+    pub consumers: str,
+    pub state_hash: str,
+    pub lineage_summary: str,
+}
+
+/// Maps a CausalFact stage_tag to its stable human-readable stage name.
+priv fn stage_name(tag: u8) -> str {
+    match tag {
+        0 => "input", 1 => "system", 2 => "fact", 3 => "reactive", 4 => "state-hash", _ => "unknown",
+    }
+}
+
+/// Maps a DispatchOutcome variant to its stable human-readable name.
+priv fn outcome_name(o: gaia.ledger.DispatchOutcome) -> str {
+    match o {
+        .Ok => "ok",
+        .Overflow => "overflow",
+        .AccessDenied => "access-denied",
+        .InvalidParent => "invalid-parent",
+        .StaleStream => "stale-stream",
+    }
+}
+
+/// Appends the ASCII digits of a u64 in base 10 into b.
+priv fn push_u64_dec(mut b: std.bytes.Bytes, v: u64) {
+    if v == 0 { b.push_byte(48u8); return }
+    let digits: Vec<u8> = Vec.with_capacity(20)
+    let x = v
+    while x > 0 { digits.push((48 + (x % 10)).to_u8()); x = x / 10 }
+    let i = digits.len()
+    while i > 0 { i = i - 1; b.push_byte(digits[i]) }
+}
+
+/// Appends the bytes of s into b.
+priv fn push_str_bytes(mut b: std.bytes.Bytes, s: str) {
+    let i: u64 = 0
+    while i < s.len() { b.push_byte(s.byte(i)); i = i + 1 }
+}
+
+/// Formats inline consumer system IDs as a comma-separated decimal list.
+priv fn format_consumers(count: u16, consumers: [u16; 4]) -> str fails { std.Malformed } {
+    let b = std.bytes.Bytes.new()
+    let n = std.num.min(count.to_u64(), gaia.ledger.MAX_SUMMARY_CONSUMERS)
+    let i: u64 = 0
+    while i < n {
+        if i > 0 { b.push_byte(44u8) }
+        push_u64_dec(mut b, consumers[i].to_u64())
+        i = i + 1
+    }
+    b.to_str()?
+}
+
+/// Formats a CausalLineage chain as "stage:fact_id->...->state:<hex>".
+priv fn format_summary(nodes: Vec<gaia.ledger.CausalNode>, leaf_hash: str) -> str fails { std.Malformed } {
+    let b = std.bytes.Bytes.new()
+    let i: u64 = 0
+    while i < nodes.len() {
+        if i > 0 { push_str_bytes(mut b, "->") }
+        let .Some(n) = nodes.get_view(i) else { break }
+        push_str_bytes(mut b, stage_name(n.fact.stage_tag))
+        b.push_byte(58u8)
+        push_u64_dec(mut b, n.fact.fact_id)
+        i = i + 1
+    }
+    push_str_bytes(mut b, "->state:")
+    push_str_bytes(mut b, leaf_hash)
+    b.to_str()?
+}
+
+/// Queries the causal lineage for fact_id (when non-zero) or frame (when fact_id == 0) at node index.
+pub fn query_lineage(s: Session, r: QueryLineageRequest) -> QueryLineageResponse fails { Refusal } {
+    let lineage = if r.fact_id != 0 {
+        match gaia.ledger.lineage_of(s.causal, r.fact_id) {
+            Option.Some(l) => l,
+            Option.None => fail Refusal.NoSuchFact { fact_id: r.fact_id },
+        }
+    } else {
+        match gaia.ledger.frame_lineage(s.causal, r.frame) {
+            Option.Some(l) => l,
+            Option.None => fail Refusal.NoSuchFrame { frame: r.frame },
+        }
+    }
+    let chain_len = lineage.nodes.len().to_u32()
+    if r.index >= chain_len {
+        fail Refusal.NoSuchFrameSystem { index: r.index, count: chain_len }
+    }
+    let .Some(node) = lineage.nodes.get_view(r.index.to_u64()) else { fail Refusal.Failed }
+    let fact = node.fact
+    let state_hash = hex_of(node.state_hash) catch { _ => fail Refusal.Failed }
+    let leaf_hash = match lineage.nodes.get_view(lineage.nodes.len() - 1) {
+        Option.Some(last) => hex_of(last.state_hash) catch { _ => fail Refusal.Failed },
+        Option.None => state_hash.clone(),
+    }
+    let consumers = format_consumers(node.consumer_count, node.consumers) catch { _ => fail Refusal.Failed }
+    let summary = format_summary(lineage.nodes, leaf_hash) catch { _ => fail Refusal.Failed }
+    QueryLineageResponse {
+        chain_len: chain_len,
+        index: r.index,
+        fact_id: fact.fact_id,
+        has_parent: fact.has_parent,
+        causal_parent: fact.causal_parent,
+        frame: fact.frame,
+        stage: stage_name(fact.stage_tag),
+        namespace_id: fact.namespace_id.to_u32(),
+        system_id: fact.system_id.to_u32(),
+        stream_id: fact.stream_id.to_u32(),
+        sequence: fact.sequence,
+        event_count: node.event_count,
+        error_code: gaia.ledger.outcome_code(node.outcome).to_u32(),
+        error_name: outcome_name(node.outcome),
+        consumers: consumers,
+        state_hash: state_hash,
+        lineage_summary: summary,
+    }
+}

@@ -2,7 +2,7 @@
 namespace gaia.protocol
 
 /// The scene a session holds: the agent's rights, the world, the input buffer and system order the loop uses, the hash buffer,
-/// the frame ledger, the fault written into the run (the clean fault when there is none), and the commands it refused for rights.
+/// the frame ledger, the causal fact ledger, the fault written into the run (the clean fault when there is none), and the refused commands.
 pub struct Session {
     pub rights: Rights,
     pub world: gaia.phoebe.World,
@@ -10,6 +10,7 @@ pub struct Session {
     pub order: Vec<u16>,
     pub buf: std.bytes.Bytes,
     pub ledger: gaia.ledger.Ledger,
+    pub causal: gaia.ledger.CausalLedger,
     pub fault: gaia.scene.Fault,
     pub refusals: Vec<Command>,
 }
@@ -26,7 +27,11 @@ pub fn Session.new_with_fault(rights: Rights, fault: gaia.scene.Fault) -> Sessio
     let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
     let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(world))
     let refusals: Vec<Command> = Vec.new()
-    Session { rights: rights, world: world, inputs: inputs, order: gaia.scene.frame_order(), buf: buf, ledger: gaia.ledger.new_ledger(), fault: fault, refusals: refusals }
+    Session {
+        rights: rights, world: world, inputs: inputs, order: gaia.scene.frame_order(),
+        buf: buf, ledger: gaia.ledger.new_ledger(), causal: gaia.ledger.new_causal_ledger(),
+        fault: fault, refusals: refusals,
+    }
 }
 
 /// The session with its rights changed to the given ones, for the rest of its run. The harness uses it to hand an agent observer
@@ -36,31 +41,64 @@ pub fn Session.restrict(move s: Session, rights: Rights) -> Session {
     s
 }
 
-/// The facts one frame leaves in the ledger: the scene's two systems with their write sets, the digests they closed and their
-/// budgets, as the scene's own fault ledger records them. Cost is zero, as the scene does not time its systems here.
-priv fn frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.SystemDigest>) -> gaia.ledger.FrameFact {
-    let kick_digest: u64 = 0
-    let motion_digest: u64 = 0
-    for d in closed {
-        if d.system == gaia.scene.KICK_SYSTEM {
-            kick_digest = d.digest
-        }
-        if d.system == gaia.scene.MOTION_SYSTEM {
-            motion_digest = d.digest
-        }
-    }
+/// SplitMix64 mixing step for deterministic causal fact IDs.
+priv fn splitmix64(x: u64) -> u64 {
+    let z = x.wrapping_add(0x9e3779b97f4a7c15)
+    let a = (z ^ (z >> 30)).wrapping_mul(0xbf58476d1ce4e5b9)
+    let b = (a ^ (a >> 27)).wrapping_mul(0x94d049bb133111eb)
+    b ^ (b >> 31)
+}
+
+/// Derives a non-zero deterministic fact_id from (frame, stream_id, namespace_id, system_id, sequence).
+priv fn derive_causal_fact_id(frame: u64, stream_id: u16, namespace_id: u16, system_id: u16, sequence: u32) -> u64 {
+    let k1: u64 = (stream_id.to_u64() << 32) | (namespace_id.to_u64() << 16) | system_id.to_u64()
+    let h0 = splitmix64(frame)
+    let h1 = splitmix64(h0 ^ k1)
+    let h2 = splitmix64(h1 ^ sequence.to_u64())
+    h2 | (1u64 << 63)
+}
+
+/// The facts one frame leaves in the ledger: the scene's two systems with their write sets, digests, and budgets.
+priv fn frame_fact(frame: u64, state: [u8; 32], kick_digest: u64, motion_digest: u64) -> gaia.ledger.FrameFact {
     let fact = gaia.ledger.new_frame(frame, state, gaia.scene.ENTITY_COUNT.to_u32(), 0)
     let with_kick = gaia.ledger.with_system(move fact, gaia.ledger.SystemFact { system: gaia.scene.KICK_SYSTEM, writes: gaia.scene.VELOCITY_BIT, digest: kick_digest, cost_ns: 0, budget_ns: gaia.scene.KICK_BUDGET_NS })
     gaia.ledger.with_system(move with_kick, gaia.ledger.SystemFact { system: gaia.scene.MOTION_SYSTEM, writes: gaia.scene.POSITION_BIT, digest: motion_digest, cost_ns: 0, budget_ns: gaia.scene.MOTION_BUDGET_NS })
 }
 
-/// Steps the session's scene by one frame, records the frame in its ledger, and returns the frame's state hash.
+/// Records the frame's causal lineage (Input -> System(kick) -> System(motion)), DispatchSummaries, and seals the causal frame.
+priv fn record_causal_frame(mut causal: gaia.ledger.CausalLedger, frame: u64, state: [u8; 32], inputs: Vec<gaia.phoebe.Input>, kick_digest: u64, motion_digest: u64) {
+    let f_start = gaia.ledger.begin_causal_frame(causal)
+    let s_start = gaia.ledger.begin_causal_summaries(causal)
+    let inp_entity: u64 = 0
+    let inp_a: i64 = 0
+    if inputs.get_view(0) is .Some(inp) {
+        inp_entity = inp.target
+        inp_a = inp.kick
+    }
+    let input_id = derive_causal_fact_id(frame, 0, 1, 0, 0)
+    let kick_id = derive_causal_fact_id(frame, 0, 1, gaia.scene.KICK_SYSTEM, 0)
+    let motion_id = derive_causal_fact_id(frame, 0, 1, gaia.scene.MOTION_SYSTEM, 0)
+    gaia.ledger.push_causal_fact(mut causal, gaia.ledger.CausalFact { fact_id: input_id, has_parent: false, causal_parent: 0, frame: frame, namespace_id: 1, system_id: 0, stream_id: 0, sequence: 0, stage_tag: 0, entity: inp_entity, value_a: inp_a, value_b: 0 })
+    gaia.ledger.push_causal_fact(mut causal, gaia.ledger.CausalFact { fact_id: kick_id, has_parent: true, causal_parent: input_id, frame: frame, namespace_id: 1, system_id: gaia.scene.KICK_SYSTEM, stream_id: 0, sequence: 0, stage_tag: 1, entity: inp_entity, value_a: kick_digest.to_i64(), value_b: gaia.scene.VELOCITY_BIT.to_i64() })
+    gaia.ledger.push_causal_fact(mut causal, gaia.ledger.CausalFact { fact_id: motion_id, has_parent: true, causal_parent: kick_id, frame: frame, namespace_id: 1, system_id: gaia.scene.MOTION_SYSTEM, stream_id: 0, sequence: 0, stage_tag: 1, entity: gaia.scene.ENTITY_COUNT, value_a: motion_digest.to_i64(), value_b: gaia.scene.POSITION_BIT.to_i64() })
+    gaia.ledger.push_dispatch_summary(mut causal, gaia.ledger.DispatchSummary { frame: frame, phase_id: 1, stream_id: 0, event_count: 3, consumer_count: 2, consumers: [gaia.scene.KICK_SYSTEM, gaia.scene.MOTION_SYSTEM, 0, 0], outcome: gaia.ledger.DispatchOutcome.Ok, error_count: 0, cost_ns: 0, budget_ns: gaia.scene.KICK_BUDGET_NS + gaia.scene.MOTION_BUDGET_NS })
+    let _ = gaia.ledger.seal_causal_frame(mut causal, frame, state, f_start, s_start)
+}
+
+/// Steps the session's scene by one frame, records the frame in both ledgers, and returns the frame's state hash.
 pub fn Session.step_frame(mut s: Session) -> gaia.phoebe.Hash fails { gaia.phoebe.LoopError } {
     let frame = gaia.phoebe.World.step_count(s.world)
     gaia.scene.frame_inputs_into(frame, mut s.inputs)
     let f = s.fault
     let h = gaia.phoebe.step_into(mut s.world, s.inputs, s.order, { (mut ww: gaia.phoebe.World, inp: Vec<gaia.phoebe.Input>, sys: u16) -> () => gaia.scene.run_system_with_fault(mut ww, inp, sys, f) }, mut s.buf)?
     let closed = gaia.phoebe.World.take_digests(mut s.world)
-    gaia.ledger.append_frame(mut s.ledger, frame_fact(frame, h.bytes, closed))
+    let kick_digest: u64 = 0
+    let motion_digest: u64 = 0
+    for d in closed {
+        if d.system == gaia.scene.KICK_SYSTEM { kick_digest = d.digest }
+        if d.system == gaia.scene.MOTION_SYSTEM { motion_digest = d.digest }
+    }
+    gaia.ledger.append_frame(mut s.ledger, frame_fact(frame, h.bytes, kick_digest, motion_digest))
+    record_causal_frame(mut s.causal, frame, h.bytes, s.inputs, kick_digest, motion_digest)
     h
 }

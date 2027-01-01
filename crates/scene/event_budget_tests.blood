@@ -1,0 +1,147 @@
+// 1000-frame zero-allocation budget, registration-order permutation invariance, and cost_ns invariance tests (TASK-048).
+namespace gaia.scene
+
+const BUDGET_FRAMES: u64 = 1000
+
+/// Deterministic per-frame state hash tag for CausalLedger sealing.
+priv fn frame_state_hash(frame: u64) -> [u8; 32] {
+    let h: [u8; 32] = [0; 32]
+    h[0] = (frame % 251).to_u8()
+    h[1] = ((frame / 251) % 251).to_u8()
+    h
+}
+
+/// Emits two collision events in either (sys 10, sys 11) or reversed (sys 11, sys 10) registration order.
+priv fn emit_pair(
+    w_col: view gaia.themis.EventCtx<gaia.themis.Nothing, gaia.themis.StreamWrites<CollisionFact>>,
+    mut collisions: gaia.region.EventStream<CollisionFact>,
+    mut dirty: DirtyChunks,
+    frame: u64,
+    reversed: bool,
+) fails { gaia.region.StreamError } {
+    let imp_a: i64 = FRACTURE_THRESHOLD_RAW + (frame % 5).to_i64() * 10
+    let imp_b: i64 = FRACTURE_THRESHOLD_RAW + 100
+    let frag_b: bool = frame % 2 == 0
+    if !reversed {
+        let _a = emit_collision_facts(w_col, mut collisions, mut dirty, frame, 10, 0, 0, imp_a, true)?
+        let _b = emit_collision_facts(w_col, mut collisions, mut dirty, frame, 11, 0, CHUNK_SIZE, imp_b, frag_b)?
+    } else {
+        let _b = emit_collision_facts(w_col, mut collisions, mut dirty, frame, 11, 0, CHUNK_SIZE, imp_b, frag_b)?
+        let _a = emit_collision_facts(w_col, mut collisions, mut dirty, frame, 10, 0, 0, imp_a, true)?
+    }
+}
+
+/// Records canonicalized collision and fracture events plus DispatchSummaries into `ledger` with zero allocations.
+priv fn record_frame_causal(
+    mut ledger: gaia.ledger.CausalLedger,
+    r_col: view gaia.themis.EventCtx<gaia.themis.StreamReads<CollisionFact>, gaia.themis.Nothing>,
+    r_frac: view gaia.themis.EventCtx<gaia.themis.StreamReads<FractureFact>, gaia.themis.Nothing>,
+    collisions: view gaia.region.EventStream<CollisionFact>,
+    fractures: view gaia.region.EventStream<FractureFact>,
+    frame: u64,
+    reversed: bool,
+    cost_base: u32,
+) {
+    let f_start = gaia.ledger.begin_causal_frame(ledger)
+    let s_start = gaia.ledger.begin_causal_summaries(ledger)
+    let fc = r_col.freeze(collisions)
+    let i: u64 = 0
+    while i < gaia.region.FrozenStream.len(fc) {
+        if r_col.read_at(fc, i) is .Some(ev) {
+            gaia.ledger.push_causal_fact(mut ledger, gaia.ledger.CausalFact {
+                fact_id: ev.fact_id, has_parent: false, causal_parent: 0, frame: frame,
+                namespace_id: ev.namespace_id, system_id: ev.system_id, stream_id: STREAM_COLLISION,
+                sequence: ev.sequence, stage_tag: 2, entity: ev.payload.entity, value_a: ev.payload.impact_raw, value_b: 0,
+            })
+        }
+        i = i + 1
+    }
+    let ff = r_frac.freeze(fractures)
+    let j: u64 = 0
+    while j < gaia.region.FrozenStream.len(ff) {
+        if r_frac.read_at(ff, j) is .Some(ev) {
+            let pid = ev.causal_parent ?? 0
+            gaia.ledger.push_causal_fact(mut ledger, gaia.ledger.CausalFact {
+                fact_id: ev.fact_id, has_parent: ev.causal_parent.is_some(), causal_parent: pid, frame: frame,
+                namespace_id: ev.namespace_id, system_id: ev.system_id, stream_id: STREAM_FRACTURE,
+                sequence: ev.sequence, stage_tag: 3, entity: ev.payload.entity, value_a: ev.payload.severity_raw, value_b: 0,
+            })
+        }
+        j = j + 1
+    }
+    let c0: u16 = if reversed { 12 } else { 11 }
+    let c1: u16 = if reversed { 11 } else { 12 }
+    let sum_col = gaia.ledger.DispatchSummary {
+        frame: frame, phase_id: 2, stream_id: STREAM_COLLISION, event_count: 2,
+        consumer_count: 2, consumers: [c0, c1, 0, 0], outcome: gaia.ledger.DispatchOutcome.Ok,
+        error_count: 0, cost_ns: cost_base + (frame % 97).to_u32(), budget_ns: 60000,
+    }
+    let sum_frac = gaia.ledger.DispatchSummary {
+        frame: frame, phase_id: 3, stream_id: STREAM_FRACTURE, event_count: gaia.region.FrozenStream.len(ff).to_u32(),
+        consumer_count: 1, consumers: [20, 0, 0, 0], outcome: gaia.ledger.DispatchOutcome.Ok,
+        error_count: 0, cost_ns: cost_base + 50, budget_ns: 80000,
+    }
+    if !reversed {
+        gaia.ledger.push_dispatch_summary(mut ledger, sum_col)
+        gaia.ledger.push_dispatch_summary(mut ledger, sum_frac)
+    } else {
+        gaia.ledger.push_dispatch_summary(mut ledger, sum_frac)
+        gaia.ledger.push_dispatch_summary(mut ledger, sum_col)
+    }
+    let _h = gaia.ledger.seal_causal_frame(mut ledger, frame, frame_state_hash(frame), f_start, s_start)
+}
+
+@budget(max_heap_allocs: 0)
+/// Executes 1000 frames of event emission, canonicalization, reactive rule evaluation, ledger sealing, and reset with zero heap allocations.
+priv fn run_event_frames_zero_alloc(
+    mut collisions: gaia.region.EventStream<CollisionFact>,
+    mut fractures: gaia.region.EventStream<FractureFact>,
+    mut dirty: DirtyChunks,
+    mut ledger: gaia.ledger.CausalLedger,
+    frames: u64,
+    reversed: bool,
+    cost_base: u32,
+) fails { gaia.region.StreamError } {
+    let w_col: gaia.themis.EventCtx<gaia.themis.Nothing, gaia.themis.StreamWrites<CollisionFact>> = gaia.themis.EventCtx.open(gaia.themis.Nothing {}, gaia.themis.StreamWrites {})
+    let r_col: gaia.themis.EventCtx<gaia.themis.StreamReads<CollisionFact>, gaia.themis.Nothing> = gaia.themis.EventCtx.open(gaia.themis.StreamReads {}, gaia.themis.Nothing {})
+    let w_frac: gaia.themis.EventCtx<gaia.themis.Nothing, gaia.themis.StreamWrites<FractureFact>> = gaia.themis.EventCtx.open(gaia.themis.Nothing {}, gaia.themis.StreamWrites {})
+    let r_frac: gaia.themis.EventCtx<gaia.themis.StreamReads<FractureFact>, gaia.themis.Nothing> = gaia.themis.EventCtx.open(gaia.themis.StreamReads {}, gaia.themis.Nothing {})
+    let frame: u64 = 0
+    while frame < frames {
+        emit_pair(w_col, mut collisions, mut dirty, frame, reversed)?
+        begin_collision_read_phase(mut collisions)
+        let _em = evaluate_fracture_rule(r_col, w_frac, collisions, mut fractures, dirty, frame)?
+        gaia.region.canonicalize(mut fractures)
+        record_frame_causal(mut ledger, r_col, r_frac, collisions, fractures, frame, reversed, cost_base)
+        gaia.region.EventStream.end_frame(mut collisions); gaia.region.EventStream.end_frame(mut fractures); DirtyChunks.clear(mut dirty)
+        frame = frame + 1
+    }
+}
+
+/// Allocates pre-sized buffers and runs 1000 frames, returning the verified CausalLedger and allocation delta.
+priv fn run_1000_frames(reversed: bool, cost_base: u32) -> gaia.ledger.CausalLedger fails { gaia.region.StreamError } {
+    let collisions: gaia.region.EventStream<CollisionFact> = gaia.region.EventStream.new(STREAM_COLLISION, 8, gaia.region.StreamLifetime.Frame, gaia.region.OverflowPolicy.Error)
+    let fractures: gaia.region.EventStream<FractureFact> = gaia.region.EventStream.new(STREAM_FRACTURE, 8, gaia.region.StreamLifetime.Frame, gaia.region.OverflowPolicy.Error)
+    let dirty = DirtyChunks.new()
+    let ledger = gaia.ledger.new_causal_ledger_for(BUDGET_FRAMES, BUDGET_FRAMES * 4, BUDGET_FRAMES * 2)
+    let before = std.perf.heap_allocs()
+    run_event_frames_zero_alloc(mut collisions, mut fractures, mut dirty, mut ledger, BUDGET_FRAMES, reversed, cost_base)?
+    let after = std.perf.heap_allocs()
+    assert after - before == 0
+    assert gaia.ledger.verify_causal_chain(ledger) == gaia.ledger.Verdict.Intact { records: BUDGET_FRAMES }
+    ledger
+}
+
+test "1000 frames allocate zero heap bytes and stay invariant to registration order and cost_ns" {
+    let a = run_1000_frames(false, 100)?
+    let b = run_1000_frames(true, 900000)?
+    let c = run_1000_frames(false, 5000000)?
+    assert gaia.ledger.first_causal_divergence(a, b) is .None
+    assert gaia.ledger.first_causal_divergence(a, c) is .None
+    let f: u64 = 0
+    while f < BUDGET_FRAMES {
+        assert a.frames[f].causal_hash == b.frames[f].causal_hash
+        assert a.frames[f].causal_hash == c.frames[f].causal_hash
+        f = f + 1
+    }
+}

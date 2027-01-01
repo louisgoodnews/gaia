@@ -1,0 +1,68 @@
+// Capability context for event streams: systems declare StreamReads<E> and StreamWrites<E> at the type level.
+namespace gaia.themis
+
+@derive(Copy)
+/// Read capability marker declaring that a system may freeze and read EventStream<E>.
+pub struct StreamReads<E> {
+}
+
+@derive(Copy)
+/// Write capability marker declaring that a system may emit into EventStream<E>.
+pub struct StreamWrites<E> {
+}
+
+@derive(Copy)
+/// Zero-size capability gate for typed event streams. R is the read capability and W is the write capability.
+pub struct EventCtx<R, W> {
+    priv reads: R,
+    priv writes: W,
+}
+
+/// Constructs an EventCtx from the scheduler's read and write capability declarations.
+pub fn EventCtx.open<R, W>(move reads: R, move writes: W) -> EventCtx<R, W> {
+    EventCtx { reads: move reads, writes: move writes }
+}
+
+/// Emits one payload to `s` and returns its deterministic fact_id. Requires StreamWrites<E> in the write slot.
+/// Fails with gaia.region.StreamError on capacity overflow.
+pub fn EventCtx.emit<E, R>(
+    ctx: view EventCtx<R, StreamWrites<E>>,
+    mut s: gaia.region.EventStream<E>,
+    frame: u64,
+    namespace_id: u16,
+    system_id: u16,
+    sequence: u32,
+    causal_parent: Option<u64>,
+    move payload: E,
+) -> u64 fails { gaia.region.StreamError } {
+    gaia.region.EventStream.emit(mut s, frame, namespace_id, system_id, sequence, causal_parent, move payload)?
+}
+
+/// Freezes `s` for read-phase consumption. Caller must run gaia.region.canonicalize(mut s) before freezing.
+/// Requires StreamReads<E> in the read slot.
+pub fn EventCtx.freeze<E, W>(
+    ctx: view EventCtx<StreamReads<E>, W>,
+    s: view gaia.region.EventStream<E>,
+) -> gaia.region.FrozenStream<E> {
+    gaia.region.freeze_stream(s)
+}
+
+/// Reads the logical `index`-th envelope from a frozen stream, or None when out of bounds.
+/// Requires StreamReads<E> in the read slot.
+pub fn EventCtx.read_at<E, W>(
+    ctx: view EventCtx<StreamReads<E>, W>,
+    f: view gaia.region.FrozenStream<E>,
+    index: u64,
+) -> Option<view gaia.region.EventEnvelope<E>> {
+    gaia.region.FrozenStream.at(f, index)
+}
+
+/// Passes a contiguous read-only slice over a frozen stream to `body`. Fails with NotLinearized if head != 0.
+/// Requires StreamReads<E> in the read slot.
+pub fn EventCtx.with_slice<E, W, R>(
+    ctx: view EventCtx<StreamReads<E>, W>,
+    f: view gaia.region.FrozenStream<E>,
+    body: |[gaia.region.EventEnvelope<E>]| -> R,
+) -> R fails { gaia.region.StreamError } {
+    gaia.region.FrozenStream.with_slice(f, body)?
+}

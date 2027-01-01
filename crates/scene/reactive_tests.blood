@@ -1,0 +1,122 @@
+// Acceptance tests for dirty-chunk reactive rules: clean chunk skip, threshold/fragile guards, causal_parent, and order.
+namespace gaia.scene
+
+/// Opens the capability contexts needed for collision emission and reactive fracture evaluation.
+priv fn mk_col_w() -> gaia.themis.EventCtx<gaia.themis.Nothing, gaia.themis.StreamWrites<CollisionFact>> {
+    gaia.themis.EventCtx.open(gaia.themis.Nothing {}, gaia.themis.StreamWrites {})
+}
+priv fn mk_col_r() -> gaia.themis.EventCtx<gaia.themis.StreamReads<CollisionFact>, gaia.themis.Nothing> {
+    gaia.themis.EventCtx.open(gaia.themis.StreamReads {}, gaia.themis.Nothing {})
+}
+priv fn mk_frac_w() -> gaia.themis.EventCtx<gaia.themis.Nothing, gaia.themis.StreamWrites<FractureFact>> {
+    gaia.themis.EventCtx.open(gaia.themis.Nothing {}, gaia.themis.StreamWrites {})
+}
+priv fn mk_frac_r() -> gaia.themis.EventCtx<gaia.themis.StreamReads<FractureFact>, gaia.themis.Nothing> {
+    gaia.themis.EventCtx.open(gaia.themis.StreamReads {}, gaia.themis.Nothing {})
+}
+
+test "clean chunks are skipped while qualifying dirty-chunk collisions emit FractureFact with causal_parent" {
+    let collisions: gaia.region.EventStream<CollisionFact> = gaia.region.EventStream.new(
+        STREAM_COLLISION, 8, gaia.region.StreamLifetime.Frame, gaia.region.OverflowPolicy.Error,
+    )
+    let fractures: gaia.region.EventStream<FractureFact> = gaia.region.EventStream.new(
+        STREAM_FRACTURE, 8, gaia.region.StreamLifetime.Frame, gaia.region.OverflowPolicy.Error,
+    )
+    let dirty = DirtyChunks.new()
+    let w_col = mk_col_w()
+    let r_col = mk_col_r()
+    let w_frac = mk_frac_w()
+    let r_frac = mk_frac_r()
+
+    // Qualifying collision on chunk 0 (marked dirty by emit_collision_facts).
+    let id_dirty = emit_collision_facts(w_col, mut collisions, mut dirty, 1, SYS_COLLISION_EMIT, 0, 5, FRACTURE_THRESHOLD_RAW + 50, true)?
+    // Non-fragile and sub-threshold collisions on dirty chunk 1 (must not fracture).
+    let _nf = emit_collision_facts(w_col, mut collisions, mut dirty, 1, SYS_COLLISION_EMIT, 1, CHUNK_SIZE, FRACTURE_THRESHOLD_RAW + 50, false)?
+    let _lo = emit_collision_facts(w_col, mut collisions, mut dirty, 1, SYS_COLLISION_EMIT, 2, CHUNK_SIZE + 1, FRACTURE_THRESHOLD_RAW - 1, true)?
+    // Qualifying collision on clean chunk 2 (emitted directly without marking chunk 2 dirty).
+    let _clean = gaia.themis.EventCtx.emit(
+        w_col, mut collisions, 1, NS_SIM, SYS_COLLISION_EMIT, 3, Option.None,
+        CollisionFact { entity: 2 * CHUNK_SIZE, chunk: 2, impact_raw: FRACTURE_THRESHOLD_RAW + 500, fragile: true },
+    )?
+
+    begin_collision_read_phase(mut collisions)
+    let emitted = evaluate_fracture_rule(r_col, w_frac, collisions, mut fractures, dirty, 1)?
+    assert emitted == 1
+    gaia.region.canonicalize(mut fractures)
+    let ff = r_frac.freeze(fractures)
+    assert gaia.region.FrozenStream.len(ff) == 1
+    match r_frac.read_at(ff, 0) {
+        .Some(ev) => {
+            assert ev.causal_parent == Option.Some(id_dirty)
+            assert ev.payload.entity == 5 && ev.payload.chunk == 0
+            assert ev.payload.severity_raw == 50
+        },
+        .None => assert false,
+    }
+}
+
+test "begin_collision_read_phase canonicalizes emitters and cleared chunks produce zero fractures" {
+    let collisions: gaia.region.EventStream<CollisionFact> = gaia.region.EventStream.new(
+        STREAM_COLLISION, 8, gaia.region.StreamLifetime.Frame, gaia.region.OverflowPolicy.Error,
+    )
+    let fractures: gaia.region.EventStream<FractureFact> = gaia.region.EventStream.new(
+        STREAM_FRACTURE, 8, gaia.region.StreamLifetime.Frame, gaia.region.OverflowPolicy.Error,
+    )
+    let dirty = DirtyChunks.new()
+    let w_col = mk_col_w()
+    let r_col = mk_col_r()
+    let w_frac = mk_frac_w()
+    let r_frac = mk_frac_r()
+
+    // Emit sys 12 before sys 10 to verify canonicalization orders fractures by sys 10 first.
+    let id_12 = emit_collision_facts(w_col, mut collisions, mut dirty, 2, 12, 0, 3 * CHUNK_SIZE, FRACTURE_THRESHOLD_RAW + 20, true)?
+    let id_10 = emit_collision_facts(w_col, mut collisions, mut dirty, 2, SYS_COLLISION_EMIT, 0, 0, FRACTURE_THRESHOLD_RAW + 10, true)?
+
+    begin_collision_read_phase(mut collisions)
+    let emitted = evaluate_fracture_rule(r_col, w_frac, collisions, mut fractures, dirty, 2)?
+    assert emitted == 2
+    gaia.region.canonicalize(mut fractures)
+    let ff = r_frac.freeze(fractures)
+    match r_frac.read_at(ff, 0) {
+        .Some(ev) => assert ev.causal_parent == Option.Some(id_10) && ev.payload.severity_raw == 10,
+        .None => assert false,
+    }
+    match r_frac.read_at(ff, 1) {
+        .Some(ev) => assert ev.causal_parent == Option.Some(id_12) && ev.payload.severity_raw == 20,
+        .None => assert false,
+    }
+
+    // Clearing dirty flags prevents subsequent evaluation from emitting fractures (no re-entrancy / stale state).
+    gaia.region.EventStream.end_frame(mut fractures)
+    DirtyChunks.clear(mut dirty)
+    let after_clear = evaluate_fracture_rule(r_col, w_frac, collisions, mut fractures, dirty, 3)?
+    assert after_clear == 0
+}
+
+test "chunk 0 clean vs chunk 63 dirty isolation and DirtyChunks.mark out-of-bounds safety" {
+    let collisions: gaia.region.EventStream<CollisionFact> = gaia.region.EventStream.new(
+        STREAM_COLLISION, 8, gaia.region.StreamLifetime.Frame, gaia.region.OverflowPolicy.Error,
+    )
+    let fractures: gaia.region.EventStream<FractureFact> = gaia.region.EventStream.new(
+        STREAM_FRACTURE, 8, gaia.region.StreamLifetime.Frame, gaia.region.OverflowPolicy.Error,
+    )
+    let dirty = DirtyChunks.new()
+    DirtyChunks.mark(mut dirty, 64)
+    DirtyChunks.mark(mut dirty, 18446744073709551615)
+    assert !DirtyChunks.is_dirty(dirty, 0) && !DirtyChunks.is_dirty(dirty, 63) && !DirtyChunks.is_dirty(dirty, 64)
+    let _c0 = gaia.themis.EventCtx.emit(
+        mk_col_w(), mut collisions, 0, NS_SIM, SYS_COLLISION_EMIT, 0, Option.None,
+        CollisionFact { entity: 1, chunk: 0, impact_raw: FRACTURE_THRESHOLD_RAW + 100, fragile: true },
+    )?
+    let id_63 = emit_collision_facts(mk_col_w(), mut collisions, mut dirty, 0, SYS_COLLISION_EMIT, 1, 63 * CHUNK_SIZE + 7, FRACTURE_THRESHOLD_RAW + 77, true)?
+    let _oob = emit_collision_facts(mk_col_w(), mut collisions, mut dirty, 0, SYS_COLLISION_EMIT, 2, 64 * CHUNK_SIZE, FRACTURE_THRESHOLD_RAW + 99, true)?
+    assert !DirtyChunks.is_dirty(dirty, 0) && DirtyChunks.is_dirty(dirty, 63) && !DirtyChunks.is_dirty(dirty, 64)
+    begin_collision_read_phase(mut collisions)
+    assert evaluate_fracture_rule(mk_col_r(), mk_frac_w(), collisions, mut fractures, dirty, 0)? == 1
+    gaia.region.canonicalize(mut fractures)
+    let ff = mk_frac_r().freeze(fractures)
+    match mk_frac_r().read_at(ff, 0) {
+        .Some(ev) => assert ev.causal_parent == Option.Some(id_63) && ev.payload.chunk == 63 && ev.payload.severity_raw == 77,
+        .None => assert false,
+    }
+}

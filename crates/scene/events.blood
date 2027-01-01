@@ -1,0 +1,88 @@
+// Plain-data event payloads, stream constants, and zero-alloc dirty chunk tracking for gaia.scene (TASK-047).
+namespace gaia.scene
+
+/// Number of entities grouped into one spatial chunk (64 * 64 == 4096 == ENTITY_COUNT).
+pub const CHUNK_SIZE: u64 = 64
+
+/// Total number of spatial chunks covering the scene's entities.
+pub const CHUNK_COUNT: u64 = 64
+
+/// Impact threshold in raw Q32.32 units at or above which fragile entities fracture.
+pub const FRACTURE_THRESHOLD_RAW: i64 = 268435456
+
+/// Stream identifier for collision facts.
+pub const STREAM_COLLISION: u16 = 1
+
+/// Stream identifier for fracture facts.
+pub const STREAM_FRACTURE: u16 = 2
+
+/// Simulation namespace identifier for scene reactive rules.
+pub const NS_SIM: u16 = 1
+
+/// System identifier for collision emission.
+pub const SYS_COLLISION_EMIT: u16 = 10
+
+/// System identifier for reactive fracture evaluation.
+pub const SYS_REACTIVE_FRACTURE: u16 = 11
+
+@derive(Copy, Eq)
+/// Collision fact emitted when an entity experiences an impact inside a chunk.
+pub struct CollisionFact {
+    pub entity: u64,
+    pub chunk: u64,
+    pub impact_raw: i64,
+    pub fragile: bool,
+}
+
+@derive(Copy, Eq)
+/// Fracture fact emitted by the reactive fracture rule with causal_parent linking to a CollisionFact.
+pub struct FractureFact {
+    pub entity: u64,
+    pub chunk: u64,
+    pub severity_raw: i64,
+}
+
+/// Pre-allocated flag table tracking which spatial chunks are dirty in the current frame.
+/// Zero heap allocations occur after DirtyChunks.new().
+pub struct DirtyChunks {
+    priv flags: Vec<bool>,
+}
+
+/// Allocates a DirtyChunks tracker with CHUNK_COUNT pre-initialized false flags.
+pub fn DirtyChunks.new() -> DirtyChunks {
+    let flags: Vec<bool> = Vec.with_capacity(CHUNK_COUNT)
+    let i: u64 = 0
+    while i < CHUNK_COUNT {
+        flags.push(false)
+        i = i + 1
+    }
+    DirtyChunks { flags: move flags }
+}
+
+/// Marks `chunk` as dirty in place without allocating. Out-of-range chunk indices are ignored.
+pub fn DirtyChunks.mark(mut d: DirtyChunks, chunk: u64) {
+    if chunk < CHUNK_COUNT && chunk < d.flags.len() {
+        d.flags[chunk] = true
+    }
+}
+
+/// Returns true when `chunk` is marked dirty, or false if clean or out of range.
+pub fn DirtyChunks.is_dirty(d: view DirtyChunks, chunk: u64) -> bool {
+    if chunk >= CHUNK_COUNT {
+        return false
+    }
+    match d.flags.get_cloned(chunk) {
+        .Some(flag) => flag,
+        .None => false,
+    }
+}
+
+/// Clears all dirty chunk flags to false in place without releasing backing capacity.
+pub fn DirtyChunks.clear(mut d: DirtyChunks) {
+    let n = d.flags.len()
+    let i: u64 = 0
+    while i < n {
+        d.flags[i] = false
+        i = i + 1
+    }
+}
