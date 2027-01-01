@@ -1,0 +1,7 @@
+Package {
+    name: "gaia.manifest",
+    version: "0.1.0",
+    entry: "gaia.manifest.main",
+    deps: [],
+    caps: [.Stdio, .Fs, .Env],
+}

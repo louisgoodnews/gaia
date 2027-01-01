@@ -1,0 +1,70 @@
+// Reads the text of one manifest into its fields: one `key: value` per line, with `#` comment lines (TASK-021).
+namespace gaia.manifest
+
+/// True when the key is one the manifest format defines. Any other key is refused.
+pub fn is_known_key(key: str) -> bool {
+    listed(required_keys(), key)
+}
+
+/// Splits a comma-separated list into its names, trimmed, with empty names dropped.
+pub fn split_list(text: str) -> Vec<str> {
+    let names: Vec<str> = Vec.new()
+    let parts: Vec<str> = text.split(",")
+    let i: u64 = 0
+    while i < parts.len() {
+        let name: str = parts[i].trim()
+        if !name.is_empty() {
+            names.push(name)
+        }
+        i = i + 1
+    }
+    names
+}
+
+/// The key of a `key: value` line: the text before the first colon, trimmed.
+priv fn key_of(line: str) -> str {
+    let colon: u64 = line.find(":") ?? line.len()
+    line[0..colon].trim()
+}
+
+/// The value of a `key: value` line: the text after the first colon, trimmed.
+priv fn value_of(line: str) -> str {
+    let colon: u64 = line.find(":") ?? line.len()
+    line[colon + 1..line.len()].trim()
+}
+
+/// Reads one line into the fields, or returns the reason it was refused. An empty reason means it was accepted.
+priv fn take_line(line: str, mut fields: Map<str, str>) -> str {
+    if !line.contains(":") {
+        return "no colon"
+    }
+    let key: str = key_of(line)
+    if !is_known_key(key) {
+        return "unknown key '${key}'"
+    }
+    if fields.contains(key.clone()) {
+        return "repeated key '${key}'"
+    }
+    fields.insert(key, value_of(line))
+    ""
+}
+
+/// Reads the text of one manifest file. A malformed line stops the read: the entry keeps the reason in its refusal.
+pub fn parse_entry(file: str, text: str) -> Entry {
+    let fields: Map<str, str> = Map.new()
+    let lines: Vec<str> = text.lines()
+    let refusal: str = ""
+    let i: u64 = 0
+    while i < lines.len() {
+        let line: str = lines[i].trim()
+        if !line.is_empty() && !line.starts_with("#") {
+            let reason: str = take_line(line, mut fields)
+            if !reason.is_empty() {
+                refusal = "line ${i + 1}: ${reason}"
+                break
+            }
+        }
+        i = i + 1
+    }
+    Entry { file: file.clone(), fields: fields, refusal: refusal }
+}

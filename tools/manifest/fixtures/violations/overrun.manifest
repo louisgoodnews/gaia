@@ -1,0 +1,8 @@
+# Seeded violation: its budget is zero, so it can never run.
+system: overrun
+owns: Health
+reads: Health
+writes: Health
+observed_writes: Health
+budget_us: 0
+determinism: strict

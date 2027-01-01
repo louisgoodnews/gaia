@@ -1,0 +1,8 @@
+# A clean system: it owns Mass, reads it, and writes nothing. It reads the clock through the host, so it is external.
+system: mass_audit
+owns: Mass
+reads: Mass
+writes:
+observed_writes:
+budget_us: 20
+determinism: external

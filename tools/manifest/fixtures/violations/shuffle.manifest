@@ -1,0 +1,8 @@
+# Seeded violation: its determinism class is random, which is not a documented class.
+system: shuffle
+owns: Mass
+reads: Mass
+writes: Mass
+observed_writes: Mass
+budget_us: 30
+determinism: random

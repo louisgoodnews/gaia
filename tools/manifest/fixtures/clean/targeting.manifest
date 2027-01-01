@@ -1,0 +1,8 @@
+# A clean system: it owns Target and picks the nearest target for each unit.
+system: targeting
+owns: Target
+reads: Position, Target
+writes: Target
+observed_writes: Target
+budget_us: 120
+determinism: ordered

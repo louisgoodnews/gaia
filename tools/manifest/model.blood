@@ -1,0 +1,87 @@
+// The types the manifest checker works with: one parsed manifest, a violation, and the refusal (TASK-021).
+namespace gaia.manifest
+
+@derive(std.Eq, Copy)
+/// The rules a manifest can break. Each one is a kind the checker reports by name.
+pub enum ViolationKind {
+    Malformed,
+    MissingField,
+    BadBudget,
+    UnknownDeterminism,
+    UndeclaredWrite,
+    NoOwner,
+    DuplicateOwner,
+}
+
+/// One manifest as read from its file: its fields by key, and the refusal that stopped the read ("" when none).
+pub struct Entry {
+    file: str
+    fields: Map<str, str>
+    refusal: str
+}
+
+/// One rule a manifest breaks: the file, the rule, and what the checker saw.
+pub struct Violation {
+    file: str
+    kind: ViolationKind
+    detail: str
+}
+
+/// The result of one run: how many manifest files were read, and every violation found.
+pub struct Audit {
+    files: u64
+    violations: Vec<Violation>
+}
+
+@derive(Copy)
+/// Raised by main when the run found at least one violation, after the violations are printed.
+pub enum ManifestError {
+    Violations,
+}
+
+/// The name a violation kind is printed as, for example `undeclared-write`.
+pub fn label(kind: ViolationKind) -> str {
+    match kind {
+        ViolationKind.Malformed => "malformed",
+        ViolationKind.MissingField => "missing-field",
+        ViolationKind.BadBudget => "bad-budget",
+        ViolationKind.UnknownDeterminism => "unknown-determinism",
+        ViolationKind.UndeclaredWrite => "undeclared-write",
+        ViolationKind.NoOwner => "no-owner",
+        ViolationKind.DuplicateOwner => "duplicate-owner",
+    }
+}
+
+/// The keys every manifest must hold, in the order the format documents them.
+pub fn required_keys() -> Vec<str> {
+    let keys: Vec<str> = Vec.new()
+    keys.push("system")
+    keys.push("owns")
+    keys.push("reads")
+    keys.push("writes")
+    keys.push("observed_writes")
+    keys.push("budget_us")
+    keys.push("determinism")
+    keys
+}
+
+/// The determinism classes a system may declare. Any other word is a violation.
+pub fn determinism_classes() -> Vec<str> {
+    let classes: Vec<str> = Vec.new()
+    classes.push("strict")
+    classes.push("ordered")
+    classes.push("external")
+    classes
+}
+
+/// True when the name is in the list. A linear scan, since the lists are short.
+pub fn listed(names: Vec<str>, name: str) -> bool {
+    let i: u64 = 0
+    while i < names.len() {
+        if names[i] == name {
+            return true
+        }
+        i = i + 1
+    }
+    false
+}

@@ -1,0 +1,47 @@
+// Finds the manifest files under the folders given, reads them, and runs the checks over them (TASK-021).
+namespace gaia.manifest
+
+/// Adds the path of every `.manifest` file under dir, at any depth, to out.
+pub fn collect_paths(dir: str, mut out: Vec<str>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let entries: Vec<std.sys.DirEntry> = std.sys.Fs.list(dir)?
+    let i: u64 = 0
+    while i < entries.len() {
+        let name: str = entries[i].name.clone()
+        let path: str = std.path.join(dir, name)
+        match entries[i].kind {
+            std.sys.FileKind.Dir => { collect_paths(path, mut out)? }
+            std.sys.FileKind.File => {
+                if name.ends_with(".manifest") {
+                    out.push(path)
+                }
+            }
+            std.sys.FileKind.Symlink => {}
+            std.sys.FileKind.Other => {}
+        }
+        i = i + 1
+    }
+}
+
+/// Reads every manifest file at the paths given, in order, into entries.
+pub fn read_entries(paths: Vec<str>) -> Vec<Entry> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let entries: Vec<Entry> = Vec.new()
+    let i: u64 = 0
+    while i < paths.len() {
+        let text: str = std.sys.Fs.read_text(paths[i].clone())?
+        entries.push(parse_entry(paths[i].clone(), text))
+        i = i + 1
+    }
+    entries
+}
+
+/// Checks every manifest under the folders given, and counts the files it read.
+pub fn audit_folders(roots: Vec<str>) -> Audit needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let paths: Vec<str> = Vec.new()
+    let i: u64 = 0
+    while i < roots.len() {
+        collect_paths(roots[i].clone(), mut paths)?
+        i = i + 1
+    }
+    let entries: Vec<Entry> = read_entries(paths)?
+    Audit { files: entries.len(), violations: check_entries(entries) }
+}

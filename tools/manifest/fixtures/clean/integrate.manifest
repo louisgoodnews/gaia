@@ -1,0 +1,8 @@
+# A clean system: it owns Position and integrates velocity into it.
+system: integrate
+owns: Position
+reads: Velocity, Position
+writes: Position
+observed_writes: Position
+budget_us: 150
+determinism: strict

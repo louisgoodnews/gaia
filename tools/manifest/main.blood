@@ -1,0 +1,33 @@
+// Entry point: checks every system manifest under the folders named, or under crates and app, and fails on a violation (TASK-021).
+namespace gaia.manifest
+
+/// The folders searched when the command names none: the crates and the app, where systems live.
+priv fn default_roots() -> Vec<str> {
+    let roots: Vec<str> = Vec.new()
+    roots.push("crates")
+    roots.push("app")
+    roots
+}
+
+/// Prints one line per violation, then the count of files read. Fails when there is any violation.
+pub fn print_report(audit: Audit) needs { std.sys.Stdio } fails { std.sys.IoError, ManifestError } {
+    let i: u64 = 0
+    while i < audit.violations.len() {
+        let v: Violation = audit.violations[i].clone()
+        std.sys.Stdio.write_out("${v.file}: ${label(v.kind)}: ${v.detail}\n")?
+        i = i + 1
+    }
+    std.sys.Stdio.write_out("manifest: ${audit.files} files, ${audit.violations.len()} violations\n")?
+    if audit.violations.len() > 0 {
+        fail ManifestError.Violations {}
+    }
+}
+
+/// Entry point. Arguments: the folders to search for manifests. With none, it searches crates and app.
+pub fn main() fails { std.sys.IoError, std.Malformed, ManifestError } {
+    provide { std.sys.Host } {
+        let args: Vec<str> = std.os.args()
+        let roots: Vec<str> = if args.len() == 0 { default_roots() } else { args }
+        print_report(audit_folders(roots)?)?
+    }
+}

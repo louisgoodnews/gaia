@@ -1,0 +1,8 @@
+# A clean system: it owns Velocity and adds gravity to it.
+system: gravity
+owns: Velocity
+reads: Mass, Velocity
+writes: Velocity
+observed_writes: Velocity
+budget_us: 100
+determinism: strict

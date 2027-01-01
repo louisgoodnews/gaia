@@ -1,0 +1,94 @@
+// Tests for the manifest checks: each rule on a small manifest, and the fixture sets (TASK-021).
+namespace gaia.manifest
+
+/// A complete, valid manifest text for one system, with the given owner and budget lines swapped in.
+priv fn valid_text(budget: str) -> str {
+    "system: s\nowns: A\nreads: A\nwrites: A\nobserved_writes: A\nbudget_us: ${budget}\ndeterminism: strict\n"
+}
+
+/// The kinds of the violations the checks find for the entries, joined by spaces.
+priv fn kinds_of(entries: Vec<Entry>) -> str {
+    let found: Vec<str> = Vec.new()
+    let vs: Vec<Violation> = check_entries(entries)
+    let i: u64 = 0
+    while i < vs.len() {
+        found.push(label(vs[i].kind))
+        i = i + 1
+    }
+    std.text.join(found, " ")
+}
+
+test "a complete manifest that owns what it uses raises no violation" {
+    let entries: Vec<Entry> = Vec.new()
+    entries.push(parse_entry("s.manifest", valid_text("10")))
+    assert kinds_of(entries) == ""
+}
+
+test "a zero budget and a negative budget are both bad budgets" {
+    let zero: Vec<Entry> = Vec.new()
+    zero.push(parse_entry("s.manifest", valid_text("0")))
+    assert kinds_of(zero) == "bad-budget"
+    let negative: Vec<Entry> = Vec.new()
+    negative.push(parse_entry("s.manifest", valid_text("-5")))
+    assert kinds_of(negative) == "bad-budget"
+}
+
+test "a budget that is not a number is a bad budget" {
+    let entries: Vec<Entry> = Vec.new()
+    entries.push(parse_entry("s.manifest", valid_text("fast")))
+    assert kinds_of(entries) == "bad-budget"
+}
+
+test "a refused file is reported as malformed and nothing else is checked for it" {
+    let entries: Vec<Entry> = Vec.new()
+    entries.push(parse_entry("s.manifest", "system s\n"))
+    assert kinds_of(entries) == "malformed"
+}
+
+test "a component owned by two systems is a duplicate owner" {
+    let entries: Vec<Entry> = Vec.new()
+    entries.push(parse_entry("a.manifest", valid_text("10")))
+    entries.push(parse_entry("b.manifest", valid_text("10")))
+    assert kinds_of(entries) == "duplicate-owner"
+}
+
+/// The one folder a fixture test names, as the list the audit takes.
+priv fn one_root(path: str) -> Vec<str> {
+    let roots: Vec<str> = Vec.new()
+    roots.push(path.clone())
+    roots
+}
+
+/// How many of the violations have the given kind label.
+priv fn count_of(vs: Vec<Violation>, name: str) -> u64 {
+    let n: u64 = 0
+    let i: u64 = 0
+    while i < vs.len() {
+        if label(vs[i].kind) == name {
+            n = n + 1
+        }
+        i = i + 1
+    }
+    n
+}
+
+test "the clean fixtures raise no violation" {
+    provide { std.sys.Host } {
+        let audit: Audit = audit_folders(one_root("tools/manifest/fixtures/clean"))?
+        assert audit.files == 5
+        assert audit.violations.len() == 0
+    }
+}
+
+test "the seeded violation fixtures raise exactly five violations, one of each kind" {
+    provide { std.sys.Host } {
+        let audit: Audit = audit_folders(one_root("tools/manifest/fixtures/violations"))?
+        assert audit.files == 5
+        assert audit.violations.len() == 5
+        assert count_of(audit.violations, "undeclared-write") == 1
+        assert count_of(audit.violations, "bad-budget") == 1
+        assert count_of(audit.violations, "missing-field") == 1
+        assert count_of(audit.violations, "unknown-determinism") == 1
+        assert count_of(audit.violations, "no-owner") == 1
+    }
+}

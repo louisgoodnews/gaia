@@ -1,0 +1,7 @@
+# Seeded violation: it has no observed_writes field, so its writes are not checked. The field is missing.
+system: unlisted
+owns: Score
+reads: Score
+writes: Score
+budget_us: 40
+determinism: strict
