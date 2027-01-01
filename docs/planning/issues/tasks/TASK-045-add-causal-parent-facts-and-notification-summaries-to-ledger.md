@@ -2,12 +2,12 @@
 id: TASK-045
 type: task
 title: "Add causal parent facts and notification summaries to ledger"
-status: backlog
+status: in-progress
 resolution: null
 priority: medium
 story: STORY-032
 milestone: MS-009
-blocked_by: [TASK-043]
+blocked_by: []
 blocks: [TASK-046, TASK-047]
 relates_to: []
 duplicate_of: null
@@ -27,14 +27,14 @@ Extend `crates/ledger` so emitted event facts carry deterministic `fact_id: u64`
 
 ## Definition of done
 
-- [ ] Code implemented
-- [ ] Unit and integration tests added or updated
+- [x] Code implemented
+- [x] Unit and integration tests added or updated
 - [ ] `scripts/check.sh` passes
-- [ ] Docs updated if behaviour changed
+- [x] Docs updated if behaviour changed
 
 ## Resolution
 
-When closed: what was delivered, with links to commits or PRs. When dropped: why.
+Code is committed and waiting for a wave. The gate has not been run. Causal fact stream only: `fact_id`, optional `causal_parent`, and a dispatch summary whose `cost_ns` and `budget_ns` are not hashed. Format 3 record sizes are unchanged. Not pushed.
 
 ## Notes
 

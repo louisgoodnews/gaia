@@ -1,0 +1,119 @@
+// Edge cases for the causal stream: consumer order, span bounds, outcome codes, and summary permutation (TASK-045).
+namespace gaia.ledger
+
+priv fn edge_tag(tag: u8) -> [u8; 32] {
+    let h: [u8; 32] = [0; 32]
+    h[0] = tag
+    h
+}
+
+priv fn edge_fact(id: u64, has_parent: bool, parent: u64, sys: u16, stream: u16, seq: u32, stage: u8) -> CausalFact {
+    CausalFact {
+        fact_id: id, has_parent: has_parent, causal_parent: parent, frame: 0, namespace_id: 1, system_id: sys,
+        stream_id: stream, sequence: seq, stage_tag: stage, entity: id, value_a: 1, value_b: 2,
+    }
+}
+
+priv fn edge_copy(l: CausalLedger) -> CausalLedger {
+    let out = new_causal_ledger()
+    out.frames = l.frames.clone()
+    out.facts = l.facts.clone()
+    out.summaries = l.summaries.clone()
+    out
+}
+
+test "outcome codes are the stable order Ok, Overflow, AccessDenied, InvalidParent, StaleStream" {
+    assert outcome_code(DispatchOutcome.Ok) == 0
+    assert outcome_code(DispatchOutcome.Overflow) == 1
+    assert outcome_code(DispatchOutcome.AccessDenied) == 2
+    assert outcome_code(DispatchOutcome.InvalidParent) == 3
+    assert outcome_code(DispatchOutcome.StaleStream) == 4
+}
+
+test "seal sorts four consumers and still sorts the four stored slots when the count is higher" {
+    let l = new_causal_ledger()
+    let fs = begin_causal_frame(l)
+    let ss = begin_causal_summaries(l)
+    push_causal_fact(mut l, edge_fact(10, false, 0, 1, 1, 0, STAGE_SYSTEM))
+    let four = DispatchSummary {
+        frame: 0, phase_id: 1, stream_id: 1, event_count: 1, consumer_count: 4, consumers: [40, 10, 30, 20],
+        outcome: DispatchOutcome.Ok, error_count: 0, cost_ns: 0, budget_ns: 100,
+    }
+    let six = DispatchSummary {
+        frame: 0, phase_id: 2, stream_id: 1, event_count: 1, consumer_count: 6, consumers: [90, 50, 70, 60],
+        outcome: DispatchOutcome.AccessDenied, error_count: 0, cost_ns: 0, budget_ns: 100,
+    }
+    push_dispatch_summary(mut l, move four)
+    push_dispatch_summary(mut l, move six)
+    let _h = seal_causal_frame(mut l, 0, edge_tag(1), fs, ss)
+    assert l.summaries[0].consumers[0] == 10 && l.summaries[0].consumers[1] == 20
+    assert l.summaries[0].consumers[2] == 30 && l.summaries[0].consumers[3] == 40
+    assert l.summaries[1].consumers[0] == 50 && l.summaries[1].consumers[1] == 60
+    assert l.summaries[1].consumers[2] == 70 && l.summaries[1].consumers[3] == 90
+    assert l.summaries[1].consumer_count == 6
+}
+
+test "facts from two streams and summaries that share a phase stay ordered across push permutations" {
+    let a = new_causal_ledger()
+    let fa = begin_causal_frame(a)
+    let sa = begin_causal_summaries(a)
+    push_causal_fact(mut a, edge_fact(1, false, 0, 1, 2, 0, STAGE_SYSTEM))
+    push_causal_fact(mut a, edge_fact(2, true, 1, 3, 1, 0, STAGE_FACT))
+    push_causal_fact(mut a, edge_fact(3, false, 0, 2, 1, 0, STAGE_INPUT))
+    push_dispatch_summary(mut a, DispatchSummary { frame: 0, phase_id: 1, stream_id: 1, event_count: 2, consumer_count: 2, consumers: [20, 10, 0, 0], outcome: DispatchOutcome.Ok, error_count: 0, cost_ns: 10, budget_ns: 100 })
+    push_dispatch_summary(mut a, DispatchSummary { frame: 0, phase_id: 1, stream_id: 1, event_count: 1, consumer_count: 1, consumers: [30, 0, 0, 0], outcome: DispatchOutcome.Overflow, error_count: 1, cost_ns: 20, budget_ns: 100 })
+    let ha = seal_causal_frame(mut a, 0, edge_tag(5), fa, sa)
+    let b = new_causal_ledger()
+    let fb = begin_causal_frame(b)
+    let sb = begin_causal_summaries(b)
+    push_causal_fact(mut b, edge_fact(3, false, 0, 2, 1, 0, STAGE_INPUT))
+    push_causal_fact(mut b, edge_fact(2, true, 1, 3, 1, 0, STAGE_FACT))
+    push_causal_fact(mut b, edge_fact(1, false, 0, 1, 2, 0, STAGE_SYSTEM))
+    push_dispatch_summary(mut b, DispatchSummary { frame: 0, phase_id: 1, stream_id: 1, event_count: 1, consumer_count: 1, consumers: [30, 0, 0, 0], outcome: DispatchOutcome.Overflow, error_count: 1, cost_ns: 888, budget_ns: 50 })
+    push_dispatch_summary(mut b, DispatchSummary { frame: 0, phase_id: 1, stream_id: 1, event_count: 2, consumer_count: 2, consumers: [10, 20, 0, 0], outcome: DispatchOutcome.Ok, error_count: 0, cost_ns: 777, budget_ns: 400 })
+    let hb = seal_causal_frame(mut b, 0, edge_tag(5), fb, sb)
+    assert ha == hb
+    assert a.facts[0].stream_id == 1 && a.facts[0].system_id == 2 && a.facts[2].stream_id == 2
+}
+
+priv fn edge_sum(errors: u16, budget: u32, cost: u32) -> DispatchSummary {
+    DispatchSummary {
+        frame: 0, phase_id: 1, stream_id: 1, event_count: 1, consumer_count: 1, consumers: [10, 0, 0, 0],
+        outcome: DispatchOutcome.InvalidParent, error_count: errors, cost_ns: cost, budget_ns: budget,
+    }
+}
+
+test "summaries that differ only by error_count or budget_ns hash the same in either push order" {
+    let a = new_causal_ledger()
+    let fa = begin_causal_frame(a)
+    let sa = begin_causal_summaries(a)
+    push_dispatch_summary(mut a, edge_sum(1, 100, 0))
+    push_dispatch_summary(mut a, edge_sum(2, 200, 80))
+    let ha = seal_causal_frame(mut a, 0, edge_tag(2), fa, sa)
+    let b = new_causal_ledger()
+    let fb = begin_causal_frame(b)
+    let sb = begin_causal_summaries(b)
+    push_dispatch_summary(mut b, edge_sum(2, 200, 80))
+    push_dispatch_summary(mut b, edge_sum(1, 100, 0))
+    let hb = seal_causal_frame(mut b, 0, edge_tag(2), fb, sb)
+    assert ha == hb
+    assert b.summaries[0].error_count == 1 && b.summaries[1].error_count == 2
+}
+
+test "verify_causal_chain rejects a span that starts past the store, including u64::MAX, without overflowing" {
+    let l = new_causal_ledger()
+    let fs = begin_causal_frame(l)
+    let ss = begin_causal_summaries(l)
+    push_causal_fact(mut l, edge_fact(1, false, 0, 1, 1, 0, STAGE_REACTIVE))
+    push_dispatch_summary(mut l, DispatchSummary { frame: 0, phase_id: STAGE_REACTIVE.to_u64().to_u16(), stream_id: 1, event_count: 1, consumer_count: 1, consumers: [1, 0, 0, 0], outcome: DispatchOutcome.StaleStream, error_count: 1, cost_ns: 0, budget_ns: 100 })
+    let _h = seal_causal_frame(mut l, 0, edge_tag(1), fs, ss)
+    let bad_start = edge_copy(l)
+    bad_start.frames[0].fact_start = std.u64.MAX
+    assert verify_causal_chain(bad_start) == Verdict.Broken { index: 0, first_frame: 0, kind: BreakKind.RecordHash }
+    let bad_count = edge_copy(l)
+    bad_count.frames[0].summary_count = std.u64.MAX
+    assert verify_causal_chain(bad_count) == Verdict.Broken { index: 0, first_frame: 0, kind: BreakKind.RecordHash }
+    let bad_fact_count = edge_copy(l)
+    bad_fact_count.frames[0].fact_count = 50
+    assert verify_causal_chain(bad_fact_count) == Verdict.Broken { index: 0, first_frame: 0, kind: BreakKind.RecordHash }
+}
