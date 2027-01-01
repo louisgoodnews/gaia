@@ -19,9 +19,9 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - Status: active
 - Target: not set
 
-- [EPIC-008](issues/epics/EPIC-008-replay-contexts.md) Replay contexts · ready · 0/1 stories closed
+- [EPIC-008](issues/epics/EPIC-008-replay-contexts.md) Replay contexts · done · 1/1 stories closed
 - [EPIC-009](issues/epics/EPIC-009-frame-ledger-and-system-contracts.md) Frame ledger and system contracts · ready · 0/1 stories closed
-- [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · ready · 0/1 stories closed
+- [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · ready · 1/1 stories closed
 
 ## [MS-003](milestones/MS-003-m2-store.md) M2: Store
 

@@ -2,8 +2,8 @@
 id: STORY-010
 type: story
 title: "Ordered collections"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: medium
 epic: EPIC-010
 milestone: MS-002
@@ -26,4 +26,4 @@ Deterministic iteration in engine collections.
 
 ## Acceptance criteria
 
-- [ ] The epic's acceptance criteria for this part are met.
+- [x] The epic's acceptance criteria for this part are met.

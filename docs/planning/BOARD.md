@@ -8,19 +8,17 @@
 
 - [GAP-003](issues/gaps/GAP-003-ledger-cannot-localise-kick-vs-motion-faults.md) The frame ledger cannot tell a kick fault from a motion fault · gap · high
 
-## Ready (27)
+## Ready (24)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
 - [EPIC-007](issues/epics/EPIC-007-blood-baseline.md) Blood baseline · epic · high
-- [EPIC-008](issues/epics/EPIC-008-replay-contexts.md) Replay contexts · epic · high
 - [EPIC-009](issues/epics/EPIC-009-frame-ledger-and-system-contracts.md) Frame ledger and system contracts · epic · high
 - [STORY-001](issues/stories/STORY-001-integer-math.md) Integer math · story · high
 - [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
 - [STORY-006](issues/stories/STORY-006-dependency-check.md) Dependency check · story · high
 - [STORY-007](issues/stories/STORY-007-baseline-measurement.md) Baseline measurement · story · high
-- [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) Default and replay contexts · story · high
 - [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) Ledger and manifests · story · high
 - [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · epic · medium
 - [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · epic · medium
@@ -30,7 +28,6 @@
 - [STORY-003](issues/stories/STORY-003-window-and-input.md) Window and input · story · medium
 - [STORY-004](issues/stories/STORY-004-shader-compiler.md) Shader compiler · story · medium
 - [STORY-005](issues/stories/STORY-005-gpak-format.md) gpak format · story · medium
-- [STORY-010](issues/stories/STORY-010-ordered-collections.md) Ordered collections · story · medium
 - [STORY-011](issues/stories/STORY-011-build-gate.md) Build gate · story · medium
 - [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) Generate Wayland bindings · task · medium
 - [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) Gamepad input with hot-plug · task · medium
@@ -49,10 +46,12 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (20)
+## Closed (23)
 
+- [EPIC-008](issues/epics/EPIC-008-replay-contexts.md) Replay contexts · epic · high
 - [GAP-001](issues/gaps/GAP-001-keymap-parsing-decision.md) Decide keyboard keymap parsing (XKB) · gap · high
 - [GAP-002](issues/gaps/GAP-002-blood-i128-and-ffi-linking.md) Confirm Blood integer width and FFI loading route · gap · high
+- [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) Default and replay contexts · story · high
 - [TASK-001](issues/tasks/TASK-001-confirm-blood-i128-support.md) Confirm Blood i128 support · task · high
 - [TASK-002](issues/tasks/TASK-002-implement-q32-32-fixed-point.md) Implement Q32.32 fixed-point · task · high
 - [TASK-004](issues/tasks/TASK-004-confirm-blood-ffi-link-or-dlopen.md) Confirm Blood FFI: link or dlopen · task · high
@@ -68,6 +67,7 @@
 - [TASK-021](issues/tasks/TASK-021-system-manifests-checked-in-ci.md) System manifests checked in CI · task · high
 - [TASK-022](issues/tasks/TASK-022-frame-ledger-format.md) Frame ledger format · task · high
 - [TASK-027](issues/tasks/TASK-027-build-the-m1-scene.md) Build the M1 scene · task · high
+- [STORY-010](issues/stories/STORY-010-ordered-collections.md) Ordered collections · story · medium
 - [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) Generate trigonometry tables · task · medium
 - [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium
 - [TASK-026](issues/tasks/TASK-026-optimise-the-fixed-point-scene-step.md) Optimise the fixed-point scene step against the M0 baseline · task · medium

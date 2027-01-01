@@ -2,8 +2,8 @@
 id: STORY-008
 type: story
 title: "Default and replay contexts"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 epic: EPIC-008
 milestone: MS-002
@@ -26,4 +26,4 @@ Context implementations and the matching-hash test.
 
 ## Acceptance criteria
 
-- [ ] The epic's acceptance criteria for this part are met.
+- [x] The epic's acceptance criteria for this part are met.

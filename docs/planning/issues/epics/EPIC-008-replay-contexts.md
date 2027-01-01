@@ -2,8 +2,8 @@
 id: EPIC-008
 type: epic
 title: "Replay contexts"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 milestone: MS-002
 blocked_by: []
@@ -25,4 +25,4 @@ One scripted scene runs under the default and replay contexts with matching hash
 
 ## Acceptance criteria
 
-- [ ] Default and replay runs of the M1 scene produce identical per-step hashes.
+- [x] Default and replay runs of the M1 scene produce identical per-step hashes.

@@ -10,32 +10,29 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 2 | [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) | Owned Vulkan bindings | epic | high | - | ready | - |
 | 3 | [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) | Dependency sovereignty gate | epic | high | - | ready | - |
 | 4 | [EPIC-007](issues/epics/EPIC-007-blood-baseline.md) | Blood baseline | epic | high | - | ready | - |
-| 5 | [EPIC-008](issues/epics/EPIC-008-replay-contexts.md) | Replay contexts | epic | high | - | ready | - |
-| 6 | [EPIC-009](issues/epics/EPIC-009-frame-ledger-and-system-contracts.md) | Frame ledger and system contracts | epic | high | - | ready | - |
-| 7 | [GAP-003](issues/gaps/GAP-003-ledger-cannot-localise-kick-vs-motion-faults.md) | The frame ledger cannot tell a kick fault from a motion fault | gap | high | - | open | - |
-| 8 | [STORY-001](issues/stories/STORY-001-integer-math.md) | Integer math | story | high | - | ready | - |
-| 9 | [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) | Vulkan bindings and device | story | high | - | ready | - |
-| 10 | [STORY-006](issues/stories/STORY-006-dependency-check.md) | Dependency check | story | high | - | ready | - |
-| 11 | [STORY-007](issues/stories/STORY-007-baseline-measurement.md) | Baseline measurement | story | high | - | ready | - |
-| 12 | [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) | Default and replay contexts | story | high | - | ready | - |
-| 13 | [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) | Ledger and manifests | story | high | - | ready | - |
-| 14 | [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) | Vulkan smoke test with validation in CI | task | high | - | in-progress | TASK-005 |
-| 15 | [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) | Fault injection and agent query test | task | high | - | blocked | TASK-022, TASK-027, GAP-003, TASK-028 |
-| 16 | [TASK-028](issues/tasks/TASK-028-research-ledger-fault-localisation-options.md) | Research the ledger format options for localising faults | task | high | - | in-progress | - |
-| 17 | [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) | Wayland and evdev input | epic | medium | - | ready | - |
-| 18 | [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) | Gaia shader path | epic | medium | - | ready | - |
-| 19 | [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) | gpak asset container | epic | medium | - | ready | - |
-| 20 | [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) | Deterministic ordering | epic | medium | - | ready | - |
-| 21 | [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) | Reproducibility gate | epic | medium | - | ready | - |
-| 22 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | ready | - |
-| 23 | [STORY-004](issues/stories/STORY-004-shader-compiler.md) | Shader compiler | story | medium | - | ready | - |
-| 24 | [STORY-005](issues/stories/STORY-005-gpak-format.md) | gpak format | story | medium | - | ready | - |
-| 25 | [STORY-010](issues/stories/STORY-010-ordered-collections.md) | Ordered collections | story | medium | - | ready | - |
-| 26 | [STORY-011](issues/stories/STORY-011-build-gate.md) | Build gate | story | medium | - | ready | - |
-| 27 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
-| 28 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
-| 29 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
-| 30 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
-| 31 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
-| 32 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
-| 33 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
+| 5 | [EPIC-009](issues/epics/EPIC-009-frame-ledger-and-system-contracts.md) | Frame ledger and system contracts | epic | high | - | ready | - |
+| 6 | [GAP-003](issues/gaps/GAP-003-ledger-cannot-localise-kick-vs-motion-faults.md) | The frame ledger cannot tell a kick fault from a motion fault | gap | high | - | open | - |
+| 7 | [STORY-001](issues/stories/STORY-001-integer-math.md) | Integer math | story | high | - | ready | - |
+| 8 | [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) | Vulkan bindings and device | story | high | - | ready | - |
+| 9 | [STORY-006](issues/stories/STORY-006-dependency-check.md) | Dependency check | story | high | - | ready | - |
+| 10 | [STORY-007](issues/stories/STORY-007-baseline-measurement.md) | Baseline measurement | story | high | - | ready | - |
+| 11 | [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) | Ledger and manifests | story | high | - | ready | - |
+| 12 | [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) | Vulkan smoke test with validation in CI | task | high | - | in-progress | TASK-005 |
+| 13 | [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) | Fault injection and agent query test | task | high | - | blocked | TASK-022, TASK-027, GAP-003, TASK-028 |
+| 14 | [TASK-028](issues/tasks/TASK-028-research-ledger-fault-localisation-options.md) | Research the ledger format options for localising faults | task | high | - | in-progress | - |
+| 15 | [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) | Wayland and evdev input | epic | medium | - | ready | - |
+| 16 | [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) | Gaia shader path | epic | medium | - | ready | - |
+| 17 | [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) | gpak asset container | epic | medium | - | ready | - |
+| 18 | [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) | Deterministic ordering | epic | medium | - | ready | - |
+| 19 | [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) | Reproducibility gate | epic | medium | - | ready | - |
+| 20 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | ready | - |
+| 21 | [STORY-004](issues/stories/STORY-004-shader-compiler.md) | Shader compiler | story | medium | - | ready | - |
+| 22 | [STORY-005](issues/stories/STORY-005-gpak-format.md) | gpak format | story | medium | - | ready | - |
+| 23 | [STORY-011](issues/stories/STORY-011-build-gate.md) | Build gate | story | medium | - | ready | - |
+| 24 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
+| 25 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
+| 26 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
+| 27 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
+| 28 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
+| 29 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
+| 30 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
