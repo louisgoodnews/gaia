@@ -12,7 +12,7 @@ A record's covered bytes, all little-endian, in this order:
 
 | Field          | Bytes | Meaning                                                          |
 |----------------|-------|------------------------------------------------------------------|
-| format version | 4     | `FORMAT_VERSION` (2). A reader checks it before decoding.         |
+| format version | 4     | `FORMAT_VERSION` (3). A reader checks it before decoding.         |
 | first frame    | 8     | Frame number of the first frame in the record.                   |
 | frame count    | 4     | Number of frames in the record.                                  |
 | previous hash  | 32    | BLAKE3-256 of the previous record. All zeros for the first one.  |
@@ -23,7 +23,7 @@ Each frame, in order:
 | Field        | Bytes | Meaning                                                                      |
 |--------------|-------|------------------------------------------------------------------------------|
 | frame        | 8     | Frame number.                                                                |
-| state hash   | 32    | BLAKE3-256 of the raw positions after the step (`positions_hash`).           |
+| state hash   | 32    | The loop's step hash after the step (`hash_world_into`, the `Hash` `step_into` returns). |
 | entities     | 4     | Entities the frame ran over.                                                 |
 | faults       | 4     | Updates that faulted and were skipped (the checked path's count).            |
 | system count | 2     | Number of systems that ran in the frame.                                     |
@@ -46,8 +46,24 @@ apart. The steps run in the order the loop runs them, and the ledger records the
   are untaken fails with `DigestsNotTaken`, before the world changes, so digests never pile up in the world's list.
 - The frame ledger reads the closed digests once per frame with `World.take_digests`, and stores each system's digest
   in its system fact.
-- The state hash is unchanged. It is still BLAKE3-256 of the raw positions (`positions_hash`), and the loop's trace
-  hash (`hash_world_into`, formerly `hash_world`) is unchanged in its bytes.
+## State hash (format version 3)
+
+The state hash of a frame is the loop's step hash for that frame: the `Hash` that `step_into` returns, which is
+`hash_world_into` (`crates/phoebe/hash.blood`). It is BLAKE3-256 over, in little-endian order, the world's step count
+(8 bytes), its entity count (8 bytes), then for each entity its raw position and raw velocity (8 bytes each). The
+ledger copies the bytes of the returned `Hash`; it does not hash the world a second time.
+
+- Version 2 recorded BLAKE3-256 of the raw positions only (`positions_hash`). Version 3 covers the same positions,
+  plus the tick, the entity count and the velocities. So a version 3 state hash is not equal to a version 2 state hash
+  of the same run, and a version 2 record is not read by a version 3 reader. Nothing is stored on disk yet.
+- The loop's trace hash is unchanged in its bytes. The scene's trace digest (`hash_tests.blood`) is not moved.
+- `positions_hash` stays in `crates/ledger/state.blood` for the volume measurement. The scene no longer uses it.
+- Verification: `verify_chain` checks the state hash through the record hash, since the state hash is among the covered
+  bytes. `first_state_mismatch` checks each frame's state hash against a reference, one hash per frame from frame zero,
+  and names the first frame that differs, or a frame the ledger lacks. The scene tests use the loop's trace as the
+  reference, so the ledger is checked against the loop's own hash.
+- The coupling is one-way: the ledger needs a step hash from the caller, and `FrameFact.state_hash` takes it as input. A
+  loop path that stops hashing has to hash again before it appends.
 - The digest is not cryptographic. It is a localisation aid; the record's BLAKE3 hash is the integrity check.
 
 The localisation rule (`crates/scene/fault_query.blood`): in the first frame where the state hashes differ, the query
@@ -95,7 +111,8 @@ Sixty halves the volume of a single-frame record and is one hash and one chain l
 
 Measured by `crates/ledger/volume_tests.blood`, which runs the M2 scene (4096 entities, the size in
 `crates/core/scene_bench.blood`) for one batch of 60 frames with `step_scene_fast`. It appends one system fact per
-frame, and computes the state hash with `positions_hash`. The test asserts the covered bytes of the record are
+frame, and computes the state hash with `positions_hash`. The byte count does not depend on which 32 bytes are
+stored, so the measurement holds for version 3. The test asserts the covered bytes of the record are
 `48 + 60 × 76 = 4608`. With the stored hash the record is 4640 bytes.
 
 - Per frame: 4640 / 60 = **77.3 bytes** (69.3 in format version 1, before the digest).
@@ -107,7 +124,8 @@ frame, and computes the state hash with `positions_hash`. The test asserts the c
 Limits of this measurement:
 
 - It counts bytes only. The 5 percent budget in the vision is a share of frame time, and time is not measured here.
-  Nothing has benchmarked the cost of `positions_hash` plus the append against a frame's step time.
+  Nothing has benchmarked the cost of the append against a frame's step time in the ledger's own path. GAP-027 measured
+  the ledger's work before and after the reuse (isolated benches, not in this file).
 - The size does not grow with entity count, because entity facts are summaries (count and faults), not per-entity
   data. A per-entity record would scale with the entity count and is not in this format.
 - The size assumes one system fact per frame. Each extra system adds 26 bytes a frame.

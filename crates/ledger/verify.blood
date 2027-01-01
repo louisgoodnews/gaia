@@ -35,6 +35,25 @@ priv fn check_record(r: Record, next_frame: u64, prev: [u8; 32]) -> Option<Break
     Option.None
 }
 
+/// The first frame whose state hash differs from the reference hash for that frame, or None when every frame matches. The
+/// reference is one hash per frame from frame zero, in order, as the loop's trace gives them. A frame the ledger lacks
+/// counts as a difference, and so does a frame the reference does not hold.
+pub fn first_state_mismatch(l: Ledger, expected: Vec<[u8; 32]>) -> Option<u64> {
+    let n: u64 = 0
+    for r in l.records {
+        for f in r.frames {
+            if f.frame >= expected.len() || !same_hash(f.state_hash, expected[f.frame]) {
+                return Option.Some(f.frame)
+            }
+            n = n + 1
+        }
+    }
+    if n < expected.len() {
+        return Option.Some(n)
+    }
+    Option.None
+}
+
 /// Checks every record in order, from frame zero and the genesis hash. Returns Intact when every link holds, or Broken at the first link that fails.
 pub fn verify_chain(l: Ledger) -> Verdict {
     let next_frame: u64 = 0
