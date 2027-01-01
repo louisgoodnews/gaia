@@ -2,8 +2,8 @@
 id: TASK-007
 type: task
 title: "Generate Wayland bindings"
-status: in-progress
-resolution: null
+status: done
+resolution: completed
 priority: medium
 story: STORY-003
 milestone: MS-001
@@ -12,11 +12,11 @@ blocks: []
 relates_to: []
 duplicate_of: null
 references: [docs/adr/0005-wayland-and-evdev-input.md, docs/engine/CONTRACT.md]
-commits: []
+commits: [dd8b42b]
 pull_requests: []
 labels: []
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 # TASK-007: Generate Wayland bindings
 
@@ -28,12 +28,12 @@ Generate client bindings for xdg-shell, relative-pointer, pointer-constraints an
 
 - [x] Code implemented
 - [x] Unit and integration tests added or updated
-- [ ] `scripts/check.sh` passes
+- [x] `scripts/check.sh` passes
 - [x] Docs updated if behaviour changed
 
 ## Resolution
 
-Not closed. The bindings are written and uncommitted. The gate has not been run: the build wave is closed.
+Completed. `tools/wlgen` generates the client bindings from the vendored Wayland 1.26.0 and wayland-protocols 1.50 XML, and the `wayland` gate step checks they are current. The package stays `caps: []`. The bindings do not open a display. STORY-003 stays open: a window still needs the host transport in GAP-033.
 
 ## Notes
 
