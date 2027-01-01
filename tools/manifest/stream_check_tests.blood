@@ -1,0 +1,143 @@
+// Tests for manifest event-stream rules, priority tie-breaks, and the event fixtures (TASK-044).
+namespace gaia.manifest
+
+/// Single-folder root list for audit_folders.
+priv fn stream_root(path: str) -> Vec<str> {
+    let roots: Vec<str> = Vec.new()
+    roots.push(path.clone())
+    roots
+}
+
+/// Counts violations matching a given kind label.
+priv fn stream_count_of(vs: Vec<Violation>, name: str) -> u64 {
+    let n: u64 = 0
+    let i: u64 = 0
+    while i < vs.len() {
+        if label(vs[i].kind) == name {
+            n = n + 1
+        }
+        i = i + 1
+    }
+    n
+}
+
+/// Space-joined violation kind labels for a list of entries.
+priv fn stream_kinds_of(entries: Vec<Entry>) -> str {
+    let found: Vec<str> = Vec.new()
+    let vs: Vec<Violation> = check_entries(entries)
+    let i: u64 = 0
+    while i < vs.len() {
+        found.push(label(vs[i].kind))
+        i = i + 1
+    }
+    std.text.join(found, " ")
+}
+
+/// One manifest with the given body lines after the fixed required fields.
+priv fn stream_manifest(body: str) -> str {
+    "system: s\nowns:\nreads:\nwrites:\nobserved_writes:\nbudget_us: 10\ndeterminism: strict\n${body}"
+}
+
+test "a stream token is valid only as EventStream<TypeName>" {
+    assert is_stream_token("EventStream<Hit>")
+    assert is_valid_stream("EventStream<Hit>")
+    assert is_stream_token("EventStream<>")
+    assert !is_valid_stream("EventStream<>")
+    assert !is_valid_stream("EventStream<Bad Type>")
+    assert !is_valid_stream("EventStream<Foo<Bar>>")
+    assert !is_stream_token("Position")
+    assert !is_valid_stream("Position")
+}
+
+test "events_clean fixtures pass with zero violations" {
+    provide { std.sys.Host } {
+        let audit: Audit = audit_folders(stream_root("tools/manifest/fixtures/events_clean"))?
+        assert audit.files == 3
+        assert audit.violations.len() == 0
+    }
+}
+
+test "events_violations fixtures trigger every stream and priority violation without double-reporting" {
+    provide { std.sys.Host } {
+        let audit: Audit = audit_folders(stream_root("tools/manifest/fixtures/events_violations"))?
+        assert audit.files == 6
+        assert audit.violations.len() == 5
+        assert stream_count_of(audit.violations, "undeclared-stream-read") == 1
+        assert stream_count_of(audit.violations, "undeclared-stream-write") == 1
+        assert stream_count_of(audit.violations, "undeclared-write") == 0
+        assert stream_count_of(audit.violations, "malformed-stream") == 1
+        assert stream_count_of(audit.violations, "no-owner") == 0
+        assert stream_count_of(audit.violations, "bad-priority") == 1
+        assert stream_count_of(audit.violations, "ambiguous-priority") == 1
+    }
+}
+
+test "undeclared stream write reports undeclared-stream-write only, never undeclared-write" {
+    let txt: str = "system: s\nowns: EventStream<Hit>\nreads:\nwrites:\nobserved_writes: EventStream<Hit>\nbudget_us: 10\ndeterminism: strict\n"
+    let entries: Vec<Entry> = Vec.new()
+    entries.push(parse_entry("s.manifest", txt))
+    assert stream_kinds_of(entries) == "undeclared-stream-write"
+}
+
+test "malformed EventStream tokens suppress cascading no-owner and undeclared stream errors" {
+    let txt: str = "system: s\nowns:\nreads: EventStream<Bad Type>\nwrites: EventStream<>\nobserved_reads: EventStream<Bad Type>\nobserved_writes: EventStream<>\nbudget_us: 10\ndeterminism: strict\n"
+    let entries: Vec<Entry> = Vec.new()
+    entries.push(parse_entry("s.manifest", txt))
+    let vs: Vec<Violation> = check_entries(entries)
+    assert vs.len() == 4
+    assert stream_count_of(vs, "malformed-stream") == 4
+    assert stream_count_of(vs, "no-owner") == 0
+    assert stream_count_of(vs, "undeclared-stream-read") == 0
+    assert stream_count_of(vs, "undeclared-stream-write") == 0
+}
+
+test "priority validation accepts distinct tie-breakers and rejects negative or ambiguous priorities" {
+    let a: str = "system: a\nowns:\nreads:\nwrites:\nobserved_writes:\npriority: 5\nnamespace_id: 1\nsystem_id: 1\nbudget_us: 10\ndeterminism: strict\n"
+    let b: str = "system: b\nowns:\nreads:\nwrites:\nobserved_writes:\npriority: 5\nnamespace_id: 1\nsystem_id: 2\nbudget_us: 10\ndeterminism: strict\n"
+    let ok_entries: Vec<Entry> = Vec.new()
+    ok_entries.push(parse_entry("a.manifest", a))
+    ok_entries.push(parse_entry("b.manifest", b))
+    assert stream_kinds_of(ok_entries) == ""
+
+    let no_tie: str = "system: c\nowns:\nreads:\nwrites:\nobserved_writes:\npriority: 5\nbudget_us: 10\ndeterminism: strict\n"
+    let ambig: Vec<Entry> = Vec.new()
+    ambig.push(parse_entry("a.manifest", a))
+    ambig.push(parse_entry("c.manifest", no_tie))
+    assert stream_kinds_of(ambig) == "ambiguous-priority"
+
+    let bad: str = "system: d\nowns:\nreads:\nwrites:\nobserved_writes:\npriority: 1\nnamespace_id: nope\nbudget_us: 10\ndeterminism: strict\n"
+    let bad_entries: Vec<Entry> = Vec.new()
+    bad_entries.push(parse_entry("d.manifest", bad))
+    assert stream_kinds_of(bad_entries) == "bad-priority"
+}
+
+test "a priority nobody else shares needs no tie-break, and zero is a valid priority" {
+    let alone: Vec<Entry> = Vec.new()
+    alone.push(parse_entry("s.manifest", stream_manifest("priority: 4\n")))
+    assert stream_kinds_of(alone) == ""
+    let zero_a: str = "system: a\nowns:\nreads:\nwrites:\nobserved_writes:\npriority: 0\nnamespace_id: 0\nsystem_id: 1\nbudget_us: 10\ndeterminism: strict\n"
+    let zero_b: str = "system: b\nowns:\nreads:\nwrites:\nobserved_writes:\npriority: 0\nnamespace_id: 0\nsystem_id: 2\nbudget_us: 10\ndeterminism: strict\n"
+    let zeros: Vec<Entry> = Vec.new()
+    zeros.push(parse_entry("a.manifest", zero_a))
+    zeros.push(parse_entry("b.manifest", zero_b))
+    assert stream_kinds_of(zeros) == ""
+}
+
+test "a valid stream with no owner is no-owner, and a second owner is duplicate-owner" {
+    let bare: Vec<Entry> = Vec.new()
+    bare.push(parse_entry("s.manifest", "system: s\nowns:\nreads: EventStream<Hit>\nwrites:\nobserved_writes:\nbudget_us: 10\ndeterminism: strict\n"))
+    assert stream_kinds_of(bare) == "no-owner"
+    let first: str = "system: a\nowns: EventStream<Hit>\nreads:\nwrites: EventStream<Hit>\nobserved_writes: EventStream<Hit>\nbudget_us: 10\ndeterminism: strict\n"
+    let second: str = "system: b\nowns: EventStream<Hit>\nreads:\nwrites:\nobserved_writes:\nbudget_us: 10\ndeterminism: strict\n"
+    let both: Vec<Entry> = Vec.new()
+    both.push(parse_entry("a.manifest", first))
+    both.push(parse_entry("b.manifest", second))
+    assert stream_kinds_of(both) == "duplicate-owner"
+}
+
+test "a component write stays undeclared-write when a declared stream write is also observed" {
+    let txt: str = "system: s\nowns: Position, EventStream<Hit>\nreads:\nwrites: EventStream<Hit>\nobserved_writes: EventStream<Hit>, Position\nbudget_us: 10\ndeterminism: strict\n"
+    let entries: Vec<Entry> = Vec.new()
+    entries.push(parse_entry("s.manifest", txt))
+    assert stream_kinds_of(entries) == "undeclared-write"
+}

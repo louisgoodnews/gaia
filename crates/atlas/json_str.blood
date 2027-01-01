@@ -1,0 +1,141 @@
+// The canonical JSON strings of a manifest: exact bytes in, one decoded string or one hash out.
+namespace gaia.atlas
+
+/// True when a span of n bytes fits in a buffer of len starting at i, with no wrap.
+priv fn fits(i: u64, n: u64, len: u64) -> bool {
+    if n > len {
+        return false
+    }
+    i <= len - n
+}
+
+/// Returns the index after want. Fails with BadManifest when the byte is missing or different.
+priv fn take(body: [u8], i: u64, want: u8) -> u64 fails { ReadError } {
+    if i >= body.len() || body[i] != want {
+        fail .BadManifest
+    }
+    i + 1
+}
+
+/// Returns the index after lit. Fails with BadManifest when those bytes are not next.
+priv fn take_str(body: [u8], i: u64, lit: str) -> u64 fails { ReadError } {
+    if !fits(i, lit.len(), body.len()) {
+        fail .BadManifest
+    }
+    let j: u64 = 0
+    while j < lit.len() {
+        if body[i + j] != lit.byte(j) {
+            fail .BadManifest
+        }
+        j = j + 1
+    }
+    i + lit.len()
+}
+
+/// The value of one lowercase hex digit. Fails with BadManifest for any other byte, including uppercase.
+priv fn hex_val(c: u8) -> u8 fails { ReadError } {
+    if c >= '0' && c <= '9' {
+        return c - '0'
+    }
+    if c >= 'a' && c <= 'f' {
+        return c - 'a' + 10
+    }
+    fail .BadManifest
+}
+
+/// Decodes one \u00HH escape at i, which must be a control scalar. Appends that byte and returns the index after it.
+priv fn read_u_escape(body: [u8], i: u64, mut out: std.bytes.Bytes) -> u64 fails { ReadError } {
+    if !fits(i, 6, body.len()) {
+        fail .BadManifest
+    }
+    if body[i + 2] != '0' || body[i + 3] != '0' {
+        fail .BadManifest
+    }
+    let hi = hex_val(body[i + 4])?
+    let lo = hex_val(body[i + 5])?
+    let v = hi * 16 + lo
+    if v > 31 {
+        fail .BadManifest
+    }
+    out.push_byte(v)
+    i + 6
+}
+
+/// Decodes the escape that starts at i. Only \\, \", and \u00HH for a control are canonical. Returns the index after the escape.
+priv fn read_escape(body: [u8], i: u64, mut out: std.bytes.Bytes) -> u64 fails { ReadError } {
+    if !fits(i, 2, body.len()) {
+        fail .BadManifest
+    }
+    let n = body[i + 1]
+    if n == '"' || n == '\\' {
+        out.push_byte(n)
+        return i + 2
+    }
+    if n != 'u' {
+        fail .BadManifest
+    }
+    read_u_escape(body, i, mut out)?
+}
+
+/// Appends the raw byte at i, which must not be a control, and returns the next index. A control that is not escaped is BadManifest.
+priv fn push_raw(body: [u8], i: u64, mut out: std.bytes.Bytes) -> u64 fails { ReadError } {
+    let c = body[i]
+    if c < 32 {
+        fail .BadManifest
+    }
+    out.push_byte(c)
+    i + 1
+}
+
+/// Appends one character at i. A quote ends nothing here: the caller handles the closer. Returns the next index.
+priv fn push_one(body: [u8], i: u64, mut out: std.bytes.Bytes) -> u64 fails { ReadError } {
+    if body[i] == '\\' {
+        return read_escape(body, i, mut out)?
+    }
+    push_raw(body, i, mut out)?
+}
+
+/// Reads the inside of a string that has already passed its opening quote. Returns the index after the closing quote.
+priv fn read_chars(body: [u8], at: u64, mut out: std.bytes.Bytes) -> u64 fails { ReadError } {
+    let i = at
+    while i < body.len() {
+        if body[i] == '"' {
+            return i + 1
+        }
+        i = push_one(body, i, mut out)?
+    }
+    fail .BadManifest
+}
+
+/// Decodes one canonical JSON string at i. Returns the text and the index after its closing quote. Fails with BadManifest when the bytes are not that form.
+priv fn parse_string(body: [u8], i: u64) -> (str, u64) fails { ReadError } {
+    let start = take(body, i, '"')?
+    let out = std.bytes.Bytes.new()
+    let end = read_chars(body, start, mut out)?
+    let text = out.to_str() catch { std.Malformed { .. } => fail .BadManifest }
+    (text, end)
+}
+
+/// The 32 bytes of a 64-digit lowercase hex string. Fails with BadManifest when the length or a digit is wrong.
+priv fn decode_hex(text: str) -> [u8; 32] fails { ReadError } {
+    if text.len() != 64 {
+        fail .BadManifest
+    }
+    let out: [u8; 32] = [0; 32]
+    let i: u64 = 0
+    while i < 32 {
+        let hi = hex_val(text.byte(i * 2))?
+        let lo = hex_val(text.byte(i * 2 + 1))?
+        out[i] = hi * 16 + lo
+        i = i + 1
+    }
+    out
+}
+
+/// The hash string at i. Returns the 32 bytes and the index after the string. Fails with BadManifest when it is not 64 lowercase hex digits.
+priv fn parse_hash(body: [u8], i: u64) -> ([u8; 32], u64) fails { ReadError } {
+    let parsed = parse_string(body, i)?
+    let end = parsed.1
+    let text = parsed.0
+    (decode_hex(text)?, end)
+}

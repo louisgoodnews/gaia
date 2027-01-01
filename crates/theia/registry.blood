@@ -1,0 +1,36 @@
+// The wl_display and wl_registry messages a client needs to find the globals a compositor offers, such as the
+// compositor, the shared-memory buffer interface and the XDG shell.
+namespace gaia.theia
+
+/// The object id of the display, which every client has from the start.
+pub const DISPLAY_ID: u32 = 1
+/// The opcode of wl_display.get_registry, the request that makes the registry object.
+pub const DISPLAY_GET_REGISTRY: u16 = 1
+/// The opcode of wl_registry.global, the event that announces one global: name, interface and version.
+pub const REGISTRY_GLOBAL: u16 = 0
+
+@derive(Copy, Eq)
+/// One global that the compositor offers: its name on the registry, its interface name and its version.
+pub struct Global {
+    pub name: u32,
+    pub version: u32,
+}
+
+/// Builds the wl_display.get_registry request, which names `new_id` as the registry object. Returns None only when the
+/// message cannot be encoded, which a four-byte body never triggers.
+pub fn get_registry(new_id: u32) -> Option<Vec<u8>> {
+    let body = std.bytes.Writer.new()
+    let body = push_uint(move body, new_id)
+    encode_message(DISPLAY_ID, DISPLAY_GET_REGISTRY, body.view_of())
+}
+
+/// Decodes the body of a wl_registry.global event into its name, interface and version. Returns None when the body is
+/// malformed or holds more bytes than the three arguments. The interface name is returned beside the global.
+pub fn decode_global(body: [u8]) -> Option<(Global, str)> {
+    let r = std.bytes.Reader.new(body)
+    let .Some(name) = r.u32_le() else { return .None }
+    let .Some(interface) = read_string(mut r) else { return .None }
+    let .Some(version) = r.u32_le() else { return .None }
+    if r.remaining() != 0 { return .None }
+    .Some((Global { name, version }, interface))
+}

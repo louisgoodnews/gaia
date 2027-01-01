@@ -3,10 +3,24 @@ namespace gaia.protocol
 
 @derive(Copy)
 /// A request: one variant per command, holding that command's typed request.
-pub enum Request { Banner(BannerRequest), ListSystems(ListSystemsRequest), Step(StepRequest), ReadFrames(ReadFramesRequest), ReadFrame(ReadFrameRequest) }
+pub enum Request {
+    Banner(BannerRequest),
+    ListSystems(ListSystemsRequest),
+    Step(StepRequest),
+    ReadFrames(ReadFramesRequest),
+    ReadFrame(ReadFrameRequest),
+    QueryLineage(QueryLineageRequest),
+}
 
 /// A response: one variant per command, holding that command's typed response.
-pub enum Response { Banner(BannerResponse), ListSystems(ListSystemsResponse), Step(StepResponse), ReadFrames(ReadFramesResponse), ReadFrame(ReadFrameResponse) }
+pub enum Response {
+    Banner(BannerResponse),
+    ListSystems(ListSystemsResponse),
+    Step(StepResponse),
+    ReadFrames(ReadFramesResponse),
+    ReadFrame(ReadFrameResponse),
+    QueryLineage(QueryLineageResponse),
+}
 
 @derive(Copy)
 /// An envelope: the schema version the client speaks for the request's command, and the request itself.
@@ -15,8 +29,8 @@ pub struct Envelope { version: u32, request: Request }
 @derive(Copy)
 /// Why a request is refused. UnknownVersion names the version the client asked for and the version the server speaks.
 /// NotPermitted names the command the session's rights do not allow, and it is refused before the command runs. The
-/// others name a request the scene cannot answer: an index past the systems or records, a step of zero frames, or a failure
-/// while the command ran (Failed).
+/// others name a request the scene cannot answer: an index past the systems, records, or lineage links, a step of zero
+/// frames, or a failure while the command ran (Failed).
 pub enum Refusal {
     UnknownVersion { asked: u32, speaks: u32 },
     NotPermitted { command: Command },
@@ -25,5 +39,6 @@ pub enum Refusal {
     NoSuchRecord { index: u32, count: u32 },
     NoSuchFrame { frame: u64 },
     NoSuchFrameSystem { index: u32, count: u32 },
+    NoSuchLineage { index: u32, count: u32 },
     Failed,
 }

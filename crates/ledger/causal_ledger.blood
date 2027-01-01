@@ -1,0 +1,86 @@
+// Opening, appending and sealing a causal frame. Sealing sorts in place and hashes in the reserved scratch (TASK-045).
+namespace gaia.ledger
+
+/// Scratch bytes that hold one frame of every reserved fact and summary. At least the default, so a short frame fits.
+priv fn scratch_for(facts_cap: u64, summaries_cap: u64) -> u64 {
+    let body = facts_cap * CAUSAL_FACT_BYTES + summaries_cap * CAUSAL_SUMMARY_BYTES
+    let need = CAUSAL_HEADER_BYTES + body
+    if need > CAUSAL_SCRATCH_DEFAULT_BYTES { need } else { CAUSAL_SCRATCH_DEFAULT_BYTES }
+}
+
+/// An index that is not past len. A start past the store seals an empty span instead of reading off the end.
+priv fn clamped_index(start: u64, len: u64) -> u64 {
+    if start < len { start } else { len }
+}
+
+/// An empty causal ledger. Its scratch is the default size. A long run uses new_causal_ledger_for so sealing does not allocate.
+pub fn new_causal_ledger() -> CausalLedger {
+    let scratch = std.bytes.Bytes.with_capacity(CAUSAL_SCRATCH_DEFAULT_BYTES)
+    CausalLedger {
+        frames: Vec.new(),
+        facts: Vec.new(),
+        summaries: Vec.new(),
+        scratch: scratch,
+        tip_hash: GENESIS_HASH,
+    }
+}
+
+/// An empty causal ledger whose stores and scratch are reserved. Sealing a frame that stays within these counts allocates nothing.
+pub fn new_causal_ledger_for(frames: u64, facts_cap: u64, summaries_cap: u64) -> CausalLedger {
+    let scratch = std.bytes.Bytes.with_capacity(scratch_for(facts_cap, summaries_cap))
+    CausalLedger {
+        frames: Vec.with_capacity(frames),
+        facts: Vec.with_capacity(facts_cap),
+        summaries: Vec.with_capacity(summaries_cap),
+        scratch: scratch,
+        tip_hash: GENESIS_HASH,
+    }
+}
+
+/// The fact index where the next frame's facts begin. Call it before pushing that frame's facts.
+pub fn begin_causal_frame(l: CausalLedger) -> u64 {
+    l.facts.len()
+}
+
+/// The summary index where the next frame's summaries begin. Call it before pushing that frame's summaries.
+pub fn begin_causal_summaries(l: CausalLedger) -> u64 {
+    l.summaries.len()
+}
+
+/// Appends one fact to the open frame. The fact_id is stored as given. It is not derived again here.
+pub fn push_causal_fact(mut l: CausalLedger, move f: CausalFact) {
+    l.facts.push(move f)
+}
+
+/// Appends one dispatch summary to the open frame. cost_ns is kept on the summary and is not hashed later.
+pub fn push_dispatch_summary(mut l: CausalLedger, move s: DispatchSummary) {
+    l.summaries.push(move s)
+}
+
+/// Canonicalizes the open facts and summaries, hashes them without cost_ns or budget_ns, and chains the tip.
+/// Returns the new causal hash. Frame zero chains from GENESIS_HASH. Later frames chain from the previous causal hash.
+pub fn seal_causal_frame(mut l: CausalLedger, frame: u64, state_hash: [u8; 32], fact_start: u64, summary_start: u64) -> [u8; 32] {
+    let f_start = clamped_index(fact_start, l.facts.len())
+    let s_start = clamped_index(summary_start, l.summaries.len())
+    normalize_open_facts(mut l.facts, f_start)
+    sort_open_consumers(mut l.summaries, s_start)
+    sort_causal_facts(mut l.facts, f_start)
+    sort_dispatch_summaries(mut l.summaries, s_start)
+    let fact_count = l.facts.len() - f_start
+    let summary_count = l.summaries.len() - s_start
+    let prev = l.tip_hash
+    let h = causal_frame_hash_into(mut l.scratch, prev, frame, state_hash, l.facts, f_start, fact_count, l.summaries, s_start, summary_count)
+    let sealed = CausalFrame {
+        frame: frame,
+        prev_hash: prev,
+        state_hash: state_hash,
+        causal_hash: h,
+        fact_start: f_start,
+        fact_count: fact_count,
+        summary_start: s_start,
+        summary_count: summary_count,
+    }
+    l.frames.push(move sealed)
+    l.tip_hash = h
+    h
+}

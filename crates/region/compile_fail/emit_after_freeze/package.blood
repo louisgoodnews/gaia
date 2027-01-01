@@ -1,0 +1,7 @@
+// Accepted control: emit after a FrozenStream borrow's last use. Not a workspace member.
+Package {
+    name: "gaia.region.emit_after_freeze"
+    version: "0.1.0"
+    deps: [Dep { name: "gaia.region" }]
+    caps: []
+}

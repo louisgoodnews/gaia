@@ -1,7 +1,74 @@
-// The gaia command. Its entry point prints the engine banner and exits.
+// The gaia command. With no arguments it prints the banner. inspect reads one pack and prints its index.
 namespace gaia
 
-/// The entry point. Prints the banner to standard output; fails only if writing it fails.
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    std.sys.Stdio.write_out(gaia.core.banner())?
+/// Writes text to standard output. Returns 0, or 1 when the write fails.
+priv fn wrote(text: str) -> u8 needs { std.sys.Stdio } {
+    std.sys.Stdio.write_out(text) catch { std.sys.IoError { .. } => return 1 }
+    0
+}
+
+/// Writes text to standard error. Returns 1. A failed write still returns 1.
+priv fn complain(text: str) -> u8 needs { std.sys.Stdio } {
+    std.sys.Stdio.write_err_bytes(text) catch { std.sys.IoError { .. } => return 1 }
+    1
+}
+
+/// Writes the reader error's spec name and a newline to standard error. Returns 1. Stdout is left empty.
+priv fn complain_read(e: gaia.atlas.ReadError) -> u8 needs { std.sys.Stdio } {
+    let line = gaia.atlas.ReadError.name(e)
+    line.push("\n")
+    complain(line)
+}
+
+/// Prints the pack. json selects the JSON form. Returns 0, or 1 when the write fails.
+priv fn print_pack(pack: gaia.atlas.Pack, json: bool) -> u8 needs { std.sys.Stdio } {
+    if json {
+        return wrote(gaia.atlas.Pack.json(pack))
+    }
+    wrote(gaia.atlas.Pack.text(pack))
+}
+
+/// Reads path with std.sys.Fs and prints the pack. The Fs cap exists for this read. Returns 0, or 1 on I/O or a reader error.
+priv fn inspect_file(path: str, json: bool) -> u8 needs { std.sys.Stdio, std.sys.Fs } {
+    let bytes = std.sys.Fs.read(path) catch { std.sys.IoError { .. } => return complain("IoError\n") }
+    let read = try gaia.atlas.Pack.read(bytes)
+    match read {
+        .Ok(pack) => print_pack(pack, json),
+        .Err(e) => complain_read(e),
+    }
+}
+
+/// True when the third argument is --json. Returns false for any other argument list. Does not fail.
+priv fn wants_json(args: Vec<str>) -> bool {
+    if args.len() != 3 {
+        return false
+    }
+    args[2] == "--json"
+}
+
+/// inspect with a path, and --json when it is the third argument. Returns 1 when the arguments are not that shape.
+priv fn inspect_cmd(args: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs } {
+    if args.len() == 2 {
+        return inspect_file(args[1], false)
+    }
+    if wants_json(args) {
+        return inspect_file(args[1], true)
+    }
+    complain("usage\n")
+}
+
+/// Runs one invocation. No arguments print the banner and return 0. inspect reads a file, which is why the app declares the Fs cap. Returns 1 on usage, I/O, or a reader error.
+pub fn run(args: Vec<str>) -> u8 needs { std.sys.Stdio, std.sys.Fs } {
+    if args.len() == 0 {
+        return wrote(gaia.core.banner())
+    }
+    if args[0] != "inspect" {
+        return complain("usage\n")
+    }
+    inspect_cmd(args)
+}
+
+/// The entry point. Passes the program arguments to run. std.os.args needs the Env cap. Returns run's status.
+pub fn main() -> u8 needs { std.sys.Stdio, std.sys.Env, std.sys.Fs } {
+    run(std.os.args())
 }

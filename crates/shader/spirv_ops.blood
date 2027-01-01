@@ -1,0 +1,92 @@
+// The SPIR-V words the compiler emits and the validator reads: opcodes, enum values and the header constants.
+// The values are from the SPIR-V 1.0 specification, the version every module here declares.
+namespace gaia.shader
+
+/// The SPIR-V magic number, the first word of every module.
+pub const SPIRV_MAGIC: u32 = 119734787
+/// The SPIR-V version word: major 1 in bits 16 to 23, minor 0.
+pub const SPIRV_VERSION: u32 = 65536
+/// The opcode of OpMemoryModel.
+pub const OP_MEMORY_MODEL: u32 = 14
+/// The opcode of OpEntryPoint.
+pub const OP_ENTRY_POINT: u32 = 15
+/// The opcode of OpExecutionMode.
+pub const OP_EXECUTION_MODE: u32 = 16
+/// The opcode of OpCapability.
+pub const OP_CAPABILITY: u32 = 17
+/// The opcode of OpTypeVoid.
+pub const OP_TYPE_VOID: u32 = 19
+/// The opcode of OpTypeInt.
+pub const OP_TYPE_INT: u32 = 21
+/// The opcode of OpTypeFloat.
+pub const OP_TYPE_FLOAT: u32 = 22
+/// The opcode of OpTypeVector.
+pub const OP_TYPE_VECTOR: u32 = 23
+/// The opcode of OpTypePointer.
+pub const OP_TYPE_POINTER: u32 = 32
+/// The opcode of OpTypeFunction.
+pub const OP_TYPE_FUNCTION: u32 = 33
+/// The opcode of OpConstant.
+pub const OP_CONSTANT: u32 = 43
+/// The opcode of OpFunction.
+pub const OP_FUNCTION: u32 = 54
+/// The opcode of OpFunctionEnd.
+pub const OP_FUNCTION_END: u32 = 56
+/// The opcode of OpVariable.
+pub const OP_VARIABLE: u32 = 59
+/// The opcode of OpLoad.
+pub const OP_LOAD: u32 = 61
+/// The opcode of OpStore.
+pub const OP_STORE: u32 = 62
+/// The opcode of OpDecorate.
+pub const OP_DECORATE: u32 = 71
+/// The opcode of OpCompositeConstruct.
+pub const OP_COMPOSITE_CONSTRUCT: u32 = 80
+/// The opcode of OpConvertFToS.
+pub const OP_CONVERT_F_TO_S: u32 = 110
+/// The opcode of OpConvertSToF.
+pub const OP_CONVERT_S_TO_F: u32 = 111
+/// The opcode of OpIAdd.
+pub const OP_I_ADD: u32 = 128
+/// The opcode of OpFAdd.
+pub const OP_F_ADD: u32 = 129
+/// The opcode of OpISub.
+pub const OP_I_SUB: u32 = 130
+/// The opcode of OpFSub.
+pub const OP_F_SUB: u32 = 131
+/// The opcode of OpIMul.
+pub const OP_I_MUL: u32 = 132
+/// The opcode of OpFMul.
+pub const OP_F_MUL: u32 = 133
+/// The opcode of OpShiftLeftLogical.
+pub const OP_SHIFT_LEFT_LOGICAL: u32 = 196
+/// The opcode of OpBitwiseAnd.
+pub const OP_BITWISE_AND: u32 = 199
+/// The opcode of OpLabel.
+pub const OP_LABEL: u32 = 248
+/// The opcode of OpReturn.
+pub const OP_RETURN: u32 = 253
+/// The capability value Shader.
+pub const CAP_SHADER: u32 = 1
+/// The addressing model value Logical.
+pub const ADDR_LOGICAL: u32 = 0
+/// The memory model value GLSL450.
+pub const MEM_GLSL450: u32 = 1
+/// The execution model value Vertex.
+pub const MODEL_VERTEX: u32 = 0
+/// The execution model value Fragment.
+pub const MODEL_FRAGMENT: u32 = 4
+/// The execution mode value OriginUpperLeft.
+pub const MODE_ORIGIN_UPPER_LEFT: u32 = 7
+/// The storage class value Input.
+pub const SC_INPUT: u32 = 1
+/// The storage class value Output.
+pub const SC_OUTPUT: u32 = 3
+/// The decoration value BuiltIn.
+pub const DEC_BUILTIN: u32 = 11
+/// The decoration value Location.
+pub const DEC_LOCATION: u32 = 30
+/// The builtin value Position.
+pub const BUILTIN_POSITION: u32 = 0
+/// The builtin value VertexIndex.
+pub const BUILTIN_VERTEX_INDEX: u32 = 42

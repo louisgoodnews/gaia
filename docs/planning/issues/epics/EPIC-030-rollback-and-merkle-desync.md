@@ -10,7 +10,7 @@ blocked_by: []
 blocks: [EPIC-019, EPIC-031, STORY-019, STORY-035]
 relates_to: [STORY-034]
 duplicate_of: null
-references: [docs/vision/VISION.md, docs/planning/issues/gaps/GAP-012-the-per-step-hash-is-not-an-incremental-merkle-root.md]
+references: [docs/vision/VISION.md, docs/planning/issues/gaps/GAP-012-the-per-step-hash-is-not-an-incremental-merkle-root.md, docs/decisions/DEC-017-chunked-merkle-before-rollback.md]
 commits: []
 pull_requests: []
 labels: []

@@ -1,0 +1,58 @@
+// Tests for the checker: the two sample stages pass, and each common mistake is refused.
+namespace gaia.shader
+
+/// Runs the front end on a source: the lexer, the parser and the checker, failing at the first error.
+priv fn front(src: str) fails { ShaderError } {
+    let prog: Program = parse(move lex(src)?)?
+    check(prog)?
+}
+
+priv fn checks(src: str) -> bool {
+    let r: Result<(), ShaderError> = try front(src)
+    r.is_ok()
+}
+
+test "the sample stages pass the checker" {
+    assert checks(fullscreen_vertex_src())
+    assert checks(solid_fragment_src())
+}
+
+test "an undefined name is refused" {
+    assert !checks("fragment main {\n    let c: vec4 = vec4(nope, 0.5, 0.25, 1.0)\n    out 0 = c\n}\n")
+}
+
+test "an integer and a float do not mix" {
+    assert !checks("fragment main {\n    let a: i32 = 1 + 2.0\n    let c: vec4 = vec4(1.0, 0.5, 0.25, 1.0)\n    out 0 = c\n}\n")
+}
+
+test "a value must match its declared type" {
+    assert !checks("fragment main {\n    let a: f32 = 1\n    let c: vec4 = vec4(1.0, 0.5, 0.25, 1.0)\n    out 0 = c\n}\n")
+}
+
+test "an integer literal must fit in i32" {
+    assert !checks("fragment main {\n    let a: i32 = 3000000000\n    let c: vec4 = vec4(1.0, 0.5, 0.25, 1.0)\n    out 0 = c\n}\n")
+}
+
+test "a vertex stage must write position" {
+    assert !checks("vertex main {\n    let a: i32 = vertex_index\n}\n")
+}
+
+test "a fragment stage may not write position" {
+    assert !checks("fragment main {\n    let c: vec4 = vec4(1.0, 0.5, 0.25, 1.0)\n    out position = c\n}\n")
+}
+
+test "a name may be defined only once" {
+    assert !checks("fragment main {\n    let a: f32 = 1.0\n    let a: f32 = 2.0\n    let c: vec4 = vec4(a, 0.5, 0.25, 1.0)\n    out 0 = c\n}\n")
+}
+
+test "the entry point must be named main" {
+    assert !checks("fragment start {\n    let c: vec4 = vec4(1.0, 0.5, 0.25, 1.0)\n    out 0 = c\n}\n")
+}
+
+test "a bitwise operator takes i32 only" {
+    assert !checks("fragment main {\n    let a: f32 = 1.0 & 2.0\n    let c: vec4 = vec4(a, 0.5, 0.25, 1.0)\n    out 0 = c\n}\n")
+}
+
+test "a vec4 cannot be cast" {
+    assert !checks("fragment main {\n    let c: vec4 = vec4(1.0, 0.5, 0.25, 1.0)\n    let a: i32 = i32(c)\n    out 0 = c\n}\n")
+}

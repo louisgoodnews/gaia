@@ -1,0 +1,110 @@
+// The parser: builds a Program from tokens. It follows the grammar below, and fails with the line where it stops.
+// program := stage NAME '{' statement* '}'  with stage = vertex | fragment
+// statement := 'let' NAME ':' type '=' rhs | 'out' sink '=' NAME, with sink = position | INT
+namespace gaia.shader
+
+/// Parses the tokens of one shader stage. Fails with a syntax or type error at the line of the first mistake.
+pub fn parse(move toks: Vec<Token>) -> Program fails { ShaderError } {
+    let c: Cursor = Cursor { toks: toks, at: 0 }
+    let stage: Stage = parse_stage(mut c)?
+    let entry: str = take_name(mut c)?
+    expect_sym(mut c, "{")?
+    let lets: Vec<Let> = Vec.new()
+    let outputs: Vec<Output> = Vec.new()
+    while !c.is_sym("}") {
+        if c.is_word("let") {
+            lets.push(parse_let(mut c)?)
+        } else if c.is_word("out") {
+            outputs.push(parse_out(mut c)?)
+        } else {
+            fail ShaderError.Syntax { line: c.line(), what: "expected 'let', 'out' or '}'" }
+        }
+    }
+    c.next()
+    if c.kind() != Kind.Eof {
+        fail ShaderError.Syntax { line: c.line(), what: "unexpected text after the stage" }
+    }
+    Program { stage: stage, entry: entry, lets: lets, outputs: outputs }
+}
+
+/// Reads the stage keyword, vertex or fragment.
+priv fn parse_stage(mut c: Cursor) -> Stage fails { ShaderError } {
+    if c.is_word("vertex") {
+        c.next()
+        return Stage.Vertex
+    }
+    if c.is_word("fragment") {
+        c.next()
+        return Stage.Fragment
+    }
+    fail ShaderError.Syntax { line: c.line(), what: "expected a stage: vertex or fragment" }
+}
+
+/// Reads a name, and fails if the cursor is on anything else.
+priv fn take_name(mut c: Cursor) -> str fails { ShaderError } {
+    if c.kind() != Kind.Ident {
+        fail ShaderError.Syntax { line: c.line(), what: "expected a name" }
+    }
+    let t: str = c.text()
+    c.next()
+    t
+}
+
+/// Reads the symbol s, and fails if the cursor is on anything else.
+priv fn expect_sym(mut c: Cursor, s: str) fails { ShaderError } {
+    if !c.is_sym(s) {
+        fail ShaderError.Syntax { line: c.line(), what: "expected a symbol the grammar needs here" }
+    }
+    c.next()
+}
+
+/// Reads a value type name: f32, i32 or vec4.
+priv fn take_ty(mut c: Cursor) -> Ty fails { ShaderError } {
+    let t: str = take_name(mut c)?
+    if t == "f32" {
+        return Ty.F32
+    }
+    if t == "i32" {
+        return Ty.I32
+    }
+    if t == "vec4" {
+        return Ty.Vec4
+    }
+    fail ShaderError.Syntax { line: c.line(), what: "expected a type: f32, i32 or vec4" }
+}
+
+/// Reads one let statement: let NAME : type = rhs.
+priv fn parse_let(mut c: Cursor) -> Let fails { ShaderError } {
+    let line: u64 = c.line()
+    c.next()
+    let name: str = take_name(mut c)?
+    expect_sym(mut c, ":")?
+    let ty: Ty = take_ty(mut c)?
+    expect_sym(mut c, "=")?
+    let rhs: Rhs = parse_rhs(mut c)?
+    Let { name: name, ty: ty, rhs: rhs, line: line }
+}
+
+/// Reads one out statement: out position = NAME, or out INT = NAME.
+priv fn parse_out(mut c: Cursor) -> Output fails { ShaderError } {
+    let line: u64 = c.line()
+    c.next()
+    let sink: Sink = if c.is_word("position") {
+        c.next()
+        Sink.Position
+    } else {
+        Sink.Location(take_index(mut c)?)
+    }
+    expect_sym(mut c, "=")?
+    let name: str = take_name(mut c)?
+    Output { sink: sink, name: name, line: line }
+}
+
+/// Reads an integer literal used as a location number.
+priv fn take_index(mut c: Cursor) -> u64 fails { ShaderError } {
+    if c.kind() != Kind.Int {
+        fail ShaderError.Syntax { line: c.line(), what: "expected a location number" }
+    }
+    let n: u64 = take_int(mut c)?
+    n
+}

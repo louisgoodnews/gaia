@@ -1,0 +1,46 @@
+// Zero-allocation budget across one thousand EventStream frames (TASK-048).
+namespace gaia.region
+
+// fact_id mixes the frame, so frame 0 and frame 999 match on order and the parent link, not on the raw ids.
+priv fn canonical_link(f: view FrozenStream<Ping>) -> u64 fails { StreamError } {
+    let order = FrozenStream.with_slice(f, { (row: [EventEnvelope<Ping>]) -> u64 =>
+        if row.len() == 2 && row[0].namespace_id == 1 && row[0].payload.v == 20 && row[1].namespace_id == 2 && row[1].payload.v == 10 { 1 } else { 0 }
+    })?
+    let child = FrozenStream.at(f, 0)
+    let root = FrozenStream.at(f, 1)
+    let .Some(a) = child else { return 0 }
+    let .Some(b) = root else { return 0 }
+    if order == 1 && a.causal_parent == Option.Some(b.fact_id) && b.causal_parent is .None { 1 } else { 0 }
+}
+
+// Capacity is reserved in EventStream.new. Emit, canonicalize, a frozen read, and end_frame must not allocate.
+@budget(max_heap_allocs: 0)
+priv fn budget_thousand_frames(mut s: EventStream<Ping>) -> u64 fails { StreamError } {
+    let frame: u64 = 0
+    let first: u64 = 0
+    let last: u64 = 0
+    while frame < 1000 {
+        let root = EventStream.emit(mut s, frame, 2, 1, 0, Option.None, Ping { v: 10 })?
+        let _child = EventStream.emit(mut s, frame, 1, 1, 0, Option.Some(root), Ping { v: 20 })?
+        canonicalize(mut s)
+        let frozen = freeze_stream(s)
+        let sig = canonical_link(frozen)?
+        EventStream.end_frame(mut s)
+        if frame == 0 {
+            first = sig
+        }
+        if frame == 999 {
+            last = sig
+        }
+        frame = frame + 1
+    }
+    (first * 10) + last
+}
+
+test "a thousand Frame cycles allocate nothing and keep fact order and the parent link" {
+    let s: EventStream<Ping> = EventStream.new(11, 4, StreamLifetime.Frame, OverflowPolicy.Error)
+    let before = std.perf.heap_allocs()
+    let same = budget_thousand_frames(mut s)?
+    let after = std.perf.heap_allocs()
+    assert same == 11 && after - before == 0 && s.generation == 1000 && EventStream.len(s) == 0
+}

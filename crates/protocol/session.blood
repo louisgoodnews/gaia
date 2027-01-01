@@ -1,8 +1,8 @@
-// The session the protocol holds: one scene run, kept between commands, with its frame ledger, its fault and its refusal log.
+// The session the protocol holds: one scene run, kept between commands, with its frame ledger, its causal stream, its fault and its refusal log.
 namespace gaia.protocol
 
 /// The scene a session holds: the agent's rights, the world, the input buffer and system order the loop uses, the hash buffer,
-/// the frame ledger, the fault written into the run (the clean fault when there is none), and the commands it refused for rights.
+/// the frame ledger, the causal fact stream, the fault written into the run (the clean fault when there is none), and the commands it refused for rights.
 pub struct Session {
     pub rights: Rights,
     pub world: gaia.phoebe.World,
@@ -10,6 +10,7 @@ pub struct Session {
     pub order: Vec<u16>,
     pub buf: std.bytes.Bytes,
     pub ledger: gaia.ledger.Ledger,
+    pub causal: gaia.ledger.CausalLedger,
     pub fault: gaia.scene.Fault,
     pub refusals: Vec<Command>,
 }
@@ -26,7 +27,17 @@ pub fn Session.new_with_fault(rights: Rights, fault: gaia.scene.Fault) -> Sessio
     let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
     let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(world))
     let refusals: Vec<Command> = Vec.new()
-    Session { rights: rights, world: world, inputs: inputs, order: gaia.scene.frame_order(), buf: buf, ledger: gaia.ledger.new_ledger(), fault: fault, refusals: refusals }
+    Session {
+        rights: rights,
+        world: world,
+        inputs: inputs,
+        order: gaia.scene.frame_order(),
+        buf: buf,
+        ledger: gaia.ledger.new_ledger(),
+        causal: gaia.ledger.new_causal_ledger(),
+        fault: fault,
+        refusals: refusals,
+    }
 }
 
 /// The session with its rights changed to the given ones, for the rest of its run. The harness uses it to hand an agent observer

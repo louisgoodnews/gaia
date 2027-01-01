@@ -1,0 +1,28 @@
+// Tests for the parser: the fullscreen triangle parses to its statements, and malformed stages are refused.
+namespace gaia.shader
+
+test "the fullscreen triangle parses to ten lets and one position output" {
+    let toks: Vec<Token> = lex(fullscreen_vertex_src())?
+    let prog: Program = parse(move toks)?
+    assert prog.stage == Stage.Vertex
+    assert prog.entry == "main"
+    assert prog.lets.len() == 10
+    assert prog.outputs.len() == 1
+}
+
+test "a fragment stage parses its location output" {
+    let toks: Vec<Token> = lex(solid_fragment_src())?
+    let prog: Program = parse(move toks)?
+    assert prog.stage == Stage.Fragment
+    assert prog.lets.len() == 1
+}
+
+test "an unknown stage keyword is refused" {
+    let r: Result<Program, ShaderError> = try parse(move lex("compute main { }")?)
+    assert r.is_err()
+}
+
+test "a missing closing brace is refused" {
+    let r: Result<Program, ShaderError> = try parse(move lex("fragment main { out 0 = c")?)
+    assert r.is_err()
+}

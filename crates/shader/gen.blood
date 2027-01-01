@@ -1,0 +1,104 @@
+// The emitter's state: the next free id, the module's sections as words, the constants and names in scope, and the
+// ids of the types every module declares. Sections are kept apart so they can be joined in the order SPIR-V needs.
+namespace gaia.shader
+
+/// The id of the void type. The types below are declared by every module, so their ids are fixed.
+pub const ID_VOID: u32 = 1
+/// The id of the 32-bit float type.
+pub const ID_F32: u32 = 2
+/// The id of the 32-bit signed integer type.
+pub const ID_I32: u32 = 3
+/// The id of the vector of four floats.
+pub const ID_VEC4: u32 = 4
+/// The id of the function type that takes nothing and returns void.
+pub const ID_FN: u32 = 5
+/// The id of the pointer to an i32 in the Input storage class.
+pub const ID_PTR_IN_I32: u32 = 6
+/// The id of the pointer to a vec4 in the Output storage class.
+pub const ID_PTR_OUT_VEC4: u32 = 7
+/// The first id the module assigns to its own values, after the fixed type ids.
+pub const FIRST_FREE_ID: u32 = 8
+
+@derive(Copy)
+/// A constant in the module: its type, its 32-bit pattern, and its id.
+pub struct Const {
+    ty: Ty,
+    bits: u32,
+    id: u32,
+}
+
+/// A named value in scope: its id and its type.
+pub struct Named {
+    name: str,
+    id: u32,
+    ty: Ty,
+}
+
+/// The emitter's state: the counter of ids and the sections of the module, as words.
+pub struct Gen {
+    next: u32,
+    decor: Vec<u32>,
+    decls: Vec<u32>,
+    vars: Vec<u32>,
+    body: Vec<u32>,
+    ifaces: Vec<u32>,
+    consts: Vec<Const>,
+    names: Vec<Named>,
+}
+
+/// A generator with the fixed type declarations already in its declarations section.
+pub fn Gen.new() -> Gen {
+    let decls: Vec<u32> = Vec.new()
+    put(mut decls, OP_TYPE_VOID, [ID_VOID])
+    put(mut decls, OP_TYPE_FLOAT, [ID_F32, 32])
+    put(mut decls, OP_TYPE_INT, [ID_I32, 32, 1])
+    put(mut decls, OP_TYPE_VECTOR, [ID_VEC4, ID_F32, 4])
+    put(mut decls, OP_TYPE_FUNCTION, [ID_FN, ID_VOID])
+    put(mut decls, OP_TYPE_POINTER, [ID_PTR_IN_I32, SC_INPUT, ID_I32])
+    put(mut decls, OP_TYPE_POINTER, [ID_PTR_OUT_VEC4, SC_OUTPUT, ID_VEC4])
+    Gen { next: FIRST_FREE_ID, decor: Vec.new(), decls: decls, vars: Vec.new(), body: Vec.new(), ifaces: Vec.new(), consts: Vec.new(), names: Vec.new() }
+}
+
+/// Returns a new id and moves the counter past it.
+pub fn Gen.fresh(mut g: Gen) -> u32 {
+    let id: u32 = g.next
+    g.next = g.next + 1
+    id
+}
+
+/// The id of the fixed type for a value type.
+pub fn Gen.type_id(g: Gen, ty: Ty) -> u32 {
+    match ty {
+        Ty.F32 => ID_F32,
+        Ty.I32 => ID_I32,
+        Ty.Vec4 => ID_VEC4,
+    }
+}
+
+/// The id of the named value in scope, if one is.
+pub fn Gen.name_id(g: Gen, name: str) -> Option<u32> {
+    for n in g.names {
+        if n.name == name {
+            return .Some(n.id)
+        }
+    }
+    .None
+}
+
+/// Brings a name into scope with the id and type of its value.
+pub fn Gen.bind(mut g: Gen, move name: str, id: u32, ty: Ty) {
+    g.names.push(Named { name: name, id: id, ty: ty })
+}
+
+/// The id of a constant of type ty with the given 32-bit pattern. The constant is declared on first use.
+pub fn Gen.const_id(mut g: Gen, ty: Ty, bits: u32) -> u32 {
+    for k in g.consts {
+        if k.ty == ty && k.bits == bits {
+            return k.id
+        }
+    }
+    let id: u32 = g.fresh()
+    put(mut g.decls, OP_CONSTANT, [Gen.type_id(g, ty), id, bits])
+    g.consts.push(Const { ty: ty, bits: bits, id: id })
+    id
+}

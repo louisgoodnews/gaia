@@ -1,0 +1,59 @@
+// The spec's empty pack and the dot asset, including padding, length, and both inspect forms.
+namespace gaia.atlas
+
+priv fn same_at(file: [u8], at: u64, text: str) -> bool {
+    if at > file.len() || text.len() > file.len() - at {
+        return false
+    }
+    let i: u64 = 0
+    while i < text.len() {
+        if file[at + i] != text.byte(i) {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+priv fn zeros_from(file: [u8], from: u64, to: u64) -> bool {
+    let i = from
+    while i < to {
+        if file[i] != 0 {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+priv fn dot_bytes() -> Vec<u8> {
+    let bytes: Vec<u8> = []
+    bytes.push(1)
+    bytes.push(2)
+    bytes.push(3)
+    bytes
+}
+
+test "an empty pack is the spec vector" {
+    let file = Pack.write([])?
+    assert file.len() == 169
+    assert same_at(file, 128, "{\"format\":\"gpak\",\"version\":0,\"assets\":[]}")
+    let text = Pack.text(Pack.read(file)?)
+    assert text == "gpak 0\nsections 1\nmanifest 65ccb5101d3ea8da6508106298c2fa5ac9085276372d89312fcd0b2a365b57cb offset=128 length=41 codec=raw\n"
+    let json = Pack.json(Pack.read(file)?)
+    assert json == "{\"version\":0,\"sections\":[{\"type\":\"manifest\",\"hash\":\"65ccb5101d3ea8da6508106298c2fa5ac9085276372d89312fcd0b2a365b57cb\",\"offset\":128,\"length\":41,\"codec\":\"raw\"}]}\n"
+}
+
+test "the dot asset is the spec vector" {
+    let assets: Vec<Blob> = []
+    assets.push(Blob { name: "dot", bytes: dot_bytes() })
+    let file = Pack.write(assets)?
+    assert file.len() == 515
+    assert same_at(file, 192, "{\"format\":\"gpak\",\"version\":0,\"assets\":[{\"name\":\"dot\",\"type\":\"blob\",\"hash\":\"b177ec1bf26dfb3b7010d473e6d44713b29b765b99c6e60ecbfae742de496543\"}]}")
+    assert zeros_from(file, 335, 512)
+    assert file[512] == 1 && file[513] == 2 && file[514] == 3
+    let text = Pack.text(Pack.read(file)?)
+    assert text == "gpak 0\nsections 2\nmanifest 5e3ac0a3f4a975b45decd9fac0ec3635f2e23c16b3c78a193dad659449e98878 offset=192 length=143 codec=raw\nbuffer b177ec1bf26dfb3b7010d473e6d44713b29b765b99c6e60ecbfae742de496543 offset=512 length=3 codec=raw\n"
+    let json = Pack.json(Pack.read(file)?)
+    assert json == "{\"version\":0,\"sections\":[{\"type\":\"manifest\",\"hash\":\"5e3ac0a3f4a975b45decd9fac0ec3635f2e23c16b3c78a193dad659449e98878\",\"offset\":192,\"length\":143,\"codec\":\"raw\"},{\"type\":\"buffer\",\"hash\":\"b177ec1bf26dfb3b7010d473e6d44713b29b765b99c6e60ecbfae742de496543\",\"offset\":512,\"length\":3,\"codec\":\"raw\"}]}\n"
+}

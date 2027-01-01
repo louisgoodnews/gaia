@@ -1,0 +1,11 @@
+# Seeded violation pair (2/2): collides with ambiguous_priority_a on priority 10 and (1, 7).
+system: ambiguous_priority_b
+owns:
+reads:
+writes:
+observed_writes:
+priority: 10
+namespace_id: 1
+system_id: 7
+budget_us: 50
+determinism: strict

@@ -1,0 +1,138 @@
+// Declarative reactive rules over an explicit dirty set. A rule is data, not a callback (TASK-047, ADR 0011).
+namespace gaia.scene
+
+/// Namespace stored on a causal fact this prototype appends. It is not a scene-loop system.
+pub const REACTIVE_NAMESPACE: u16 = 1
+
+/// System id stored on a causal fact. It matches the reactive_fracture example and is not kick or motion.
+pub const REACTIVE_SYSTEM: u16 = 11
+
+/// Stream id of the fracture rule. The id is rule data, so registration order cannot change it.
+pub const FRACTURE_STREAM: u16 = 20
+
+/// Stream id of the marked rule. It is distinct from the fracture stream and is not chosen at registration time.
+pub const MARKED_STREAM: u16 = 21
+
+/// Odd mix constant for child fact ids. It spreads the frame through the id. It is not region's SplitMix64.
+pub const REACTIVE_FACT_MIX: u64 = 0x9e3779b97f4a7c15
+
+/// High bit forced on so a child fact id is never zero, including when the mix is zero.
+pub const REACTIVE_FACT_HIGH_BIT: u64 = 0x8000000000000000
+
+/// Bytes of one derived fact in derived_output_bytes: three u64s, a stage byte, two u16s, and one u32.
+pub const DERIVED_FACT_BYTES: u64 = 33
+
+@derive(Copy, Eq)
+/// Predicate a rule names. The evaluator matches the tag. The rule does not hold a function.
+pub enum ChunkPredicate {
+    CollidingFragile,
+    Marked,
+}
+
+@derive(Copy, Eq)
+/// Component bits of one chunk. This is the predicate's input, not a general entity table.
+pub struct ChunkBits {
+    pub chunk_id: u64,
+    pub colliding: bool,
+    pub fragile: bool,
+    pub marked: bool,
+}
+
+@derive(Copy, Eq)
+/// One trigger fact already recorded. fact_id is the parent a derived fact stores.
+pub struct TriggerFact {
+    pub fact_id: u64,
+    pub chunk_id: u64,
+}
+
+@derive(Copy, Eq)
+/// A rule names its predicate and its output stage. rule_id orders rules. Registration order does not.
+pub struct ReactiveRule {
+    pub rule_id: u16,
+    pub predicate: ChunkPredicate,
+    pub stage: u8,
+    pub stream_id: u16,
+}
+
+@derive(Copy, Eq)
+/// A fact the evaluator emitted. causal_parent is the trigger fact_id. stage is the ledger stage_tag.
+/// append_derived passes a copy to push_causal_fact. That ledger function is not modified.
+pub struct DerivedFact {
+    pub fact_id: u64,
+    pub causal_parent: u64,
+    pub chunk_id: u64,
+    pub stage: u8,
+    pub rule_id: u16,
+    pub stream_id: u16,
+    pub sequence: u32,
+}
+
+/// Depth of evaluate_reactive. depth is 1 only during a walk. A nested call adds one to reentered and emits nothing.
+pub struct ReactiveGuard {
+    pub depth: u64,
+    pub reentered: u64,
+}
+
+/// An idle guard. depth and reentered are zero, so the next evaluate_reactive may walk.
+pub fn new_reactive_guard() -> ReactiveGuard {
+    ReactiveGuard { depth: 0, reentered: 0 }
+}
+
+/// The fracture rule: a dirty colliding and fragile chunk emits stage Reactive. rule_id 1 sorts first.
+pub fn fracture_rule() -> ReactiveRule {
+    ReactiveRule {
+        rule_id: 1,
+        predicate: ChunkPredicate.CollidingFragile,
+        stage: gaia.ledger.STAGE_REACTIVE,
+        stream_id: FRACTURE_STREAM,
+    }
+}
+
+/// The marked rule: a dirty marked chunk emits stage Reactive. rule_id 2 sorts after the fracture rule.
+pub fn marked_rule() -> ReactiveRule {
+    ReactiveRule {
+        rule_id: 2,
+        predicate: ChunkPredicate.Marked,
+        stage: gaia.ledger.STAGE_REACTIVE,
+        stream_id: MARKED_STREAM,
+    }
+}
+
+/// True when the chunk meets the predicate the rule named. Returns false for any other shape.
+pub fn chunk_matches(bits: ChunkBits, pred: ChunkPredicate) -> bool {
+    match pred {
+        ChunkPredicate.CollidingFragile => bits.colliding && bits.fragile,
+        ChunkPredicate.Marked => bits.marked,
+    }
+}
+
+/// A non-zero child fact id from the frame, the rule, and the emission sequence. The same inputs always match.
+/// derive_fact_id is not called. push_causal_fact stores this id as given and does not derive another.
+pub fn reactive_fact_id(frame: u64, rule_id: u16, sequence: u32) -> u64 {
+    let rule_bits = rule_id.to_u64() << 32
+    let mixed = frame.wrapping_mul(REACTIVE_FACT_MIX) ^ rule_bits ^ sequence.to_u64()
+    mixed | REACTIVE_FACT_HIGH_BIT
+}
+
+/// The ledger fact for one derived fact. has_parent is set. chunk_id is stored in entity and rule_id in value_a.
+pub fn derived_causal(d: DerivedFact, frame: u64) -> gaia.ledger.CausalFact {
+    gaia.ledger.CausalFact {
+        fact_id: d.fact_id,
+        has_parent: true,
+        causal_parent: d.causal_parent,
+        frame: frame,
+        namespace_id: REACTIVE_NAMESPACE,
+        system_id: REACTIVE_SYSTEM,
+        stream_id: d.stream_id,
+        sequence: d.sequence,
+        stage_tag: d.stage,
+        entity: d.chunk_id,
+        value_a: d.rule_id.to_u64().to_i64(),
+        value_b: 0,
+    }
+}
+
+/// Appends one derived fact through push_causal_fact. That function is the TASK-045 API and is not changed here.
+pub fn append_derived(mut l: gaia.ledger.CausalLedger, d: DerivedFact, frame: u64) {
+    gaia.ledger.push_causal_fact(mut l, derived_causal(d, frame))
+}

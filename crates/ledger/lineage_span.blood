@@ -1,0 +1,67 @@
+// Sealed-frame spans and stored causal-hash comparison for lineage queries (TASK-046).
+namespace gaia.ledger
+
+/// The fact span of the first sealed frame with this number, or (0, 0) when none is sealed.
+priv fn lineage_span(l: CausalLedger, frame: u64) -> (u64, u64) {
+    let i: u64 = 0
+    while i < l.frames.len() {
+        let .Some(cf) = l.frames.get_view(i) else { return (0, 0) }
+        if cf.frame == frame {
+            return (cf.fact_start, cf.fact_count)
+        }
+        i = i + 1
+    }
+    (0, 0)
+}
+
+/// Copies facts[start, start + count), clamped to the store so a bad span does not trap.
+priv fn copy_lineage_span(facts: Vec<CausalFact>, start: u64, count: u64) -> Vec<CausalFact> {
+    if start >= facts.len() || count == 0 {
+        return Vec.new()
+    }
+    let n = count
+    let room = facts.len() - start
+    if n > room {
+        n = room
+    }
+    let out: Vec<CausalFact> = Vec.with_capacity(n)
+    let i: u64 = 0
+    while i < n {
+        let .Some(f) = facts.get_cloned(start + i) else { return out }
+        out.push(f)
+        i = i + 1
+    }
+    out
+}
+
+/// The smaller of two sealed-chain lengths.
+priv fn shorter_chain(a: u64, b: u64) -> u64 {
+    if a < b { a } else { b }
+}
+
+/// The stored causal hash at a sealed index, or none when the index is absent.
+priv fn chain_hash_at(l: CausalLedger, i: u64) -> Option<[u8; 32]> {
+    let .Some(cf) = l.frames.get_view(i) else { return Option.None }
+    Option.Some(cf.causal_hash)
+}
+
+/// The frame number stored at a sealed index, or none when the index is absent.
+priv fn chain_frame_no(l: CausalLedger, i: u64) -> Option<u64> {
+    let .Some(cf) = l.frames.get_view(i) else { return Option.None }
+    Option.Some(cf.frame)
+}
+
+/// True when the stored causal hashes at i differ, or either index is absent.
+priv fn hashes_differ_at(a: CausalLedger, b: CausalLedger, i: u64) -> bool {
+    let left = chain_hash_at(a, i)
+    let right = chain_hash_at(b, i)
+    if left is .None {
+        return true
+    }
+    if right is .None {
+        return true
+    }
+    let .Some(h) = left else { return true }
+    let .Some(g) = right else { return true }
+    !same_hash(h, g)
+}

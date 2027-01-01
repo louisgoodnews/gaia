@@ -16,14 +16,15 @@ pub fn Client.send(mut c: Client, e: Envelope) -> Response fails { Refusal } {
     handle(mut c.s, e)?
 }
 
-/// Sends an envelope and returns its response, or None when the protocol refuses it for a frame, system or record the read asks
-/// for. The call is counted either way. Any other refusal propagates.
+/// Sends an envelope and returns its response, or None when the protocol refuses it for a frame, system, record, or lineage
+/// link the read asks for. The call is counted either way. Any other refusal propagates.
 pub fn Client.try_send(mut c: Client, e: Envelope) -> Option<Response> fails { Refusal } {
     try { Option.Some(Client.send(mut c, e)?) } catch {
         Refusal.NoSuchFrame { frame } => Option.None,
         Refusal.NoSuchFrameSystem { index, count } => Option.None,
         Refusal.NoSuchSystem { index, count } => Option.None,
         Refusal.NoSuchRecord { index, count } => Option.None,
+        Refusal.NoSuchLineage { index, count } => Option.None,
         _ => ?,
     }
 }

@@ -1,7 +1,7 @@
 # gaia.theia: Wayland client bindings
 
 Gaia's client bindings for the Wayland protocols it uses for windows and keyboard input (ADR 0005).
-Nothing here links `libwayland`. The package does not open a display. `caps` is empty.
+Nothing here links `libwayland`. The package does not open a display, an evdev device, or a netlink socket. `caps` is empty.
 
 ## Files
 
@@ -10,6 +10,7 @@ Nothing here links `libwayland`. The package does not open a display. `caps` is 
 | `wl_*.blood`, `xdg_*.blood`, `zwp_*.blood` | `tools/wlgen` (generated) | One interface: name, version, request and event opcodes, wire signatures, enum values |
 | `spec_release.blood` | `tools/wlgen` (generated) | The spec releases and the interface count |
 | `lib.blood` | hand-written | `spec_releases`, the two release strings joined |
+| `evdev_*.blood`, `uevent*.blood`, `hotplug*.blood` | hand-written | Evdev `input_event` records, kernel and libudev hot-plug messages, and the pad table (TASK-009) |
 | `binding_tests.blood` | hand-written | Each required protocol has a binding. No display is opened |
 
 A long interface is split into `*_enums.blood` or `*_events.blood` so each file stays within 150 lines.
@@ -26,6 +27,14 @@ The gate's `wayland` step checks that the files are current: `python3 tools/wlge
 From Wayland 1.26.0, only `wl_seat` and `wl_keyboard`. From wayland-protocols 1.50, every interface in
 xdg-shell, relative-pointer-unstable-v1 and pointer-constraints-unstable-v1. `wl_pointer` is not generated.
 Pointer arguments are object ids on the requests that use them.
+
+## Gamepads
+
+TASK-009 reads pads from bytes, not from a device. `read_events` parses Linux x86-64 `input_event` records (24 bytes: two time fields, then type, code and value). `frames_of` folds those records into button and axis frames on `SYN_REPORT`. Button bits stay down until a later event releases them.
+
+`parse_uevent` reads one kernel kobject uevent (NUL-separated fields, the first of which may be `ACTION@DEVPATH`) or one libudev monitor message (the 8-byte `libudev` prefix, magic `0xfeedcafe`, and a property buffer). A pad is an `input` event node with `ID_INPUT_JOYSTICK=1` or with `BTN_GAMEPAD` set in the kernel `KEY=` bitmap. `PadTable.apply` adds, updates and removes slots in place. A remove keeps the slot so the index stays stable. `apply_sequence` plays a test sequence: each message is a little-endian `u32` length, then that many bytes, at most 8192.
+
+Opening `/dev/input/eventN` and a `NETLINK_KOBJECT_UEVENT` socket is not done. `std.sys.Fs` cannot issue the evdev ioctls, and Blood has no host service for `AF_NETLINK`. Adding either would need a capability this package does not have, and a new host service. The tests feed bytes only.
 
 Wire signatures use the Wayland scanner letters: `i` `u` `f` `s` `o` `n` `a` `h`, with `?` before a nullable
 argument. A `new_id` with no interface is `sun`. A request whose opcode doc says it destroys the object is a destructor.

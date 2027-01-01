@@ -1,0 +1,110 @@
+// Walks dirty chunks and emits derived facts. The walk does not call evaluate_reactive (TASK-047, ADR 0011).
+namespace gaia.scene
+
+/// The first chunk row whose id matches, or None when the dirty id has no row. A missing row emits nothing.
+priv fn reactive_chunk_for(chunks: Vec<ChunkBits>, id: u64) -> Option<ChunkBits> {
+    let i: u64 = 0
+    while i < chunks.len() {
+        let .Some(c) = chunks.get_cloned(i) else { return .None }
+        if c.chunk_id == id {
+            return .Some(c)
+        }
+        i = i + 1
+    }
+    .None
+}
+
+/// Emits one fact when the chunk meets the rule. The new fact is not a trigger, so it cannot fire another rule.
+priv fn reactive_emit_rule(frame: u64, bits: ChunkBits, t: TriggerFact, rules: Vec<ReactiveRule>, ri: u64, mut out: Vec<DerivedFact>) {
+    let .Some(rule) = rules.get_cloned(ri) else { return }
+    if !chunk_matches(bits, rule.predicate) {
+        return
+    }
+    let seq = out.len().to_u32()
+    let fact = DerivedFact {
+        fact_id: reactive_fact_id(frame, rule.rule_id, seq),
+        causal_parent: t.fact_id,
+        chunk_id: bits.chunk_id,
+        stage: rule.stage,
+        rule_id: rule.rule_id,
+        stream_id: rule.stream_id,
+        sequence: seq,
+    }
+    out.push(move fact)
+}
+
+/// Applies every rule, in rule order, to one trigger that sits on this chunk. Other chunks are skipped.
+priv fn reactive_emit_trigger(frame: u64, bits: ChunkBits, triggers: Vec<TriggerFact>, rules: Vec<ReactiveRule>, ti: u64, mut out: Vec<DerivedFact>) {
+    let .Some(t) = triggers.get_cloned(ti) else { return }
+    if t.chunk_id != bits.chunk_id {
+        return
+    }
+    let ri: u64 = 0
+    while ri < rules.len() {
+        reactive_emit_rule(frame, bits, t, rules, ri, mut out)
+        ri = ri + 1
+    }
+}
+
+/// Emits for one dirty id. A clean id is not in the list, so this function is never asked about it.
+priv fn reactive_emit_chunk(frame: u64, chunks: Vec<ChunkBits>, triggers: Vec<TriggerFact>, rules: Vec<ReactiveRule>, ids: Vec<u64>, di: u64, mut out: Vec<DerivedFact>) {
+    let .Some(id) = ids.get_cloned(di) else { return }
+    let .Some(bits) = reactive_chunk_for(chunks, id) else { return }
+    let ti: u64 = 0
+    while ti < triggers.len() {
+        reactive_emit_trigger(frame, bits, triggers, rules, ti, mut out)
+        ti = ti + 1
+    }
+}
+
+/// Copies triggers and rules, sorts those copies, and walks dirty ids ascending. It does not call evaluate_reactive.
+priv fn reactive_walk(frame: u64, chunks: Vec<ChunkBits>, triggers: Vec<TriggerFact>, dirty: Vec<u64>, rules: Vec<ReactiveRule>) -> Vec<DerivedFact> {
+    let ids = reactive_sorted_dirty(dirty)
+    let facts = triggers.clone()
+    reactive_sort_triggers(mut facts)
+    let ordered = rules.clone()
+    reactive_sort_rules(mut ordered)
+    let out: Vec<DerivedFact> = Vec.new()
+    let di: u64 = 0
+    while di < ids.len() {
+        reactive_emit_chunk(frame, chunks, facts, ordered, ids, di, mut out)
+        di = di + 1
+    }
+    out
+}
+
+/// Evaluates the rules once. A call while depth is already set counts a re-entry and returns no facts.
+/// The walk reads rule data only. It does not invoke a callback and it does not call this function.
+pub fn evaluate_reactive(mut guard: ReactiveGuard, frame: u64, chunks: Vec<ChunkBits>, triggers: Vec<TriggerFact>, dirty: Vec<u64>, rules: Vec<ReactiveRule>) -> Vec<DerivedFact> {
+    if guard.depth != 0 {
+        guard.reentered = guard.reentered + 1
+        return Vec.new()
+    }
+    guard.depth = 1
+    let out = reactive_walk(frame, chunks, triggers, dirty, rules)
+    guard.depth = 0
+    out
+}
+
+/// Appends one derived fact at a fixed width so two sequences compare byte for byte.
+priv fn reactive_push_fact(mut b: std.bytes.Bytes, f: DerivedFact) {
+    b.push_u64_le(f.fact_id)
+    b.push_u64_le(f.causal_parent)
+    b.push_u64_le(f.chunk_id)
+    b.push_byte(f.stage)
+    b.push_u16_le(f.rule_id)
+    b.push_u16_le(f.stream_id)
+    b.push_u32_le(f.sequence)
+}
+
+/// The emitted sequence as bytes, in walk order. Each fact is DERIVED_FACT_BYTES long.
+pub fn derived_output_bytes(facts: Vec<DerivedFact>) -> std.bytes.Bytes {
+    let b = std.bytes.Bytes.with_capacity(facts.len() * DERIVED_FACT_BYTES)
+    let i: u64 = 0
+    while i < facts.len() {
+        let .Some(f) = facts.get_cloned(i) else { return b }
+        reactive_push_fact(mut b, f)
+        i = i + 1
+    }
+    b
+}

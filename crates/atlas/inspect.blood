@@ -1,0 +1,86 @@
+// The text and JSON forms gaia inspect prints. Both list every section, including ones the reader skipped.
+namespace gaia.atlas
+
+/// The text token for a section type. Type 1 is manifest, type 2 is buffer, and any other type is section-N.
+priv fn type_token(kind: u16) -> str {
+    if kind == 1 {
+        return "manifest"
+    }
+    if kind == 2 {
+        return "buffer"
+    }
+    let s = "section-"
+    std.text.push_u64(mut s, kind.to_u64())
+    s
+}
+
+/// The text token for a codec. Zero is raw. Any other codec is codec-N.
+priv fn codec_token(codec: u16) -> str {
+    if codec == 0 {
+        return "raw"
+    }
+    let s = "codec-"
+    std.text.push_u64(mut s, codec.to_u64())
+    s
+}
+
+/// Appends one inspect line for section. The line has no trailing spaces and ends with a newline.
+priv fn push_section_line(mut s: str, section: Section) {
+    s.push(type_token(section.section_type))
+    s.push(" ")
+    push_hex_str(mut s, section.hash)
+    s.push(" offset=")
+    std.text.push_u64(mut s, section.offset)
+    s.push(" length=")
+    std.text.push_u64(mut s, section.length)
+    s.push(" codec=")
+    s.push(codec_token(section.codec))
+    s.push("\n")
+}
+
+/// The inspect text of p. The first two lines are the version and the section count, then one line per section.
+priv fn inspect_text(p: Pack) -> str {
+    let s = "gpak "
+    std.text.push_u64(mut s, p.version.to_u64())
+    s.push("\nsections ")
+    std.text.push_u64(mut s, p.sections.len())
+    s.push("\n")
+    let i: u64 = 0
+    while i < p.sections.len() {
+        push_section_line(mut s, p.sections[i])
+        i = i + 1
+    }
+    s
+}
+
+/// Appends one section object. Keys are type, hash, offset, length, codec, with no spaces.
+priv fn push_section_json(mut s: str, section: Section) {
+    s.push("{\"type\":\"")
+    s.push(type_token(section.section_type))
+    s.push("\",\"hash\":\"")
+    push_hex_str(mut s, section.hash)
+    s.push("\",\"offset\":")
+    std.text.push_u64(mut s, section.offset)
+    s.push(",\"length\":")
+    std.text.push_u64(mut s, section.length)
+    s.push(",\"codec\":\"")
+    s.push(codec_token(section.codec))
+    s.push("\"}")
+}
+
+/// The inspect JSON of p, one compact object and a trailing newline.
+priv fn inspect_json(p: Pack) -> str {
+    let s = "{\"version\":"
+    std.text.push_u64(mut s, p.version.to_u64())
+    s.push(",\"sections\":[")
+    let i: u64 = 0
+    while i < p.sections.len() {
+        if i > 0 {
+            s.push(",")
+        }
+        push_section_json(mut s, p.sections[i])
+        i = i + 1
+    }
+    s.push("]}\n")
+    s
+}

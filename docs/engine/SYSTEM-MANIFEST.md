@@ -51,12 +51,14 @@ Typed simulation event streams are declared as `EventStream<TypeName>` inside `o
 `observed_writes`, and `observed_reads`, where `TypeName` is a non-empty plain-data `@derive(Copy, Eq)` struct name with
 no spaces or nested angle brackets.
 
-- **Ownership:** Every `EventStream<T>` appearing in `reads`, `writes`, `observed_reads`, or `observed_writes` must have
-  exactly one manifest listing it in `owns`.
+- **Ownership:** Every valid `EventStream<T>` in `reads` or `writes` must have exactly one manifest listing it in `owns`.
+  The same rule is specified for `observed_reads` and `observed_writes`, and the checker does not scan those lists.
 - **Phase-delimited capability checks:** The specification pairs manifest declarations with `EventCtx<R, W>`
-  (`StreamReads<E>` / `StreamWrites<E>`) in `gaia.themis`, and has `tools/manifest` verify that every `EventStream<T>` in
-  `observed_reads` is listed in `reads` and every `EventStream<T>` in `observed_writes` is listed in `writes`.
-  That code is TASK-043 and TASK-044. It is not in the tree yet.
+  (`StreamReads<E>` / `StreamWrites<E>`) in `gaia.themis`. `tools/manifest` verifies that every valid `EventStream<T>` in
+  `observed_reads` is listed in `reads` and every valid `EventStream<T>` in `observed_writes` is listed in `writes`.
+  The stream buffer is `gaia.region` (TASK-043). The manifest checker enforces rules 8 to 12 (TASK-044). `EventCtx` stays
+  specified in ADR 0011 and is not in the tree: this task does not add a `gaia.themis` type. It does not change
+  `gaia.ledger` or `query_lineage`.
 - **Deterministic tie-breaking:** When two or more manifests declare the same `priority`, every equal-priority manifest
   must provide `namespace_id` and `system_id`, and no two systems may share the same `(priority, namespace_id, system_id)`
   tuple. That tuple orders systems. It is not the event tie-break. Within a stream the tie-break is
@@ -103,15 +105,17 @@ The checker reports each violation with its file, its rule name and a detail. Th
 2. `missing-field`: a required key is absent.
 3. `bad-budget`: `budget_us` is not a positive whole number.
 4. `unknown-determinism`: `determinism` is not one of the three classes.
-5. `undeclared-write`: `observed_writes` names a component that `writes` does not list. Rules 8 to 12 are the
-   event-stream specification. TASK-044 adds them to the checker. The checker in this tree still stops at rule 7.
-6. `no-owner`: `reads`, `writes`, `observed_reads`, or `observed_writes` names a valid component or `EventStream<T>` that no manifest owns.
-7. `duplicate-owner`: two manifests both list the same component or `EventStream<T>` in `owns`.
+5. `undeclared-write`: `observed_writes` names a component that `writes` does not list. A token that begins with
+   `EventStream` is not this rule. A valid stream uses rule 9, and a malformed one uses rule 10.
+6. `no-owner`: `reads` or `writes` names a valid component or a valid `EventStream<T>` that no manifest owns.
+   Names in `observed_reads` and `observed_writes` are not scanned for `no-owner`; that clause stays specified but
+   unchecked. A malformed `EventStream` token is rule 10, not rule 6.
+7. `duplicate-owner`: two `owns` entries list the same component or the same valid `EventStream<T>`.
 8. `undeclared-stream-read`: `observed_reads` names a valid `EventStream<T>` that `reads` does not list.
 9. `undeclared-stream-write`: `observed_writes` names a valid `EventStream<T>` that `writes` does not list (reported instead of `undeclared-write`).
 10. `malformed-stream`: a token beginning with `EventStream` does not match `EventStream<NonEmptyInner>` (missing `<`/`>`, empty inner name, spaces, or nested `<>`). Cascading `no-owner` and `undeclared-stream-*` violations are suppressed on that malformed token.
-11. `bad-priority`: `priority`, `namespace_id`, or `system_id` is present but is not a non-negative integer (`>= 0`).
-12. `ambiguous-priority`: two or more manifests share a valid `priority` and either lack `namespace_id`/`system_id` or collide on `(priority, namespace_id, system_id)`.
+11. `bad-priority`: `priority`, `namespace_id`, or `system_id` is present but is not a non-negative integer (`>= 0`). Zero is allowed. A manifest that breaks this rule is left out of rule 12.
+12. `ambiguous-priority`: two or more manifests share a valid `priority` and either lack `namespace_id` or `system_id`, or collide on `(priority, namespace_id, system_id)`. An entry that omits a tie-break is reported when any other valid entry shares its priority. A full collision is reported once, on the later manifest in scan order, so a colliding pair is one violation. A priority that no other manifest shares needs no tie-break.
 
 A system with an empty `observed_writes` and an empty `writes` is valid: it writes nothing.
 
@@ -123,7 +127,10 @@ blood run tools/manifest -- <folder>...   # any folders, for example a fixture s
 ```
 
 The checker prints one line per violation and a count of files read. It exits with status 1 when there
-is any violation, and the gate then fails. The fixtures under `tools/manifest/fixtures/` are tested by
-`blood test tools/manifest`, separately from the gate: `clean/` must raise no violation, and
-`violations/` must raise exactly five, one of each rule above except `malformed` and `duplicate-owner`.
-TASK-044 adds `events_clean/` and `events_violations/` for rules 8 to 12. Those fixtures are not in this tree.
+is any violation, and the gate then fails. The same `manifests` step runs this checker, so rules 8 to 12
+fail that step. The fixtures under `tools/manifest/fixtures/` are tested by `blood test tools/manifest`,
+separately from the gate. `clean/` must raise no violation. `violations/` must raise exactly five: one
+each of `missing-field`, `bad-budget`, `unknown-determinism`, `undeclared-write`, and `no-owner`.
+`events_clean/` must raise no violation. `events_violations/` must raise exactly five: one
+`undeclared-stream-read`, one `undeclared-stream-write`, one `malformed-stream`, one `bad-priority`, and
+one `ambiguous-priority`. That set must not also raise `undeclared-write` or `no-owner`.

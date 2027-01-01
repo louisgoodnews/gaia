@@ -2,6 +2,6 @@ Package {
     name: "gaia"
     version: "0.1.0"
     entry: "gaia.main"
-    deps: [Dep { name: "gaia.core" }]
-    caps: [.Stdio]
+    deps: [Dep { name: "gaia.core" }, Dep { name: "gaia.atlas" }]
+    caps: [.Stdio, .Fs, .Env]
 }
