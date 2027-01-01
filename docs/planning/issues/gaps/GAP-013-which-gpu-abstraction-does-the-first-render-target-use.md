@@ -2,8 +2,8 @@
 id: GAP-013
 type: gap
 title: "Which GPU abstraction does the first render target use?"
-status: open
-resolution: null
+status: accepted
+resolution: accepted
 priority: medium
 area: engine
 epic: null
@@ -34,3 +34,7 @@ A decision on whether gaia.prometheus wraps a GPU abstraction or defines its own
 ## Notes
 
 Relevant when the render milestone starts.
+
+## Decision
+
+Accepted by the project owner, without review, on the research recommendation in [docs/engine/RECOMMENDATIONS-DESIGN.md](../../../engine/RECOMMENDATIONS-DESIGN.md): Define a thin Vulkan-specific layer in gaia.prometheus, with a Vulkan layer and a reference layer. Do not wrap wgpu-native or adopt Blood's pkg/gpu.

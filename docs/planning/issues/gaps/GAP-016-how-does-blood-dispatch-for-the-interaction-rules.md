@@ -2,8 +2,8 @@
 id: GAP-016
 type: gap
 title: "How does Blood dispatch for the interaction rules?"
-status: open
-resolution: null
+status: accepted
+resolution: accepted
 priority: medium
 area: engine
 epic: null
@@ -34,3 +34,7 @@ A decision on the dispatch mechanism for 6.5, if 6.5 is the approach chosen in M
 ## Notes
 
 Depends on which approach M7 explores.
+
+## Decision
+
+Accepted by the project owner, without review, on the research recommendation in [docs/engine/RECOMMENDATIONS-DESIGN.md](../../../engine/RECOMMENDATIONS-DESIGN.md): Dispatch through a registered table of fn values keyed by integer kind ids, with a named PairError for unregistered pairs, checked by a Gaia generator.

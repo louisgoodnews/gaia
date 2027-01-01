@@ -2,8 +2,8 @@
 id: GAP-006
 type: gap
 title: "Which name should the ordered-collection package have?"
-status: open
-resolution: null
+status: accepted
+resolution: accepted
 priority: medium
 area: docs
 epic: null
@@ -34,3 +34,7 @@ A package name for the collections, either a Titan with an ADR, or an amended na
 ## Notes
 
 CONTRACT 11.1 requires Titan names for packages.
+
+## Decision
+
+Accepted by the project owner, without review, on the research recommendation in [docs/engine/RECOMMENDATIONS-DESIGN.md](../../../engine/RECOMMENDATIONS-DESIGN.md): Amend CONTRACT 11.1 by ADR so gaia.core may hold named foundation collections (new 11.3). No unused Titan fits.

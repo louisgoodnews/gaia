@@ -2,8 +2,8 @@
 id: GAP-011
 type: gap
 title: "System manifests are partly checked by hand"
-status: open
-resolution: null
+status: accepted
+resolution: accepted
 priority: medium
 area: engine
 epic: null
@@ -34,3 +34,7 @@ Observed writes are extracted from the code, reads are checked, and budgets come
 ## Notes
 
 The manifest checker does not yet cover reads.
+
+## Decision
+
+Accepted by the project owner, without review, on the research recommendation in [docs/engine/RECOMMENDATIONS-DESIGN.md](../../../engine/RECOMMENDATIONS-DESIGN.md): Derive observed writes and reads from the call graph and signatures, discover systems by their Ctx signature, and take budgets from blood bench p95 with headroom.

@@ -2,8 +2,8 @@
 id: GAP-012
 type: gap
 title: "The per-step hash is not an incremental Merkle root"
-status: open
-resolution: null
+status: accepted
+resolution: accepted
 priority: medium
 area: engine
 epic: null
@@ -34,3 +34,7 @@ A decision on when to implement the incremental Merkle root, and whether the who
 ## Notes
 
 Rollback is M6, so this can wait for it, but the choice shapes the store in M3.
+
+## Decision
+
+Accepted by the project owner, without review, on the research recommendation in [docs/engine/RECOMMENDATIONS-DESIGN.md](../../../engine/RECOMMENDATIONS-DESIGN.md): Keep the whole-world hash for M2. Chunk-dirty store design at M3, chunked Merkle root at M6 after measuring write density.

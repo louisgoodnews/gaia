@@ -2,8 +2,8 @@
 id: GAP-007
 type: gap
 title: "Gaia's capability context has four limits that need a decision"
-status: open
-resolution: null
+status: accepted
+resolution: accepted
 priority: medium
 area: engine
 epic: null
@@ -34,3 +34,7 @@ A decision on which limits to fix, and when: per-system contexts, restricted con
 ## Notes
 
 The store design of M3 is the likely place for the last item.
+
+## Decision
+
+Accepted by the project owner, without review, on the research recommendation in [docs/engine/RECOMMENDATIONS-DESIGN.md](../../../engine/RECOMMENDATIONS-DESIGN.md): Fix now: several reads and writes per context, and restricted construction through a ContextGrant service. Defer write exclusivity and store routing to M3.
