@@ -8,7 +8,7 @@
 
 _None._
 
-## Ready (32)
+## Ready (27)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
@@ -22,10 +22,6 @@ _None._
 - [STORY-007](issues/stories/STORY-007-baseline-measurement.md) Baseline measurement · story · high
 - [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) Default and replay contexts · story · high
 - [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) Ledger and manifests · story · high
-- [TASK-018](issues/tasks/TASK-018-capability-context-in-gaia-themis.md) Capability context in gaia.themis · task · high
-- [TASK-019](issues/tasks/TASK-019-fixed-step-loop-in-gaia-phoebe.md) Fixed-step loop in gaia.phoebe · task · high
-- [TASK-021](issues/tasks/TASK-021-system-manifests-checked-in-ci.md) System manifests checked in CI · task · high
-- [TASK-022](issues/tasks/TASK-022-frame-ledger-format.md) Frame ledger format · task · high
 - [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · epic · medium
 - [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · epic · medium
 - [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · epic · medium
@@ -40,12 +36,16 @@ _None._
 - [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) Gamepad input with hot-plug · task · medium
 - [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) Specify the shader IR subset · task · medium
 - [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) Write the gpak v0 specification · task · medium
-- [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium
 - [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) Build-twice reproducibility gate · task · medium
 
-## In Progress (1)
+## In Progress (6)
 
 - [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
+- [TASK-018](issues/tasks/TASK-018-capability-context-in-gaia-themis.md) Capability context in gaia.themis · task · high
+- [TASK-019](issues/tasks/TASK-019-fixed-step-loop-in-gaia-phoebe.md) Fixed-step loop in gaia.phoebe · task · high
+- [TASK-021](issues/tasks/TASK-021-system-manifests-checked-in-ci.md) System manifests checked in CI · task · high
+- [TASK-022](issues/tasks/TASK-022-frame-ledger-format.md) Frame ledger format · task · high
+- [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium
 
 ## Blocked (4)
 

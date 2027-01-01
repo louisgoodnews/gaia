@@ -2,7 +2,7 @@
 id: MS-002
 type: milestone
 title: "M1: Replay"
-status: planned
+status: active
 target_date: null
 references: [docs/vision/VISION.md, docs/engine/CONTRACT.md]
 created: 2027-01-01

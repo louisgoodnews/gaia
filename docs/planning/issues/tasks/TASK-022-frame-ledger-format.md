@@ -2,7 +2,7 @@
 id: TASK-022
 type: task
 title: "Frame ledger format"
-status: ready
+status: in-progress
 resolution: null
 priority: high
 story: STORY-009

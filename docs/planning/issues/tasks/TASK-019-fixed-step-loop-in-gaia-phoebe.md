@@ -2,7 +2,7 @@
 id: TASK-019
 type: task
 title: "Fixed-step loop in gaia.phoebe"
-status: ready
+status: in-progress
 resolution: null
 priority: high
 story: STORY-008

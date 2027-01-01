@@ -19,11 +19,11 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 11 | [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) | Default and replay contexts | story | high | - | ready | - |
 | 12 | [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) | Ledger and manifests | story | high | - | ready | - |
 | 13 | [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) | Vulkan smoke test with validation in CI | task | high | - | in-progress | TASK-005 |
-| 14 | [TASK-018](issues/tasks/TASK-018-capability-context-in-gaia-themis.md) | Capability context in gaia.themis | task | high | - | ready | - |
-| 15 | [TASK-019](issues/tasks/TASK-019-fixed-step-loop-in-gaia-phoebe.md) | Fixed-step loop in gaia.phoebe | task | high | - | ready | - |
+| 14 | [TASK-018](issues/tasks/TASK-018-capability-context-in-gaia-themis.md) | Capability context in gaia.themis | task | high | - | in-progress | - |
+| 15 | [TASK-019](issues/tasks/TASK-019-fixed-step-loop-in-gaia-phoebe.md) | Fixed-step loop in gaia.phoebe | task | high | - | in-progress | - |
 | 16 | [TASK-020](issues/tasks/TASK-020-matching-hash-test-across-two-contexts.md) | Matching-hash test across two contexts | task | high | - | blocked | TASK-018, TASK-019 |
-| 17 | [TASK-021](issues/tasks/TASK-021-system-manifests-checked-in-ci.md) | System manifests checked in CI | task | high | - | ready | - |
-| 18 | [TASK-022](issues/tasks/TASK-022-frame-ledger-format.md) | Frame ledger format | task | high | - | ready | - |
+| 17 | [TASK-021](issues/tasks/TASK-021-system-manifests-checked-in-ci.md) | System manifests checked in CI | task | high | - | in-progress | - |
+| 18 | [TASK-022](issues/tasks/TASK-022-frame-ledger-format.md) | Frame ledger format | task | high | - | in-progress | - |
 | 19 | [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) | Fault injection and agent query test | task | high | - | blocked | TASK-022 |
 | 20 | [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) | Wayland and evdev input | epic | medium | - | ready | - |
 | 21 | [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) | Gaia shader path | epic | medium | - | ready | - |
@@ -41,5 +41,5 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 33 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
 | 34 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
 | 35 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
-| 36 | [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) | Deterministic iteration in engine collections | task | medium | - | ready | - |
+| 36 | [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) | Deterministic iteration in engine collections | task | medium | - | in-progress | - |
 | 37 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |

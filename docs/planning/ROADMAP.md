@@ -16,7 +16,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 
 ## [MS-002](milestones/MS-002-m1-replay.md) M1: Replay
 
-- Status: planned
+- Status: active
 - Target: not set
 
 - [EPIC-008](issues/epics/EPIC-008-replay-contexts.md) Replay contexts · ready · 0/1 stories closed

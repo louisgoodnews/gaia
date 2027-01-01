@@ -2,7 +2,7 @@
 id: TASK-018
 type: task
 title: "Capability context in gaia.themis"
-status: ready
+status: in-progress
 resolution: null
 priority: high
 story: STORY-008

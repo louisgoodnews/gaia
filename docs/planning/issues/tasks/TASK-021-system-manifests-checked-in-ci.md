@@ -2,7 +2,7 @@
 id: TASK-021
 type: task
 title: "System manifests checked in CI"
-status: ready
+status: in-progress
 resolution: null
 priority: high
 story: STORY-009

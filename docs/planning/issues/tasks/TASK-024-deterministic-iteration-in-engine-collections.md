@@ -2,7 +2,7 @@
 id: TASK-024
 type: task
 title: "Deterministic iteration in engine collections"
-status: ready
+status: in-progress
 resolution: null
 priority: medium
 story: STORY-010
