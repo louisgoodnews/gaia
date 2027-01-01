@@ -1,0 +1,56 @@
+// A wrong kick on the M2 script is rolled back, then the rest of the script matches a run that never took it.
+namespace gaia.scene
+
+/// A kick frame late enough that the snapshot holds state from earlier scripted kicks.
+priv const ROLLBACK_FRAME: u64 = KICK_EVERY * 5
+
+/// One extra raw unit on that frame's kick, the same change the replay tests use to force a new hash.
+priv const WRONG_KICK: i64 = 1
+
+/// Steps one scripted frame and drops the digests it closed, so the next step is accepted.
+priv fn step_script(
+    mut w: gaia.phoebe.World,
+    frame: u64,
+    order: Vec<u16>,
+    mut buf: std.bytes.Bytes,
+) -> gaia.phoebe.Hash fails { gaia.phoebe.LoopError } {
+    let h = gaia.phoebe.step_into(mut w, frame_inputs(frame), order, run_system, mut buf)?
+    gaia.phoebe.World.clear_digests(mut w)
+    h
+}
+
+/// The scripted kick at a kick frame, plus one raw unit. frame must be a multiple of KICK_EVERY.
+priv fn wrong_kick(frame: u64) -> Vec<gaia.phoebe.Input> {
+    let kick = kick_input(frame / KICK_EVERY)
+    let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+    inputs.push(gaia.phoebe.Input { target: kick.target, kick: kick.kick + WRONG_KICK })
+    inputs
+}
+
+test "a wrong kick rolled back to the snapshot finishes on the clean run's hash" {
+    let clean = start_world()?
+    let a = start_world()?
+    let order = frame_order()
+    let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(a))
+    let frame: u64 = 0
+    while frame < ROLLBACK_FRAME {
+        let _clean = step_script(mut clean, frame, order, mut buf)?
+        let _rolled = step_script(mut a, frame, order, mut buf)?
+        frame = frame + 1
+    }
+    let snap = gaia.phoebe.snapshot_world(a)
+    let wrong = gaia.phoebe.step_into(mut a, wrong_kick(ROLLBACK_FRAME), order, run_system, mut buf)?
+    let right = step_script(mut clean, ROLLBACK_FRAME, order, mut buf)?
+    assert !same_hash(wrong, right)
+    gaia.phoebe.restore_world(mut a, move snap)
+    while frame < FRAMES {
+        let _rolled = step_script(mut a, frame, order, mut buf)?
+        if frame != ROLLBACK_FRAME {
+            let _clean = step_script(mut clean, frame, order, mut buf)?
+        }
+        frame = frame + 1
+    }
+    let end_rolled = gaia.phoebe.hash_world_into(mut buf, a)
+    let end_clean = gaia.phoebe.hash_world_into(mut buf, clean)
+    assert same_hash(end_rolled, end_clean)
+}

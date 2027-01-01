@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- Snapshot and restore of a `gaia.phoebe` world, the rollback slice of STORY-034. A snapshot stores the step count, positions, and velocities. Restore writes those three back and leaves the digests empty. The Merkle root and the whole-world hash are unchanged.
 - Off-path chunked Merkle root and one-pass bisection in `gaia.phoebe` (STORY-034, DEC-017). The root sits beside `hash_world_into` and is not the step hash. The whole-world hash is unchanged.
 - Event-stream determinism and the zero-alloc budget (TASK-048): one thousand `EventStream` frames emit, canonicalize, read a frozen slice, and end with no heap allocation after the stream is created. The same causal facts and summaries seal to equal `causal_hash` bytes in either push order, across a short chain. Frames that differ only in `cost_ns` and `budget_ns` keep that hash, and `verify_causal_chain` stays intact. The hash input is unchanged.
 - Causal lineage query (TASK-046): `gaia.ledger` `find_fact`, `lineage_of`, `frame_lineage`, and `first_causal_divergence`, and the versioned `gaia.protocol` command `query_lineage`. An agent with the `read_frames` right reads one link of a stored parent chain, root first, or one sealed frame when `fact_id` is 0. The response includes that frame's state hash. `cost_ns` and `budget_ns` are not part of the lookup. Format 3 is unchanged.
