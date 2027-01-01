@@ -2,8 +2,8 @@
 id: TASK-027
 type: task
 title: "Build the M1 scene"
-status: in-progress
-resolution: null
+status: done
+resolution: completed
 priority: high
 story: STORY-008
 milestone: MS-002
@@ -38,6 +38,8 @@ The scene must be deterministic and entirely integer or fixed-point.
 - [ ] Docs updated if behaviour changed
 
 ## Resolution
+
+Delivered in `crates/scene` (gaia.scene): 4096 entities in a gaia.phoebe world, a fixed input script (a kick every 20 frames, 30 kicks), two systems with manifests (`apply_kicks`, `move_entities`), and `run_scene()` returning the final world and one hash per frame over 600 frames. Phoebe's world gained public accessors (`position_at`, `velocity_at`, `set_position`, `set_velocity`). The per-frame zero-allocation claim holds for the two systems, but not for the whole run, because `hash_world` allocates a buffer each step (recorded in the scene README). Start positions are all at the origin, so the bound reset is covered only by a unit test.
 
 ## Notes
 
