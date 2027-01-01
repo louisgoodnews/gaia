@@ -2,7 +2,7 @@
 id: TASK-005
 type: task
 title: "Write the vk.xml binding generator"
-status: blocked
+status: ready
 resolution: null
 priority: high
 story: STORY-002

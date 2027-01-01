@@ -2,7 +2,7 @@
 id: TASK-002
 type: task
 title: "Implement Q32.32 fixed-point"
-status: blocked
+status: ready
 resolution: null
 priority: high
 story: STORY-001

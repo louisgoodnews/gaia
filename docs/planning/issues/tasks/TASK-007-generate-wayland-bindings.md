@@ -8,7 +8,7 @@ priority: medium
 story: STORY-003
 milestone: MS-001
 blocked_by: []
-blocks: [TASK-008]
+blocks: []
 relates_to: []
 duplicate_of: null
 references: [docs/adr/0005-wayland-and-evdev-input.md, docs/engine/CONTRACT.md]

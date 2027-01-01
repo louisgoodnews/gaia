@@ -2,12 +2,12 @@
 id: TASK-008
 type: task
 title: "Decide keyboard keymap parsing"
-status: blocked
-resolution: null
+status: done
+resolution: completed
 priority: high
 story: STORY-003
 milestone: MS-001
-blocked_by: [TASK-007]
+blocked_by: []
 blocks: []
 relates_to: []
 duplicate_of: null
@@ -33,7 +33,7 @@ Decide between a Gaia-owned XKB subset and a libxkbcommon binding. Record the de
 
 ## Resolution
 
-Not started.
+Decided: a Gaia-owned parser for compiled XKB v1 text, with libxkbcommon as a dev-time oracle only. Recorded in ADR 0008 and DEC-009. GAP-001 is resolved.
 
 ## Notes
 
