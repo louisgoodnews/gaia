@@ -1,0 +1,150 @@
+// Tests for dirty-chunk reactive rules: parent id, clean chunks, registration order, and no re-entry (TASK-047).
+namespace gaia.scene
+
+/// Chunks for the order test. Chunk 2 is clean. Chunks 3 and 9 are dirty. Table order is not walk order.
+priv fn reactive_order_chunks() -> Vec<ChunkBits> {
+    let chunks: Vec<ChunkBits> = Vec.new()
+    chunks.push(ChunkBits { chunk_id: 9, colliding: true, fragile: true, marked: false })
+    chunks.push(ChunkBits { chunk_id: 2, colliding: true, fragile: true, marked: true })
+    chunks.push(ChunkBits { chunk_id: 3, colliding: true, fragile: true, marked: true })
+    chunks
+}
+
+/// Triggers inserted out of fact_id order. The fact on clean chunk 2 must not be emitted.
+priv fn reactive_order_triggers() -> Vec<TriggerFact> {
+    let triggers: Vec<TriggerFact> = Vec.new()
+    triggers.push(TriggerFact { fact_id: 50, chunk_id: 3 })
+    triggers.push(TriggerFact { fact_id: 1, chunk_id: 2 })
+    triggers.push(TriggerFact { fact_id: 10, chunk_id: 9 })
+    triggers.push(TriggerFact { fact_id: 40, chunk_id: 3 })
+    triggers
+}
+
+/// Dirty ids out of order, with chunk 3 repeated. Chunk 2 is absent, so it stays clean.
+priv fn reactive_order_dirty() -> Vec<u64> {
+    let dirty: Vec<u64> = Vec.new()
+    dirty.push(9)
+    dirty.push(3)
+    dirty.push(3)
+    dirty
+}
+
+/// Fracture registered before marked. The walk must not keep this order unless rule_id agrees.
+priv fn reactive_rules_fracture_first() -> Vec<ReactiveRule> {
+    let rules: Vec<ReactiveRule> = Vec.new()
+    rules.push(fracture_rule())
+    rules.push(marked_rule())
+    rules
+}
+
+/// Marked registered before fracture. The emitted order must still follow rule_id.
+priv fn reactive_rules_marked_first() -> Vec<ReactiveRule> {
+    let rules: Vec<ReactiveRule> = Vec.new()
+    rules.push(marked_rule())
+    rules.push(fracture_rule())
+    rules
+}
+
+/// BLAKE3 of the fixed-width derived bytes. Two equal hashes are the same output bytes.
+priv fn reactive_output_hash(facts: Vec<DerivedFact>) -> [u8; 32] {
+    let bytes = derived_output_bytes(facts)
+    gaia.core.blake3_256(bytes.view_of())
+}
+
+/// True when fact i carries this parent, chunk, and rule at the reactive stage.
+priv fn reactive_is(facts: Vec<DerivedFact>, i: u64, parent: u64, chunk: u64, rule: u16) -> bool {
+    let .Some(f) = facts.get_cloned(i) else { return false }
+    f.causal_parent == parent && f.chunk_id == chunk && f.rule_id == rule && f.stage == gaia.ledger.STAGE_REACTIVE
+}
+
+test "a fracture rule emits one child whose parent is the collision fact" {
+    let chunks: Vec<ChunkBits> = Vec.new()
+    chunks.push(ChunkBits { chunk_id: 4, colliding: true, fragile: true, marked: false })
+    let triggers: Vec<TriggerFact> = Vec.new()
+    triggers.push(TriggerFact { fact_id: 100, chunk_id: 4 })
+    let dirty: Vec<u64> = Vec.new()
+    dirty.push(4)
+    dirty.push(4)
+    let rules: Vec<ReactiveRule> = Vec.new()
+    rules.push(fracture_rule())
+    let guard = new_reactive_guard()
+    let out = evaluate_reactive(mut guard, 7, chunks, triggers, dirty, rules)
+    assert out.len() == 1 && guard.reentered == 0 && guard.depth == 0
+    assert out[0].causal_parent == 100 && out[0].chunk_id == 4
+    assert out[0].stage == gaia.ledger.STAGE_REACTIVE && out[0].rule_id == 1
+    assert out[0].fact_id == reactive_fact_id(7, 1, 0) && out[0].stream_id == FRACTURE_STREAM
+}
+
+test "a clean chunk emits nothing" {
+    let chunks: Vec<ChunkBits> = Vec.new()
+    chunks.push(ChunkBits { chunk_id: 1, colliding: true, fragile: true, marked: false })
+    chunks.push(ChunkBits { chunk_id: 2, colliding: true, fragile: true, marked: true })
+    chunks.push(ChunkBits { chunk_id: 8, colliding: true, fragile: false, marked: false })
+    let triggers: Vec<TriggerFact> = Vec.new()
+    triggers.push(TriggerFact { fact_id: 10, chunk_id: 1 })
+    triggers.push(TriggerFact { fact_id: 20, chunk_id: 2 })
+    triggers.push(TriggerFact { fact_id: 30, chunk_id: 8 })
+    let dirty: Vec<u64> = Vec.new()
+    dirty.push(1)
+    dirty.push(8)
+    let guard = new_reactive_guard()
+    let out = evaluate_reactive(mut guard, 0, chunks, triggers, dirty, reactive_rules_fracture_first())
+    assert out.len() == 1
+    assert out[0].chunk_id == 1 && out[0].causal_parent == 10 && out[0].rule_id == 1
+}
+
+test "two rules registered in either order emit the same bytes" {
+    let chunks = reactive_order_chunks()
+    let triggers = reactive_order_triggers()
+    let dirty = reactive_order_dirty()
+    let first = reactive_rules_fracture_first()
+    let second = reactive_rules_marked_first()
+    let guard_a = new_reactive_guard()
+    let a = evaluate_reactive(mut guard_a, 1, chunks, triggers, dirty, first)
+    let guard_b = new_reactive_guard()
+    let b = evaluate_reactive(mut guard_b, 1, chunks, triggers, dirty, second)
+    assert a.len() == 5 && b.len() == 5
+    assert derived_output_bytes(a).len() == 5 * DERIVED_FACT_BYTES
+    assert reactive_is(a, 0, 40, 3, 1) && reactive_is(a, 1, 40, 3, 2)
+    assert reactive_is(a, 2, 50, 3, 1) && reactive_is(a, 3, 50, 3, 2)
+    assert reactive_is(a, 4, 10, 9, 1)
+    assert gaia.core.hashes_equal(reactive_output_hash(a), reactive_output_hash(b))
+    assert first[0].rule_id == 1 && second[0].rule_id == 2
+    assert guard_a.reentered == 0 && guard_b.reentered == 0
+}
+
+test "the evaluator does not call back into itself" {
+    let chunks: Vec<ChunkBits> = Vec.new()
+    chunks.push(ChunkBits { chunk_id: 4, colliding: true, fragile: true, marked: true })
+    let triggers: Vec<TriggerFact> = Vec.new()
+    triggers.push(TriggerFact { fact_id: 100, chunk_id: 4 })
+    let dirty: Vec<u64> = Vec.new()
+    dirty.push(4)
+    let rules = reactive_rules_fracture_first()
+    let guard = new_reactive_guard()
+    let out = evaluate_reactive(mut guard, 3, chunks, triggers, dirty, rules)
+    assert out.len() == 2 && guard.reentered == 0 && guard.depth == 0
+    assert out[0].causal_parent == 100 && out[1].causal_parent == 100 && out[1].causal_parent != out[0].fact_id
+    guard.depth = 1
+    let nested = evaluate_reactive(mut guard, 3, chunks, triggers, dirty, rules)
+    assert nested.len() == 0 && guard.reentered == 1
+}
+
+test "append_derived stores the parent and the reactive stage through the ledger api" {
+    let chunks: Vec<ChunkBits> = Vec.new()
+    chunks.push(ChunkBits { chunk_id: 4, colliding: true, fragile: true, marked: false })
+    let triggers: Vec<TriggerFact> = Vec.new()
+    triggers.push(TriggerFact { fact_id: 100, chunk_id: 4 })
+    let dirty: Vec<u64> = Vec.new()
+    dirty.push(4)
+    let rules: Vec<ReactiveRule> = Vec.new()
+    rules.push(fracture_rule())
+    let guard = new_reactive_guard()
+    let out = evaluate_reactive(mut guard, 7, chunks, triggers, dirty, rules)
+    let l = gaia.ledger.new_causal_ledger()
+    append_derived(mut l, out[0], 7)
+    assert l.facts.len() == 1 && l.facts[0].has_parent && l.facts[0].causal_parent == 100
+    assert l.facts[0].stage_tag == gaia.ledger.STAGE_REACTIVE && l.facts[0].fact_id == out[0].fact_id
+    assert l.facts[0].entity == 4 && l.facts[0].stream_id == FRACTURE_STREAM && l.facts[0].value_a == 1
+    assert l.facts[0].namespace_id == REACTIVE_NAMESPACE && l.facts[0].system_id == REACTIVE_SYSTEM && l.facts[0].sequence == 0
+}

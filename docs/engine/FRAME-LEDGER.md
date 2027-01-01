@@ -189,3 +189,7 @@ or `budget_ns` does not break the chain. Changing a fact, an outcome, or `error_
 
 `find_fact`, `lineage_of`, `frame_lineage`, `first_causal_divergence`, and the protocol command `query_lineage` are
 TASK-046. They are not in this tree.
+
+### Reactive rules in gaia.scene (TASK-047)
+
+`gaia.scene` evaluates declarative rules over an explicit dirty set and trigger facts. A rule names a chunk predicate and an output stage. The walk order is dirty chunk id ascending, then trigger `fact_id` ascending, then `rule_id` ascending, so registration order is not a key. The evaluator takes no callback and does not call itself. Each emitted `DerivedFact` stores `causal_parent` as the triggering `fact_id`. The prototype rules name stage `STAGE_REACTIVE` (3), and the evaluator copies that stage. `append_derived` calls `push_causal_fact` unchanged. Child fact ids are mixed in the scene package; `gaia.region.derive_fact_id` is not called, because `gaia.scene` does not depend on `gaia.region`. This path does not change the format-3 ledger, the causal record layout, or the M2 replay hashes.
