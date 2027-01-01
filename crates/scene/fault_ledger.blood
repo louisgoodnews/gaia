@@ -17,7 +17,7 @@ priv fn inputs_of_frame(frame: u64) -> Vec<gaia.phoebe.Input> {
 }
 
 /// The positions of a world in entity order, as fixed-point values, for the ledger's state hash.
-priv fn positions_of(w: gaia.phoebe.World) -> Vec<gaia.core.Fixed> {
+pub fn positions_of(w: gaia.phoebe.World) -> Vec<gaia.core.Fixed> {
     let n = gaia.phoebe.World.entity_count(w)
     let out: Vec<gaia.core.Fixed> = Vec.with_capacity(n)
     let i: u64 = 0
@@ -28,12 +28,22 @@ priv fn positions_of(w: gaia.phoebe.World) -> Vec<gaia.core.Fixed> {
     out
 }
 
-/// The facts one frame leaves in the ledger: the two scene systems with their declared write sets and budgets.
-/// Cost is recorded as zero, because the injected runs do not time the systems.
-priv fn frame_fact(frame: u64, state: [u8; 32]) -> gaia.ledger.FrameFact {
+/// The facts one frame leaves in the ledger: the two scene systems, each with its declared write set, the digest its step
+/// closed, and its budget. Cost is zero, as the injected runs do not time the systems.
+priv fn frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.SystemDigest>) -> gaia.ledger.FrameFact {
+    let kick_digest: u64 = 0
+    let motion_digest: u64 = 0
+    for d in closed {
+        if d.system == KICK_SYSTEM {
+            kick_digest = d.digest
+        }
+        if d.system == MOTION_SYSTEM {
+            motion_digest = d.digest
+        }
+    }
     let systems: Vec<gaia.ledger.SystemFact> = Vec.with_capacity(2)
-    systems.push(gaia.ledger.SystemFact { system: KICK_SYSTEM, writes: VELOCITY_BIT, cost_ns: 0, budget_ns: KICK_BUDGET_NS })
-    systems.push(gaia.ledger.SystemFact { system: MOTION_SYSTEM, writes: POSITION_BIT, cost_ns: 0, budget_ns: MOTION_BUDGET_NS })
+    systems.push(gaia.ledger.SystemFact { system: KICK_SYSTEM, writes: VELOCITY_BIT, digest: kick_digest, cost_ns: 0, budget_ns: KICK_BUDGET_NS })
+    systems.push(gaia.ledger.SystemFact { system: MOTION_SYSTEM, writes: POSITION_BIT, digest: motion_digest, cost_ns: 0, budget_ns: MOTION_BUDGET_NS })
     gaia.ledger.FrameFact { frame: frame, state_hash: state, entities: ENTITY_COUNT.to_u32(), faults: 0, systems: move systems }
 }
 
@@ -47,7 +57,8 @@ pub fn run_with_ledger(fault: Fault) -> LedgerRun fails { gaia.phoebe.WorldError
     while frame < FRAMES {
         let h = gaia.phoebe.step(mut w, inputs_of_frame(frame), { (mut ww: gaia.phoebe.World, inp: Vec<gaia.phoebe.Input>) -> () => advance_with_fault(mut ww, inp, fault) })?
         hashes.push(h)
-        gaia.ledger.append_frame(mut l, frame_fact(frame, gaia.ledger.positions_hash(positions_of(w))))
+        let closed = gaia.phoebe.World.take_digests(mut w)
+        gaia.ledger.append_frame(mut l, frame_fact(frame, gaia.ledger.positions_hash(positions_of(w)), closed))
         frame = frame + 1
     }
     gaia.ledger.flush_ledger(mut l)

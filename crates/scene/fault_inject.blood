@@ -26,10 +26,13 @@ pub fn kick_with_fault(mut w: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>,
     }
 }
 
-/// One frame with its fault: the kick step, then the motion step, as the scene's advance does. Used as the loop's system.
+/// One frame with its fault: the kick step, then the motion step, as the scene's advance does. Each system closes its own
+/// write digest at the end of its step, so a fault is counted in the digest of the system that wrote it. Used as the loop's system.
 pub fn advance_with_fault(mut w: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>, fault: Fault) {
     kick_with_fault(mut w, inputs, fault)
+    gaia.phoebe.World.close_system(mut w, KICK_SYSTEM)
     motion_with_fault(mut w, fault)
+    gaia.phoebe.World.close_system(mut w, MOTION_SYSTEM)
 }
 
 /// One motion step with its fault: the real motion system runs, then a position fault of this frame is written over it.

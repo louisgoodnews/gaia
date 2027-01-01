@@ -4,8 +4,8 @@ namespace gaia.ledger
 /// Entities in the measured scene, the same size as crates/core/scene_bench.blood.
 priv const SCENE_ENTITIES: u64 = 4096
 
-/// Bytes one frame adds to a record in this format: 8 frame, 32 state hash, 4 entities, 4 faults, 2 system count, and 18 per system.
-priv const FRAME_BYTES: u64 = 68
+/// Bytes one frame adds to a record in this format: 8 frame, 32 state hash, 4 entities, 4 faults, 2 system count, and 26 per system.
+priv const FRAME_BYTES: u64 = 76
 
 /// Bytes a record's covered bytes add before its frames: 4 format version, 8 first frame, 4 count, 32 previous hash.
 priv const HEADER_BYTES: u64 = 48
@@ -33,7 +33,7 @@ priv fn start_velocities(n: u64) -> Vec<gaia.core.Fixed> {
     v
 }
 
-test "the M2 scene's batch record is 48 header bytes and 68 bytes per frame" {
+test "the M2 scene's batch record is 48 header bytes and 76 bytes per frame" {
     let pos = start_positions(SCENE_ENTITIES)
     let vel = start_velocities(SCENE_ENTITIES)
     let l = new_ledger()
@@ -41,7 +41,7 @@ test "the M2 scene's batch record is 48 header bytes and 68 bytes per frame" {
     while frame < BATCH_FRAMES {
         let faults = gaia.core.step_scene_fast(mut pos, vel)
         let systems: Vec<SystemFact> = Vec.new()
-        systems.push(SystemFact { system: 1, writes: 1, cost_ns: 0, budget_ns: 16000000 })
+        systems.push(SystemFact { system: 1, writes: 1, digest: 0, cost_ns: 0, budget_ns: 16000000 })
         let state = positions_hash(pos)
         append_frame(mut l, FrameFact { frame: frame, state_hash: state, entities: SCENE_ENTITIES.to_u32(), faults: faults.to_u32(), systems: move systems })
         frame = frame + 1

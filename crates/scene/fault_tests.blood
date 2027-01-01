@@ -22,17 +22,34 @@ test "each fault first changes the run at its own frame" {
     }
 }
 
-test "a velocity fault is localised to its frame, but to the motion system, because the ledger hashes Position only" {
+test "a velocity fault is localised to its frame and to the kick system, by its digest" {
     let clean = run_with_ledger(clean_fault())?
     let faulty = run_with_ledger(fault_table()[0])?
     let a = localise(faulty.ledger, clean.ledger)
     assert a.frame == .Some(3)
+    assert a.system == .Some(KICK_SYSTEM)
+}
+
+test "a position fault is localised to its frame and to the motion system" {
+    let clean = run_with_ledger(clean_fault())?
+    let faulty = run_with_ledger(fault_table()[10])?
+    let a = localise(faulty.ledger, clean.ledger)
+    assert a.frame == .Some(12)
     assert a.system == .Some(MOTION_SYSTEM)
 }
 
 @timeout(ms: 180000)
-test "the scripted procedure names 10 of the 20 faults, with at most five query calls each" {
+test "the per-system digest query names 20 of the 20 faults, with at most five query calls each" {
     let s = score_table()?
+    assert s.total == 20
+    assert s.max_calls <= 5
+    assert s.correct == 20
+    assert s.missed.len() == 0
+}
+
+@timeout(ms: 180000)
+test "the TASK-023 state-only procedure still names 10 of the 20 faults, with at most five query calls each" {
+    let s = score_with(localise_by_state)?
     assert s.total == 20
     assert s.max_calls <= 5
     assert s.correct == 10

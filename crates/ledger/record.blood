@@ -8,10 +8,12 @@ pub const BATCH_FRAMES: u64 = 60
 pub const GENESIS_HASH: [u8; 32] = [0; 32]
 
 @derive(Copy)
-/// One system that ran in a frame: its id, the components it declared it writes as a bit set, and its measured cost and budget in nanoseconds.
+/// One system that ran in a frame: its id, the components it declared it writes as a bit set, a digest of the values it wrote
+/// in its step, and its measured cost and budget in nanoseconds.
 pub struct SystemFact {
     pub system: u16,
     pub writes: u64,
+    pub digest: u64,
     pub cost_ns: u32,
     pub budget_ns: u32,
 }

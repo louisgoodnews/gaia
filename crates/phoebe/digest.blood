@@ -1,0 +1,39 @@
+// The per-system digest of the world's writes: each write is folded in, and a system closes its digest at the end of its step.
+namespace gaia.phoebe
+
+/// The component tag folded into a velocity write, so a velocity and a position with the same index and value differ.
+pub const DIGEST_VELOCITY: u64 = 1
+
+/// The component tag folded into a position write.
+pub const DIGEST_POSITION: u64 = 2
+
+/// The 64-bit FNV prime the digest multiplies by after each fold.
+priv const DIGEST_PRIME: u64 = 1099511628211
+
+@derive(Copy)
+/// The digest one system closed at the end of its step: the system's id and the digest of the values it wrote in that step.
+pub struct SystemDigest {
+    pub system: u16,
+    pub digest: u64,
+}
+
+/// Folds one write into a running digest: the component tag, then the entity index, then the raw value, each mixed in with
+/// xor and a multiply. Two writes in a different order, or to a different component, give a different digest.
+pub fn mix_write(h: u64, tag: u64, i: u64, v: i64) -> u64 {
+    let a = (h ^ tag).wrapping_mul(DIGEST_PRIME)
+    let b = (a ^ i).wrapping_mul(DIGEST_PRIME)
+    (b ^ v.to_u64()).wrapping_mul(DIGEST_PRIME)
+}
+
+/// Ends the current system's step: records the digest of the writes since the last close as the digest of system, and starts
+/// an empty digest for the next system. A system that wrote nothing closes a digest of zero.
+pub fn World.close_system(mut w: World, system: u16) {
+    w.closed.push(SystemDigest { system: system, digest: w.open_digest })
+    w.open_digest = 0
+}
+
+/// The digests closed since the last take, in the order the systems closed them, and clears the list. The frame ledger reads
+/// one take per frame.
+pub fn World.take_digests(mut w: World) -> Vec<SystemDigest> {
+    std.mem.take(mut w.closed)
+}

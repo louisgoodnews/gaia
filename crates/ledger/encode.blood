@@ -1,7 +1,8 @@
 // The byte layout of a record: the bytes its hash covers, in a fixed little-endian order (TASK-022).
 namespace gaia.ledger
 
-/// Appends one frame's facts to b in field order: frame, state hash, entity and fault counts, then the system count and each system.
+/// Appends one frame's facts to b in field order: frame, state hash, entity and fault counts, then the system count and each
+/// system with its id, write set, digest, cost and budget.
 pub fn put_frame(mut b: std.bytes.Bytes, f: FrameFact) {
     b.push_u64_le(f.frame)
     b.push_bytes(f.state_hash)
@@ -11,6 +12,7 @@ pub fn put_frame(mut b: std.bytes.Bytes, f: FrameFact) {
     for s in f.systems {
         b.push_u16_le(s.system)
         b.push_u64_le(s.writes)
+        b.push_u64_le(s.digest)
         b.push_u32_le(s.cost_ns)
         b.push_u32_le(s.budget_ns)
     }

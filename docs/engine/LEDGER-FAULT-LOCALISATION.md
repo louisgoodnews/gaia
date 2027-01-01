@@ -244,3 +244,31 @@ All throwaway, not merged, not pushed:
 Each branch carries `crates/scene/ledger_bench.blood` and a `probe_tests.blood` that reports the score. The ledger tests
 were run on A, B and C and pass (the volume test was updated to each layout). The scene test suite was not run on the
 branches; it pins the TASK-023 score of 10, so it is expected to fail on them.
+
+## Implementation: option C in format version 2 (STORY-022)
+
+Option C is implemented on `task/story-022-system-digest`, with `FORMAT_VERSION` 2. The prototype's per-component
+digests with a fixed pairing are not used: GAP-025 showed they misattribute when two systems write one component.
+
+- **The digest is per system.** The world folds each write (component tag, entity index, raw value) into an open digest.
+  Each system closes it at the end of its own step with `World.close_system`, and the ledger reads the closed digests
+  once per frame with `World.take_digests`. In the fault harness the kick system closes after its step (and after any
+  injected kick fault), and the motion system closes after its own. The layout is in `FRAME-LEDGER.md`.
+- **The query** names the first system in step order whose own digest differs from the clean run's digest for that
+  system. It falls back to the Position writer when no digest differs. It makes three query calls.
+- **Score: 20 of 20** on the TASK-023 fault set, with the scene's own ledger (`score_table`, pinned by
+  `fault_tests.blood`: "the per-system digest query names 20 of the 20 faults"). Kick faults are named to the kick system,
+  and motion faults to the motion system. The TASK-023 state-only procedure (`localise_by_state`) still scores 10 of 20,
+  pinned by a test, so both results are on record.
+- **Two writers on one component** (`crates/scene/two_writer.blood`, `two_writer_tests.blood`): two systems write
+  Velocity and a third writes Position. Four tests pass. A fault by the first writer is named to the first writer; a
+  fault by the second writer is named to the second, and the first writer's digest is unchanged in that frame; a fault
+  by the first writer changes only the first writer's digest where the second writer wrote nothing.
+- **Bytes:** 103.3 bytes a frame for the two-system scene (87.3 before), from the layout. The ledger volume test
+  measures the one-system batch at 4608 covered bytes, 77.3 bytes a frame with the stored hash.
+- **Time: not measured in STORY-022.** The budget question is GAP-021's, and the ledger's time was measured only on the
+  prototype (option C at about 210 µs a frame, paired, against the loop's 193 µs). That figure has not been re-measured
+  on this layout.
+- **Limits.** The engine does not own the system boundaries. The loop still runs every system inside one closure, so a
+  scene must close each system's digest itself, as the fault harness and the two-writer scene do. A scene that never
+  takes its digests keeps them in the world's list. The state hash and the trace hash are unchanged.

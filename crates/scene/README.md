@@ -40,9 +40,18 @@ fault after the system it belongs to. The scene's normal code path is unchanged.
 | `Fault`, `FaultKind`, `fault_table`, `fault_system` | `fault_model.blood` | The 20 faults (10 velocity, 10 position) and their ground truth: the system and the frame. |
 | `advance_with_fault`, `kick_with_fault`, `motion_with_fault` | `fault_inject.blood` | The faulted frame. |
 | `run_with_ledger`, `LedgerRun` | `fault_ledger.blood` | Runs the frames and writes a `gaia.ledger` frame ledger, one frame fact per step. |
-| `localise`, `Answer` | `fault_query.blood` | The scripted query procedure: three ledger query calls per fault. |
-| `score_table`, `Score` | `fault_score.blood` | Scores the procedure against the ground truth. |
+| `localise`, `Answer` | `fault_query.blood` | The scripted query procedure: three ledger query calls per fault. Names the first system in step order whose own digest differs from the clean run (format version 2). |
+| `localise_by_state` | `fault_query.blood` | The TASK-023 procedure, kept for comparison: it names the Position writer, which is motion for every fault. |
+| `score_table`, `score_with`, `Score` | `fault_score.blood` | Scores a procedure against the ground truth. `score_table` uses `localise` and scores 20 of 20. |
 
 The procedure is a scripted stand-in for an agent. It is not an LLM agent, and its score does not measure one. The
-ledger hashes Position only, so a velocity fault is seen first in the position it moves and is named under the motion
-system. See `fault_tests.blood` for the measured score.
+ledger hashes Position only, so a velocity fault is seen first in the position it moves. The per-system digest names
+the system that wrote the value: the kick system for a velocity fault, the motion system for a position fault. See
+`fault_tests.blood` for the measured scores.
+
+## Two writers on one component (STORY-022)
+
+| Item | File | Role |
+|------|------|------|
+| `tw_advance`, `tw_run`, `TwoWriterFault` | `two_writer.blood` | A small scene: two systems write Velocity (the first and the second writer), and motion writes Position. |
+| two-writer tests | `two_writer_tests.blood` | Each fault is named at the system that wrote it, and the other writer's digest is unchanged. |

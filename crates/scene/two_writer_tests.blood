@@ -1,0 +1,46 @@
+// Tests for two systems writing one component: each fault is named at the system that wrote it, from that system's own digest.
+namespace gaia.scene
+
+/// A run with no fault: the writer id 0 matches no system, so nothing is injected.
+priv fn no_fault() -> TwoWriterFault {
+    TwoWriterFault { writer: 0, frame: TW_FRAMES, entity: 0, amount: 0 }
+}
+
+test "the two-writer scene's clean ledger verifies, with one record" {
+    let clean = tw_run(no_fault())?
+    assert gaia.ledger.verify_chain(clean) == gaia.ledger.Verdict.Intact { records: 1 }
+}
+
+test "a fault by the first writer is named at the first writer" {
+    let clean = tw_run(no_fault())?
+    let faulty = tw_run(TwoWriterFault { writer: TW_FIRST, frame: 20, entity: 3, amount: 268435456 })?
+    let a = localise(faulty, clean)
+    assert a.frame == .Some(20)
+    assert a.system == .Some(TW_FIRST)
+}
+
+test "a fault by the second writer is named at the second writer, not the first" {
+    let clean = tw_run(no_fault())?
+    let faulty = tw_run(TwoWriterFault { writer: TW_SECOND, frame: 20, entity: 3, amount: 268435456 })?
+    let a = localise(faulty, clean)
+    assert a.frame == .Some(20)
+    assert a.system == .Some(TW_SECOND)
+}
+
+test "a fault by the second writer leaves the first writer's digest unchanged" {
+    let clean = tw_run(no_fault())?
+    let faulty = tw_run(TwoWriterFault { writer: TW_SECOND, frame: 20, entity: 3, amount: 268435456 })?
+    let c = clean.records[0].frames[20]
+    let f = faulty.records[0].frames[20]
+    assert f.systems[0].digest == c.systems[0].digest
+    assert f.systems[1].digest != c.systems[1].digest
+}
+
+test "a fault by the first writer changes only the first writer's digest, when the second writer wrote nothing there" {
+    let clean = tw_run(no_fault())?
+    let faulty = tw_run(TwoWriterFault { writer: TW_FIRST, frame: 20, entity: 3, amount: 268435456 })?
+    let c = clean.records[0].frames[20]
+    let f = faulty.records[0].frames[20]
+    assert f.systems[0].digest != c.systems[0].digest
+    assert f.systems[1].digest == c.systems[1].digest
+}

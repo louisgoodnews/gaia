@@ -6,7 +6,7 @@ priv fn sample_frame(f: u64) -> FrameFact {
     let h: [u8; 32] = [0; 32]
     h[0] = (f % 256).to_u8()
     let systems: Vec<SystemFact> = Vec.new()
-    systems.push(SystemFact { system: 1, writes: 1, cost_ns: 900, budget_ns: 16000000 })
+    systems.push(SystemFact { system: 1, writes: 1, digest: 0, cost_ns: 900, budget_ns: 16000000 })
     FrameFact { frame: f, state_hash: h, entities: 4096, faults: 0, systems: move systems }
 }
 
@@ -63,4 +63,8 @@ test "a record that does not chain from its predecessor is named" {
     let l = chain_of(3)
     l.records[2].prev_hash[0] = 1
     assert verify_chain(l) == Verdict.Broken { index: 2, first_frame: 120, kind: BreakKind.PrevHash }
+}
+
+test "the ledger's format is version 2, with a digest in each system fact" {
+    assert FORMAT_VERSION == 2
 }

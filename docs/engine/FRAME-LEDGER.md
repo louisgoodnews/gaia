@@ -12,7 +12,7 @@ A record's covered bytes, all little-endian, in this order:
 
 | Field          | Bytes | Meaning                                                          |
 |----------------|-------|------------------------------------------------------------------|
-| format version | 4     | `FORMAT_VERSION` (1). A reader checks it before decoding.         |
+| format version | 4     | `FORMAT_VERSION` (2). A reader checks it before decoding.         |
 | first frame    | 8     | Frame number of the first frame in the record.                   |
 | frame count    | 4     | Number of frames in the record.                                  |
 | previous hash  | 32    | BLAKE3-256 of the previous record. All zeros for the first one.  |
@@ -27,7 +27,29 @@ Each frame, in order:
 | entities     | 4     | Entities the frame ran over.                                                 |
 | faults       | 4     | Updates that faulted and were skipped (the checked path's count).            |
 | system count | 2     | Number of systems that ran in the frame.                                     |
-| systems      | 18 each | Per system: id (2), declared write set as a bit set (8), cost in ns (4), budget in ns (4). |
+| systems      | 26 each | Per system: id (2), declared write set as a bit set (8), digest (8), cost in ns (4), budget in ns (4). |
+
+## System digest (format version 2)
+
+The digest of a system is a 64-bit fold of the values that system wrote to the world in its own step. It is taken at
+the end of each system's step, not once per frame or per component, so two systems that write one component are told
+apart. The steps run in the order the loop runs them, and the ledger records the systems in that order.
+
+- The world folds each write (`World.set_velocity`, `World.set_position`) into an open digest. The fold mixes, in
+  order, the component tag (`DIGEST_VELOCITY` or `DIGEST_POSITION`), the entity index and the raw value, each by an
+  xor and a multiply with the 64-bit FNV prime. Writes to a different component, or in a different order, give a
+  different digest. A write that sets a value the entity already had is still a write and is folded in.
+- A system closes its digest with `World.close_system(system)` when its step ends. The close records the system's id
+  and the open digest, and starts an empty digest for the next system. A system that wrote nothing closes zero.
+- The frame ledger reads the closed digests once per frame with `World.take_digests`, and stores each system's digest
+  in its system fact.
+- The state hash is unchanged. It is still BLAKE3-256 of the raw positions (`positions_hash`), and the loop's trace
+  hash (`hash_world`) is unchanged.
+- The digest is not cryptographic. It is a localisation aid; the record's BLAKE3 hash is the integrity check.
+
+The localisation rule (`crates/scene/fault_query.blood`): in the first frame where the state hashes differ, the query
+names the first system, in step order, whose own digest differs from the clean run's digest for that system. A system
+the clean run did not record counts as differing. When no digest differs, it names the writer of Position, as before.
 
 The record's own hash is BLAKE3-256 of the covered bytes, stored after them. It is not part of the covered bytes.
 
@@ -52,15 +74,15 @@ record until `flush_ledger` seals them.
 ## Batch size
 
 Sixty frames a record. The per-record header is 48 bytes plus a 32-byte stored hash, which is 80 bytes. Batching
-spreads that cost over the frames in the record. The per-frame body is 68 bytes with one system, so the batch size
+spreads that cost over the frames in the record. The per-frame body is 76 bytes with one system, so the batch size
 matters mostly for the first few frames:
 
 | Frames per record | Stored bytes per frame |
 |-------------------|------------------------|
-| 1                 | 148.0                  |
-| 10                | 76.0                   |
-| 60 (chosen)       | 69.3                   |
-| 600               | 68.1                   |
+| 1                 | 156.0                  |
+| 10                | 84.0                   |
+| 60 (chosen)       | 77.3                   |
+| 600               | 76.1                   |
 
 Sixty halves the volume of a single-frame record and is one hash and one chain link a second. Going to 600 saves
 1.2 bytes a frame, and makes a fault wait ten seconds to be sealed.
@@ -70,10 +92,13 @@ Sixty halves the volume of a single-frame record and is one hash and one chain l
 Measured by `crates/ledger/volume_tests.blood`, which runs the M2 scene (4096 entities, the size in
 `crates/core/scene_bench.blood`) for one batch of 60 frames with `step_scene_fast`. It appends one system fact per
 frame, and computes the state hash with `positions_hash`. The test asserts the covered bytes of the record are
-`48 + 60 × 68 = 4128`. With the stored hash the record is 4160 bytes.
+`48 + 60 × 76 = 4608`. With the stored hash the record is 4640 bytes.
 
-- Per frame: 4160 / 60 = **69.3 bytes**.
-- Per second at 60 frames a second: 60 × 69.3 = **4160 bytes/s, about 4.1 KB/s** (about 33 kbit/s).
+- Per frame: 4640 / 60 = **77.3 bytes** (69.3 in format version 1, before the digest).
+- Per second at 60 frames a second: 60 × 77.3 = **4640 bytes/s, about 4.6 KB/s** (about 37 kbit/s).
+- The two-system scene the fault harness records (kick and motion) is 50 + 2 × 26 = 102 covered bytes a frame, plus the
+  amortised 80 bytes of record header and hash, so **103.3 bytes a frame** (87.3 in format version 1). This is
+  arithmetic on the layout, not a separate measurement.
 
 Limits of this measurement:
 
@@ -81,5 +106,5 @@ Limits of this measurement:
   Nothing has benchmarked the cost of `positions_hash` plus the append against a frame's step time.
 - The size does not grow with entity count, because entity facts are summaries (count and faults), not per-entity
   data. A per-entity record would scale with the entity count and is not in this format.
-- The size assumes one system fact per frame. Each extra system adds 18 bytes a frame.
+- The size assumes one system fact per frame. Each extra system adds 26 bytes a frame.
 - The output is in memory. There is no file or network writer, so disk and transfer cost are not measured.

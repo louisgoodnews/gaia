@@ -6,7 +6,7 @@ priv fn frame_for_query(f: u64) -> FrameFact {
     let h: [u8; 32] = [0; 32]
     h[0] = (f % 256).to_u8()
     let systems: Vec<SystemFact> = Vec.new()
-    systems.push(SystemFact { system: 1, writes: 1, cost_ns: 900, budget_ns: 16000000 })
+    systems.push(SystemFact { system: 1, writes: 1, digest: 0, cost_ns: 900, budget_ns: 16000000 })
     FrameFact { frame: f, state_hash: h, entities: 4096, faults: 0, systems: move systems }
 }
 
