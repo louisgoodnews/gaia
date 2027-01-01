@@ -48,25 +48,55 @@ nothing (`std.perf.heap_allocs` delta 0 at 10 and at 100000 objects, plus a `max
 
 ## Measurements
 
-`blood run --release tools/regionbench`, 5 interleaved rounds, 200 samples per count per round. Each sample stores the
-objects first (untimed), then times one `reset` with `std.perf.now_ns`. Times are nanoseconds.
+The first harness (before the warm-up below) timed one `reset` after an untimed fill, 5 rounds:
 
-| objects held before reset | median of round medians | round medians | overall p25 to p75 range |
-|---|---|---|---|
-| 10 | 28 | 28, 28, 28, 42, 27 | 26 to 44 |
-| 10000 | 37 | 37, 37, 37, 51, 36 | 35 to 58 |
-| 1000000 | 64 | 64, 64, 82, 64, 64 | 62 to 86 |
+| objects held before reset | median of round medians | round medians |
+|---|---|---|
+| 10 | 28 | 28, 28, 28, 42, 27 |
+| 10000 | 37 | 37, 37, 37, 51, 36 |
+| 1000000 | 64 | 64, 64, 82, 64, 64 |
 
-**The reset time grows with the count in this harness.** It is not independent of the count, so the first criterion is
-not verified. Diagnostics, each a single temporary edit that was reverted and not committed:
-- Without the `clear` call (generation only), 1000000 objects still took about 58 to 62 ns, so `clear` is not the cause.
-- With capacity for 1000000 objects but only 10 held, the reset took 28 to 29 ns at every capacity, so the rise follows the
-  objects written before the timed window.
-- A 20000000-iteration spin before the timed reset did not lower the 1000000 case (median 67 to 70 ns), so cache settling
-  after the fill is not the whole explanation.
-The cause is not isolated. The reset's own code visits no object, but the timed window is affected by the fill.
+Corrected harness (`tools/regionbench`): before each window, untimed, the clock is read 100 times and a 2-object scratch
+region is reset. Each round times a `reset` window and, beside it, an empty control window (clock reads only) at 10, 10000,
+100000 and 1000000 objects; 5 rounds, 200 samples per window. Three runs; the values are medians of round medians, in ns.
+Run 2 shared the host with another process: its control at 1000000 ranged 64 to 183 ns, so its 1000000 values are noisy.
+
+| objects | reset, run 1 / 2 / 3 | empty control, run 1 / 2 / 3 |
+|---|---|---|
+| 10 | 28 / 28 / 37 | 28 / 28 / 37 |
+| 10000 | 28 / 29 / 38 | 29 / 35 / 38 |
+| 100000 | 29 / 30 / 39 | 36 / 33 / 39 |
+| 1000000 | 36 / 36 / 53 | 56 / 168 / 61 |
+
+Reset minus control in the same round is at most +1 ns in runs 1 and 3 at every count (run 1: -1 to -24 at 100000 and -15
+to -23 at 1000000; run 3: -3 to -13 at 1000000). Run 2 has one +3 at 100000 and is otherwise negative.
+
+## Cause
+
+Controls were separate temporary programs, not committed; windows were unwarmed unless stated.
+- **Freeing the cleared storage in the window:** ruled out. Reset minus an empty window in the same state has a median of
+  0 to +1 ns at every count (round differences -3 to +4), so the reset does no measurable work beyond the window.
+- **Cache state left by the fill:** supported. With a 2000000-push flush before the window, the empty window costs 83 to
+  108 ns at every count (round medians), and the reset 84 to 117 ns at 1000000. A cold window is slow at any count.
+- **Timer overhead after the fill:** the empty window (two clock reads only) has a median of 43 to 55 ns after a 1000000
+  fill, against 27 to 28 ns at 10 objects (unwarmed, two controlled runs). The rise is in the window, not in the reset.
+- **Warm-up:** two untimed clock reads before the window bring the 1000000 window to about 35 ns. Clock reads alone restore
+  the clock path; resetting a scratch region alone does not.
+- **Bench setup in the loop:** fill and bookkeeping are outside the timed pair; the control shows nothing else inside it.
+
+The cause is the memory state left by writing 16 MB of objects, which slows the window's fixed cost (the clock reads and the
+window entry). The reset's own work visits no object and does not depend on the count.
+
+## Fix
+
+The region needs no change: the reset already visits no object and allocates nothing, so the design holds. The measurement
+was corrected (warm-up, paired control). The warm-up removes most of the rise but not all of it: the 1000000 reset is 8 to 16 ns above
+the 10-object reset in runs 1 to 3, while its control window rises 24 to 28 ns in runs 1 and 3. The reset's own cost is not
+shown to grow with the count, but the absolute reset time is not flat within these runs.
 
 ## Status
 
-Status is in-progress. The first criterion (independence of count) is open until the measurement is explained or the
-harness is changed to separate the fill's effect. The other two criteria are verified by the tests and the table above.
+Status is in-progress. The first criterion (independence of count) is not verified: the absolute reset time still rises by
+8 to 16 ns at 1000000 objects, and three runs on a shared host do not separate that from window effects. The second and third
+criteria are verified by the tests and the tables above. Next: measure on an idle host with more rounds, or measure with a
+control that does not depend on the fill's memory state.
