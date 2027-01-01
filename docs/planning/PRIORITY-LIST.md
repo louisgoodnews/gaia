@@ -39,14 +39,13 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 31 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | in-progress | - |
 | 32 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | in-progress | - |
 | 33 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
-| 34 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | in-progress | - |
-| 35 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | EPIC-005, EPIC-011 |
-| 36 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
-| 37 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
-| 38 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |
-| 39 | [TASK-043](issues/tasks/TASK-043-implement-region-backed-event-streams.md) | Implement region-backed event streams | task | medium | - | backlog | TASK-042 |
-| 40 | [TASK-044](issues/tasks/TASK-044-enforce-event-stream-access-in-manifests.md) | Enforce event stream access in manifests | task | medium | - | backlog | TASK-043 |
-| 41 | [TASK-045](issues/tasks/TASK-045-add-causal-parent-facts-and-notification-summaries-to-ledger.md) | Add causal parent facts and notification summaries to ledger | task | medium | - | backlog | TASK-043 |
-| 42 | [TASK-046](issues/tasks/TASK-046-expose-causal-lineage-query-over-protocol.md) | Expose causal lineage query over the protocol | task | medium | - | backlog | TASK-045 |
-| 43 | [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) | Prototype dirty-chunk reactive rules in gaia.scene | task | medium | - | backlog | TASK-044, TASK-045 |
-| 44 | [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) | Verify event stream determinism and zero-alloc budget | task | medium | - | backlog | TASK-042 |
+| 34 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | EPIC-005, EPIC-011 |
+| 35 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
+| 36 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
+| 37 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |
+| 38 | [TASK-043](issues/tasks/TASK-043-implement-region-backed-event-streams.md) | Implement region-backed event streams | task | medium | - | backlog | TASK-042 |
+| 39 | [TASK-044](issues/tasks/TASK-044-enforce-event-stream-access-in-manifests.md) | Enforce event stream access in manifests | task | medium | - | backlog | TASK-043 |
+| 40 | [TASK-045](issues/tasks/TASK-045-add-causal-parent-facts-and-notification-summaries-to-ledger.md) | Add causal parent facts and notification summaries to ledger | task | medium | - | backlog | TASK-043 |
+| 41 | [TASK-046](issues/tasks/TASK-046-expose-causal-lineage-query-over-protocol.md) | Expose causal lineage query over the protocol | task | medium | - | backlog | TASK-045 |
+| 42 | [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) | Prototype dirty-chunk reactive rules in gaia.scene | task | medium | - | backlog | TASK-044, TASK-045 |
+| 43 | [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) | Verify event stream determinism and zero-alloc budget | task | medium | - | backlog | TASK-042 |
