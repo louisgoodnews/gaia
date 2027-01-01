@@ -2,7 +2,7 @@
 id: MS-003
 type: milestone
 title: "M3: Store"
-status: planned
+status: active
 target_date: null
 references: [docs/vision/VISION.md, docs/engine/CONTRACT.md]
 created: 2027-01-01
