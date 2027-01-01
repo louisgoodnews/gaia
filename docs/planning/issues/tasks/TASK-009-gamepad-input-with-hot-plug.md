@@ -11,7 +11,7 @@ blocked_by: []
 blocks: []
 relates_to: []
 duplicate_of: null
-references: [docs/adr/0005-wayland-and-evdev-input.md, docs/engine/CONTRACT.md]
+references: [docs/adr/0005-wayland-and-evdev-input.md, docs/engine/CONTRACT.md, docs/decisions/DEC-016-gamepad-bytes-without-a-host-service.md, docs/planning/issues/gaps/GAP-032-gamepad-reads-need-a-host-service.md]
 commits: []
 pull_requests: []
 labels: []
@@ -35,7 +35,7 @@ Read gamepads from evdev and handle hot-plug through udev or netlink, without re
 
 Not closed. `crates/theia` parses Linux x86-64 evdev `input_event` bytes into gamepad frames, and parses a kernel kobject uevent or a libudev monitor message into a slot table that adds and removes pads without restarting. Tests feed those bytes. The gate has not been run.
 
-The package does not open `/dev/input` or a netlink socket. `gaia.theia` has `caps: []`. `std.sys.Fs` cannot issue evdev ioctls, and Blood has no host service for `AF_NETLINK` (`std.sys.Net` is IP). A new host service is required before a real pad can be read. That gap is recorded on the forum.
+The package does not open `/dev/input` or a netlink socket. `gaia.theia` has `caps: []`. Accepted in [DEC-016](../../../decisions/DEC-016-gamepad-bytes-without-a-host-service.md): the parsers land, and [GAP-032](../gaps/GAP-032-gamepad-reads-need-a-host-service.md) tracks the host service that can read a real pad.
 
 ## Notes
 
