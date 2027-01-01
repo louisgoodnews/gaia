@@ -49,3 +49,11 @@ test "a range inside one record returns that record alone" {
     assert rs.len() == 1
     assert rs[0].first_frame == 60
 }
+
+test "empty and reversed ledger ranges return no records" {
+    let l = three_records()
+    assert records_in_range(l, 25, 25).len() == 0
+    assert records_in_range(l, 25, 20).len() == 0
+    assert records_in_range(l, 60, 60).len() == 0
+    assert records_in_range(new_ledger(), 0, 60).len() == 0
+}

@@ -91,7 +91,7 @@ The record's own hash is BLAKE3-256 of the covered bytes, stored after them. It 
 
 - `record_index_of(l, frame)`: index of the record that holds the frame, or None.
 - `read_frame(l, frame)`: a copy of one frame's facts, read from the flat store, or None.
-- `records_in_range(l, from, to)`: copies of the records (spans) that overlap `[from, to)`, in frame order.
+- `records_in_range(l, from, to)`: copies of the records (spans) that overlap `[from, to)`, in frame order; empty or reversed ranges produce no records.
 - `frames_of(l, r)`: copies of one record's frames, read from the flat store, in frame order.
 
 Lookup is a binary search over the records. Frames still waiting for a full batch are in the flat store after the last

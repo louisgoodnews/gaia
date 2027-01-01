@@ -2,7 +2,7 @@
 
 # Board
 
-146 work items. Closed items stay in the Closed column so their resolution is visible.
+147 work items. Closed items stay in the Closed column so their resolution is visible.
 
 ## Backlog (28)
 
@@ -62,7 +62,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (100)
+## Closed (101)
 
 - [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
@@ -104,6 +104,7 @@
 - [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) Fault injection and agent query test · task · high
 - [TASK-027](issues/tasks/TASK-027-build-the-m2-scene.md) Build the M2 scene · task · high
 - [TASK-028](issues/tasks/TASK-028-research-ledger-fault-localisation-options.md) Research the ledger format options for localising faults · task · high
+- [BUG-004](issues/bugs/BUG-004-return-empty-ledger-ranges.md) Return no records for empty or reversed ledger ranges · bug · medium
 - [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · epic · medium
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · epic · medium
 - [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · epic · medium
