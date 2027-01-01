@@ -270,6 +270,7 @@ digests with a fixed pairing are not used: GAP-025 showed they misattribute when
   Velocity and a third writes Position. Four tests pass. A fault by the first writer is named to the first writer; a
   fault by the second writer is named to the second, and the first writer's digest is unchanged in that frame; a fault
   by the first writer changes only the first writer's digest where the second writer wrote nothing.
+- **Same write count:** the two-writer fixture replaces the first writer's existing value and the second writer's value on even entities, rather than appending another write. The second-writer replacement control requires an unchanged first digest, a changed second digest and attribution to the second writer. Its odd-entity fault remains an added-write control.
 - **Bytes:** 103.3 bytes a frame for the two-system scene (87.3 before), from the layout. The ledger volume test
   measures the one-system batch at 4608 covered bytes, 77.3 bytes a frame with the stored hash.
 - **Time: not measured in STORY-022.** The budget question is GAP-021's, and the ledger's time was measured only on the
