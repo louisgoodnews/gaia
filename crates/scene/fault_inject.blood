@@ -20,7 +20,7 @@ priv fn offset_position(mut w: gaia.phoebe.World, entity: u64, amount: i64) {
 
 /// One kick step with its fault: the real kick system runs, then a velocity fault of this frame is written over it.
 pub fn kick_with_fault(mut w: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>, fault: Fault) {
-    apply_kicks(mut w, inputs)
+    apply_kicks(kick_context(), mut w, inputs)
     if fault.kind == FaultKind.KickVelocityOffset && frame_of(w) == fault.frame {
         offset_velocity(mut w, fault.entity, fault.amount)
     }
@@ -36,7 +36,7 @@ pub fn advance_with_fault(mut w: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Inpu
 /// A stuck fault restores the entity's position from before the step, so the entity does not move this frame.
 pub fn motion_with_fault(mut w: gaia.phoebe.World, fault: Fault) {
     let before = gaia.phoebe.World.position_at(w, fault.entity) ?? 0
-    move_entities(mut w)
+    move_entities(motion_velocity_context(), motion_position_context(), mut w)
     if frame_of(w) != fault.frame {
         return
     }
