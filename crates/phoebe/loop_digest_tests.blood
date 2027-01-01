@@ -80,3 +80,15 @@ test "a system that closes its own digest is refused at its step" {
         .Err(e) => assert e == .DigestMisrouted { step: 0, system: 7 },
     }
 }
+
+test "take_digests_into moves the closed digests into the caller's list and empties the world's" {
+    let w = one_world()?
+    let inputs: Vec<Input> = Vec.new()
+    let _h = step(mut w, inputs, order_of(7, 9), writes_velocity)?
+    let out: Vec<SystemDigest> = Vec.with_capacity(2)
+    World.take_digests_into(mut w, mut out)
+    assert out.len() == 2
+    assert out[0].system == 7
+    assert out[1].system == 9
+    assert World.closed_count(w) == 0
+}

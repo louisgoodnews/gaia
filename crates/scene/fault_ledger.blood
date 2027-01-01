@@ -19,6 +19,19 @@ pub fn positions_of(w: gaia.phoebe.World) -> Vec<gaia.core.Fixed> {
     out
 }
 
+/// BLAKE3-256 of the raw positions of a world in entity order, the same hash as gaia.ledger.positions_hash over positions_of.
+/// The bytes go into buf, which the caller owns and reuses, so the hash allocates nothing once buf has its capacity.
+pub fn positions_hash_into(mut buf: std.bytes.Bytes, w: gaia.phoebe.World) -> [u8; 32] {
+    buf.clear()
+    let n = gaia.phoebe.World.entity_count(w)
+    let i: u64 = 0
+    while i < n {
+        buf.push_u64_le((gaia.phoebe.World.position_at(w, i) ?? 0).to_u64())
+        i = i + 1
+    }
+    gaia.core.blake3_256(buf.view_of())
+}
+
 /// The facts one frame leaves in the ledger: the two scene systems, each with its declared write set, the digest its step
 /// closed, and its budget. Cost is zero, as the injected runs do not time the systems.
 priv fn frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.SystemDigest>) -> gaia.ledger.FrameFact {
@@ -47,11 +60,12 @@ pub fn run_with_ledger(fault: Fault) -> LedgerRun fails { gaia.phoebe.WorldError
     let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
     let order = frame_order()
     let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(w))
+    let closed: Vec<gaia.phoebe.SystemDigest> = Vec.with_capacity(gaia.phoebe.DIGEST_CAPACITY)
     let frame: u64 = 0
     while frame < FRAMES {
         frame_inputs_into(frame, mut inputs)
         let h = gaia.phoebe.step_into(mut w, inputs, order, { (mut ww: gaia.phoebe.World, inp: Vec<gaia.phoebe.Input>, sys: u16) -> () => run_system_with_fault(mut ww, inp, sys, fault) }, mut buf)?
-        let closed = gaia.phoebe.World.take_digests(mut w)
+        gaia.phoebe.World.take_digests_into(mut w, mut closed)
         gaia.ledger.append_frame(mut l, frame_fact(frame, h.bytes, closed))
         hashes.push(h)
         frame = frame + 1
