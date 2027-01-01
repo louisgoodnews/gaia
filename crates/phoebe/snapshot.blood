@@ -1,0 +1,26 @@
+// A snapshot of a world's step count, positions, and velocities, and the restore that puts them back.
+namespace gaia.phoebe
+
+/// A copy of one world's step count, positions, and velocities. Digests are not stored, and the copy is not Copy:
+/// a scene world holds 4096 raw values on each side.
+pub struct Snapshot {
+    priv tick: u64,
+    priv pos: Vec<i64>,
+    priv vel: Vec<i64>,
+}
+
+/// Copies the step count, positions, and velocities of w. w is unchanged. Digests are not copied.
+pub fn snapshot_world(w: World) -> Snapshot {
+    Snapshot { tick: w.tick, pos: w.pos.clone(), vel: w.vel.clone() }
+}
+
+/// Writes snap's step count, positions, and velocities into w and leaves the digests empty.
+/// open_digest becomes 0 and the closed list is cleared. A digest that was open when snap was taken is not restored.
+/// snap is consumed. The world's previous position and velocity storage is dropped.
+pub fn restore_world(mut w: World, move snap: Snapshot) {
+    w.tick = snap.tick
+    let _old_pos = std.mem.replace(mut w.pos, move snap.pos)
+    let _old_vel = std.mem.replace(mut w.vel, move snap.vel)
+    w.open_digest = 0
+    w.closed.clear()
+}
