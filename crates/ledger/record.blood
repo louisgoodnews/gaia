@@ -1,0 +1,39 @@
+// The frame ledger's record types and the constants that fix its format (TASK-022, vision 6.9).
+namespace gaia.ledger
+
+/// Frames in one record. Sixty is one second at sixty frames a second; docs/engine/FRAME-LEDGER.md gives the trade-off.
+pub const BATCH_FRAMES: u64 = 60
+
+/// The hash the first record chains from. No record comes before it, so it is all zeros.
+pub const GENESIS_HASH: [u8; 32] = [0; 32]
+
+@derive(Copy)
+/// One system that ran in a frame: its id, the components it declared it writes as a bit set, and its measured cost and budget in nanoseconds.
+pub struct SystemFact {
+    pub system: u16,
+    pub writes: u64,
+    pub cost_ns: u32,
+    pub budget_ns: u32,
+}
+
+/// What one frame leaves for fault localisation: its number, its state hash, how many entities it ran over and how many updates faulted, and the systems that ran.
+pub struct FrameFact {
+    pub frame: u64,
+    pub state_hash: [u8; 32],
+    pub entities: u32,
+    pub faults: u32,
+    pub systems: Vec<SystemFact>,
+}
+
+/// One batch of frames, with the hash of the record before it and its own hash over everything above.
+pub struct Record {
+    pub first_frame: u64,
+    pub prev_hash: [u8; 32],
+    pub frames: Vec<FrameFact>,
+    pub hash: [u8; 32],
+}
+
+/// The frame after the last frame a record holds. A record with no frames ends where it starts.
+pub fn end_frame(r: Record) -> u64 {
+    r.first_frame + r.frames.len()
+}

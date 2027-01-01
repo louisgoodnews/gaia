@@ -1,0 +1,11 @@
+// The state hash a frame records: BLAKE3 over the raw bits of every entity position (TASK-022).
+namespace gaia.ledger
+
+/// BLAKE3-256 of the raw Q32.32 positions, eight little-endian bytes each, in entity order. Returns the hash a frame records.
+pub fn positions_hash(pos: Vec<gaia.core.Fixed>) -> [u8; 32] {
+    let b = std.bytes.Bytes.with_capacity(pos.len() * 8)
+    for p in pos {
+        b.push_u64_le(gaia.core.to_raw(p).to_u64())
+    }
+    gaia.core.blake3_256(b.view_of())
+}

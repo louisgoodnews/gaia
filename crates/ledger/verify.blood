@@ -1,0 +1,52 @@
+// Checks the ledger's hash chain from frame zero, and names the first link that is broken (TASK-022).
+namespace gaia.ledger
+
+@derive(Copy, Eq)
+/// Which check a record failed. Gap: it does not start at the frame after the last record. PrevHash: it does not chain from the record before. RecordHash: its contents do not match its hash.
+pub enum BreakKind {
+    Gap,
+    PrevHash,
+    RecordHash,
+}
+
+@derive(Copy, Eq)
+/// The result of a chain check. Intact holds the record count; Broken names the first failing record, its first frame and the check it failed.
+pub enum Verdict {
+    Intact { records: u64 },
+    Broken { index: u64, first_frame: u64, kind: BreakKind },
+}
+
+/// Compares two hashes byte by byte. Returns true when they are equal.
+priv fn same_hash(a: [u8; 32], b: [u8; 32]) -> bool {
+    a == b
+}
+
+/// The first check record r fails, given the frame it must start at and the hash it must chain from. Returns None when it passes.
+priv fn check_record(r: Record, next_frame: u64, prev: [u8; 32]) -> Option<BreakKind> {
+    if r.first_frame != next_frame {
+        return Option.Some(BreakKind.Gap)
+    }
+    if !same_hash(r.prev_hash, prev) {
+        return Option.Some(BreakKind.PrevHash)
+    }
+    if !same_hash(record_hash(r.first_frame, r.prev_hash, r.frames), r.hash) {
+        return Option.Some(BreakKind.RecordHash)
+    }
+    Option.None
+}
+
+/// Checks every record in order, from frame zero and the genesis hash. Returns Intact when every link holds, or Broken at the first link that fails.
+pub fn verify_chain(l: Ledger) -> Verdict {
+    let next_frame: u64 = 0
+    let prev = GENESIS_HASH
+    let i: u64 = 0
+    while i < l.records.len() {
+        if check_record(l.records[i], next_frame, prev) is .Some(kind) {
+            return Verdict.Broken { index: i, first_frame: l.records[i].first_frame, kind: kind }
+        }
+        next_frame = end_frame(l.records[i])
+        prev = l.records[i].hash
+        i = i + 1
+    }
+    Verdict.Intact { records: i }
+}
