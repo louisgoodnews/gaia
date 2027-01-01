@@ -35,7 +35,7 @@
 - [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) Prototype dirty-chunk reactive rules in gaia.scene · task · medium · blocked by TASK-044, TASK-045
 - [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) Verify event stream determinism and zero-alloc budget · task · medium · blocked by TASK-042
 
-## Ready (20)
+## Ready (19)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
@@ -53,7 +53,6 @@
 - [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) Generate Wayland bindings · task · medium
 - [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) Gamepad input with hot-plug · task · medium
 - [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) Specify the shader IR subset · task · medium
-- [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) Write the gpak v0 specification · task · medium
 - [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) Build-twice reproducibility gate · task · medium
 - [TASK-036](issues/tasks/TASK-036-correct-the-documents-that-still-describe-the-position-write.md) Correct the documents that still describe the position-writer fallback · task · medium
 - [TASK-042](issues/tasks/TASK-042-specify-the-event-stream-contract-and-adr.md) Specify the event stream contract and ADR · task · medium
@@ -67,7 +66,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (90)
+## Closed (91)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
@@ -150,6 +149,7 @@
 - [STORY-029](issues/stories/STORY-029-cli-parity-with-the-protocol.md) CLI parity with the protocol · story · medium · blocked by EPIC-022
 - [STORY-030](issues/stories/STORY-030-scripted-fault-diagnosis-through-the-protocol.md) Scripted fault diagnosis through the protocol · story · medium · blocked by EPIC-023, EPIC-024
 - [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) Generate trigonometry tables · task · medium
+- [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) Write the gpak v0 specification · task · medium
 - [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium
 - [TASK-026](issues/tasks/TASK-026-optimise-the-fixed-point-scene-step.md) Optimise the fixed-point scene step against the M1 baseline · task · medium
 - [TASK-029](issues/tasks/TASK-029-post-m2-performance-optimisation.md) Post-M2 performance optimisation · task · medium
