@@ -57,3 +57,4 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 49 | [TASK-035](issues/tasks/TASK-035-test-the-no-system-path-of-the-fault-query.md) | Test the no-system path of the fault query | task | medium | - | ready | - |
 | 50 | [TASK-036](issues/tasks/TASK-036-correct-the-documents-that-still-describe-the-position-write.md) | Correct the documents that still describe the position-writer fallback | task | medium | - | ready | - |
 | 51 | [TASK-038](issues/tasks/TASK-038-remove-per-frame-allocations-from-the-ledger-path.md) | Remove per-frame allocations from the ledger path | task | medium | - | in-progress | - |
+| 52 | [TASK-041](issues/tasks/TASK-041-store-ledger-records-in-run-owned-storage.md) | Store ledger records in run-owned storage | task | low | - | ready | - |
