@@ -1,0 +1,33 @@
+// The frame region itself: a flat list of objects and a generation that moves on at each reset.
+namespace gaia.region
+
+/// The scratch store of one frame. items holds the objects in the order they were allocated. generation counts the resets,
+/// so a Ref from an earlier frame can be told apart from a live one.
+pub struct FrameRegion {
+    pub items: Vec<Object>,
+    pub generation: u64,
+}
+
+/// A new empty region with room for capacity objects before its list grows. Allocates the list once, here.
+pub fn new_region(capacity: u64) -> FrameRegion {
+    FrameRegion { items: Vec.with_capacity(capacity), generation: 0 }
+}
+
+/// Stores o in the region and returns a Ref to it. The Ref is valid until the next reset. Allocates only when the list grows.
+pub fn alloc(mut r: FrameRegion, o: Object) -> Ref {
+    let index: u64 = r.items.len()
+    r.items.push(o)
+    Ref { index: index, generation: r.generation }
+}
+
+/// Frees every object in the region at once: the generation moves on, and the list is emptied. Neither step visits an
+/// object, so the reset takes the same time whatever the count, and it allocates nothing.
+pub fn reset(mut r: FrameRegion) {
+    r.generation = r.generation + 1
+    r.items.clear()
+}
+
+/// The number of objects the region holds now, from the last reset.
+pub fn held(r: FrameRegion) -> u64 {
+    r.items.len()
+}
