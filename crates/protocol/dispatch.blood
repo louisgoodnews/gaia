@@ -9,6 +9,7 @@ pub fn version_of(r: Request) -> u32 {
         Request.Step(_) => STEP_VERSION,
         Request.ReadFrames(_) => READ_FRAMES_VERSION,
         Request.ReadFrame(_) => READ_FRAME_VERSION,
+        Request.QueryLineage(_) => QUERY_LINEAGE_VERSION,
     }
 }
 
@@ -20,6 +21,7 @@ pub fn command_of(r: Request) -> Command {
         Request.Step(_) => Command.Step,
         Request.ReadFrames(_) => Command.ReadFrames,
         Request.ReadFrame(_) => Command.ReadFrames,
+        Request.QueryLineage(_) => Command.ReadFrames,
     }
 }
 
@@ -43,5 +45,6 @@ pub fn handle(mut s: Session, e: Envelope) -> Response fails { Refusal } {
         Request.Step(r) => Response.Step(step(mut s, r)?),
         Request.ReadFrames(r) => Response.ReadFrames(read_frames(s, r)?),
         Request.ReadFrame(r) => Response.ReadFrame(read_frame(s, r)?),
+        Request.QueryLineage(r) => Response.QueryLineage(query_lineage(s, r)?),
     }
 }

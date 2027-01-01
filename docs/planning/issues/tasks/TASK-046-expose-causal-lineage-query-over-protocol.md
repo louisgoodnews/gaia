@@ -2,7 +2,7 @@
 id: TASK-046
 type: task
 title: "Expose causal lineage query over the protocol"
-status: backlog
+status: in-progress
 resolution: null
 priority: medium
 story: STORY-032

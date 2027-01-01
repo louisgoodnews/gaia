@@ -1,0 +1,101 @@
+// Tests for query_lineage: an observer reads a known chain, a session without read_frames is refused, and a wrong version is refused.
+namespace gaia.protocol
+
+priv fn lineage_demo_hash() -> [u8; 32] {
+    let h: [u8; 32] = [0; 32]
+    h[0] = 7
+    h
+}
+
+priv fn lineage_demo_fact(id: u64, has_parent: bool, parent: u64, seq: u32, stage: u8) -> gaia.ledger.CausalFact {
+    gaia.ledger.CausalFact {
+        fact_id: id, has_parent: has_parent, causal_parent: parent, frame: 4, namespace_id: 1, system_id: 1,
+        stream_id: 1, sequence: seq, stage_tag: stage, entity: id, value_a: 10, value_b: 20,
+    }
+}
+
+priv fn lineage_demo_summary() -> gaia.ledger.DispatchSummary {
+    gaia.ledger.DispatchSummary {
+        frame: 4, phase_id: 1, stream_id: 1, event_count: 3, consumer_count: 0, consumers: [0, 0, 0, 0],
+        outcome: gaia.ledger.DispatchOutcome.Ok, error_count: 0, cost_ns: 40, budget_ns: 1000,
+    }
+}
+
+priv fn put_lineage_chain(mut s: Session) {
+    let fs = gaia.ledger.begin_causal_frame(s.causal)
+    let ss = gaia.ledger.begin_causal_summaries(s.causal)
+    gaia.ledger.push_causal_fact(mut s.causal, lineage_demo_fact(3, true, 2, 2, gaia.ledger.STAGE_FACT))
+    gaia.ledger.push_causal_fact(mut s.causal, lineage_demo_fact(1, false, 77, 0, gaia.ledger.STAGE_INPUT))
+    gaia.ledger.push_causal_fact(mut s.causal, lineage_demo_fact(2, true, 1, 1, gaia.ledger.STAGE_SYSTEM))
+    gaia.ledger.push_dispatch_summary(mut s.causal, lineage_demo_summary())
+    let _h = gaia.ledger.seal_causal_frame(mut s.causal, 4, lineage_demo_hash(), fs, ss)
+}
+
+priv fn ask_lineage(mut s: Session, fact_id: u64, frame: u64, index: u32) -> QueryLineageResponse fails { Refusal } {
+    let e = Envelope { version: QUERY_LINEAGE_VERSION, request: Request.QueryLineage(QueryLineageRequest { fact_id: fact_id, frame: frame, index: index }) }
+    match handle(mut s, e)? {
+        Response.QueryLineage(r) => r,
+        _ => fail Refusal.Failed,
+    }
+}
+
+test "query_lineage is served under the read_frames right" {
+    let r = Request.QueryLineage(QueryLineageRequest { fact_id: 1, frame: 0, index: 0 })
+    assert command_of(r) == Command.ReadFrames
+    assert version_of(r) == QUERY_LINEAGE_VERSION
+}
+
+test "an observer reads a known chain by fact and by the frame sentinel" {
+    let s = Session.new(Rights.observer())?
+    put_lineage_chain(mut s)
+    let hash = hex_of(lineage_demo_hash())?
+    let root = ask_lineage(mut s, 3, 99, 0)?
+    assert root.count == 3 && root.fact_id == 1 && root.has_parent == 0 && root.causal_parent == 0
+    assert root.frame == 4 && root.stage_tag == 0 && root.entity == 1 && root.state_hash == hash
+    s.causal.summaries[0].cost_ns = 7
+    s.causal.summaries[0].budget_ns = 1
+    let fact = ask_lineage(mut s, 3, 99, 2)?
+    assert fact.fact_id == 3 && fact.has_parent == 1 && fact.causal_parent == 2 && fact.stage_tag == 2 && fact.state_hash == hash
+    let mid = ask_lineage(mut s, LINEAGE_FRAME_SENTINEL, 4, 1)?
+    assert mid.count == 3 && mid.fact_id == 2 && mid.stage_tag == 1 && mid.frame == 4 && mid.state_hash == hash
+}
+
+test "a session without read_frames is refused before query_lineage runs" {
+    let s = Session.new(Rights { banner: true, list_systems: true, step: true, read_frames: false })?
+    let e = Envelope { version: QUERY_LINEAGE_VERSION, request: Request.QueryLineage(QueryLineageRequest { fact_id: 1, frame: 0, index: 0 }) }
+    let refused = try {
+        handle(mut s, e)?
+        false
+    } catch {
+        Refusal.NotPermitted { command } => command == Command.ReadFrames,
+        _ => ?,
+    }
+    assert refused
+    assert s.refusals.len() == 1 && s.refusals[0] == Command.ReadFrames
+}
+
+test "a query_lineage request with a version the server does not speak is refused" {
+    let s = Session.new(Rights.observer())?
+    let e = Envelope { version: QUERY_LINEAGE_VERSION + 1, request: Request.QueryLineage(QueryLineageRequest { fact_id: 1, frame: 0, index: 0 }) }
+    let refused = try {
+        handle(mut s, e)?
+        false
+    } catch {
+        Refusal.UnknownVersion { asked, speaks } => asked == 2 && speaks == 1,
+        _ => ?,
+    }
+    assert refused
+}
+
+test "a lineage index past the chain is refused" {
+    let s = Session.new(Rights.observer())?
+    put_lineage_chain(mut s)
+    let refused = try {
+        ask_lineage(mut s, 3, 0, 3)?
+        false
+    } catch {
+        Refusal.NoSuchLineage { index, count } => index == 3 && count == 3,
+        _ => ?,
+    }
+    assert refused
+}

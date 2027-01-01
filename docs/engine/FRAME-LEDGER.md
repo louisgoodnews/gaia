@@ -187,8 +187,30 @@ not the next integer), `PrevHash` (the link does not match), or `RecordHash` (th
 covered bytes do not match `causal_hash`). A `fact_start` of `u64::MAX` is a `RecordHash` break. Changing `cost_ns`
 or `budget_ns` does not break the chain. Changing a fact, an outcome, or `error_count` does.
 
-`find_fact`, `lineage_of`, `frame_lineage`, `first_causal_divergence`, and the protocol command `query_lineage` are
-TASK-046. They are not in this tree.
+### Lineage queries
+
+`find_fact` returns a copy of the first stored fact with that `fact_id`, or none when the id is absent. It reads the fact
+store only. `cost_ns` and `budget_ns` are not read, and the id is not derived again.
+
+`lineage_of` walks `causal_parent` from that fact to the ancestor whose `has_parent` is false, and returns those copies
+root first (`Input`, then `System`, then `Fact`, when the links were stored that way). `has_parent` false ends the walk
+even if a parent id is still stored. A missing start id fails `LineageError.Missing`. A later parent id that is not stored
+fails `LineageError.MissingParent`. A repeated `fact_id` fails `LineageError.Cycle` and the walk stops.
+
+`frame_lineage` returns copies of one sealed frame's facts, in the order `seal_causal_frame` stored them. A frame that
+was not sealed returns no facts.
+
+`first_causal_divergence` compares the sealed `causal_hash` values already on two ledgers, in seal order. It returns the
+frame number of the first hash that differs, using the first ledger's frame number when both sides have that index. A
+chain that is a prefix of the other diverges at the first extra frame. It returns none when every sealed hash matches.
+It does not rehash and it does not read a clock. Changing only `cost_ns` or `budget_ns` is not a difference.
+
+The protocol command `query_lineage` (schema version 1) is served under the existing `read_frames` right. The request
+carries `fact_id: u64`, `frame: u64`, and `index: u32`. `fact_id` 0 is the frame sentinel: it means a diverging frame,
+and `frame` selects that sealed frame. `index` then selects one fact of `frame_lineage`. Any other `fact_id` selects
+`lineage_of` for that id, and `frame` is ignored. A stored fact id is never 0. The response carries `count` and the one
+link at `index`: `fact_id`, `causal_parent`, `has_parent` as `1` or `0`, `frame`, `stage_tag`, `entity`, and the
+`state_hash` of that fact's sealed frame as 64 lowercase hex digits.
 
 ### Reactive rules in gaia.scene (TASK-047)
 

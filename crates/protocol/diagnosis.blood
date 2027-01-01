@@ -28,6 +28,7 @@ fn system_at_index(mut c: Client, index: u32) -> Option<ListSystemsResponse> fai
     let e = Envelope { version: LIST_SYSTEMS_VERSION, request: Request.ListSystems(ListSystemsRequest { index: index }) }
     match Client.try_send(mut c, e)? {
         Option.Some(Response.ListSystems(r)) => Option.Some(r),
+        Option.Some(Response.QueryLineage(_)) => Option.None,
         _ => Option.None,
     }
 }

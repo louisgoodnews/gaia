@@ -1,0 +1,115 @@
+// The query_lineage command: one link of a causal chain, by fact or by diverging frame. Its schema is schema/query_lineage.toml.
+namespace gaia.protocol
+
+/// The version of the query_lineage command's schema. Bump it, and record the change with the gate, when the schema changes.
+pub const QUERY_LINEAGE_VERSION: u32 = 1
+
+/// fact_id value that selects a sealed frame. A stored fact id is never zero, so this does not name a fact.
+pub const LINEAGE_FRAME_SENTINEL: u64 = 0
+
+@derive(Copy)
+/// The query_lineage request. fact_id 0 is the frame sentinel: frame selects the sealed frame, and index selects one link.
+/// Any other fact_id walks that fact's parent chain from the root, and frame is ignored.
+pub struct QueryLineageRequest { fact_id: u64, frame: u64, index: u32 }
+
+/// The query_lineage response: how many links the chain has, and the link at index. has_parent is 1 or 0. stage_tag is the
+/// stored tag widened to u32. state_hash is the sealed frame's state hash as 64 lowercase hex digits.
+pub struct QueryLineageResponse {
+    count: u32,
+    fact_id: u64,
+    causal_parent: u64,
+    has_parent: u32,
+    frame: u64,
+    stage_tag: u32,
+    entity: u64,
+    state_hash: str,
+}
+
+/// The chain the request names: the fact's parents from the root, or the sealed frame when fact_id is the sentinel.
+priv fn lineage_rows(l: gaia.ledger.CausalLedger, r: QueryLineageRequest) -> Vec<gaia.ledger.CausalFact> fails { Refusal } {
+    if r.fact_id == LINEAGE_FRAME_SENTINEL {
+        let rows = lineage_frame_rows(l, r.frame)?
+        return rows
+    }
+    lineage_fact_rows(l, r.fact_id)?
+}
+
+/// The sealed facts of frame, or a refusal when that frame was not sealed.
+priv fn lineage_frame_rows(l: gaia.ledger.CausalLedger, frame: u64) -> Vec<gaia.ledger.CausalFact> fails { Refusal } {
+    if !lineage_frame_sealed(l, frame) {
+        fail Refusal.NoSuchFrame { frame: frame }
+    }
+    gaia.ledger.frame_lineage(l, frame)
+}
+
+/// The parent chain of fact_id, root first. A walk that cannot finish is a failure of the command.
+priv fn lineage_fact_rows(l: gaia.ledger.CausalLedger, fact_id: u64) -> Vec<gaia.ledger.CausalFact> fails { Refusal } {
+    gaia.ledger.lineage_of(l, fact_id) catch {
+        gaia.ledger.LineageError.Missing { .. } => fail Refusal.Failed,
+        gaia.ledger.LineageError.MissingParent { .. } => fail Refusal.Failed,
+        gaia.ledger.LineageError.Cycle { .. } => fail Refusal.Failed,
+    }
+}
+
+/// Whether a sealed causal frame has this frame number.
+priv fn lineage_frame_sealed(l: gaia.ledger.CausalLedger, frame: u64) -> bool {
+    let i: u64 = 0
+    while i < l.frames.len() {
+        let .Some(cf) = l.frames.get_view(i) else { return false }
+        if cf.frame == frame {
+            return true
+        }
+        i = i + 1
+    }
+    false
+}
+
+/// has_parent as the schema's u32: 1 when the fact has a parent, 0 when it does not.
+priv fn lineage_parent_flag(on: bool) -> u32 {
+    if on { 1 } else { 0 }
+}
+
+/// The sealed frame's state hash as hex. A hash that cannot be rendered is a failure of the command.
+priv fn lineage_hex(bytes: [u8; 32]) -> str fails { Refusal } {
+    hex_of(bytes) catch { _ => fail Refusal.Failed }
+}
+
+/// The sealed frame's state hash as hex, or a refusal when that frame is not sealed.
+priv fn lineage_state_text(l: gaia.ledger.CausalLedger, frame: u64) -> str fails { Refusal } {
+    let i: u64 = 0
+    while i < l.frames.len() {
+        let .Some(cf) = l.frames.get_view(i) else { fail Refusal.Failed }
+        if cf.frame == frame {
+            return lineage_hex(cf.state_hash)?
+        }
+        i = i + 1
+    }
+    fail Refusal.NoSuchFrame { frame: frame }
+}
+
+/// The link at index, plus the chain length. Refuses an index past the last link.
+priv fn lineage_link(l: gaia.ledger.CausalLedger, rows: Vec<gaia.ledger.CausalFact>, index: u32) -> QueryLineageResponse fails { Refusal } {
+    let count = rows.len().to_u32()
+    if index >= count {
+        fail Refusal.NoSuchLineage { index: index, count: count }
+    }
+    let .Some(f) = rows.get_cloned(index.to_u64()) else { fail Refusal.Failed }
+    let text = lineage_state_text(l, f.frame)?
+    QueryLineageResponse {
+        count: count,
+        fact_id: f.fact_id,
+        causal_parent: f.causal_parent,
+        has_parent: lineage_parent_flag(f.has_parent),
+        frame: f.frame,
+        stage_tag: f.stage_tag.to_u64().to_u32(),
+        entity: f.entity,
+        state_hash: text,
+    }
+}
+
+/// Reads one link of a causal chain from the session's causal ledger. fact_id 0 reads the sealed frame named by frame.
+/// Any other fact_id reads that fact's parent chain. Refuses an index past the chain, and a frame the sentinel does not name.
+pub fn query_lineage(s: Session, r: QueryLineageRequest) -> QueryLineageResponse fails { Refusal } {
+    let rows = lineage_rows(s.causal, r)?
+    lineage_link(s.causal, rows, r.index)?
+}
