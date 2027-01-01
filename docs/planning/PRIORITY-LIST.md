@@ -57,3 +57,5 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 49 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
 | 50 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
 | 51 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |
+| 52 | [TASK-035](issues/tasks/TASK-035-test-the-no-system-path-of-the-fault-query.md) | Test the no-system path of the fault query | task | medium | - | ready | - |
+| 53 | [TASK-036](issues/tasks/TASK-036-correct-the-documents-that-still-describe-the-position-write.md) | Correct the documents that still describe the position-writer fallback | task | medium | - | ready | - |
