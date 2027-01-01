@@ -36,17 +36,15 @@
 - [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) Prototype dirty-chunk reactive rules in gaia.scene · task · medium · blocked by TASK-044, TASK-045
 - [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) Verify event stream determinism and zero-alloc budget · task · medium · blocked by TASK-042
 
-## Ready (11)
+## Ready (9)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
 - [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · epic · medium
-- [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · epic · medium
 - [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · epic · medium
 - [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · epic · medium
 - [EPIC-027](issues/epics/EPIC-027-phase-delimited-event-streams.md) Phase-delimited event streams · epic · medium
 - [STORY-003](issues/stories/STORY-003-window-and-input.md) Window and input · story · medium
-- [STORY-004](issues/stories/STORY-004-shader-compiler.md) Shader compiler · story · medium
 - [STORY-005](issues/stories/STORY-005-gpak-format.md) gpak format · story · medium
 - [STORY-031](issues/stories/STORY-031-declared-access-event-streams.md) Declared-access event streams · story · medium
 
@@ -62,7 +60,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (102)
+## Closed (104)
 
 - [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
@@ -105,6 +103,7 @@
 - [TASK-027](issues/tasks/TASK-027-build-the-m2-scene.md) Build the M2 scene · task · high
 - [TASK-028](issues/tasks/TASK-028-research-ledger-fault-localisation-options.md) Research the ledger format options for localising faults · task · high
 - [BUG-004](issues/bugs/BUG-004-return-empty-ledger-ranges.md) Return no records for empty or reversed ledger ranges · bug · medium
+- [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · epic · medium
 - [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · epic · medium
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · epic · medium
 - [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · epic · medium
@@ -136,6 +135,7 @@
 - [GAP-029](issues/gaps/GAP-029-zero-allocation-budget-scope.md) Is the zero-allocation budget per frame or per run? · gap · medium
 - [GAP-030](issues/gaps/GAP-030-ledger-system-cap-per-frame.md) Should the ledger cap the systems per frame at four? · gap · medium
 - [GAP-031](issues/gaps/GAP-031-handles-carry-no-store-identity.md) Handles carry no store identity, so a handle from another store can resolve · gap · medium
+- [STORY-004](issues/stories/STORY-004-shader-compiler.md) Shader compiler · story · medium
 - [STORY-010](issues/stories/STORY-010-ordered-collections.md) Ordered collections · story · medium
 - [STORY-011](issues/stories/STORY-011-build-gate.md) Build gate · story · medium
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
