@@ -1,0 +1,196 @@
+# Localising faults in the frame ledger
+
+This note answers GAP-003 and TASK-028: how the frame ledger (`docs/engine/FRAME-LEDGER.md`) can name the system that
+caused a fault, for the fault kinds in TASK-023. It compares four options, measures each on the TASK-023 fault set, and
+recommends one. It also reports a cost problem that no option solves: the ledger as shipped is already above the 5 percent
+frame-time budget on the M1 scene.
+
+The prototypes are on throwaway branches and are not merged (see the end). Only this note is committed to
+`task/task-028-ledger-research`.
+
+## Problem
+
+TASK-023 injected 20 faults into the M1 scene: 10 velocity writes by the kick system and 10 position writes by the motion
+system. The scripted query (`crates/scene/fault_query.blood`) scored 10 of 20, against a target of 18.
+
+Every velocity fault lands in its own frame and changes the position that frame, because motion reads the velocity the kick
+just wrote. The ledger's first differing frame is therefore right in every case. The system is wrong, for two reasons:
+
+- The state hash covers positions only (`positions_hash`), so the first differing value is a position. The query names the
+  system that declares a Position write, which is motion.
+- The system facts are declared write sets (`VELOCITY_BIT` for kick, `POSITION_BIT` for motion). They are the same in clean
+  and faulty runs, so the ledger never records anything that differs between the two systems.
+
+The question is what the ledger must carry so that the query can tell the two systems apart, at an acceptable cost.
+
+## Method
+
+- **Fault set and query.** The 20 faults of `fault_table()` are unchanged. The procedure is `localise` in
+  `crates/scene/fault_query.blood`: two range reads, then one frame read, so three query calls. A fault is correct when the
+  answer names the fault's frame and its system. Where an option needs the query to read new information, the TASK-023
+  procedure (`localise_by_state`) is kept and scored on the same ledger, so both scores are shown.
+- **Volume.** Bytes per frame follow the record layout in `FRAME-LEDGER.md`. The M1 scene records two system facts a frame,
+  not one, so the scene's own volume is larger than the 69.3 bytes in that note (see the cost section).
+- **Time.** `crates/scene/ledger_bench.blood` runs 600 frames (one scene run) in three forms: the loop alone, the loop with
+  the full ledger, and the systems alone with no trace hash. Each option is benchmarked on its own branch. The branches were
+  run in a sweep that alternated them, four rounds each, with `blood bench --samples 9`, as in the TASK-026 measurements.
+- **Noise.** Across the four rounds, the loop alone ranged from about 115 to 121 ms per run (about 3 percent), with one
+  outlier at about 200 ms. Differences under about 5 ms per run (about 8 µs a frame) are within that noise and are not
+  reported as costs.
+
+## The options
+
+### A. A velocity hash in the frame (branch `proto/task-028-a-velocity-digest`, commit `91cc153`)
+
+The frame gets a second 32-byte BLAKE3 hash over the raw velocities, `velocity_hash`, next to `state_hash`. The query finds
+the first differing frame from `state_hash`, as before. In that frame it compares `velocity_hash` with the reference. If they
+differ, it names the writer of Velocity (kick), because velocity is upstream of position: motion reads Velocity and writes
+Position. Otherwise it names the writer of Position.
+
+- Score: **20 of 20** with the adjusted query, 3 calls at most. With the TASK-023 query, 10 of 20, because the state hash
+  still covers positions only.
+- Bytes: 32 more per frame, so **119.3 bytes a frame** stored for the two-system scene (87.3 now).
+- Time: a second full-array BLAKE3 each frame. Extra over the current ledger: **81 µs a frame**.
+- Risks: it doubles the hashing cost, which is already the main cost (see the cost section). It only localises when the
+  velocity change is visible in the velocity hash, and its rule (velocity is the root) holds because the manifests say motion
+  reads Velocity and writes only Position. A combined hash over positions and velocities, which was also
+  considered, cannot localise at all: a differing hash names no component, so the score stays 10 of 20.
+
+### B. Observed writes per system (branch `proto/task-028-b-observed-writes`, commit `abe98db`)
+
+Each system records the writes it made in the frame, taken from the world's write path rather than from its manifest. The
+world counts successful velocity and position writes, and the loop records the change in those counts across each step. The
+system facts keep their 8-byte field, which now holds the count, so the format does not change. The query names the first
+system, in step order, whose count differs from the reference, and falls back to the Position writer when none does.
+
+Two variants were measured:
+
+- **B-count** (the count, committed): **20 of 20**, 3 calls at most. Bytes unchanged: **87.3 bytes a frame**.
+- **B-bitset** (the bit set of components with any write in the frame, run as an uncommitted edit and then reverted):
+  **17 of 20**. Kick faults land in a non-kick frame for 7 of the 10, and then the bit differs. Kick faults in a kick frame
+  (frames 120, 260, 540) leave the bit set in both runs. Motion faults always set the same bit, so they rely on the
+  fallback. The count is needed; a bit is not enough.
+- Score with the TASK-023 query: not defined on the count format, because its bit test finds no Position writer. Its
+  answers would be the same as before (motion in every frame, so 10 of 20 by reasoning), but that was not run.
+
+- Time: the counters and the count reads cost within noise (about 5 µs a frame, not distinguishable from zero).
+- Risks: a count sees extra or missing writes, not a value. The fault model injects each fault after the system has
+  written, so every injected fault adds a write and changes the count. A fault that replaces a write with a wrong value and
+  leaves the count the same would not be localised by this option. That case is not in the fault set and was not run, so
+  the 20 of 20 depends on how the faults are injected. The counters are also a change to the world's write path, which
+  every system uses.
+
+### C. A per-system digest of the values written (branch `proto/task-028-c-system-digest`, commit `c9ab22d`)
+
+Each system's record carries a 64-bit digest of the values it wrote in the frame. The digest is folded at the world's write
+path (FNV-style multiply and xor over the entity index and the raw value) and taken and reset once per system per frame.
+The query names the first system, in step order, whose digest differs from the reference, and falls back to the Position
+writer. The state hash is unchanged.
+
+- Score: **20 of 20** with the adjusted query, 3 calls at most. With the TASK-023 query, 10 of 20 (checked).
+- Bytes: 8 more per system per frame, so **103.3 bytes a frame** stored for the two-system scene (87.3 now). The record
+  layout was checked by a probe: the covered bytes of the first record are 6168, which the arithmetic gives.
+- Time: folding one value per write in the write path. Extra over the current ledger: **1.1 µs a frame**, within noise.
+- Risks: a 64-bit non-cryptographic digest. It is not an integrity check; the record's BLAKE3 hash still is. The first-system
+  rule assumes the ledger records systems in step order, and that an upstream system runs before the system it feeds. The
+  digest is of values, so a value that is written and then rewritten within one window is seen only as its final value.
+  Motion's digest covers the same values as the state hash, so the two are partly redundant.
+
+### D. A combination
+
+Not prototyped. B-count and C both reach 20 of 20 with three calls, so a combination is not needed to meet the fault set.
+C is preferred to B-count for the reason in the risks of B (values, not counts).
+
+## Results
+
+| Option | Score with adjusted query (of 20) | Score with TASK-023 query | Query calls (max) | Stored bytes a frame, 2-system scene | Extra time over current ledger, per frame |
+|---|---|---|---|---|---|
+| Current ledger (baseline) | 10 | 10 | 3 | 87.3 | — |
+| A: velocity hash | **20** | 10 | 3 | 119.3 | +81 µs |
+| B-count: observed write counts | **20** | not defined | 3 | 87.3 | within noise (≤ 5 µs) |
+| B-bitset: observed write bits | 17 | not defined | 3 | 87.3 | within noise |
+| C: per-system value digest | **20** | 10 | 3 | 103.3 | within noise (≈ 1 µs) |
+
+Time shares, against the loop frame with its trace hash (117 ms a 600-frame run, about 195 µs a frame) and the 5 percent
+budget:
+
+| Configuration | Ledger time per frame | Share of loop frame | Against 5 percent |
+|---|---|---|---|
+| Current ledger | 83 µs | 43 percent | over |
+| A | 164 µs | 84 percent | over |
+| B-count | 88 µs | 45 percent | over |
+| C | 84 µs | 43 percent | over |
+
+The systems alone, with no trace hash, take about 6 µs a frame. Against that figure the current ledger is about 13 times the
+frame. The budget in the vision is a share of frame time, and which frame time is the right base is part of the open
+question below.
+
+## Cost of the current ledger
+
+The measurements show that the ledger's cost is not the bytes. It is the positions hash, which re-hashes all 4096 positions
+with BLAKE3 every frame (about 83 µs a frame here, in the pure Blood implementation), plus the copy that builds the array.
+The loop's own trace hash (`hash_world`, over positions and velocities) costs about 190 µs a frame, so the loop is already
+dominated by hashing. FRAME-LEDGER.md says nothing has benchmarked the ledger's time; it now has, and it is over budget
+before any option is added.
+
+## Recommendation
+
+Choose **C, the per-system digest of the values each system wrote**, taken at the write path.
+
+Why:
+
+- It reaches 20 of 20 with three calls, and it still does so if a fault replaces a value rather than adding a write, which
+  B-count cannot guarantee. That case is argued from the design and was not run.
+- It costs 16 bytes a frame for the two-system scene, about 18 percent more than the current ledger, and no measurable time.
+- A costs the most time, about 81 µs a frame more, because it re-hashes the velocities in full.
+- B-count is free in bytes but relies on the counts carrying the information; B-bitset shows that a bit is not enough, and
+  the count is a weaker observation than the values.
+
+C changes the ledger format (an 8-byte field in each system fact, and FORMAT_VERSION must move). It adds a write-path
+digest, which touches the world's set operations. These are the two things the user should accept.
+
+## ADRs the user must accept
+
+1. **ADR: the ledger records a per-system digest of the values each system wrote.** Each system fact gains a 64-bit digest
+   taken at the write path; `FORMAT_VERSION` becomes 2; the localisation query names the first system in step order whose
+   digest differs from the reference, with the Position writer as fallback. It changes the record layout (+8 bytes a system
+   a frame) and the world's write path. It does not change the state hash.
+2. **ADR: the frame-time budget for the ledger.** The current ledger, and every option, exceed the 5 percent budget on this
+   scene, because the ledger re-hashes the full position array each frame. The user must decide one of: (a) accept that the
+   ledger is over budget while on, and record the measured share; (b) make the state hash incremental, so that it folds the
+   per-system digests of ADR 1 instead of re-hashing the arrays (this could remove most of the cost, but it was not measured
+   and it would change the state hash); or (c) sample the ledger, which the vision allows as a trade-off. This note does not
+   choose among them.
+
+## What is not known
+
+- Whether a value-replacing fault is localised by C and not by B-count. Argued from the design; not run. Adding such a
+  fault to the set would need the user's approval, because the fault set is fixed for TASK-023.
+- The score with the TASK-023 query on the B-count format. It is not defined, so it was not run.
+- Whether the incremental state hash in ADR 2(b) keeps the trace and ledger hashes consistent, and what it costs. Not
+  prototyped.
+- The cost is for this Blood build on this container, in a single-threaded scene. The BLAKE3 figure is the pure Blood
+  implementation. A SIMD or native hash would change the ledger's share, and the comparison between options would not
+  change much, because they all add hashing or counting of the same kind.
+- Disk, network and output cost of the ledger were not measured; the ledger is still in memory.
+- The 5 percent budget is stated against frame time. The measured shares are against the loop with its trace hash (the
+  form the loop runs now) and against the systems alone (about 6 µs). Which base is right is part of ADR 2.
+- The benchmark runs the ledger's work in the bench harness. Option B's counters and option C's digests are in the
+  prototype's write path, so their cost is measured in the prototype's loop. The record encoding for the extra bytes is not
+  timed separately; its cost is small next to the hashing.
+- Noise: the loop alone varies by about 3 percent across rounds. Option A's +81 µs a frame is far outside that noise.
+  Options B-count and C differ from the current ledger by less than the noise, so their time cost is stated as an upper
+  bound of about 5 µs a frame.
+
+## Prototype branches
+
+All throwaway, not merged, not pushed:
+
+- `proto/task-028-a-velocity-digest` at `91cc153`: option A.
+- `proto/task-028-b-observed-writes` at `abe98db`: option B, count variant. The bitset variant was an uncommitted edit that
+  was run and reverted.
+- `proto/task-028-c-system-digest` at `c9ab22d`: option C.
+
+Each branch carries `crates/scene/ledger_bench.blood` and a `probe_tests.blood` that reports the score. The ledger tests
+were run on A, B and C and pass (the volume test was updated to each layout). The scene test suite was not run on the
+branches; it pins the TASK-023 score of 10, so it is expected to fail on them.
