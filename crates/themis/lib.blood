@@ -1,0 +1,32 @@
+// The Themis package: capability contexts. A system receives a context whose type lists the components it may
+// read and write, so the compiler rejects any access it did not declare.
+//
+// Decision (TASK-018, for the M1 review): the context is a zero-size value of type Ctx<R, W>, where R is the
+// read declaration and W the write declaration. R is Reads<C> or Nothing, and W is Writes<C> or Nothing. Each
+// access is a function whose receiver type names the declaration, so a read of an undeclared component has no
+// matching signature and fails to type-check. Reasons:
+// - Blood's trait coherence keeps one impl per Self type, whatever the trait arguments are, so a per-system
+//   type that implements Reads<A> and Reads<B> is refused as an overlapping impl. Type-level sets of several
+//   components therefore cannot be written yet. One read and one write component per context is the limit.
+// - A function over a generic receiver needs no impl and no trait, so it uses only features the checker has.
+// - The context carries no world data. Columns are passed to each access, so the gate is the type, not a
+//   hidden store. Routing every access through the context needs the store design of M1.
+// Not covered: exclusivity between systems (the ownership checker is not assumed complete), and who may build
+// a context. Ctx.open is public because the scheduler lives in another package; Blood's priv is package-wide,
+// so nothing stops a system from calling it with a wider declaration.
+namespace gaia.themis
+
+@derive(Copy)
+/// The read declaration of a system: it may read component C through its context.
+pub struct Reads<C> {
+}
+
+@derive(Copy)
+/// The write declaration of a system: it may write component C through its context.
+pub struct Writes<C> {
+}
+
+@derive(Copy)
+/// The declaration of a system that has no access of this kind.
+pub struct Nothing {
+}

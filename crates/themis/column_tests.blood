@@ -1,0 +1,19 @@
+// Tests for the column: pushing rows and counting them.
+namespace gaia.themis
+
+@derive(Copy)
+priv struct Mass {
+    kg: i64,
+}
+
+test "a new column is empty" {
+    let col: Column<Mass> = Column.new()
+    assert col.len() == 0
+}
+
+test "push appends one row per call" {
+    let col: Column<Mass> = Column.new()
+    col.push(Mass { kg: 1 })
+    col.push(Mass { kg: 2 })
+    assert col.len() == 2
+}
