@@ -3,14 +3,14 @@
 This note answers GAP-003 and TASK-028: how the frame ledger (`docs/engine/FRAME-LEDGER.md`) can name the system that
 caused a fault, for the fault kinds in TASK-023. It compares four options, measures each on the TASK-023 fault set, and
 recommends one. It also reports a cost problem that no option solves: the ledger as shipped is already above the 5 percent
-frame-time budget on the M1 scene.
+frame-time budget on the M2 scene.
 
 The prototypes are on throwaway branches and are not merged (see the end). Only this note is committed to
 `task/task-028-ledger-research`.
 
 ## Problem
 
-TASK-023 injected 20 faults into the M1 scene: 10 velocity writes by the kick system and 10 position writes by the motion
+TASK-023 injected 20 faults into the M2 scene: 10 velocity writes by the kick system and 10 position writes by the motion
 system. The scripted query (`crates/scene/fault_query.blood`) scored 10 of 20, against a target of 18.
 
 Every velocity fault lands in its own frame and changes the position that frame, because motion reads the velocity the kick
@@ -29,7 +29,7 @@ The question is what the ledger must carry so that the query can tell the two sy
   `crates/scene/fault_query.blood`: two range reads, then one frame read, so three query calls. A fault is correct when the
   answer names the fault's frame and its system. Where an option needs the query to read new information, the TASK-023
   procedure (`localise_by_state`) is kept and scored on the same ledger, so both scores are shown.
-- **Volume.** Bytes per frame follow the record layout in `FRAME-LEDGER.md`. The M1 scene records two system facts a frame,
+- **Volume.** Bytes per frame follow the record layout in `FRAME-LEDGER.md`. The M2 scene records two system facts a frame,
   not one, so the scene's own volume is larger than the 69.3 bytes in that note (see the cost section).
 - **Time.** `crates/scene/ledger_bench.blood` runs 600 frames (one scene run) in three forms: the loop alone, the loop with
   the full ledger, and the systems alone with no trace hash. Each option is benchmarked on its own branch. The branches were

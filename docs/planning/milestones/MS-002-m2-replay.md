@@ -18,7 +18,9 @@ A scripted scene runs under the default and replay contexts with matching hashes
 
 - [x] Default and replay contexts produce matching per-step hashes on the M2 scene.
 - [x] Five seeded manifest violations are caught; five clean systems raise no alarm.
-- [ ] An agent names the correct system and frame in at least 18 of 20 injected faults.
+- [ ] A fixed scripted query procedure, which sees only the frame ledger's query interface and makes at most five
+  calls per fault, names the correct system and frame in at least 18 of the 20 injected faults. The procedure and
+  the fault table are fixed before the score is taken.
 
 ## Out of scope
 
