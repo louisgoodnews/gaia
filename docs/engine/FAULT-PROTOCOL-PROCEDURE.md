@@ -89,4 +89,20 @@ section 7. They are not changed to suit the procedure.
 
 ## 9. Result
 
-To be recorded after the scoring run, with its commit, in a separate commit made after this one.
+Taken with `blood test crates/protocol` run uncached (`BLOOD_NO_VERDICT_CACHE=1`), on the code committed after this record
+(the procedure above, unchanged). The test `the protocol diagnosis names at least 18 of the 20 seeded faults, and the same
+result twice` runs the score twice and asserts the two runs give identical per-fault frames, systems and call counts.
+
+- **Score: 20 of 20** (pass mark 18). Correct: 20. Missed: none. Every fault named its ground-truth frame and system through
+  the protocol alone. Both runs agree.
+- **Protocol calls:** the largest diagnosis took 1186 calls, measured on the run before the error-propagation change (which
+  does not change what is read). Calls are a measurement (section 5); the count grows with the frame where the fault lands,
+  because the frame scan reads from frame 0. Per-fault call counts were not extracted from the run.
+- **Rights probe:** in each diagnosis the observer's `step` is refused as `NotPermitted { command: Step }`, and the session logs
+  it in `Session.refusals`.
+- **Per-fault result:** each of the 20 faults is correct; the frame and system are those in section 7 (kick for faults 1 to 10,
+  motion for faults 11 to 20). The per-fault call counts are not in this record.
+- **Check 3 of section 8:** the diagnosis names frame 3 for fault 1 and frame 12 for fault 11 in their own tests, rather than a
+  separate first-divergence test.
+- **Change to the procedure after seeing a score:** none. The only change after the first score was to error propagation in the
+  agent's read helpers (the lint rule on silent catches). The score and the call maximum were re-checked after it: 20 of 20.
