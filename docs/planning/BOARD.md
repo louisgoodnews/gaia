@@ -2,7 +2,7 @@
 
 # Board
 
-141 work items. Closed items stay in the Closed column so their resolution is visible.
+142 work items. Closed items stay in the Closed column so their resolution is visible.
 
 ## Backlog (28)
 
@@ -68,6 +68,7 @@
 
 ## Closed (91)
 
+- [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
 - [EPIC-007](issues/epics/EPIC-007-blood-baseline.md) Blood baseline · epic · high
