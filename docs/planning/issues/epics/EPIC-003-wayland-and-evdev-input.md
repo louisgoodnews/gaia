@@ -1,0 +1,28 @@
+---
+id: EPIC-003
+type: epic
+title: "Wayland and evdev input"
+status: ready
+resolution: null
+priority: medium
+milestone: MS-001
+blocked_by: []
+blocks: []
+relates_to: []
+duplicate_of: null
+references: [docs/adr/0005-wayland-and-evdev-input.md]
+commits: []
+pull_requests: []
+labels: []
+created: 2027-01-01
+updated: 2027-01-01
+---
+# EPIC-003: Wayland and evdev input
+
+## Summary
+
+Gaia opens a Wayland window and reads keyboard, pointer and gamepad input without an external library.
+
+## Acceptance criteria
+
+- [ ] A window opens under Wayland, relative mouse motion works when pointer-locked, and a gamepad hot-plugs.

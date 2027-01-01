@@ -2,23 +2,68 @@
 
 # Board
 
-0 work items. Closed items stay in the Closed column so their resolution is visible.
+47 work items. Closed items stay in the Closed column so their resolution is visible.
 
 ## Backlog (0)
 
 _None._
 
-## Ready (0)
+## Ready (37)
 
-_None._
+- [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
+- [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
+- [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
+- [EPIC-007](issues/epics/EPIC-007-blood-baseline.md) Blood baseline · epic · high
+- [EPIC-008](issues/epics/EPIC-008-replay-contexts.md) Replay contexts · epic · high
+- [EPIC-009](issues/epics/EPIC-009-frame-ledger-and-system-contracts.md) Frame ledger and system contracts · epic · high
+- [STORY-001](issues/stories/STORY-001-integer-math.md) Integer math · story · high
+- [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
+- [STORY-006](issues/stories/STORY-006-dependency-check.md) Dependency check · story · high
+- [STORY-007](issues/stories/STORY-007-baseline-measurement.md) Baseline measurement · story · high
+- [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) Default and replay contexts · story · high
+- [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) Ledger and manifests · story · high
+- [TASK-001](issues/tasks/TASK-001-confirm-blood-i128-support.md) Confirm Blood i128 support · task · high
+- [TASK-004](issues/tasks/TASK-004-confirm-blood-ffi-link-or-dlopen.md) Confirm Blood FFI: link or dlopen · task · high
+- [TASK-013](issues/tasks/TASK-013-implement-blake3-256-in-crates-core.md) Implement BLAKE3-256 in crates/core · task · high
+- [TASK-015](issues/tasks/TASK-015-add-the-dependency-check-to-the-gate.md) Add the dependency check to the gate · task · high
+- [TASK-016](issues/tasks/TASK-016-confirm-the-blood-features-in-vision-3-1.md) Confirm the Blood features in vision 3.1 · task · high
+- [TASK-018](issues/tasks/TASK-018-capability-context-in-gaia-themis.md) Capability context in gaia.themis · task · high
+- [TASK-019](issues/tasks/TASK-019-fixed-step-loop-in-gaia-phoebe.md) Fixed-step loop in gaia.phoebe · task · high
+- [TASK-021](issues/tasks/TASK-021-system-manifests-checked-in-ci.md) System manifests checked in CI · task · high
+- [TASK-022](issues/tasks/TASK-022-frame-ledger-format.md) Frame ledger format · task · high
+- [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · epic · medium
+- [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · epic · medium
+- [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · epic · medium
+- [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · epic · medium
+- [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · epic · medium
+- [STORY-003](issues/stories/STORY-003-window-and-input.md) Window and input · story · medium
+- [STORY-004](issues/stories/STORY-004-shader-compiler.md) Shader compiler · story · medium
+- [STORY-005](issues/stories/STORY-005-gpak-format.md) gpak format · story · medium
+- [STORY-010](issues/stories/STORY-010-ordered-collections.md) Ordered collections · story · medium
+- [STORY-011](issues/stories/STORY-011-build-gate.md) Build gate · story · medium
+- [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) Generate Wayland bindings · task · medium
+- [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) Gamepad input with hot-plug · task · medium
+- [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) Specify the shader IR subset · task · medium
+- [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) Write the gpak v0 specification · task · medium
+- [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium
+- [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) Build-twice reproducibility gate · task · medium
 
 ## In Progress (0)
 
 _None._
 
-## Blocked (0)
+## Blocked (10)
 
-_None._
+- [TASK-002](issues/tasks/TASK-002-implement-q32-32-fixed-point.md) Implement Q32.32 fixed-point · task · high · blocked by TASK-001
+- [TASK-005](issues/tasks/TASK-005-write-the-vk-xml-binding-generator.md) Write the vk.xml binding generator · task · high · blocked by TASK-004
+- [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
+- [TASK-008](issues/tasks/TASK-008-decide-keyboard-keymap-parsing.md) Decide keyboard keymap parsing · task · high · blocked by TASK-007
+- [TASK-017](issues/tasks/TASK-017-measure-the-blood-baseline-on-one-scene.md) Measure the Blood baseline on one scene · task · high · blocked by TASK-016
+- [TASK-020](issues/tasks/TASK-020-matching-hash-test-across-two-contexts.md) Matching-hash test across two contexts · task · high · blocked by TASK-018, TASK-019
+- [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) Fault injection and agent query test · task · high · blocked by TASK-022
+- [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) Generate trigonometry tables · task · medium · blocked by TASK-002
+- [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
+- [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
 ## Closed (0)
 

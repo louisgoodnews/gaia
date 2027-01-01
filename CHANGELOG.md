@@ -10,9 +10,17 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
   architecture sketch, proposed approaches, risks, research basis and milestones.
 - The Blood workspace: the `gaia` app (`app/`) and the `gaia.core` library (`crates/core/`), with tests.
 - `docs/rules/blood.md`, the rules for Blood code, and ADR 0001 and DEC-001 for the change to Blood.
+- `docs/engine/CONTRACT.md`, the engine contract that binds agents to the approved technical decisions:
+  platform, dependencies, numerics, graphics, input, shaders, assets, determinism and naming.
+- ADRs 0002 to 0007 and DEC-002 to DEC-007: every dependency is Gaia code; Q32.32 fixed-point simulation; Vulkan
+  through owned bindings; Wayland and evdev input; a Gaia shader IR compiled to SPIR-V; the `.gpak` container.
+- Planning items for the engine: milestones MS-001 to MS-007, epics, stories and tasks, starting with M0 (MS-001)
+  and M1 (MS-002).
 
 ### Changed
 
+- `docs/vision/VISION.md`: Arch Linux is the first platform. Policies added for dependency sovereignty, agentic-first
+  development and Titan naming. Proposed approaches 6.9 to 6.13 added, with the novelty labels corrected for 6.1 and 6.3.
 - The local gate runs `blood lint`, `blood check`, `blood test` (debug and release) and a debug
   `blood build` in place of the Cargo steps. The changed-file check runs the Blood commands over the
   changed files.

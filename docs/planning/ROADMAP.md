@@ -4,6 +4,67 @@
 
 Milestones in target-date order, with their epics. Story progress counts closed stories (done or dropped).
 
+## [MS-001](milestones/MS-001-m0-decide.md) M0: Decide
+
+- Status: active
+- Target: not set
+
+- [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · ready · 0/1 stories closed
+- [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · ready · 0/1 stories closed
+- [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · ready · 0/1 stories closed
+- [EPIC-007](issues/epics/EPIC-007-blood-baseline.md) Blood baseline · ready · 0/1 stories closed
+- [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · ready · 0/1 stories closed
+- [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · ready · 0/1 stories closed
+- [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · ready · 0/1 stories closed
+
+## [MS-002](milestones/MS-002-m1-replay.md) M1: Replay
+
+- Status: planned
+- Target: not set
+
+- [EPIC-008](issues/epics/EPIC-008-replay-contexts.md) Replay contexts · ready · 0/1 stories closed
+- [EPIC-009](issues/epics/EPIC-009-frame-ledger-and-system-contracts.md) Frame ledger and system contracts · ready · 0/1 stories closed
+- [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · ready · 0/1 stories closed
+
+## [MS-003](milestones/MS-003-m2-store.md) M2: Store
+
+- Status: planned
+- Target: not set
+
+_No epics assigned._
+
+
+## [MS-004](milestones/MS-004-m3-build.md) M3: Build
+
+- Status: planned
+- Target: not set
+
+- [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · ready · 0/1 stories closed
+
+## [MS-005](milestones/MS-005-m4-render.md) M4: Render
+
+- Status: planned
+- Target: not set
+
+_No epics assigned._
+
+
+## [MS-006](milestones/MS-006-m5-network.md) M5: Network
+
+- Status: planned
+- Target: not set
+
+_No epics assigned._
+
+
+## [MS-007](milestones/MS-007-m6-explore.md) M6: Explore
+
+- Status: planned
+- Target: not set
+
+_No epics assigned._
+
+
 ## Unscheduled epics
 
 _None._

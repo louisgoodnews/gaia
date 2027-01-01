@@ -1,0 +1,29 @@
+---
+id: STORY-011
+type: story
+title: "Build gate"
+status: ready
+resolution: null
+priority: medium
+epic: EPIC-011
+milestone: MS-004
+blocked_by: []
+blocks: []
+relates_to: []
+duplicate_of: null
+references: []
+commits: []
+pull_requests: []
+labels: []
+created: 2027-01-01
+updated: 2027-01-01
+---
+# STORY-011: Build gate
+
+## Summary
+
+Build-twice comparison and named inputs.
+
+## Acceptance criteria
+
+- [ ] The epic's acceptance criteria for this part are met.

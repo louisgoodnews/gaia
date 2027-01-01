@@ -6,7 +6,9 @@ where it changes structure, an ADR in `docs/adr/`.
 
 ## 1. Summary
 
-Gaia is a 3D game engine written in Blood, the systems language from Anomaly
+Gaia is meant to be the open, modular, expandable 3D game engine of the future. It is built for Linux, Arch
+Linux first; it is written to be lightning fast; it is developed agentic-first, so that AI agents can read,
+check and change it safely; and every dependency is part of Gaia itself. Gaia is a 3D game engine written in Blood, the systems language from Anomaly
 ([github.com/anomalyco/blood](https://github.com/anomalyco/blood)), which describes itself as "a stupidly
 fast language for building anything". Gaia is built from small, separately usable modules. Its core bets are:
 
@@ -37,7 +39,10 @@ of the last few years, without paying for monolithic architecture. It should:
 - support both rasterised and experimental neural rendering, chosen per scene or per platform;
 - simulate deterministically enough for replay, debugging and rollback networking;
 - let any module be replaced, removed or reimplemented without touching the others;
-- make a change to a shader, asset or system visible in a running build within a second or two.
+- make a change to a shader, asset or system visible in a running build within a second or two;
+- run on Arch Linux as its first platform, with no dependency that Gaia does not own (section 3.5);
+- be readable and changeable by an AI agent: every contract is data, every failure is reproducible (section 3.6);
+- stay open and expandable: a module can be added, replaced or removed without forking the engine (section 3.3).
 
 It does not aim to be an editor-first product, a general-purpose GUI framework, or a replacement for every
 existing engine's ecosystem on day one. Those are non-goals, listed in section 8.
@@ -91,6 +96,52 @@ rules in [docs/rules/blood.md](../rules/blood.md).
   argument, not a global, as `docs/rules/principles.md` requires;
 - removing an optional module (for example the neural render path) leaves a working engine.
 
+### 3.4 Platform
+
+Linux is the first and, for now, only target. Arch Linux is the reference distribution: rolling releases, current
+kernels and current Mesa drivers. Other platforms are added only by a decision that names the cost, since each one
+multiplies the surface that must be tested. Blood's own support matrix (Linux x86-64 needs Clang 16 or later and an
+Intel Haswell or AMD Zen CPU or newer) sets the lowest CPU Gaia can assume.
+
+### 3.5 Dependency sovereignty
+
+Every dependency is part of Gaia itself. This is a standing policy, not a preference.
+
+- No third-party library is adopted by default. Gaia implements what it needs, in its own packages, under its own tests.
+- A package from Blood's `pkg/` directory is a dependency too. Gaia may use one only by an ADR that names why Gaia
+  cannot reasonably own the code, and what would replace it.
+- The only things outside Gaia are the language and its toolchain, and the system interfaces of the platform:
+  the Linux kernel ABI, the Vulkan loader ABI and the Wayland protocols. Gaia reaches those through bindings it owns,
+  generated from the public specifications and checked in, so that an upgrade of Blood or of a driver is a reviewed change.
+- Bindings are thin. They expose what Gaia uses, and nothing is hidden behind a dependency that Gaia cannot read.
+- Each owned package has tests, a budget and a section in its own documentation, so that an agent can inspect it without
+  reading the rest of the engine.
+
+The cost is real: Gaia writes more code than a project that adopts libraries, and it must keep that code correct. The
+benefit is that the engine's behaviour, its speed and its licence are decided by the project alone, and that a future
+change of language or platform touches Gaia's bindings rather than many outside projects.
+
+### 3.6 Agentic-first development
+
+Agents are expected to read, check and change most of Gaia. The design follows from that:
+
+- **Small units.** Files, packages and functions are short and single-purpose, and the rules enforce it (the
+  principles and `docs/rules/blood.md`).
+- **Contracts as data.** Each package declares its access (`caps`, `needs`), its dependencies and its budget in
+  `package.blood`. These are read by the tools, not only by people.
+- **Structured output.** Every command the tools run can emit machine-readable output, as Blood's `--json` flag does.
+- **Reproducible failures.** A failing simulation produces a replay token that reproduces it exactly, so an agent can
+  run the same failure again, and bisect it.
+- **Checks before changes.** The gate and the changed-file check tell an agent what it broke, in one run, with file
+  and line. No check depends on a human remembering to run it.
+
+### 3.7 Naming: the Titans
+
+Gaia's packages and its features are named for the Titans of Greek mythology, the generation before the Olympians
+that ruled the world the Olympians then took over. The names are mnemonic, not decorative: each module's Titan has a
+meaning that matches its job, and the mapping is in section 5. A new module takes a Titan whose meaning fits it; a
+module that has no fitting Titan is not added until one is found or the naming rule is changed by an ADR.
+
 ## 4. Principles
 
 These principles extend the repository's ten principles (`docs/rules/principles.md`). Where the two disagree,
@@ -110,30 +161,34 @@ the principles file wins until an ADR changes it.
    scheduler can report when a module goes over it.
 7. **Nothing is silently substituted.** When a fallback runs (a neural pass replaced by its reference, a missing
    GPU feature emulated), the frame records it.
+8. **Agents are first-class readers.** A change is judged by whether an agent can find, check and explain it from the
+   repository alone. Output is structured, and failures are reproducible.
+9. **Every dependency is Gaia.** Section 3.5 applies to every package, without exception and without a lasting exemption.
+10. **Speed is a budget, measured.** Each module's budget is written down and checked. A claim of speed cites a
+    measurement, on the reference machine, against the reference path.
 
 ## 5. Architecture sketch
 
 The module map is the direction of dependency, not a final list. Arrows point from a module to what it depends
 on. Nothing depends on `platform`, which sits at the edge.
 
-| Module              | Single purpose                                                        | Depends on                    |
+| Module              | Titan, and single purpose                                             | Depends on                    |
 |---------------------|-----------------------------------------------------------------------|-------------------------------|
-| `gaia-core`         | Math, identifiers, content hashes, region allocators                  | nothing                       |
-| `gaia-access`       | Capability contexts: the access rights a system is given              | core                          |
-| `gaia-ecs`          | Generational entity handles, archetype chunks, queries                | core, access                  |
-| `gaia-sched`        | Builds the frame graph from declared access; the default context      | core, access, ecs             |
-| `gaia-sim`          | Fixed-step simulation, incremental Merkle state, replay context       | core, access, ecs             |
-| `gaia-asset`        | Content-addressed store, importers, chunked fragments                 | core                          |
-| `gaia-gpu`          | GPU abstraction: resources, command recording, synchronisation        | core                          |
-| `gaia-render`       | Rasterisation and mesh-shader passes, the reference path              | core, gpu, access             |
-| `gaia-neural`       | Optional neural passes (radiance cache, texture codec), each with a reference | render, gpu, asset    |
-| `gaia-splat`        | Gaussian-splat representation, capture and display                    | core, gpu, asset, render      |
-| `gaia-physics`      | Collision and dynamics, with interaction rules selected per type pair | core, ecs, access             |
-| `gaia-audio`        | Mixing and spatialisation                                             | core, access                  |
-| `gaia-net`          | Rollback and state transfer, built on `gaia-sim`'s hashes             | core, sim                     |
-| `gaia-manifest`     | Module capability manifests, checked at load                          | core, access                  |
-| `gaia-tools`        | Profiler, replay viewer, divergence finder, asset inspector           | everything above, read-only   |
-| `gaia-platform`     | Windowing, input, file and clock adapters                             | core, access                  |
+| `gaia.core`         | Gaia (the earth): math, identifiers, content hashes, region allocators | nothing                       |
+| `gaia.themis`       | Themis, law: capability contexts, access rights and module manifests  | core                          |
+| `gaia.mnemosyne`    | Mnemosyne, memory: generational entity handles, archetype chunks, queries | core, themis              |
+| `gaia.cronus`       | Cronus, time: builds the frame graph from declared access; the default context | core, themis, mnemosyne |
+| `gaia.phoebe`       | Phoebe, clear sight: fixed-step simulation, incremental Merkle state, replay context | core, themis, mnemosyne |
+| `gaia.atlas`        | Atlas, who bears the world: content-addressed store, importers, chunked fragments | core                          |
+| `gaia.prometheus`   | Prometheus, fire given to people: the GPU abstraction, resources, command recording, synchronisation | core                          |
+| `gaia.hyperion`     | Hyperion, light: rasterisation and mesh-shader passes, the reference path | core, prometheus, themis      |
+| `gaia.coeus`        | Coeus, the mind of the sky: optional neural passes, each with a reference | hyperion, prometheus, atlas   |
+| `gaia.oceanus`      | Oceanus, the river around the world: Gaussian-splat representation, capture and display | core, prometheus, atlas, hyperion |
+| `gaia.ophion`       | Ophion, the primordial serpent of motion: collision and dynamics, with interaction rules selected per type pair | core, mnemosyne, themis |
+| `gaia.selene`       | Selene, moonlight: mixing and spatialisation                           | core, themis                  |
+| `gaia.tethys`       | Tethys, who joins the sea to the world: rollback and state transfer, built on `gaia.phoebe`'s hashes | core, phoebe       |
+| `gaia.metis`        | Metis, counsel and cunning: profiler, replay viewer, divergence finder, asset inspector, the agent interface | everything above, read-only |
+| `gaia.theia`        | Theia, sight and shining: windowing, input, file and clock adapters   | core, themis                  |
 
 A game is a composition: it picks contexts and modules, and supplies data. The engine itself contains no game.
 
@@ -145,10 +200,7 @@ was found, not that nothing similar exists.
 
 ### 6.1 Declared-access systems with swappable contexts
 
-**Novelty:** *Proposed combination.* Capability-passing and declared read/write sets both exist in other
-systems, notably in ECS schedulers that derive parallelism from query access. Using a capability context as the
-single place where a system's rights are granted, so that replay, rollback and test harnesses are each one more
-context implementation, is the proposal.
+**Novelty:** *Recombination.* Bevy already derives each system's access from its parameter types and uses it to parallelise and detect conflicts ([Bevy docs](https://docs.rs/bevy/latest/bevy/prelude/trait.System.html)). The proposed addition is the swappable context: one system body runs unchanged under scheduling, replay, rollback and test. Bevy's conflicts surface as ambiguity warnings, and Gaia must measure that cost too.
 
 **Idea.** A system is an ordinary function. It takes a capability context and declares, in its signature, the
 access it needs. The context is the only route to the world. The signature below is illustrative; its final form is decided at M1:
@@ -160,10 +212,10 @@ system integrate_motion(ctx: Ctx<Read<Velocity>, Write<Position>>, dt: Seconds)
 Because the context type lists the rights, the compiler can reject a system that reaches for a component it did
 not declare: the context simply has no method for it. The engine uses the declarations in four ways:
 
-- The **default context** (`gaia-sched`) records the declared sets, builds a dependency graph, and runs systems
+- The **default context** (`gaia.cronus`) records the declared sets, builds a dependency graph, and runs systems
   with disjoint write sets in parallel. Nothing is parallelised by hand.
-- The **replay context** (`gaia-sim`) supplies recorded inputs and records a hash after each step.
-- The **rollback context** (`gaia-net`) runs the same step several times with predicted inputs and keeps the
+- The **replay context** (`gaia.phoebe`) supplies recorded inputs and records a hash after each step.
+- The **rollback context** (`gaia.tethys`) runs the same step several times with predicted inputs and keeps the
   branch that matches.
 - The **test context** runs a system against a fake world that records each access, so a test asserts on
   behaviour, not on incidental state.
@@ -214,9 +266,7 @@ read path. (c) A frame region resets in time that does not depend on how many ob
 
 ### 6.3 Incremental Merkle state, with generated hashing
 
-**Novelty:** *Known technique, new application to an ECS.* Rollback netcode and state hashing are established in games.
-Incremental hashing over archetype chunks, so that the cost of hashing tracks what changed, is the proposal. Generating
-the hashing code from component declarations with compile-time code generation is the implementation choice.
+**Novelty:** *Engineering, not novelty.* Dirty-path Merkle updates exist in database synchronisation ([pgEdge ACE](https://docs.pgedge.com/ace/design/merkle)), and rollback netcode already hashes state. No paper tying incremental state hashes to a rollback ECS was found. Gaia hashes the concatenation of child hashes, not XOR, because XOR is linear and forgeable. Generating the hashing code from component declarations is the implementation choice.
 
 **Idea.** Component storage is chunked (as in 6.2). Each chunk carries a hash computed from its contents, and the hash of
 a world is a Merkle root over its chunks. A chunk's hash is recomputed only when the chunk is written. Code generation
@@ -291,7 +341,7 @@ error, caught at build time where the types are known.
 **Novelty:** *Established research direction.* Neural radiance caches, neural texture compression and neural intersection functions are
 active work. The proposal is the engineering rule that governs them: each is a pass with a named reference, a measured budget and a switch.
 
-**Idea.** Three neural techniques are candidates, each behind a `gaia-neural` interface that the frame graph treats as an ordinary pass:
+**Idea.** Three neural techniques are candidates, each behind a `gaia.coeus` interface that the frame graph treats as an ordinary pass:
 
 - **Neural radiance cache.** The Neural Incident Radiance Cache presented with the SIGGRAPH 2025 work on two-level Monte Carlo
   rendering learns incoming light from all directions in real time. The authors report 2 to 25 times less compute than a path-traced
@@ -315,7 +365,9 @@ removable when it stops paying.
 **What it costs.** Neural output is not bit-reproducible across GPUs, which conflicts with 6.3. Neural passes are therefore excluded from the
 deterministic simulation path and may change only presentation. This is a hard rule of the vision.
 
-**Success test.** (a) Disabling `gaia-neural` builds and runs the reference path with no other change. (b) Each neural pass reports its error and
+**Training cost.** Neural assets also cost time at build, not only at run time. NVIDIA reports 1 to 15 minutes of training per 4k material set on an RTX 4090 ([NVIDIA](https://research.nvidia.com/labs/rtr/neural_texture_compression/)). The asset manifest records the training cost and the per-frame decode cost beside each other, so that a codec is chosen on both.
+
+**Success test.** (a) Disabling `gaia.coeus` builds and runs the reference path with no other change. (b) Each neural pass reports its error and
 cost against its reference. (c) No neural output feeds back into simulation state.
 
 ### 6.7 Live splat capture from the engine's own frames
@@ -325,15 +377,17 @@ render buffers is the 2026 direction this approach builds on.
 
 **Idea.** A splat representation of a static scene region can serve as a probe for reflections, a cheap background for distant geometry, or a
 streamable copy for thin clients. Gaia would build such a representation from its own render buffers, refine it over frames, and treat it as a
-`gaia-splat` asset under 6.4.
+`gaia.oceanus` asset under 6.4.
 
 Prototype work already does this. One Unity prototype continuously optimises a Gaussian scene from live render buffers and streams it to thin
 clients, with relighting and rigid dynamics ([arXiv 2604.02851](https://arxiv.org/html/2604.02851v1)). SplatBus shares rendered images through GPU
 interprocess communication to connect splats to game engines ([arXiv 2601.15431](https://arxiv.org/html/2601.15431)). Surveys note a shortage of
-profiling and debugging tools for dynamic splats, which `gaia-tools` could address.
+profiling and debugging tools for dynamic splats, which `gaia.metis` could address.
 
 **What it costs.** Dynamic splats are costly to optimise and their quality depends on view coverage. The approach is a candidate for a scene type,
 not a replacement for meshes.
+
+**Integration cost.** A secondhand summary of MeshSplatBench reports that fidelity-preserving engine integration can cost 6 to 30 times in speed ([GameDev.net](https://gamedev.net/news/5477/)). The primary paper was not verified, so this is a risk to measure, not a figure to rely on.
 
 **Success test.** (a) A static region captured at runtime renders as a reflection probe within a stated error of a reference reflection. (b) Capture
 cost stays inside the module's declared budget.
@@ -353,6 +407,42 @@ sandbox must be tested as part of the gate.
 
 **Success test.** (a) A module that requests an ungranted capability fails at load, with the capability named. (b) A reloaded module keeps its manifest and
 its sandbox.
+
+### 6.9 Frame ledger for agents
+
+**Novelty:** *Partly verified as a combination.* Agent-facing introspection and replay exist separately (Argus and VibeGame in the survey below; the Talos and Argus claims rest on a single secondary summary). A typed, hash-chained per-frame record that carries declared access sets and budgets, and that an agent queries rather than parses, was not found in one engine.
+
+**Idea.** Every frame emits a typed, batched, hash-chained record: the systems that ran, their declared access sets, the phase hashes, the input log, and the cost against the declared budget. An agent localises a fault by query ("the first frame where the `Position` hash diverges from the reference run, and the system that wrote it") rather than by running the game.
+
+**Risk.** Ledger volume. Recording every access can become the bottleneck, so the ledger is sampled or batched, and its overhead is a measured budget.
+
+**Success test.** Inject 20 known faults into the M1 scene. An agent with only the ledger and its query tool names the correct system and frame in at least 18 of 20 cases, in at most 5 tool calls each. Ledger overhead stays under 5% of frame time when it is on.
+
+### 6.10 Machine-checkable system contracts
+
+**Novelty:** *Recombination.* Each part exists: declared access drives scheduling in Bevy, and ECS programs whose behaviour is independent of scheduling are formalised in arXiv 2508.15264 ([arXiv](https://arxiv.org/abs/2508.15264)). The proposal is one manifest per system with three parts: its reads and writes, its frame-time budget, and its determinism class.
+
+**Idea.** CI rejects a change that breaks the contract, and agents write against the manifest schema, so violations are caught before review. Budgets are generated from measurement, not hand-written, because hand-written budgets become noise and get disabled.
+
+**Success test.** Ten systems with manifests, and five seeded violations (an undeclared write, a budget overrun, a nondeterministic iteration). CI catches all five and raises no false alarm on the five clean systems.
+
+### 6.11 Reproducibility gate for builds
+
+**Novelty:** *Engineering practice.* Content addressing assumes the hash covers every input. The gate checks that assumption: every build product is built twice in clean sandboxes, and a difference fails the build and names the first differing input in the dependency closure. Unity and Unreal both report cases where cached or cooked output varies between machines ([Unity manual](https://docs.unity3d.com/Manual/build-deterministic-assetbundles-addressables.html), [Unreal forums](https://forums.unrealengine.com/t/non-deterministic-shader-material-texture-cook-for-some-assets-in-packages-built-on-a-virtual-machine/2663203)). The value is the named input, which was not found in those sources.
+
+**Success test.** A hidden input, such as a timestamp, is injected on purpose and the gate names it. A clean build is not flagged. Run in CI, or sampled, because building twice doubles the cost.
+
+### 6.12 Deterministic ordering policy
+
+**Novelty:** *Known practice, written into the vision because §6.3 depends on it.* Hash-table iteration and parallel sort order make output machine-dependent. All engine-internal collections have a defined order, and the reference executor checks it. Fortress Rollback's determinism model requires deterministic iteration and fixed-width serialisation before checksumming ([spec](https://wallstop.github.io/fortress-rollback/specs/determinism-model)).
+
+**Success test.** The M1 scene runs on two machines with different core counts, and the per-step hashes match.
+
+### 6.13 GPU work graphs with a CPU reference
+
+**Novelty:** *Known technique; the reference-oracle pairing is the proposal.* The frame graph is data. A CPU reference executor defines correct output, and a GPU backend runs the same graph with GPU-side scheduling. Work graphs let variable-shape work run without worst-case allocation ([Microsoft](https://devblogs.microsoft.com/directx/d3d12-work-graphs/)), but NVIDIA's deferred-shading case study found that overhead can cancel the gain ([NVIDIA](https://developer.nvidia.com/blog/work-graphs-in-direct3d-12-a-case-study-of-deferred-shading)). The API is D3D12-specific, so Linux support is a separate question that has not been checked.
+
+**Success test.** The same M2 frame graph runs on both backends. The GPU backend must be at least 1.2 times faster on a variable-dispatch scene, and its output must match the reference within a stated tolerance.
 
 ## 7. Risks
 
@@ -420,6 +510,16 @@ are grouped by the approach they support.
 - Live engine-to-splat streaming prototype: [arXiv 2604.02851](https://arxiv.org/html/2604.02851v1)
 - SplatBus, a splat viewer for game engines: [arXiv 2601.15431](https://arxiv.org/html/2601.15431)
 
+**Added after the novelty survey.**
+- Bevy system access: [docs.rs/bevy](https://docs.rs/bevy/latest/bevy/prelude/trait.System.html)
+- Scheduling-independent ECS programs: [arXiv 2508.15264](https://arxiv.org/abs/2508.15264)
+- Dirty-path Merkle updates in database sync: [pgEdge ACE](https://docs.pgedge.com/ace/design/merkle)
+- Agent-facing engine interfaces: VibeGame [arXiv 2610.33106](https://arxiv.org/pdf/2610.33106) and Arcane
+  [github.com/jsvd/arcane](https://github.com/jsvd/arcane). Argus and Talos are reported only by a secondary summary, and are not verified.
+- Agent replay: [arXiv 2607.16200](https://arxiv.org/abs/2607.16200). Its identifier does not match its stated date, and this was not resolved.
+- Work graphs: [Microsoft](https://devblogs.microsoft.com/directx/d3d12-work-graphs/), [NVIDIA case study](https://developer.nvidia.com/blog/work-graphs-in-direct3d-12-a-case-study-of-deferred-shading)
+- Neural texture training cost: [NVIDIA](https://research.nvidia.com/labs/rtr/neural_texture_compression/)
+
 **What the search did not settle.** It did not confirm the features of Blood that the vision would most like to use beyond
 ownership, refinement types, code generation and incremental builds. It did not find a dedicated study of capability contexts
 in game engines, nor a paper tying content hashes to rollback netcode. It did not confirm the SIGGRAPH 2025 program listing for
@@ -433,7 +533,7 @@ proposals or conditional.
 2. **Language migration.** Resolved by [ADR 0001](../adr/0001-replace-rust-with-blood.md) and DEC-001: Gaia replaced the
    Rust scaffold, and the Blood rules are in [docs/rules/blood.md](../rules/blood.md).
 3. **Numerics.** Fixed-point, integer or soft-float simulation? This decides how hard 6.3 is and which parts of the math library exist.
-4. **Graphics API.** Which GPU abstraction is the first target, and does `gaia-gpu` wrap it or define its own?
+4. **Graphics API.** Which GPU abstraction is the first target, and does `gaia.prometheus` wrap it or define its own?
 5. **Chunking.** The target size and threshold for content-defined chunking in 6.4, to be measured on real assets.
 6. **Context cost.** The measured overhead of passing declared-access contexts in Blood, which sets how far 6.1 can go in release builds.
 7. **Dispatch.** Does Blood provide a dispatch mechanism suited to 6.5, or is the generated table the long-term answer?
@@ -443,6 +543,9 @@ proposals or conditional.
    until those are measured.
 
 ## 11. Milestones
+
+The milestones are tracked as planning items: MS-001 (M0) to MS-007 (M6), in `docs/planning/milestones/`. The
+technical decisions that M0 resolves are recorded in [docs/engine/CONTRACT.md](../engine/CONTRACT.md).
 
 These are stages of proof, not dates. Each ends with a measurement that either supports the vision or changes it.
 
