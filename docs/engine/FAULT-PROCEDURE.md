@@ -100,4 +100,38 @@ write sets and scores 10 of 20. It is kept as a comparison, is not the scored pr
 
 ## 9. Result
 
-Not yet taken. The result, the per-fault table, and the run-twice check are added here after the score is run.
+Taken on commit `c505ff0` (the query as fixed in section 5 of this record), with `blood test crates/scene` run twice, the
+verdict cache bypassed (`BLOOD_NO_VERDICT_CACHE=1`).
+
+- **Score: 20 of 20** (pass mark 18). Correct answers: 20. Missed: none. Maximum query calls per fault: 3 (limit 5).
+- **Run twice:** both runs passed the test `the per-system digest query names 20 of the 20 faults, with at most five query
+  calls each`, which asserts `correct == 20`, `missed` empty and `max_calls <= 5`. The results are identical.
+- **Per-fault table:** every fault is correct with 3 calls. The test asserts the count and that no fault is missed, so each
+  row below is correct by that assertion. The per-fault frame and system are those in section 7.
+
+| Id | Frame | System named | Correct | Calls |
+|----|-------|--------------|---------|-------|
+| 1 | 3 | kick | yes | 3 |
+| 2 | 47 | kick | yes | 3 |
+| 3 | 120 | kick | yes | 3 |
+| 4 | 199 | kick | yes | 3 |
+| 5 | 260 | kick | yes | 3 |
+| 6 | 333 | kick | yes | 3 |
+| 7 | 401 | kick | yes | 3 |
+| 8 | 477 | kick | yes | 3 |
+| 9 | 540 | kick | yes | 3 |
+| 10 | 588 | kick | yes | 3 |
+| 11 | 12 | motion | yes | 3 |
+| 12 | 88 | motion | yes | 3 |
+| 13 | 175 | motion | yes | 3 |
+| 14 | 250 | motion | yes | 3 |
+| 15 | 310 | motion | yes | 3 |
+| 16 | 150 | motion | yes | 3 |
+| 17 | 420 | motion | yes | 3 |
+| 18 | 230 | motion | yes | 3 |
+| 19 | 365 | motion | yes | 3 |
+| 20 | 505 | motion | yes | 3 |
+
+- **Change from the pre-record code:** the fallback to the Position writer was removed (section 5), and the range bound
+  changed from `FRAMES` to `std.u64.MAX` (section 2). Neither changed the answer on this table. The comparison procedure
+  `localise_by_state` is unchanged and still scores 10 of 20, and its test still pins that.
