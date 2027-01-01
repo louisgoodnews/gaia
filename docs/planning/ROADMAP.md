@@ -27,8 +27,9 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - Status: planned
 - Target: not set
 
-_No epics assigned._
-
+- [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · backlog · 0/1 stories closed
+- [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · backlog · 0/1 stories closed
+- [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · backlog · 0/1 stories closed
 
 ## [MS-004](milestones/MS-004-m3-build.md) M3: Build
 
