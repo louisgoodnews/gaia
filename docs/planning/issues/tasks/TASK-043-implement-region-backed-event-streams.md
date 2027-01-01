@@ -2,12 +2,12 @@
 id: TASK-043
 type: task
 title: "Implement region-backed event streams"
-status: backlog
+status: in-progress
 resolution: null
 priority: medium
 story: STORY-031
 milestone: MS-009
-blocked_by: [TASK-042]
+blocked_by: []
 blocks: [TASK-044, TASK-045]
 relates_to: []
 duplicate_of: null
@@ -27,14 +27,16 @@ Implement typed, append-only `EventStream<T>` buffers backed by `gaia.region` so
 
 ## Definition of done
 
-- [ ] Code implemented
-- [ ] Unit and integration tests added or updated
+- [x] Code implemented
+- [x] Unit and integration tests added or updated
 - [ ] `scripts/check.sh` passes
-- [ ] Docs updated if behaviour changed
+- [x] Docs updated if behaviour changed
 
 ## Resolution
 
-When closed: what was delivered, with links to commits or PRs. When dropped: why.
+Not closed. `gaia.region` has typed append-only `EventStream<T>` buffers: emit in a write phase, canonicalize in place by `(frame, namespace_id, system_id, sequence)`, and freeze a read-only slice for the next read phase. `Frame` resets at `end_frame`; `Persistent` keeps its entries. Overflow is `Error` or `RingDrop`. The code is committed and waiting for a wave. The gate has not been run.
+
+`gaia.themis`, `tools/manifest`, `gaia.ledger`, and `query_lineage` are unchanged. Those are later tasks. `bash crates/region/compile_fail/run.sh` checks the frozen borrow the same way the store freeze does, and it is not part of the gate.
 
 ## Notes
 

@@ -4,7 +4,7 @@
 
 148 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (29)
+## Backlog (28)
 
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
@@ -29,7 +29,6 @@
 - [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) Post-M5 performance optimisation · task · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
 - [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) Post-M7 performance optimisation · task · medium
-- [TASK-043](issues/tasks/TASK-043-implement-region-backed-event-streams.md) Implement region-backed event streams · task · medium · blocked by TASK-042
 - [TASK-044](issues/tasks/TASK-044-enforce-event-stream-access-in-manifests.md) Enforce event stream access in manifests · task · medium · blocked by TASK-043
 - [TASK-045](issues/tasks/TASK-045-add-causal-parent-facts-and-notification-summaries-to-ledger.md) Add causal parent facts and notification summaries to ledger · task · medium · blocked by TASK-043
 - [TASK-046](issues/tasks/TASK-046-expose-causal-lineage-query-over-protocol.md) Expose causal lineage query over the protocol · task · medium · blocked by TASK-045
@@ -54,6 +53,7 @@
 - [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) Generate Wayland bindings · task · medium
 - [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) Gamepad input with hot-plug · task · medium
 - [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) Specify the shader IR subset · task · medium
+- [TASK-043](issues/tasks/TASK-043-implement-region-backed-event-streams.md) Implement region-backed event streams · task · medium
 
 ## Blocked (1)
 
