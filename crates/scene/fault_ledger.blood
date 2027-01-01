@@ -30,7 +30,7 @@ pub fn positions_of(w: gaia.phoebe.World) -> Vec<gaia.core.Fixed> {
 
 /// The facts one frame leaves in the ledger: the two scene systems, each with its declared write set, the digest its step
 /// closed, and its budget. Cost is zero, as the injected runs do not time the systems.
-priv fn frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.SystemDigest>) -> gaia.ledger.FrameFact {
+priv fn frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.SystemDigest>, count: u64) -> gaia.ledger.FrameFact {
     let kick_digest: u64 = 0
     let motion_digest: u64 = 0
     for d in closed {
@@ -44,13 +44,18 @@ priv fn frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.SystemDi
     let systems: Vec<gaia.ledger.SystemFact> = Vec.with_capacity(2)
     systems.push(gaia.ledger.SystemFact { system: KICK_SYSTEM, writes: VELOCITY_BIT, digest: kick_digest, cost_ns: 0, budget_ns: KICK_BUDGET_NS })
     systems.push(gaia.ledger.SystemFact { system: MOTION_SYSTEM, writes: POSITION_BIT, digest: motion_digest, cost_ns: 0, budget_ns: MOTION_BUDGET_NS })
-    gaia.ledger.FrameFact { frame: frame, state_hash: state, entities: ENTITY_COUNT.to_u32(), faults: 0, systems: move systems }
+    gaia.ledger.FrameFact { frame: frame, state_hash: state, entities: count.to_u32(), faults: 0, systems: move systems }
 }
 
 /// Runs the scene's frames from the start world, with the given fault written in its frame, and returns the ledger and trace.
 /// Fails when the start world cannot be built, or a step is refused; the fixed script causes neither.
 pub fn run_with_ledger(fault: Fault) -> LedgerRun fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
-    let w = start_world()?
+    run_ledger_mode(fault, ENTITY_COUNT, true)?
+}
+
+/// Benchmark seam: the same ledger path at a chosen scale, optionally reusing the complete loop hash.
+priv fn run_ledger_mode(fault: Fault, count: u64, reuse: bool) -> LedgerRun fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
+    let w = start_world_of(count)?
     let l = gaia.ledger.new_ledger()
     let hashes: Vec<gaia.phoebe.Hash> = Vec.with_capacity(FRAMES)
     let frame: u64 = 0
@@ -58,7 +63,8 @@ pub fn run_with_ledger(fault: Fault) -> LedgerRun fails { gaia.phoebe.WorldError
         let h = gaia.phoebe.step(mut w, inputs_of_frame(frame), { (mut ww: gaia.phoebe.World, inp: Vec<gaia.phoebe.Input>) -> () => advance_with_fault(mut ww, inp, fault) })?
         hashes.push(h)
         let closed = gaia.phoebe.World.take_digests(mut w)
-        gaia.ledger.append_frame(mut l, frame_fact(frame, gaia.ledger.positions_hash(positions_of(w)), closed))
+        let state = if reuse { h.bytes } else { gaia.ledger.positions_hash(positions_of(w)) }
+        gaia.ledger.append_frame(mut l, frame_fact(frame, state, closed, count))
         frame = frame + 1
     }
     gaia.ledger.flush_ledger(mut l)

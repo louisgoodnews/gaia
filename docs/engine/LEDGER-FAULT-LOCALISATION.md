@@ -272,3 +272,51 @@ digests with a fixed pairing are not used: GAP-025 showed they misattribute when
 - **Limits.** The engine does not own the system boundaries. The loop still runs every system inside one closure, so a
   scene must close each system's digest itself, as the fault harness and the two-writer scene do. A scene that never
   takes its digests keeps them in the world's list. The state hash and the trace hash are unchanged.
+
+
+## STORY-024: paired v2 ledger and canonical step-hash reuse (2027-01-01)
+
+Owner-confirmed budget: 5% of the full 1/60 s frame, **833.33 μs**. The loop-relative share is a
+diagnostic only. The benchmark includes world setup, the 600-frame deterministic script, complete
+loop trace hashes, and (where enabled) system digests, ledger encoding and appends/sealing;
+setup is amortised over 600 frames. The 16,384-entity fixture uses the same fixed pattern and
+the same input targets as the 4,096-entity fixture.
+
+Measured in three rotated interleaved rounds, five release samples per invocation, 600 frames
+per iteration, Blood 0.0.24 (-O3), Linux x86_64, AMD EPYC 9V74, 9 logical CPUs visible to
+the container, 4 build jobs and 2 Blood threads. This is a shared container, not pinned
+reference hardware. [Raw output](measurements/ledger-v2-2027-01-01.txt). Reproduce under the
+build lock with `python3 scripts/bench/ledger_rounds.py --rounds 3 --samples 5`.
+
+| Entities | Mode | Median μs/frame | Round median range | Observed per-round p95 range |
+|---:|---|---:|---:|---:|
+| 4,096 | loop | 306.3 | 300.4–316.2 | 325.1–427.1 |
+| 4,096 | v2 positions hash | 449.7 | 367.9–488.6 | 428.8–1101.7 |
+| 4,096 | step-hash reuse | 290.2 | 289.9–294.2 | 358.8–425.0 |
+| 16,384 | loop | 1138.7 | 934.9–1150.3 | 1090.9–1342.4 |
+| 16,384 | v2 positions hash | 1793.0 | 1653.7–1883.8 | 2133.5–2418.5 |
+| 16,384 | step-hash reuse | 1249.5 | 1041.8–1376.6 | 1410.8–1466.5 |
+
+The budget comparison uses paired medians within each round (ledger minus loop), not a
+difference of overall medians. Negative estimates mean baseline/measurement noise, not
+negative physical cost.
+
+| Entities | Ledger mode | Median paired overhead μs | Range μs | Full-frame share | Loop-relative share | Budget |
+|---:|---|---:|---:|---:|---:|---|
+| 4,096 | positions hash | 149.3 | 61.6–172.5 | 0.90% | 49.70% | all rounds pass |
+| 4,096 | reuse | −16.1 | −26.2 to −6.2 | −0.10% (noise) | −5.25% (noise) | all rounds pass |
+| 16,384 | positions hash | 745.1 | 503.5–858.1 | 4.47% | 65.43% | median passes, one round fails |
+| 16,384 | reuse | 110.8 | −108.5 to 441.7 | 0.66% | 9.73% | all rounds pass |
+
+The 16,384-entity result supports adopting canonical step-hash reuse; its worst observed
+paired round leaves 391.7 μs headroom. It is not a guarantee of reference hardware timing,
+or of individual frame p95. For comparison, GAP-024's earlier positions-hash median at
+4,096 was 132 μs (eleven rounds, different run); this run's 149.3 μs is within the same order,
+but three noisy rounds cannot isolate the new digest cost from host speed. The baseline
+loop also includes setter digest folding, so this is the incremental ledger cost as
+implemented, not a pure digest-on/off experiment. Separate buffer reuse and dirty-chunk
+density experiments remain open. No result here establishes renderer-inclusive cost.
+
+The reuse regression compares every trace hash and each system digest across both modes,
+and checks the reused ledger state hash against each canonical step hash. Existing
+20-fault and two-writer evidence must still pass the full gate before merge.

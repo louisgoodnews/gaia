@@ -5,6 +5,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 ## [Unreleased]
 
 ### Added
+- Repeatable v2 ledger, loop and step-hash-reuse benchmarks at 4,096 and 16,384 entities; confirm the fixed-frame budget base (STORY-024, GAP-022).
 
 - M2 (Replay), first wave: the capability context `gaia.themis` (TASK-018), the fixed-step loop and input log `gaia.phoebe` (TASK-019), the frame ledger `gaia.ledger` with its format doc (TASK-022), the system manifest format and checker with a `manifests` gate step (TASK-021), and deterministic ordering for collections in `gaia.core` (TASK-024).
 - `docs/vision/VISION.md`: the proposed vision for Gaia, a 3D game engine written in Blood, with its

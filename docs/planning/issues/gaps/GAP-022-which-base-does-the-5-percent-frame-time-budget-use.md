@@ -33,7 +33,7 @@ One recorded base for the budget, with the reason, and the measurement that appl
 
 ## Decision
 
-Decided by an agent, on the project owner's standing acceptance of agent recommendations. This gap records the decision only; nothing is implemented here.
+Explicitly confirmed by the project owner on 2027-01-01 during review issue #9.
 
 ### The base is the fixed-step frame, 1/60 second (16.67 ms)
 
@@ -57,8 +57,7 @@ Evidence used: the split benchmark in GAP-024 (`loop_only`, `loop_state_hash`, `
 
 ### What remains unverified
 
-- The owner has not confirmed the base. GAP-021 asked for confirmation, and this decision is taken under the standing acceptance.
-- The cost at other entity counts, and at any render frame, is not measured.
+- The cost at other entity counts beyond the measured 4,096 and 16,384, and at any render frame, is not measured.
 - The per-frame cost is from this container, which is noisy (see GAP-024). The absolute figure may move by about 1.5 times between runs. The pass margin is large enough that a 1.5 times change would not change the result.
 
 ### Follow-up work
@@ -67,3 +66,11 @@ Evidence used: the split benchmark in GAP-024 (`loop_only`, `loop_state_hash`, `
 - Measure the ledger's share at 4,096 and 16,384 entities, to check the linear extrapolation before the budget is used for larger scenes.
 - When a render frame exists, re-state the base as the full frame.
 - Re-measure after the step-hash reuse prototype (GAP-021 follow-up) on the same base.
+
+
+## Measured follow-up (STORY-024)
+
+The paired release benchmark at 4,096 and 16,384 entities and the canonical step-hash-reuse
+prototype are recorded in [the measurement report](../../../engine/LEDGER-FAULT-LOCALISATION.md).
+The legacy 16,384-entity median passed, but one paired round exceeded the budget. Reuse
+passed all observed rounds. This is not a reference-machine or render-frame guarantee.

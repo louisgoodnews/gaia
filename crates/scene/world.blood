@@ -12,10 +12,15 @@ priv const VEL_UNIT_RAW: i64 = 16777216
 
 /// The start world: every entity at the origin, with velocities from the fixed pattern. The same call gives the same world.
 pub fn start_world() -> gaia.phoebe.World fails { gaia.phoebe.WorldError } {
-    let pos: Vec<i64> = Vec.with_capacity(ENTITY_COUNT)
-    let vel: Vec<i64> = Vec.with_capacity(ENTITY_COUNT)
+    start_world_of(ENTITY_COUNT)?
+}
+
+/// Builds the same start pattern for a configurable benchmark entity count.
+priv fn start_world_of(count: u64) -> gaia.phoebe.World fails { gaia.phoebe.WorldError } {
+    let pos: Vec<i64> = Vec.with_capacity(count)
+    let vel: Vec<i64> = Vec.with_capacity(count)
     let i: u64 = 0
-    while i < ENTITY_COUNT {
+    while i < count {
         pos.push(0)
         vel.push(pattern_value(i) * VEL_UNIT_RAW)
         i = i + 1

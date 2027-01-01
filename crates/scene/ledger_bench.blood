@@ -1,0 +1,94 @@
+// Reproducible whole-fixture benchmarks: loop only, current v2 ledger and a step-hash-reuse prototype.
+namespace gaia.scene
+
+/// Larger scale for the same fixed input script and 600 frames.
+priv const LARGE_COUNT: u64 = 16384
+
+/// Loop baseline at the selected entity count, with the same initial world and input script as the ledger runs.
+priv fn loop_count(count: u64) -> u64 fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
+    let w = start_world_of(count)?
+    let run = gaia.phoebe.run(mut w, move scripted_inputs(), advance)?
+    let .Some(hash) = gaia.phoebe.Trace.hash_at(run.trace, FRAMES - 1) else { return 0 }
+    hash.bytes[0].to_u64()
+}
+
+/// Full ledger at the selected entity count. The prototype differs only in the state hash passed to append.
+priv fn ledger_count(count: u64, reuse: bool) -> u64 fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
+    let run = run_ledger_mode(clean_fault(), count, reuse)?
+    let .Some(fact) = gaia.ledger.read_frame(run.ledger, FRAMES - 1) else { return 0 }
+    fact.state_hash[0].to_u64()
+}
+
+/// The benchmark fixtures are valid by construction; refuse a failed setup instead of timing a fast error path.
+priv fn measure_loop(mut b: std.perf.Bencher, count: u64) -> u64 {
+    let sum: u64 = 0
+    while b.step() {
+        let v: Option<u64> = try loop_count(count)
+        assert v != .None
+        let n = v ?? 0
+        sum = sum.wrapping_add(n)
+    }
+    sum
+}
+
+/// Timed 600-frame ledger runs, consuming the result so the path cannot be elided.
+priv fn measure_ledger(mut b: std.perf.Bencher, count: u64, reuse: bool) -> u64 {
+    let sum: u64 = 0
+    while b.step() {
+        let v: Option<u64> = try ledger_count(count, reuse)
+        assert v != .None
+        let n = v ?? 0
+        sum = sum.wrapping_add(n)
+    }
+    sum
+}
+
+/// The 4,096-entity loop baseline.
+pub fn bench_loop_4096(mut b: std.perf.Bencher) -> u64 {
+    measure_loop(mut b, ENTITY_COUNT)
+}
+
+/// The 4,096-entity v2 ledger with positions hash.
+pub fn bench_ledger_4096(mut b: std.perf.Bencher) -> u64 {
+    measure_ledger(mut b, ENTITY_COUNT, false)
+}
+
+/// The 4,096-entity step-hash-reuse prototype.
+pub fn bench_reuse_4096(mut b: std.perf.Bencher) -> u64 {
+    measure_ledger(mut b, ENTITY_COUNT, true)
+}
+
+/// The 16,384-entity loop baseline.
+pub fn bench_loop_16384(mut b: std.perf.Bencher) -> u64 {
+    measure_loop(mut b, LARGE_COUNT)
+}
+
+/// The 16,384-entity v2 ledger with positions hash.
+pub fn bench_ledger_16384(mut b: std.perf.Bencher) -> u64 {
+    measure_ledger(mut b, LARGE_COUNT, false)
+}
+
+/// The 16,384-entity step-hash-reuse prototype.
+pub fn bench_reuse_16384(mut b: std.perf.Bencher) -> u64 {
+    measure_ledger(mut b, LARGE_COUNT, true)
+}
+
+test "reuse hashes the full world and leaves the trace and system digests unchanged" {
+    let old = run_ledger_mode(clean_fault(), ENTITY_COUNT, false)?
+    let newer = run_ledger_mode(clean_fault(), ENTITY_COUNT, true)?
+    assert gaia.phoebe.first_divergence(old.trace, newer.trace) == .None
+    let frame: u64 = 0
+    while frame < FRAMES {
+        let .Some(a) = gaia.ledger.read_frame(old.ledger, frame) else { assert false
+            return }
+        let .Some(b) = gaia.ledger.read_frame(newer.ledger, frame) else { assert false
+            return }
+        let .Some(h) = gaia.phoebe.Trace.hash_at(newer.trace, frame) else { assert false
+            return }
+        assert b.state_hash == h.bytes
+        assert a.systems.len() == b.systems.len()
+        assert a.systems[0].digest == b.systems[0].digest
+        assert a.systems[1].digest == b.systems[1].digest
+        frame = frame + 1
+    }
+}

@@ -116,9 +116,9 @@ pub fn tw_run(fault: TwoWriterFault) -> gaia.ledger.Ledger fails { gaia.phoebe.W
     let frame: u64 = 0
     while frame < TW_FRAMES {
         let none: Vec<gaia.phoebe.Input> = Vec.new()
-        let _h = gaia.phoebe.step(mut w, none, { (mut ww: gaia.phoebe.World, _inp: Vec<gaia.phoebe.Input>) -> () => tw_advance(mut ww, fault) })?
+        let h = gaia.phoebe.step(mut w, none, { (mut ww: gaia.phoebe.World, _inp: Vec<gaia.phoebe.Input>) -> () => tw_advance(mut ww, fault) })?
         let closed = gaia.phoebe.World.take_digests(mut w)
-        gaia.ledger.append_frame(mut l, tw_frame_fact(frame, gaia.ledger.positions_hash(positions_of(w)), closed))
+        gaia.ledger.append_frame(mut l, tw_frame_fact(frame, h.bytes, closed))
         frame = frame + 1
     }
     gaia.ledger.flush_ledger(mut l)

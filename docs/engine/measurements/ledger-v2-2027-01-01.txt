@@ -1,0 +1,90 @@
+ROUND 1 SCALE 4096 MODE loop
+name                        median ns/iter  p95 ns/iter  peak RSS
+-----------------------------------------------------------------
+gaia.scene.bench_loop_4096       183783161    195045355   2.1 MiB
+bench: 1 benchmark (-O3)
+ROUND 1 SCALE 4096 MODE ledger
+name                          median ns/iter  p95 ns/iter  peak RSS
+-------------------------------------------------------------------
+gaia.scene.bench_ledger_4096       220720500    257276816   2.4 MiB
+bench: 1 benchmark (-O3)
+ROUND 1 SCALE 4096 MODE reuse
+name                         median ns/iter  p95 ns/iter  peak RSS
+------------------------------------------------------------------
+gaia.scene.bench_reuse_4096       174142818    215266514   2.5 MiB
+bench: 1 benchmark (-O3)
+ROUND 1 SCALE 16384 MODE loop
+name                         median ns/iter  p95 ns/iter  peak RSS
+------------------------------------------------------------------
+gaia.scene.bench_loop_16384       683228225    744186864   2.5 MiB
+bench: 1 benchmark (-O3)
+ROUND 1 SCALE 16384 MODE ledger
+name                           median ns/iter  p95 ns/iter  peak RSS
+--------------------------------------------------------------------
+gaia.scene.bench_ledger_16384      1130293034   1337187669   3.0 MiB
+bench: 1 benchmark (-O3)
+ROUND 1 SCALE 16384 MODE reuse
+name                          median ns/iter  p95 ns/iter  peak RSS
+-------------------------------------------------------------------
+gaia.scene.bench_reuse_16384       749678786    879917544   3.1 MiB
+bench: 1 benchmark (-O3)
+ROUND 2 SCALE 16384 MODE ledger
+name                           median ns/iter  p95 ns/iter  peak RSS
+--------------------------------------------------------------------
+gaia.scene.bench_ledger_16384      1075810093   1280091865   3.0 MiB
+bench: 1 benchmark (-O3)
+ROUND 2 SCALE 16384 MODE reuse
+name                          median ns/iter  p95 ns/iter  peak RSS
+-------------------------------------------------------------------
+gaia.scene.bench_reuse_16384       825938995    864249786   3.0 MiB
+bench: 1 benchmark (-O3)
+ROUND 2 SCALE 16384 MODE loop
+name                         median ns/iter  p95 ns/iter  peak RSS
+------------------------------------------------------------------
+gaia.scene.bench_loop_16384       560938589    654516901   2.5 MiB
+bench: 1 benchmark (-O3)
+ROUND 2 SCALE 4096 MODE ledger
+name                          median ns/iter  p95 ns/iter  peak RSS
+-------------------------------------------------------------------
+gaia.scene.bench_ledger_4096       269811721    483209782   2.5 MiB
+bench: 1 benchmark (-O3)
+ROUND 2 SCALE 4096 MODE reuse
+name                         median ns/iter  p95 ns/iter  peak RSS
+------------------------------------------------------------------
+gaia.scene.bench_reuse_4096       176517783    219803969   2.4 MiB
+bench: 1 benchmark (-O3)
+ROUND 2 SCALE 4096 MODE loop
+name                        median ns/iter  p95 ns/iter  peak RSS
+-----------------------------------------------------------------
+gaia.scene.bench_loop_4096       180234355    256251487   2.2 MiB
+bench: 1 benchmark (-O3)
+ROUND 3 SCALE 4096 MODE reuse
+name                         median ns/iter  p95 ns/iter  peak RSS
+------------------------------------------------------------------
+gaia.scene.bench_reuse_4096       173955012    254974197   2.4 MiB
+bench: 1 benchmark (-O3)
+ROUND 3 SCALE 4096 MODE loop
+name                        median ns/iter  p95 ns/iter  peak RSS
+-----------------------------------------------------------------
+gaia.scene.bench_loop_4096       189692727    231181139   2.1 MiB
+bench: 1 benchmark (-O3)
+ROUND 3 SCALE 4096 MODE ledger
+name                          median ns/iter  p95 ns/iter  peak RSS
+-------------------------------------------------------------------
+gaia.scene.bench_ledger_4096       293188059    661004886   2.4 MiB
+bench: 1 benchmark (-O3)
+ROUND 3 SCALE 16384 MODE reuse
+name                          median ns/iter  p95 ns/iter  peak RSS
+-------------------------------------------------------------------
+gaia.scene.bench_reuse_16384       625069427    846499652   3.1 MiB
+bench: 1 benchmark (-O3)
+ROUND 3 SCALE 16384 MODE loop
+name                         median ns/iter  p95 ns/iter  peak RSS
+------------------------------------------------------------------
+gaia.scene.bench_loop_16384       690158945    805454691   2.6 MiB
+bench: 1 benchmark (-O3)
+ROUND 3 SCALE 16384 MODE ledger
+name                           median ns/iter  p95 ns/iter  peak RSS
+--------------------------------------------------------------------
+gaia.scene.bench_ledger_16384       992232869   1451111952   3.1 MiB
+bench: 1 benchmark (-O3)

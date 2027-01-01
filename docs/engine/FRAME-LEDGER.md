@@ -23,7 +23,7 @@ Each frame, in order:
 | Field        | Bytes | Meaning                                                                      |
 |--------------|-------|------------------------------------------------------------------------------|
 | frame        | 8     | Frame number.                                                                |
-| state hash   | 32    | BLAKE3-256 of the raw positions after the step (`positions_hash`).           |
+| state hash   | 32    | Canonical complete world hash returned by the step (`hash_world`).           |
 | entities     | 4     | Entities the frame ran over.                                                 |
 | faults       | 4     | Updates that faulted and were skipped (the checked path's count).            |
 | system count | 2     | Number of systems that ran in the frame.                                     |
@@ -43,8 +43,9 @@ apart. The steps run in the order the loop runs them, and the ledger records the
   and the open digest, and starts an empty digest for the next system. A system that wrote nothing closes zero.
 - The frame ledger reads the closed digests once per frame with `World.take_digests`, and stores each system's digest
   in its system fact.
-- The state hash is unchanged. It is still BLAKE3-256 of the raw positions (`positions_hash`), and the loop's trace
-  hash (`hash_world`) is unchanged.
+- The state hash reuses the loop’s canonical complete hash: step count, entity count, and each position and velocity.
+  The earlier in-memory v2 positions-only hash is available only in the comparison benchmark; those hashes are not
+  comparable to complete-world hashes. Record bytes and layout version remain v2; no persisted v2 compatibility is claimed.
 - The digest is not cryptographic. It is a localisation aid; the record's BLAKE3 hash is the integrity check.
 
 The localisation rule (`crates/scene/fault_query.blood`): in the first frame where the state hashes differ, the query

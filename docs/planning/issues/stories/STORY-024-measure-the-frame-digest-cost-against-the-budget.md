@@ -2,7 +2,7 @@
 id: STORY-024
 type: story
 title: "Measure the frame-digest cost against the budget"
-status: ready
+status: in-progress
 resolution: null
 priority: medium
 epic: EPIC-009
@@ -29,3 +29,13 @@ STORY-022 added per-system digests and did not time them. Measure the frame with
 - [ ] The frame cost with digests is measured in interleaved rounds, with median and spread, and the ledger's share against the loop is recorded.
 - [ ] The result is set against the 16.67 ms fixed-step budget base, with a pass or fail stated.
 - [ ] If the digests change the ledger's time materially compared with STORY-021's figure, the change is recorded in LEDGER-FAULT-LOCALISATION.md.
+
+
+## Implementation and evidence
+
+Three rotating paired rounds, five release observations per mode, at 4,096 and 16,384 entities.
+The existing v2 positions-hash path used 149.3 and 745.1 μs/frame median overhead, respectively;
+the large fixture exceeded 833.33 μs in one round. The canonical step-hash reuse mode measured
+−16.1 μs (noise) and 110.8 μs; all paired rounds fit the confirmed budget. Adopt reuse on the
+scene's ledger path, retain the old hash only in the comparison bench, and compare every frame's
+trace and digest across variants. See the report and raw data; full gate and merge pending.

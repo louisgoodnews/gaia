@@ -42,7 +42,7 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 34 | [STORY-019](issues/stories/STORY-019-post-m6-performance.md) | Post-M6 performance | story | medium | - | backlog | - |
 | 35 | [STORY-020](issues/stories/STORY-020-post-m7-performance.md) | Post-M7 performance | story | medium | - | backlog | - |
 | 36 | [STORY-023](issues/stories/STORY-023-engine-owned-system-boundaries-for-the-frame-digest.md) | Engine-owned system boundaries for the frame digest | story | medium | - | ready | - |
-| 37 | [STORY-024](issues/stories/STORY-024-measure-the-frame-digest-cost-against-the-budget.md) | Measure the frame-digest cost against the budget | story | medium | - | ready | - |
+| 37 | [STORY-024](issues/stories/STORY-024-measure-the-frame-digest-cost-against-the-budget.md) | Measure the frame-digest cost against the budget | story | medium | - | in-progress | - |
 | 38 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
 | 39 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
 | 40 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
