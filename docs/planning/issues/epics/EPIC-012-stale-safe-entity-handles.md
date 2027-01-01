@@ -21,8 +21,11 @@ updated: 2027-01-01
 
 ## Summary
 
-The store's handles are generational, so a stale handle is refused in every build.
+Entities are generational handles: an index plus a generation. A handle to a removed entity is detected at use and returns an error, never another entity's data. This is a library pattern checked at run time, because the language's ownership model does not track handle validity (vision 6.2). Delivered by STORY-012.
 
 ## Acceptance criteria
 
-- [ ] A stale handle returns an error in debug and release builds (vision 6.2, success test (a)).
+- [ ] A stale handle returns an error in a debug build (vision 6.2, success test a).
+- [ ] A stale handle returns an error in a release build (vision 6.2, success test a).
+- [ ] A reused index gets a new generation, so the old handle cannot reach the new entity.
+- [ ] The check costs a measured amount per lookup, recorded in the story.

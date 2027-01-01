@@ -22,8 +22,10 @@ updated: 2027-01-01
 
 ## Summary
 
-Generational handles and the stale-handle error in the store.
+Generational handles in the store: an index plus a generation, a stale-handle error in debug and release builds, and generation reuse on index recycling.
 
 ## Acceptance criteria
 
-- [ ] The epic's acceptance criteria for this part are met.
+- [ ] A stale handle returns an error in debug and release builds.
+- [ ] A recycled index has a new generation, and the old handle is refused.
+- [ ] The lookup cost is measured and recorded.

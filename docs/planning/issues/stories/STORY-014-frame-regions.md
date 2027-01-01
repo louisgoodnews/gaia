@@ -22,8 +22,10 @@ updated: 2027-01-01
 
 ## Summary
 
-The frame region and its reset.
+The frame region and its bounded reset: scratch storage freed wholesale at frame end, with a reset time independent of object count and stale references refused after reset.
 
 ## Acceptance criteria
 
-- [ ] The epic's acceptance criteria for this part are met.
+- [ ] A frame region resets in a time independent of its object count, measured at two or more counts.
+- [ ] A reference into a frame region is refused after its reset.
+- [ ] The reset time and its spread are recorded.

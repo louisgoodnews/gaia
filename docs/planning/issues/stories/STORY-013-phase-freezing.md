@@ -7,7 +7,7 @@ resolution: null
 epic: EPIC-013
 priority: medium
 milestone: MS-003
-blocked_by: []
+blocked_by: [STORY-012]
 blocks: []
 relates_to: []
 duplicate_of: null
@@ -22,8 +22,10 @@ updated: 2027-01-01
 
 ## Summary
 
-The freeze of a read-only phase, and its lock-free read path.
+The freeze of a read-only phase: the store is borrowed read-only for the phase, parallel readers take no locks, and a write inside the phase does not compile.
 
 ## Acceptance criteria
 
-- [ ] The epic's acceptance criteria for this part are met.
+- [ ] A read-only phase performs no locking on its read path.
+- [ ] A write inside a frozen phase fails to compile, with a compile-fail test.
+- [ ] Parallel readers match a serial run over the M2 scene.
