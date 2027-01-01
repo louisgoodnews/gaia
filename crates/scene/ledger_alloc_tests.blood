@@ -1,11 +1,11 @@
 // Tests for the allocation of the frame ledger's run: the frame work allocates nothing per frame, and the run's count is pinned.
 namespace gaia.scene
 
-/// The heap allocations of one run_with_ledger call with no fault: 600 for the list each frame's fact owns, which the ledger keeps,
-/// and 141 for the batches (the open list, each record's bytes and the record list). Measured with heap_allocs, before this
-/// change 2539. It was 742 before TASK-037: the state buffer the run allocated was dead once TASK-037 hashed the loop's step
-/// Hash, and that buffer is removed, so the run makes one allocation fewer. The frame work itself allocates nothing, as the test above checks.
-const LEDGER_RUN_ALLOCS: u64 = 741
+/// The heap allocations of one run_with_ledger call with no fault, measured with heap_allocs: 141. None is per frame: each frame's
+/// fact holds its systems inline, and the frame work allocates nothing (the test above checks it). The 141 is the run's setup
+/// (7, RUN_SETUP_ALLOCS) and the storage of the sealed records, about 13 a record, which the ledger keeps. So the count grows with
+/// records, one a sixty frames, not with frames. Before this change 2539; 741 before the frame fact's list was made inline.
+const LEDGER_RUN_ALLOCS: u64 = 141
 
 /// The ledger's frame work for the given frames, on caller-owned buffers: the step with its fault, the digests taken into a
 /// reused list, and the state hash over the positions. The fact each frame leaves is not built here. The budget traps on any allocation.
@@ -42,7 +42,7 @@ test "the ledger's frame work allocates nothing over a full run, whatever the fr
     assert gaia.phoebe.World.step_count(w) == FRAMES
 }
 
-test "a full ledger run allocates a pinned count: one fact's list a frame, and the batches" {
+test "a full ledger run allocates a pinned count: the setup and the sealed records, none a frame" {
     let before = std.perf.heap_allocs()
     let r = run_with_ledger(clean_fault())?
     let after = std.perf.heap_allocs()

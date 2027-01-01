@@ -113,11 +113,10 @@ priv fn tw_digests(closed: Vec<gaia.phoebe.SystemDigest>) -> [u64; 3] {
 /// The facts one two-writer frame leaves in the ledger: the three systems in step order, with their write sets and digests.
 priv fn tw_frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.SystemDigest>) -> gaia.ledger.FrameFact {
     let d = tw_digests(closed)
-    let systems: Vec<gaia.ledger.SystemFact> = Vec.with_capacity(3)
-    systems.push(gaia.ledger.SystemFact { system: TW_FIRST, writes: VELOCITY_BIT, digest: d[0], cost_ns: 0, budget_ns: KICK_BUDGET_NS })
-    systems.push(gaia.ledger.SystemFact { system: TW_SECOND, writes: VELOCITY_BIT, digest: d[1], cost_ns: 0, budget_ns: KICK_BUDGET_NS })
-    systems.push(gaia.ledger.SystemFact { system: TW_MOTION, writes: POSITION_BIT, digest: d[2], cost_ns: 0, budget_ns: MOTION_BUDGET_NS })
-    gaia.ledger.FrameFact { frame: frame, state_hash: state, entities: TW_ENTITIES.to_u32(), faults: 0, systems: move systems }
+    let fact = gaia.ledger.new_frame(frame, state, TW_ENTITIES.to_u32(), 0)
+    let f1 = gaia.ledger.with_system(move fact, gaia.ledger.SystemFact { system: TW_FIRST, writes: VELOCITY_BIT, digest: d[0], cost_ns: 0, budget_ns: KICK_BUDGET_NS })
+    let f2 = gaia.ledger.with_system(move f1, gaia.ledger.SystemFact { system: TW_SECOND, writes: VELOCITY_BIT, digest: d[1], cost_ns: 0, budget_ns: KICK_BUDGET_NS })
+    gaia.ledger.with_system(move f2, gaia.ledger.SystemFact { system: TW_MOTION, writes: POSITION_BIT, digest: d[2], cost_ns: 0, budget_ns: MOTION_BUDGET_NS })
 }
 
 /// Runs the two-writer scene for TW_FRAMES frames with the fault, and returns its frame ledger, flushed.

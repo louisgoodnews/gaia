@@ -8,13 +8,16 @@ pub fn put_frame(mut b: std.bytes.Bytes, f: FrameFact) {
     b.push_bytes(f.state_hash)
     b.push_u32_le(f.entities)
     b.push_u32_le(f.faults)
-    b.push_u16_le(f.systems.len().to_u16())
-    for s in f.systems {
+    b.push_u16_le(f.system_count.to_u16())
+    let i: u64 = 0
+    while i < f.system_count {
+        let s = system_at(f, i)
         b.push_u16_le(s.system)
         b.push_u64_le(s.writes)
         b.push_u64_le(s.digest)
         b.push_u32_le(s.cost_ns)
         b.push_u32_le(s.budget_ns)
+        i = i + 1
     }
 }
 

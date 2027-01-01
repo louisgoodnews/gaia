@@ -4,6 +4,10 @@ namespace gaia.ledger
 /// Frames in one record. Sixty is one second at sixty frames a second; docs/engine/FRAME-LEDGER.md gives the trade-off.
 pub const BATCH_FRAMES: u64 = 60
 
+/// The most systems one frame can hold: the length of FrameFact.systems, which must be written as a literal. The scene runs two or
+/// three systems a frame, so four leaves room; with_system traps past it.
+pub const MAX_FRAME_SYSTEMS: u64 = 4
+
 /// The hash the first record chains from. No record comes before it, so it is all zeros.
 pub const GENESIS_HASH: [u8; 32] = [0; 32]
 
@@ -18,13 +22,36 @@ pub struct SystemFact {
     pub budget_ns: u32,
 }
 
-/// What one frame leaves for fault localisation: its number, its state hash, how many entities it ran over and how many updates faulted, and the systems that ran.
+/// What one frame leaves for fault localisation: its number, its state hash, how many entities it ran over and how many updates
+/// faulted, and the systems that ran. The systems are held inline, in a fixed array: the first system_count entries are the
+/// frame's, in step order, and the rest are unused. Building a frame allocates nothing.
 pub struct FrameFact {
     pub frame: u64,
     pub state_hash: [u8; 32],
     pub entities: u32,
     pub faults: u32,
-    pub systems: Vec<SystemFact>,
+    pub system_count: u64,
+    pub systems: [SystemFact; 4],
+}
+
+/// A frame with the given number, state hash and counts, and no systems yet. Add systems with with_system.
+pub fn new_frame(frame: u64, state_hash: [u8; 32], entities: u32, faults: u32) -> FrameFact {
+    let empty = SystemFact { system: 0, writes: 0, digest: 0, cost_ns: 0, budget_ns: 0 }
+    FrameFact { frame: frame, state_hash: state_hash, entities: entities, faults: faults, system_count: 0, systems: [empty; 4] }
+}
+
+/// The frame with the system added after the systems it already holds. Traps when the frame already holds MAX_FRAME_SYSTEMS.
+pub fn with_system(move f: FrameFact, s: SystemFact) -> FrameFact {
+    assert f.system_count < MAX_FRAME_SYSTEMS
+    let out = f
+    out.systems[out.system_count] = s
+    out.system_count = out.system_count + 1
+    out
+}
+
+/// The system at position i of a frame, in step order. i must be below the frame's system_count.
+pub fn system_at(f: FrameFact, i: u64) -> SystemFact {
+    f.systems[i]
 }
 
 /// One batch of frames, with the hash of the record before it and its own hash over everything above.

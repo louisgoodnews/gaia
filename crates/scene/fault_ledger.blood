@@ -45,10 +45,9 @@ priv fn frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.SystemDi
             motion_digest = d.digest
         }
     }
-    let systems: Vec<gaia.ledger.SystemFact> = Vec.with_capacity(2)
-    systems.push(gaia.ledger.SystemFact { system: KICK_SYSTEM, writes: VELOCITY_BIT, digest: kick_digest, cost_ns: 0, budget_ns: KICK_BUDGET_NS })
-    systems.push(gaia.ledger.SystemFact { system: MOTION_SYSTEM, writes: POSITION_BIT, digest: motion_digest, cost_ns: 0, budget_ns: MOTION_BUDGET_NS })
-    gaia.ledger.FrameFact { frame: frame, state_hash: state, entities: ENTITY_COUNT.to_u32(), faults: 0, systems: move systems }
+    let fact = gaia.ledger.new_frame(frame, state, ENTITY_COUNT.to_u32(), 0)
+    let with_kick = gaia.ledger.with_system(move fact, gaia.ledger.SystemFact { system: KICK_SYSTEM, writes: VELOCITY_BIT, digest: kick_digest, cost_ns: 0, budget_ns: KICK_BUDGET_NS })
+    gaia.ledger.with_system(move with_kick, gaia.ledger.SystemFact { system: MOTION_SYSTEM, writes: POSITION_BIT, digest: motion_digest, cost_ns: 0, budget_ns: MOTION_BUDGET_NS })
 }
 
 /// Runs the scene's frames from the start world, with the given fault written in its frame, and returns the ledger and trace.
