@@ -7,7 +7,7 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | # | ID | Title | Type | Priority | Severity | Status | Blocked by |
 |---|----|-------|------|----------|----------|--------|------------|
 | 1 | [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) | Owned Vulkan bindings | epic | high | - | ready | - |
-| 2 | [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) | Vulkan bindings and device | story | high | - | ready | - |
+| 2 | [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) | Vulkan bindings and device | story | high | - | in-progress | - |
 | 3 | [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) | Vulkan smoke test with validation in CI | task | high | - | in-progress | TASK-005 |
 | 4 | [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) | Wayland and evdev input | epic | medium | - | ready | - |
 | 5 | [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) | Gaia shader path | epic | medium | - | ready | - |
