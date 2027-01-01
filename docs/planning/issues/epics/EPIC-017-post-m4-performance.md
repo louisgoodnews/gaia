@@ -6,7 +6,7 @@ status: backlog
 resolution: null
 priority: medium
 milestone: MS-005
-blocked_by: [EPIC-005, EPIC-011]
+blocked_by: []
 blocks: []
 relates_to: [STORY-017]
 duplicate_of: null
