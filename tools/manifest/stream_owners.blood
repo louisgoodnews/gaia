@@ -1,0 +1,66 @@
+// Ownership of valid EventStream<T> names: one owner, and every read or write has that owner (TASK-044).
+namespace gaia.manifest
+
+/// Records one valid owned stream, or reports a second owner of that stream.
+priv fn take_owned_stream(e: Entry, name: str, mut owned: Vec<str>, mut out: Vec<Violation>) {
+    if !is_valid_stream(name) {
+        return
+    }
+    if listed(owned, name) {
+        push_stream(e, ViolationKind.DuplicateOwner, "owns ${name}, which another system owns", mut out)
+        return
+    }
+    owned.push(name.clone())
+}
+
+/// Adds every valid stream this manifest owns.
+priv fn collect_owned_streams(e: Entry, mut owned: Vec<str>, mut out: Vec<Violation>) {
+    let mine: Vec<str> = names_of(e, "owns")
+    let j: u64 = 0
+    while j < mine.len() {
+        take_owned_stream(e, mine[j], mut owned, mut out)
+        j = j + 1
+    }
+}
+
+/// Reports each valid stream in names that no manifest owns.
+priv fn report_unowned_streams(e: Entry, names: Vec<str>, owned: Vec<str>, mut out: Vec<Violation>) {
+    let n: u64 = 0
+    while n < names.len() {
+        if is_valid_stream(names[n]) && !listed(owned, names[n]) {
+            push_stream(e, ViolationKind.NoOwner, "uses ${names[n]}, which no system owns", mut out)
+        }
+        n = n + 1
+    }
+}
+
+/// Reports unowned valid streams named in reads or writes. Observed lists are not scanned.
+priv fn report_stream_uses(e: Entry, owned: Vec<str>, mut out: Vec<Violation>) {
+    let used: Vec<str> = names_of(e, "reads")
+    let written: Vec<str> = names_of(e, "writes")
+    let m: u64 = 0
+    while m < written.len() {
+        used.push(written[m].clone())
+        m = m + 1
+    }
+    report_unowned_streams(e, used, owned, mut out)
+}
+
+/// One owner for each valid stream, and every read or write of one has that owner.
+pub fn check_stream_owners(entries: Vec<Entry>, mut out: Vec<Violation>) {
+    let owned: Vec<str> = Vec.new()
+    let i: u64 = 0
+    while i < entries.len() {
+        if entries[i].refusal.is_empty() {
+            collect_owned_streams(entries[i].clone(), mut owned, mut out)
+        }
+        i = i + 1
+    }
+    let k: u64 = 0
+    while k < entries.len() {
+        if entries[k].refusal.is_empty() {
+            report_stream_uses(entries[k].clone(), owned, mut out)
+        }
+        k = k + 1
+    }
+}

@@ -2,12 +2,12 @@
 id: TASK-044
 type: task
 title: "Enforce event stream access in manifests"
-status: backlog
+status: in-progress
 resolution: null
 priority: medium
 story: STORY-031
 milestone: MS-009
-blocked_by: [TASK-043]
+blocked_by: []
 blocks: [TASK-047]
 relates_to: []
 duplicate_of: null
@@ -27,14 +27,14 @@ Extend `tools/manifest` (and `gaia.themis` declarations where needed) so system 
 
 ## Definition of done
 
-- [ ] Code implemented
-- [ ] Unit and integration tests added or updated (clean and violation fixtures)
+- [x] Code implemented
+- [x] Unit and integration tests added or updated (clean and violation fixtures)
 - [ ] `scripts/check.sh` passes
-- [ ] Docs updated if behaviour changed
+- [x] Docs updated if behaviour changed
 
 ## Resolution
 
-When closed: what was delivered, with links to commits or PRs. When dropped: why.
+Not closed. `tools/manifest` enforces rules 8 to 12: a manifest must declare each `EventStream<T>` it observes, a malformed stream token is rejected without a cascading `no-owner` or `undeclared-stream-*` error, and equal priorities need a distinct `(namespace_id, system_id)` tie-break. Fixtures `events_clean/` and `events_violations/` cover those cases. `gaia.themis` is unchanged, so `EventCtx` stays specified and is not in the tree. `gaia.ledger` and `query_lineage` are not part of this task. The code is committed and waiting for a wave. The gate has not been run.
 
 ## Notes
 

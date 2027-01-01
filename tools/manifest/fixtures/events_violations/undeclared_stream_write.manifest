@@ -1,0 +1,8 @@
+# Seeded violation: observed_writes uses EventStream<PongEvent> without declaring it in writes.
+system: undeclared_stream_write
+owns: EventStream<PongEvent>
+reads:
+writes:
+observed_writes: EventStream<PongEvent>
+budget_us: 50
+determinism: strict
