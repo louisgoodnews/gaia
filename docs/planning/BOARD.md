@@ -22,7 +22,7 @@ _None._
 - [STORY-007](issues/stories/STORY-007-baseline-measurement.md) Baseline measurement · story · high
 - [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) Default and replay contexts · story · high
 - [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) Ledger and manifests · story · high
-- [TASK-005](issues/tasks/TASK-005-write-the-vk-xml-binding-generator.md) Write the vk.xml binding generator · task · high
+- [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
 - [TASK-018](issues/tasks/TASK-018-capability-context-in-gaia-themis.md) Capability context in gaia.themis · task · high
 - [TASK-019](issues/tasks/TASK-019-fixed-step-loop-in-gaia-phoebe.md) Fixed-step loop in gaia.phoebe · task · high
 - [TASK-021](issues/tasks/TASK-021-system-manifests-checked-in-ci.md) System manifests checked in CI · task · high
@@ -48,21 +48,21 @@ _None._
 
 _None._
 
-## Blocked (5)
+## Blocked (4)
 
-- [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
 - [TASK-020](issues/tasks/TASK-020-matching-hash-test-across-two-contexts.md) Matching-hash test across two contexts · task · high · blocked by TASK-018, TASK-019
 - [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) Fault injection and agent query test · task · high · blocked by TASK-022
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (11)
+## Closed (12)
 
 - [GAP-001](issues/gaps/GAP-001-keymap-parsing-decision.md) Decide keyboard keymap parsing (XKB) · gap · high
 - [GAP-002](issues/gaps/GAP-002-blood-i128-and-ffi-linking.md) Confirm Blood integer width and FFI loading route · gap · high
 - [TASK-001](issues/tasks/TASK-001-confirm-blood-i128-support.md) Confirm Blood i128 support · task · high
 - [TASK-002](issues/tasks/TASK-002-implement-q32-32-fixed-point.md) Implement Q32.32 fixed-point · task · high
 - [TASK-004](issues/tasks/TASK-004-confirm-blood-ffi-link-or-dlopen.md) Confirm Blood FFI: link or dlopen · task · high
+- [TASK-005](issues/tasks/TASK-005-write-the-vk-xml-binding-generator.md) Write the vk.xml binding generator · task · high
 - [TASK-008](issues/tasks/TASK-008-decide-keyboard-keymap-parsing.md) Decide keyboard keymap parsing · task · high
 - [TASK-013](issues/tasks/TASK-013-implement-blake3-256-in-crates-core.md) Implement BLAKE3-256 in crates/core · task · high
 - [TASK-015](issues/tasks/TASK-015-add-the-dependency-check-to-the-gate.md) Add the dependency check to the gate · task · high

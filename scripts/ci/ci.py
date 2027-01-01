@@ -137,6 +137,11 @@ def build_steps(python: str) -> List[Step]:
             ),
         ),
         Step(
+            "vk",
+            "generated Vulkan bindings are current with their generator (TASK-005)",
+            ((BLOOD, "run", "tools/vkgen", "--", "crates/prometheus/spec/vk.xml", "crates/prometheus", "--check"),),
+        ),
+        Step(
             "trig",
             "generated trig table is current with its generator",
             ((python, "scripts/trig/gen_trig.py", "--check"),),

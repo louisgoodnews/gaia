@@ -1,0 +1,30 @@
+// Parses one vk.xml parameter or member into a Decl (TASK-005).
+namespace gaia.vkgen
+
+/// Reads a declaration from its XML header (the attributes) and body (the type and name tags).
+pub fn parse_decl(header: str, body: str) -> Decl fails { std.NotFound } {
+    let ty: str = between(body, "<type>", "</type>")?
+    let name: str = between(body, "<name>", "</name>")?
+    let before: str = body[0..body.find("<type>")?].clone()
+    let ptr: u64 = body.split("*").len() - 1
+    Decl {
+        ty: ty.clone(),
+        ptr: ptr,
+        is_const: before.contains("const"),
+        name: name.clone(),
+        len: attr(header, "len"),
+        is_array: body.contains("["),
+    }
+}
+
+/// Splits a `<param>` or `<member>` element into its header and body, for parse_decl.
+pub fn split_element(part: str, close: str) -> Vec<str> fails { std.NotFound } {
+    let gt: u64 = part.find(">")?
+    let end: u64 = part.find(close)?
+    let header: str = part[0..gt].clone()
+    let body: str = part[gt + 1..end].clone()
+    let out: Vec<str> = Vec.new()
+    out.push(header.clone())
+    out.push(body.clone())
+    out
+}

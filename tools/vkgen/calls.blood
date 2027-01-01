@@ -1,0 +1,117 @@
+// Writes the raw @indirect declarations and the typed wrappers for the subset's commands (TASK-005).
+namespace gaia.vkgen
+
+/// One parameter, as the raw declaration and as the typed wrapper spell it, with the call and any capacity check.
+pub struct Arg {
+    raw: str
+    wrap: str
+    call: str
+    check: str
+}
+
+/// The Blood name of a command: `vkCreateInstance` becomes `vk_create_instance`.
+pub fn command_fn(name: str) -> str fails { std.Malformed } {
+    let rest: str = name[2..name.len()].clone()
+    "vk_${snake(rest)?}"
+}
+
+/// The element type of an array parameter: a subset struct by name, or a scalar.
+pub fn element_type(ty: str) -> str fails { VkgenError } {
+    if listed(subset_structs(), ty) {
+        return short(ty)
+    }
+    scalar(ty)?
+}
+
+/// Converts one parameter. A pointer is never guessed: an unlisted pointee is passed as a 64-bit address.
+pub fn arg_for(d: Decl) -> Arg fails { VkgenError, std.Malformed } {
+    let name: str = snake(d.name)?
+    if d.is_array {
+        fail VkgenError.UnsupportedArray {}
+    }
+    if d.ptr > 0 && d.len.len() > 0 {
+        let elem: str = element_type(d.ty)?
+        let count: str = snake(d.len)?
+        let check: str = "    if ${name} is .Some(items) { if ${count}.to_u64() > items.len() { fail VkError.CapacityTooSmall {} } }"
+        return Arg { raw: "@ptr mut ${name}: Option<[${elem}]>", wrap: "mut ${name}: Option<[${elem}]>", call: "mut ${name}", check: check }
+    }
+    if d.ptr > 0 && d.is_const && listed(subset_structs(), d.ty) {
+        let s: str = short(d.ty)
+        return Arg { raw: "${name}: ${s}", wrap: "${name}: ${s}", call: name.clone(), check: "" }
+    }
+    if d.ptr > 0 && !d.is_const && scalar_or_empty(d.ty).len() > 0 {
+        let t: str = scalar(d.ty)?
+        return Arg { raw: "mut ${name}: ${t}", wrap: "mut ${name}: ${t}", call: "mut ${name}", check: "" }
+    }
+    if d.ptr > 0 {
+        return Arg { raw: "${name}: u64", wrap: "${name}: u64", call: name.clone(), check: "" }
+    }
+    let t: str = scalar(d.ty)?
+    Arg { raw: "${name}: ${t}", wrap: "${name}: ${t}", call: name.clone(), check: "" }
+}
+
+/// The Blood return text for a Vulkan return type: VkResult is an i32 code, void is no return.
+pub fn return_text(ret: str) -> str fails { VkgenError } {
+    if ret == "VkResult" {
+        return " -> i32"
+    }
+    if ret == "void" {
+        return ""
+    }
+    fail VkgenError.Mismatch {}
+}
+
+/// The raw `@indirect` declaration for one command, as one line.
+pub fn command_raw(xml: str, name: str) -> str fails { std.NotFound, std.Malformed, VkgenError } {
+    let cmd: Command = command(xml, name)?
+    let fname: str = command_fn(name)?
+    let parts: Vec<str> = Vec.new()
+    parts.push("fp: u64")
+    let i: u64 = 0
+    while i < cmd.params.len() {
+        let a: Arg = arg_for(cmd.params[i].clone())?
+        parts.push(a.raw.clone())
+        i = i + 1
+    }
+    let ret: str = return_text(cmd.ret)?
+    let joined: str = std.text.join(parts, ", ")
+    "    @indirect fn raw_${fname}(${joined})${ret}"
+}
+
+/// The typed wrapper for one command: it checks the address and any capacity, then calls the raw entry point.
+pub fn command_wrapper(xml: str, name: str) -> Vec<str> fails { std.NotFound, std.Malformed, VkgenError } {
+    let cmd: Command = command(xml, name)?
+    let fname: str = command_fn(name)?
+    let params: Vec<str> = Vec.new()
+    let calls: Vec<str> = Vec.new()
+    let checks: Vec<str> = Vec.new()
+    params.push("fp: u64")
+    calls.push("fp")
+    let i: u64 = 0
+    while i < cmd.params.len() {
+        let a: Arg = arg_for(cmd.params[i].clone())?
+        params.push(a.wrap.clone())
+        calls.push(a.call.clone())
+        if a.check.len() > 0 {
+            checks.push(a.check.clone())
+        }
+        i = i + 1
+    }
+    let ret: str = return_text(cmd.ret)?
+    let joined_params: str = std.text.join(params, ", ")
+    let joined_calls: str = std.text.join(calls, ", ")
+    let out: Vec<str> = Vec.new()
+    out.push("/// Vulkan ${name}, called through the address the loader gave. Fails when that address is 0.")
+    out.push("pub fn ${fname}(${joined_params})${ret} needs { VkIndirect } fails { VkError } {")
+    out.push("    if fp == 0 {")
+    out.push("        fail VkError.MissingSymbol {}")
+    out.push("    }")
+    let k: u64 = 0
+    while k < checks.len() {
+        out.push(checks[k].clone())
+        k = k + 1
+    }
+    out.push("    VkIndirect.raw_${fname}(${joined_calls})")
+    out.push("}")
+    out
+}

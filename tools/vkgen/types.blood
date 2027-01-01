@@ -1,0 +1,128 @@
+// Maps vk.xml type names to Blood types, and lists the subset the generator emits (TASK-005).
+namespace gaia.vkgen
+
+@derive(Copy)
+/// Why the generator refused a declaration. Every refusal is loud: nothing is guessed.
+pub enum VkgenError {
+    UnknownType
+    UnsupportedArray
+    Missing
+    Mismatch
+}
+
+/// The Vulkan commands the generator emits, in the order they are written.
+pub fn subset_commands() -> Vec<str> {
+    let v: Vec<str> = Vec.new()
+    v.push("vkEnumerateInstanceVersion")
+    v.push("vkCreateInstance")
+    v.push("vkDestroyInstance")
+    v.push("vkEnumeratePhysicalDevices")
+    v.push("vkGetPhysicalDeviceQueueFamilyProperties")
+    v
+}
+
+/// The Vulkan structs the generator emits, with their members laid out as C does.
+pub fn subset_structs() -> Vec<str> {
+    let v: Vec<str> = Vec.new()
+    v.push("VkExtent3D")
+    v.push("VkQueueFamilyProperties")
+    v.push("VkInstanceCreateInfo")
+    v
+}
+
+/// The structure-type values the generator emits as constants.
+pub fn subset_struct_values() -> Vec<str> {
+    let v: Vec<str> = Vec.new()
+    v.push("VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO")
+    v
+}
+
+/// True when the list holds the name.
+pub fn listed(list: Vec<str>, name: str) -> bool {
+    let i: u64 = 0
+    while i < list.len() {
+        if list[i] == name {
+            return true
+        }
+        i = i + 1
+    }
+    false
+}
+
+/// The Blood type for a C scalar name, or the empty text when the name is not a known scalar.
+pub fn scalar_or_empty(c: str) -> str {
+    if c == "uint32_t" || c == "VkBool32" || c == "VkFlags" || c == "VkInstanceCreateFlags" || c == "VkQueueFlags" || c == "VkStructureType" {
+        return "u32"
+    }
+    if c == "int32_t" || c == "VkResult" {
+        return "i32"
+    }
+    if c == "uint64_t" || c == "size_t" || c == "VkDeviceSize" {
+        return "u64"
+    }
+    if c == "VkInstance" || c == "VkPhysicalDevice" {
+        return "u64"
+    }
+    ""
+}
+
+/// The Blood type for a C scalar name. A refusal names the type, so an unknown name is never guessed.
+pub fn scalar(c: str) -> str fails { VkgenError } {
+    let t: str = scalar_or_empty(c)
+    if t.len() == 0 {
+        fail VkgenError.UnknownType {}
+    }
+    t
+}
+
+/// The size and alignment of a scalar name, in bytes.
+pub fn scalar_size(c: str) -> u64 fails { VkgenError } {
+    let t: str = scalar(c)?
+    if t == "u64" {
+        return 8
+    }
+    4
+}
+
+/// The Blood name of a Vulkan struct: its `Vk` prefix removed.
+pub fn short(name: str) -> str {
+    if name.starts_with("Vk") {
+        return name[2..name.len()].clone()
+    }
+    name.clone()
+}
+
+/// A Vulkan identifier in Blood style: snake case, with the initial `vk` prefix already removed by the caller.
+pub fn snake(name: str) -> str fails { std.Malformed } {
+    let out = std.bytes.Bytes.new()
+    let i: u64 = 0
+    while i < name.len() {
+        let b: u8 = name.byte(i)
+        if b >= 65u8 && b <= 90u8 {
+            if i > 0 {
+                out.push_byte(95u8)
+            }
+            out.push_byte(b + 32u8)
+        } else {
+            out.push_byte(b)
+        }
+        i = i + 1
+    }
+    out.to_str()?
+}
+
+/// Upper-cases ASCII letters: the constant name of a struct's size is its snake-case name in capitals.
+pub fn upper(name: str) -> str fails { std.Malformed } {
+    let out = std.bytes.Bytes.new()
+    let i: u64 = 0
+    while i < name.len() {
+        let b: u8 = name.byte(i)
+        if b >= 97u8 && b <= 122u8 {
+            out.push_byte(b - 32u8)
+        } else {
+            out.push_byte(b)
+        }
+        i = i + 1
+    }
+    out.to_str()?
+}

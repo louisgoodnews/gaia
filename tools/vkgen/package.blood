@@ -1,0 +1,7 @@
+Package {
+    name: "gaia.vkgen",
+    version: "0.1.0",
+    entry: "gaia.vkgen.main",
+    deps: [],
+    caps: [.Stdio, .Fs, .Env],
+}

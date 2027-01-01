@@ -1,0 +1,103 @@
+// Finds commands, structs and enums in the vk.xml text (TASK-005).
+namespace gaia.vkgen
+
+/// A Vulkan command as vk.xml declares it: its return type, its name and its parameters.
+pub struct Command {
+    ret: str
+    name: str
+    params: Vec<Decl>
+}
+
+/// Finds a command by its canonical name and reads its return type and parameters.
+pub fn command(xml: str, name: str) -> Command fails { std.NotFound } {
+    let needle = "<name>${name}</name>"
+    let pieces: Vec<str> = xml.split("<command ")
+    let i: u64 = 0
+    while i < pieces.len() {
+        let piece: str = pieces[i].clone()
+        if piece.contains(needle) && piece.contains("<proto>") {
+            let end: u64 = piece.find("</command>")?
+            let body: str = piece[0..end].clone()
+            let proto: str = between(body, "<proto>", "</proto>")?
+            let ret: str = between(proto, "<type>", "</type>")?
+            let params: Vec<Decl> = Vec.new()
+            let parts: Vec<str> = body.split("<param")
+            let j: u64 = 1
+            while j < parts.len() {
+                let part: str = parts[j].clone()
+                if part.contains("<type>") {
+                    let pieces_pair: Vec<str> = split_element(part, "</param>")?
+                    params.push(parse_decl(pieces_pair[0], pieces_pair[1])?)
+                }
+                j = j + 1
+            }
+            return Command { ret: ret.clone(), name: name.clone(), params: params }
+        }
+        i = i + 1
+    }
+    fail std.NotFound {}
+}
+
+/// Finds a struct by name and reads its members, in order. A member's own `</type>` is not the struct's end:
+/// the struct ends where the text after a member's `</member>` holds the struct's closing `</type>`.
+pub fn struct_members(xml: str, name: str) -> Vec<Decl> fails { std.NotFound } {
+    let pieces: Vec<str> = xml.split("<type category=\"struct\" name=\"")
+    let i: u64 = 1
+    while i < pieces.len() {
+        let piece: str = pieces[i]
+        if attr_name_is(piece, name) {
+            let members: Vec<Decl> = Vec.new()
+            let parts: Vec<str> = piece.split("<member")
+            let j: u64 = 1
+            while j < parts.len() {
+                let part: str = parts[j]
+                if part.contains("</member>") && part.contains("<type>") {
+                    let pair: Vec<str> = split_element(part, "</member>")?
+                    members.push(parse_decl(pair[0].clone(), pair[1].clone())?)
+                    let close: u64 = part.find("</member>")?
+                    let tail: str = part[close + 9..part.len()].clone()
+                    if tail.contains("</type>") {
+                        return members
+                    }
+                }
+                j = j + 1
+            }
+            return members
+        }
+        i = i + 1
+    }
+    fail std.NotFound {}
+}
+
+/// True when a piece that begins with `NAME"` is the given name.
+pub fn attr_name_is(piece: str, name: str) -> bool {
+    let q: u64 = piece.find("\"") ?? 0
+    piece[0..q] == name
+}
+
+/// The named values of an enum, skipping aliases, which have no value of their own.
+pub fn enum_values(xml: str, name: str) -> Vec<EnumValue> fails { std.NotFound } {
+    let pieces: Vec<str> = xml.split("<enums name=\"")
+    let i: u64 = 1
+    while i < pieces.len() {
+        let piece: str = pieces[i].clone()
+        if attr_name_is(piece, name) {
+            let end: u64 = piece.find("</enums>")?
+            let body: str = piece[0..end].clone()
+            let values: Vec<EnumValue> = Vec.new()
+            let parts: Vec<str> = body.split("<enum ")
+            let j: u64 = 1
+            while j < parts.len() {
+                let part: str = parts[j].clone()
+                let value: str = attr(part, "value")
+                if value.len() > 0 {
+                    values.push(EnumValue { name: attr(part, "name").clone(), value: value.clone() })
+                }
+                j = j + 1
+            }
+            return values
+        }
+        i = i + 1
+    }
+    fail std.NotFound {}
+}

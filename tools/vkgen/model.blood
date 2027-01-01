@@ -1,0 +1,38 @@
+// The declarations vkgen reads from vk.xml: one parameter or struct member, with its C type split into parts (TASK-005).
+namespace gaia.vkgen
+
+/// One parameter or struct member: its C type name, pointer depth, const flag, name and length attribute.
+pub struct Decl {
+    ty: str
+    ptr: u64
+    is_const: bool
+    name: str
+    len: str
+    is_array: bool
+}
+
+/// One value of an enum in vk.xml, as written in the registry.
+pub struct EnumValue {
+    name: str
+    value: str
+}
+
+/// The text between open and the next close, from the first open onwards.
+pub fn between(s: str, open: str, close: str) -> str fails { std.NotFound } {
+    let a: u64 = s.find(open)? + open.len()
+    let rest: str = s[a..s.len()].clone()
+    let b: u64 = rest.find(close)?
+    rest[0..b].clone()
+}
+
+/// The value of an XML attribute, or the empty text when the attribute is absent.
+pub fn attr(part: str, key: str) -> str {
+    let needle = "${key}=\""
+    let a: u64 = part.find(needle) ?? part.len()
+    if a >= part.len() {
+        return ""
+    }
+    let rest: str = part[a + needle.len()..part.len()].clone()
+    let b: u64 = rest.find("\"") ?? 0
+    rest[0..b].clone()
+}

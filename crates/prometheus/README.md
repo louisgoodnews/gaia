@@ -1,0 +1,35 @@
+# gaia.prometheus: Vulkan bindings
+
+Gaia's graphics bindings for Vulkan (ADR 0004), loaded at run time (ADR 0010). Nothing here links
+`libvulkan` at build time.
+
+## Files
+
+| File | Written by | Contents |
+|---|---|---|
+| `vk_enums.blood` | `tools/vkgen` (generated) | VkResult codes, and the structure-type values the subset uses |
+| `vk_structs.blood` | `tools/vkgen` (generated) | The subset's structs, laid out as C does on x86-64, and each size |
+| `vk_calls.blood` | `tools/vkgen` (generated) | The raw `@indirect` declarations, and one typed wrapper per command |
+| `loader.blood` | hand-written | Opens `libvulkan.so.1`, resolves entry points through `vkGetInstanceProcAddr`, and the error type |
+| `lib.blood` | hand-written | The header version |
+| `loader_tests.blood` | hand-written | Integration tests against the installed loader |
+
+The generated files say so in their first line. Do not edit them. Change `tools/vkgen` and regenerate.
+
+## Regenerate
+
+    blood run tools/vkgen -- crates/prometheus/spec/vk.xml crates/prometheus
+
+The gate checks that the files are current: `blood run tools/vkgen -- ... --check` fails on any difference.
+
+## The subset
+
+The generator emits only the commands in `tools/vkgen/types.blood`: instance version, create and destroy
+instance, enumerate physical devices, and queue-family properties. Adding a command means adding its name there,
+and its structs to `subset_structs`. A parameter or type the generator does not know is a refusal, never a guess.
+
+## Spec
+
+`spec/vk.xml` is the Khronos Vulkan API registry, copyright The Khronos Group Inc., licensed Apache-2.0 OR MIT
+(the header of the file). Fetched from `KhronosGroup/Vulkan-Docs` (`xml/vk.xml`, main branch) on 2027-01-01.
+Header version 372. SHA-256: `ec7694a94dfec1d95a09b36b1c8e158d965768b6770b632be89bb3d9b8b7aff3`.

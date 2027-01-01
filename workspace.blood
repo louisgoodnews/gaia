@@ -1,4 +1,4 @@
 Workspace {
-    members: ["app", "crates/*"]
-    toolchain: "0.0.24"
+    members: ["app", "crates/*", "tools/vkgen"],
+    toolchain: "0.0.24",
 }

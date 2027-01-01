@@ -22,7 +22,7 @@ class BuildStepsTest(unittest.TestCase):
         self.assertEqual(
             names,
             ["lint", "check", "test", "test-release", "build",
-             "planning", "project", "deps", "template", "merge", "source", "trig", "agents", "ci"],
+             "planning", "project", "deps", "template", "merge", "source", "vk", "trig", "agents", "ci"],
         )
 
     def test_python_steps_use_the_given_interpreter(self):
@@ -34,7 +34,7 @@ class BuildStepsTest(unittest.TestCase):
     def test_blood_steps_use_the_blood_command(self):
         blood_steps = {step.name for step in self.steps
                        if any(args[0] == ci.BLOOD for args in step.commands)}
-        self.assertEqual(blood_steps, {"lint", "check", "test", "test-release", "build"})
+        self.assertEqual(blood_steps, {"lint", "check", "test", "test-release", "build", "vk"})
 
     def test_build_uses_the_project_entry_and_output(self):
         build = next(step for step in self.steps if step.name == "build")

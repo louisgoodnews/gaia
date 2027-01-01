@@ -1,0 +1,65 @@
+// Opens libvulkan.so.1 at run time and resolves the subset's entry points, as ADR 0010 sets out (TASK-005).
+namespace gaia.prometheus
+
+/// The dynamic loader, from libc. No link flag is needed (ADR 0010).
+pub extern service DynLoader {
+    fn dlopen(path: std.ffi.CStr, flags: i32) -> u64 = "dlopen";
+    fn dlsym(handle: u64, name: std.ffi.CStr) -> u64 = "dlsym";
+    fn dlerror() -> u64 = "dlerror";
+}
+
+/// Calls vkGetInstanceProcAddr through the address the loader gave. The only entry point the loader calls directly.
+pub shareable extern service LoaderIndirect {
+    @indirect fn get_proc(fp: u64, instance: u64, name: std.ffi.CStr) -> u64
+}
+
+@derive(Copy)
+/// Errors from opening the loader and from calling a Vulkan entry point.
+pub enum VkError {
+    LoaderMissing
+    MissingSymbol
+    CapacityTooSmall
+}
+
+@derive(Copy)
+/// The global entry points, resolved before any instance exists. A zero address is a missing entry point.
+pub struct Global {
+    get_instance_proc_addr: u64
+    create_instance: u64
+    enumerate_instance_version: u64
+}
+
+@derive(Copy)
+/// The instance entry points, resolved once an instance exists. A zero address is a missing entry point.
+pub struct Instance {
+    destroy_instance: u64
+    enumerate_physical_devices: u64
+    get_queue_family_properties: u64
+}
+
+/// Opens libvulkan.so.1, resolves vkGetInstanceProcAddr with dlsym, and drains dlerror on a miss (ADR 0010).
+pub fn open() -> Global needs { DynLoader, LoaderIndirect } fails { VkError } {
+    let handle: u64 = DynLoader.dlopen(c"libvulkan.so.1", 2)
+    if handle == 0 {
+        fail VkError.LoaderMissing {}
+    }
+    let gipa: u64 = DynLoader.dlsym(handle, c"vkGetInstanceProcAddr")
+    if gipa == 0 {
+        let _drained: u64 = DynLoader.dlerror()
+        fail VkError.MissingSymbol {}
+    }
+    Global {
+        get_instance_proc_addr: gipa,
+        create_instance: LoaderIndirect.get_proc(gipa, 0, c"vkCreateInstance"),
+        enumerate_instance_version: LoaderIndirect.get_proc(gipa, 0, c"vkEnumerateInstanceVersion"),
+    }
+}
+
+/// Resolves the instance entry points through vkGetInstanceProcAddr, once the instance handle exists.
+pub fn resolve_instance(gipa: u64, instance: u64) -> Instance needs { LoaderIndirect } {
+    Instance {
+        destroy_instance: LoaderIndirect.get_proc(gipa, instance, c"vkDestroyInstance"),
+        enumerate_physical_devices: LoaderIndirect.get_proc(gipa, instance, c"vkEnumeratePhysicalDevices"),
+        get_queue_family_properties: LoaderIndirect.get_proc(gipa, instance, c"vkGetPhysicalDeviceQueueFamilyProperties"),
+    }
+}

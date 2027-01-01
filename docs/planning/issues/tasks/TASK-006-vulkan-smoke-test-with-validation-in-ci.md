@@ -2,7 +2,7 @@
 id: TASK-006
 type: task
 title: "Vulkan smoke test with validation in CI"
-status: blocked
+status: ready
 resolution: null
 priority: high
 story: STORY-002

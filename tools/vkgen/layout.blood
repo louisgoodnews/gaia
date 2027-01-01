@@ -1,0 +1,46 @@
+// Computes the C size and alignment of each subset struct from vk.xml, for the layout tests (TASK-005).
+namespace gaia.vkgen
+
+@derive(Copy)
+/// The size and alignment of one struct, in bytes.
+pub struct Layout {
+    size: u64
+    align: u64
+}
+
+/// Rounds a byte count up to a multiple of the alignment.
+pub fn round_up(n: u64, align: u64) -> u64 {
+    (n + align - 1) / align * align
+}
+
+/// The size and alignment of one member, as C lays it out on x86-64.
+pub fn member_layout(xml: str, d: Decl) -> Layout fails { std.NotFound, VkgenError } {
+    if d.is_array {
+        fail VkgenError.UnsupportedArray {}
+    }
+    if d.ptr > 0 {
+        return Layout { size: 8, align: 8 }
+    }
+    if listed(subset_structs(), d.ty) {
+        return struct_layout(xml, d.ty)?
+    }
+    let s: u64 = scalar_size(d.ty)?
+    Layout { size: s, align: s }
+}
+
+/// The layout of a subset struct: members in order, each aligned to its own alignment, and the total rounded up.
+pub fn struct_layout(xml: str, name: str) -> Layout fails { std.NotFound, VkgenError } {
+    let members: Vec<Decl> = struct_members(xml, name)?
+    let offset: u64 = 0
+    let align: u64 = 1
+    let i: u64 = 0
+    while i < members.len() {
+        let m: Layout = member_layout(xml, members[i].clone())?
+        offset = round_up(offset, m.align) + m.size
+        if m.align > align {
+            align = m.align
+        }
+        i = i + 1
+    }
+    Layout { size: round_up(offset, align), align: align }
+}

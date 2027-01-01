@@ -1,0 +1,108 @@
+// Tests for the vkgen generator: the parser, the C layouts, the emitted text, and the refusals (TASK-005).
+namespace gaia.vkgen
+
+/// The vendored registry, read from the repository root, where the gate runs the tests.
+priv fn registry() -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    std.sys.Fs.read_text("crates/prometheus/spec/vk.xml")?
+}
+
+test "the registry header version is read" {
+    provide { std.sys.Host } {
+        let xml: str = registry()?
+        assert header_version(xml)? == "372"
+    }
+}
+
+test "the C layout of each subset struct matches x86-64" {
+    provide { std.sys.Host } {
+        let xml: str = registry()?
+        let extent: Layout = struct_layout(xml, "VkExtent3D")?
+        assert extent.size == 12 && extent.align == 4
+        let qfp: Layout = struct_layout(xml, "VkQueueFamilyProperties")?
+        assert qfp.size == 24 && qfp.align == 4
+        let info: Layout = struct_layout(xml, "VkInstanceCreateInfo")?
+        assert info.size == 64 && info.align == 8
+    }
+}
+
+test "the raw declaration of a command is written as the service expects" {
+    provide { std.sys.Host } {
+        let xml: str = registry()?
+        let line: str = command_raw(xml, "vkEnumerateInstanceVersion")?
+        assert line == "    @indirect fn raw_vk_enumerate_instance_version(fp: u64, mut p_api_version: u32) -> i32"
+    }
+}
+
+test "an array parameter is emitted with its count check" {
+    provide { std.sys.Host } {
+        let xml: str = registry()?
+        let wrapper: Vec<str> = command_wrapper(xml, "vkEnumeratePhysicalDevices")?
+        let found: bool = false
+        let i: u64 = 0
+        while i < wrapper.len() {
+            if wrapper[i] == "    if p_physical_devices is .Some(items) { if p_physical_device_count.to_u64() > items.len() { fail VkError.CapacityTooSmall {} } }" {
+                found = true
+            }
+            i = i + 1
+        }
+        assert found
+    }
+}
+
+test "the VkResult codes keep their registry values, including the loader's incompatible-driver code" {
+    provide { std.sys.Host } {
+        let xml: str = registry()?
+        let lines: Vec<str> = enum_lines(xml)?
+        let found: bool = false
+        let i: u64 = 0
+        while i < lines.len() {
+            if lines[i] == "pub const VK_ERROR_INCOMPATIBLE_DRIVER: i32 = -9" {
+                found = true
+            }
+            i = i + 1
+        }
+        assert found
+    }
+}
+
+test "a pointer member is a 64-bit address" {
+    provide { std.sys.Host } {
+        let xml: str = registry()?
+        let members: Vec<Decl> = struct_members(xml, "VkInstanceCreateInfo")?
+        assert members.len() == 8
+        assert member_type(members[1].clone())? == "u64"
+    }
+}
+
+/// True when scalar refuses the name as unknown.
+priv fn scalar_refused(c: str) -> bool {
+    try {
+        let t: str = scalar(c)?
+        t == ""
+    } catch {
+        VkgenError.UnknownType => true,
+        VkgenError.UnsupportedArray | VkgenError.Missing | VkgenError.Mismatch => false,
+    }
+}
+
+/// True when a fixed-size array member is refused as unsupported.
+priv fn array_refused() -> bool {
+    let xml: str = "<type category=\"struct\" name=\"VkBox\"><member><type>char</type> <name>label</name>[32]</member></type>"
+    try {
+        let members: Vec<Decl> = struct_members(xml, "VkBox")?
+        let l: Layout = member_layout(xml, members[0].clone())?
+        l.size == 0
+    } catch {
+        VkgenError.UnsupportedArray => true,
+        VkgenError.UnknownType | VkgenError.Missing | VkgenError.Mismatch => false,
+        std.NotFound => false,
+    }
+}
+
+test "an unknown scalar name is refused, not guessed" {
+    assert scalar_refused("VkNotAType")
+}
+
+test "a fixed-size array member is refused" {
+    assert array_refused()
+}

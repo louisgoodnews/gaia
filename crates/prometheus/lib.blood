@@ -1,0 +1,5 @@
+// The Vulkan bindings for Gaia: the generated subset, the runtime loader, and its tests (ADR 0004, ADR 0010).
+namespace gaia.prometheus
+
+/// The Vulkan header version of the registry the bindings were generated from (vk.xml, spec/).
+pub const VULKAN_HEADER_VERSION: u32 = 372
