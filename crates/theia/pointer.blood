@@ -1,0 +1,39 @@
+// The relative-pointer event that carries raw mouse motion while the pointer is locked, from the
+// zwp_relative_pointer_v1 protocol. Motion arrives as fixed-point values, which this file keeps exact until a caller
+// converts them.
+namespace gaia.theia
+
+/// The opcode of zwp_relative_pointer_v1.relative_motion.
+pub const RELATIVE_MOTION: u16 = 0
+
+@derive(Copy, Eq)
+/// One relative motion: the time in microseconds, the motion as accelerated and unaccelerated fixed-point values, in
+/// units of 1/256. The accelerated pair is what the pointer moved; the unaccelerated pair is the raw device motion.
+pub struct RelativeMotion {
+    pub time_us: u64,
+    pub dx: i32,
+    pub dy: i32,
+    pub dx_unaccel: i32,
+    pub dy_unaccel: i32,
+}
+
+/// Decodes the body of a relative_motion event: a 64-bit time split into high and low words, then four fixed values.
+/// Returns None unless the body is exactly the six arguments.
+pub fn decode_relative_motion(body: [u8]) -> Option<RelativeMotion> {
+    let r = std.bytes.Reader.new(body)
+    let .Some(hi) = r.u32_le() else { return .None }
+    let .Some(lo) = r.u32_le() else { return .None }
+    let .Some(dx) = read_fixed(mut r) else { return .None }
+    let .Some(dy) = read_fixed(mut r) else { return .None }
+    let .Some(dx_unaccel) = read_fixed(mut r) else { return .None }
+    let .Some(dy_unaccel) = read_fixed(mut r) else { return .None }
+    if r.remaining() != 0 { return .None }
+    let time_us = (hi.to_u64() << 32) | lo.to_u64()
+    .Some(RelativeMotion { time_us, dx, dy, dx_unaccel, dy_unaccel })
+}
+
+/// Converts a raw fixed value, in units of 1/256, to thousandths. The division truncates toward zero, so the result is
+/// within one thousandth of the exact value.
+pub fn fixed_to_milli(raw: i32) -> i64 {
+    (raw.to_i64() * 1000) / 256
+}

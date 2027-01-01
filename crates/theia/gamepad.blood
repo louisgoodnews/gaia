@@ -1,0 +1,17 @@
+// Tells a gamepad from other input devices by the key bits its driver reports. The bits come from the EVIOCGBIT
+// ioctl, which this package does not make; it reads the bitmap a caller passes in.
+namespace gaia.theia
+
+/// Reports whether bit `code` is set in an evdev key bitmap. The bitmap holds one bit per code, least significant bit
+/// first within each byte, so code 0x130 is bit 0 of byte 38. A code past the end of the bitmap is not set.
+pub fn has_key_bit(bits: [u8], code: u16) -> bool {
+    let byte = code.to_u64() / 8
+    if byte >= bits.len() { return false }
+    let mask = 1 << (code.to_u64() % 8)
+    (bits[byte].to_u64() & mask) != 0
+}
+
+/// Reports whether a device with this key bitmap is a gamepad: it reports the gamepad's first button, BTN_SOUTH.
+pub fn is_gamepad(key_bits: [u8]) -> bool {
+    has_key_bit(key_bits, BTN_SOUTH)
+}
