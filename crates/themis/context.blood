@@ -1,0 +1,29 @@
+// The capability context: the only route from a system to a component. Each access names its declaration in the
+// receiver type, so an undeclared component has no matching signature.
+namespace gaia.themis
+
+@derive(Copy)
+/// A system's context. R is its read declaration and W its write declaration. It holds no data, so it is a copy
+/// of its declarations and costs nothing at run time.
+pub struct Ctx<R, W> {
+    priv reads: R,
+    priv writes: W,
+}
+
+/// Builds a context from a system's declarations. The scheduler calls it, with the declarations from the
+/// system's manifest.
+pub fn Ctx.open<R, W>(move reads: R, move writes: W) -> Ctx<R, W> {
+    Ctx { reads: move reads, writes: move writes }
+}
+
+/// Returns a view of row `row` of `col`, or None when the row is out of range. It requires Reads<C> in the
+/// context, so reading a component the system did not declare does not type-check.
+pub fn Ctx.read<C, W>(ctx: view Ctx<Reads<C>, W>, col: view Column<C>, row: u64) -> Option<view C> {
+    column_row(col, row)
+}
+
+/// Replaces row `row` of `col` with `value`. It requires Writes<C> in the context, and fails with NotFound
+/// when the row is out of range.
+pub fn Ctx.write<C, R>(ctx: view Ctx<R, Writes<C>>, mut col: Column<C>, row: u64, move value: C) fails { std.NotFound } {
+    column_set_row(mut col, row, move value)?
+}

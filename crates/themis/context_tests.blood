@@ -1,0 +1,49 @@
+// Tests for the capability context: declared reads and writes work, and a row out of range is handled.
+namespace gaia.themis
+
+@derive(Copy)
+priv struct Velocity {
+    dx: i64,
+}
+
+@derive(Copy)
+priv struct Position {
+    x: i64,
+}
+
+test "a declared read returns the row" {
+    let col: Column<Velocity> = Column.new()
+    col.push(Velocity { dx: 3 })
+    let ctx: Ctx<Reads<Velocity>, Nothing> = Ctx.open(Reads { }, Nothing { })
+    match ctx.read(col, 0) {
+        .Some(v) => assert v.dx == 3,
+        .None => assert false,
+    }
+}
+
+test "a read past the last row is None" {
+    let col: Column<Velocity> = Column.new()
+    let ctx: Ctx<Reads<Velocity>, Nothing> = Ctx.open(Reads { }, Nothing { })
+    assert ctx.read(col, 0) is .None
+}
+
+test "a declared write is seen by a declared read" {
+    let positions: Column<Position> = Column.new()
+    positions.push(Position { x: 1 })
+    let ctx: Ctx<Reads<Position>, Writes<Position>> = Ctx.open(Reads { }, Writes { })
+    ctx.write(mut positions, 0, Position { x: 7 })?
+    match ctx.read(positions, 0) {
+        .Some(p) => assert p.x == 7,
+        .None => assert false,
+    }
+}
+
+test "a write past the last row fails with NotFound" {
+    let col: Column<Position> = Column.new()
+    let ctx: Ctx<Nothing, Writes<Position>> = Ctx.open(Nothing { }, Writes { })
+    let failed = try {
+        ctx.write(mut col, 5, Position { x: 1 })?
+        false
+    } catch { std.NotFound => true }
+    assert failed
+}

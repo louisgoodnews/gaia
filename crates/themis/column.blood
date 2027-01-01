@@ -1,0 +1,34 @@
+// A column: the rows of one component type, addressed by row index. Its rows are reached only through a context.
+namespace gaia.themis
+
+/// The rows of one component type C. The fields and the row access are private, so a system reaches rows only
+/// through a context that declares them.
+pub struct Column<C> {
+    priv rows: Vec<C>,
+}
+
+/// Returns an empty column.
+pub fn Column.new<C>() -> Column<C> {
+    let rows: Vec<C> = Vec.new()
+    Column { rows: rows }
+}
+
+/// Appends a row at the end of the column. It does not fail.
+pub fn Column.push<C>(mut col: Column<C>, move value: C) {
+    col.rows.push(move value)
+}
+
+/// Returns the number of rows in the column.
+pub fn Column.len<C>(col: view Column<C>) -> u64 {
+    col.rows.len()
+}
+
+/// Returns a view of row `row`, or None when the row is out of range. Only the context calls it.
+priv fn column_row<C>(col: view Column<C>, row: u64) -> Option<view C> {
+    col.rows.get_view(row)
+}
+
+/// Replaces row `row` with `value`. It fails with NotFound when the row is out of range. Only the context calls it.
+priv fn column_set_row<C>(mut col: Column<C>, row: u64, move value: C) fails { std.NotFound } {
+    col.rows.set(row, move value)?
+}
