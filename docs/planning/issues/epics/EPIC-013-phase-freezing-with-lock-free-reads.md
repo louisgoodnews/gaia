@@ -2,8 +2,8 @@
 id: EPIC-013
 type: epic
 title: "Phase freezing with lock-free reads"
-status: backlog
-resolution: null
+status: done
+resolution: completed
 priority: high
 milestone: MS-003
 blocked_by: [EPIC-012]
@@ -25,6 +25,6 @@ A read-only phase freezes the store, so its read path takes no locks. Ownership 
 
 ## Acceptance criteria
 
-- [ ] A read-only phase performs no locking on its read path (vision 6.2, success test b).
-- [ ] A write inside a frozen phase is refused by the compiler, with a test that fails to build.
-- [ ] Parallel readers of a frozen phase return the same values as a serial run, checked over the M2 scene.
+- [x] A read-only phase performs no locking on its read path (vision 6.2, success test b).
+- [x] A write inside a frozen phase is refused by the compiler, with a test that fails to build.
+- [x] Parallel readers of a frozen phase return the same values as a serial run, checked over the M2 scene.

@@ -4,9 +4,8 @@
 
 117 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (19)
+## Backlog (18)
 
-- [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
 - [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
@@ -56,7 +55,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (77)
+## Closed (78)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
@@ -64,6 +63,7 @@
 - [EPIC-008](issues/epics/EPIC-008-replay-contexts.md) Replay contexts · epic · high
 - [EPIC-009](issues/epics/EPIC-009-frame-ledger-and-system-contracts.md) Frame ledger and system contracts · epic · high
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
+- [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
 - [GAP-001](issues/gaps/GAP-001-keymap-parsing-decision.md) Decide keyboard keymap parsing (XKB) · gap · high
 - [GAP-002](issues/gaps/GAP-002-blood-i128-and-ffi-linking.md) Confirm Blood integer width and FFI loading route · gap · high
 - [GAP-003](issues/gaps/GAP-003-ledger-cannot-localise-kick-vs-motion-faults.md) The frame ledger cannot tell a kick fault from a motion fault · gap · high
