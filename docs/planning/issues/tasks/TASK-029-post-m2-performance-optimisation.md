@@ -2,12 +2,12 @@
 id: TASK-029
 type: task
 title: "Post-M2 performance optimisation"
-status: backlog
+status: ready
 resolution: null
 priority: medium
 story: STORY-015
 milestone: MS-003
-blocked_by: [TASK-023]
+blocked_by: []
 blocks: []
 relates_to: [TASK-026, TASK-022, TASK-028]
 duplicate_of: null

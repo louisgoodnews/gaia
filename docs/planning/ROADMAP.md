@@ -15,7 +15,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 
 ## [MS-002](milestones/MS-002-m2-replay.md) M2: Replay
 
-- Status: active
+- Status: done
 - Target: not set
 
 - [EPIC-008](issues/epics/EPIC-008-replay-contexts.md) Replay contexts · done · 1/1 stories closed
@@ -30,7 +30,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · backlog · 0/1 stories closed
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · backlog · 0/1 stories closed
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · backlog · 0/1 stories closed
-- [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · backlog · 0/1 stories closed
+- [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · ready · 0/1 stories closed
 
 ## [MS-004](milestones/MS-004-m4-build.md) M4: Build
 

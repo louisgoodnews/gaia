@@ -4,12 +4,11 @@
 
 103 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (27)
+## Backlog (24)
 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · epic · medium
-- [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · epic · medium · blocked by TASK-023
 - [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
@@ -21,20 +20,18 @@
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium
 - [STORY-014](issues/stories/STORY-014-frame-regions.md) Frame regions · story · medium
-- [STORY-015](issues/stories/STORY-015-post-m2-performance.md) Post-M2 performance · story · medium · blocked by TASK-023
 - [STORY-016](issues/stories/STORY-016-post-m3-performance.md) Post-M3 performance · story · medium · blocked by EPIC-014
 - [STORY-017](issues/stories/STORY-017-post-m4-performance.md) Post-M4 performance · story · medium · blocked by EPIC-005, EPIC-011
 - [STORY-018](issues/stories/STORY-018-post-m5-performance.md) Post-M5 performance · story · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [STORY-019](issues/stories/STORY-019-post-m6-performance.md) Post-M6 performance · story · medium
 - [STORY-020](issues/stories/STORY-020-post-m7-performance.md) Post-M7 performance · story · medium
-- [TASK-029](issues/tasks/TASK-029-post-m2-performance-optimisation.md) Post-M2 performance optimisation · task · medium · blocked by TASK-023
 - [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) Post-M3 performance optimisation · task · medium · blocked by EPIC-014
 - [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) Post-M4 performance optimisation · task · medium · blocked by EPIC-005, EPIC-011
 - [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) Post-M5 performance optimisation · task · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
 - [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) Post-M7 performance optimisation · task · medium
 
-## Ready (20)
+## Ready (23)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [EPIC-009](issues/epics/EPIC-009-frame-ledger-and-system-contracts.md) Frame ledger and system contracts · epic · high
@@ -45,10 +42,12 @@
 - [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · epic · medium
 - [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · epic · medium
 - [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · epic · medium
+- [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · epic · medium
 - [STORY-003](issues/stories/STORY-003-window-and-input.md) Window and input · story · medium
 - [STORY-004](issues/stories/STORY-004-shader-compiler.md) Shader compiler · story · medium
 - [STORY-005](issues/stories/STORY-005-gpak-format.md) gpak format · story · medium
 - [STORY-011](issues/stories/STORY-011-build-gate.md) Build gate · story · medium
+- [STORY-015](issues/stories/STORY-015-post-m2-performance.md) Post-M2 performance · story · medium
 - [STORY-023](issues/stories/STORY-023-engine-owned-system-boundaries-for-the-frame-digest.md) Engine-owned system boundaries for the frame digest · story · medium
 - [STORY-024](issues/stories/STORY-024-measure-the-frame-digest-cost-against-the-budget.md) Measure the frame-digest cost against the budget · story · medium
 - [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) Generate Wayland bindings · task · medium
@@ -56,6 +55,7 @@
 - [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) Specify the shader IR subset · task · medium
 - [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) Write the gpak v0 specification · task · medium
 - [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) Build-twice reproducibility gate · task · medium
+- [TASK-029](issues/tasks/TASK-029-post-m2-performance-optimisation.md) Post-M2 performance optimisation · task · medium
 
 ## In Progress (1)
 

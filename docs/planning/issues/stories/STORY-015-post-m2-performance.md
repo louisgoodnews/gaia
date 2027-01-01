@@ -2,12 +2,12 @@
 id: STORY-015
 type: story
 title: "Post-M2 performance"
-status: backlog
+status: ready
 resolution: null
 priority: medium
 epic: EPIC-015
 milestone: MS-003
-blocked_by: [TASK-023]
+blocked_by: []
 blocks: []
 relates_to: [TASK-029, TASK-026]
 duplicate_of: null

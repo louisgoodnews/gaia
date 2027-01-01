@@ -19,7 +19,7 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 11 | [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) | Deterministic ordering | epic | medium | - | ready | - |
 | 12 | [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) | Reproducibility gate | epic | medium | - | ready | - |
 | 13 | [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) | Frame regions with bounded reset | epic | medium | - | backlog | - |
-| 14 | [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) | Post-M2 performance | epic | medium | - | backlog | TASK-023 |
+| 14 | [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) | Post-M2 performance | epic | medium | - | ready | - |
 | 15 | [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) | Post-M3 performance | epic | medium | - | backlog | EPIC-014 |
 | 16 | [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) | Post-M4 performance | epic | medium | - | backlog | EPIC-005, EPIC-011 |
 | 17 | [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) | Post-M5 performance | epic | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
@@ -35,7 +35,7 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 27 | [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) | Stale-safe handles | story | medium | - | backlog | - |
 | 28 | [STORY-013](issues/stories/STORY-013-phase-freezing.md) | Phase freezing | story | medium | - | backlog | - |
 | 29 | [STORY-014](issues/stories/STORY-014-frame-regions.md) | Frame regions | story | medium | - | backlog | - |
-| 30 | [STORY-015](issues/stories/STORY-015-post-m2-performance.md) | Post-M2 performance | story | medium | - | backlog | TASK-023 |
+| 30 | [STORY-015](issues/stories/STORY-015-post-m2-performance.md) | Post-M2 performance | story | medium | - | ready | - |
 | 31 | [STORY-016](issues/stories/STORY-016-post-m3-performance.md) | Post-M3 performance | story | medium | - | backlog | EPIC-014 |
 | 32 | [STORY-017](issues/stories/STORY-017-post-m4-performance.md) | Post-M4 performance | story | medium | - | backlog | EPIC-005, EPIC-011 |
 | 33 | [STORY-018](issues/stories/STORY-018-post-m5-performance.md) | Post-M5 performance | story | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
@@ -50,7 +50,7 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 42 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
 | 43 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
 | 44 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
-| 45 | [TASK-029](issues/tasks/TASK-029-post-m2-performance-optimisation.md) | Post-M2 performance optimisation | task | medium | - | backlog | TASK-023 |
+| 45 | [TASK-029](issues/tasks/TASK-029-post-m2-performance-optimisation.md) | Post-M2 performance optimisation | task | medium | - | ready | - |
 | 46 | [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) | Post-M3 performance optimisation | task | medium | - | backlog | EPIC-014 |
 | 47 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | EPIC-005, EPIC-011 |
 | 48 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
