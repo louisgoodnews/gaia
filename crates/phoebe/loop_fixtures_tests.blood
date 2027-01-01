@@ -1,0 +1,42 @@
+// Shared fixtures for the loop tests: a small world, and a deterministic input log with an optional change at one step.
+namespace gaia.phoebe
+
+/// A world of four entities, at rest at distinct positions. The same call gives the same world every time.
+pub fn start_world() -> World fails { WorldError } {
+    let pos: Vec<i64> = Vec.with_capacity(4)
+    let vel: Vec<i64> = Vec.with_capacity(4)
+    let i: i64 = 0
+    while i < 4 {
+        pos.push(i * 4294967296)
+        vel.push(0)
+        i = i + 1
+    }
+    World.from_parts(move pos, move vel)?
+}
+
+/// The kick an entity gets at a step, from a fixed formula. Small, so velocities never reach the clamp.
+pub fn fixture_kick(step: u64, entity: u64) -> i64 {
+    (((step * 7919 + entity * 104729) % 2001).to_i64() - 1000)
+}
+
+/// A log of the given number of steps, four inputs each. At step bump_step, the first entity gets an extra bump raw kick.
+/// With bump 0 the log is the plain fixture; with bump 1 it differs from it at that one step and no other.
+pub fn fixture_log(steps: u64, bump_step: u64, bump: i64) -> InputLog {
+    let log = InputLog.new()
+    let s: u64 = 0
+    while s < steps {
+        let inputs: Vec<Input> = Vec.with_capacity(4)
+        let e: u64 = 0
+        while e < 4 {
+            let extra: i64 = 0
+            if s == bump_step && e == 0 {
+                extra = bump
+            }
+            inputs.push(Input { target: e, kick: fixture_kick(s, e) + extra })
+            e = e + 1
+        }
+        InputLog.push_step(mut log, move inputs)
+        s = s + 1
+    }
+    log
+}

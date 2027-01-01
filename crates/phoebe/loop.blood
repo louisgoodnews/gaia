@@ -1,0 +1,57 @@
+// The fixed-step loop: advances a world one constant step at a time, feeding each step its inputs and hashing the result.
+namespace gaia.phoebe
+
+@derive(Copy, Eq)
+/// Why a step was refused. The step does not run: the world is left as it was before the step.
+pub enum LoopError {
+    TargetOutOfRange { step: u64, target: u64 },
+    KickOutOfRange { step: u64, kick: i64 },
+}
+
+/// The outcome of a run: the input log the run applied, and the hash after each step.
+pub struct Run {
+    pub log: InputLog,
+    pub trace: Trace,
+}
+
+/// Checks one step's inputs against the world, before any system sees them. Fails on the first input that names an
+/// entity the world does not have, or that kicks past KICK_LIMIT_RAW.
+priv fn check_inputs(world: World, inputs: Vec<Input>, step: u64) -> () fails { LoopError } {
+    for inp in inputs {
+        if inp.target >= world.pos.len() {
+            fail .TargetOutOfRange { step: step, target: inp.target }
+        }
+        if inp.kick > KICK_LIMIT_RAW || inp.kick < 0 - KICK_LIMIT_RAW {
+            fail .KickOutOfRange { step: step, kick: inp.kick }
+        }
+    }
+}
+
+/// Advances the world by one step: checks the inputs, counts the step, runs the system, and returns the hash of the result.
+/// Fails when an input is out of range, before the world changes.
+pub fn step(mut world: World, inputs: Vec<Input>, system: (mut World, Vec<Input>) -> ()) -> Hash fails { LoopError } {
+    check_inputs(world, inputs, world.tick)?
+    world.tick = world.tick + 1
+    system(mut world, inputs)
+    hash_world(world)
+}
+
+/// Runs every step of a log from the world, in order. Records the inputs each step applied, and the hash after each step.
+/// Fails with the first step whose inputs are refused; the steps before it are not returned.
+pub fn run(mut world: World, move log: InputLog, system: (mut World, Vec<Input>) -> ()) -> Run fails { LoopError } {
+    let hashes: Vec<Hash> = Vec.with_capacity(64)
+    let recorded = InputLog.new()
+    for inputs in move log.steps {
+        let h = step(mut world, inputs, system)?
+        hashes.push(h)
+        InputLog.push_step(mut recorded, move inputs)
+    }
+    Run { log: recorded, trace: Trace.from_hashes(move hashes) }
+}
+
+/// Replays a logged run from the same start and returns its trace. A replay that matches the recorded trace
+/// reproduces the run step for step.
+pub fn replay(mut world: World, move log: InputLog, system: (mut World, Vec<Input>) -> ()) -> Trace fails { LoopError } {
+    let r = run(mut world, move log, system)?
+    r.trace
+}

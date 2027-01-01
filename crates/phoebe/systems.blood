@@ -1,0 +1,27 @@
+// A sample system for the loop: kicks change velocities, then every entity moves by its velocity over one step.
+namespace gaia.phoebe
+
+/// Clamps a raw value to the range from minus limit to limit.
+priv fn clamp_raw(v: i64, limit: i64) -> i64 {
+    if v > limit {
+        return limit
+    }
+    if v < 0 - limit {
+        return 0 - limit
+    }
+    v
+}
+
+/// Applies the step's kicks to velocities, clamping each velocity to ±VEL_LIMIT_RAW, then moves every entity by its
+/// velocity times one step. A position past BOUND_RAW resets to the origin. The loop has already checked each target.
+pub fn integrate(mut world: World, inputs: Vec<Input>) {
+    for inp in inputs {
+        world.vel[inp.target] = clamp_raw(world.vel[inp.target] + inp.kick, VEL_LIMIT_RAW)
+    }
+    let i: u64 = 0
+    while i < world.pos.len() {
+        let next = world.pos[i] + (world.vel[i] * STEP_RAW) / gaia.core.RAW_ONE
+        world.pos[i] = if next > BOUND_RAW || next < 0 - BOUND_RAW { 0 } else { next }
+        i = i + 1
+    }
+}

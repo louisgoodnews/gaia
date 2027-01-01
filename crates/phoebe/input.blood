@@ -1,0 +1,29 @@
+// The inputs of each step, and the log of them: what a replay feeds back to the world, one step at a time.
+namespace gaia.phoebe
+
+@derive(Copy)
+/// One input: a kick to the velocity of one entity, in raw units. The entity is named by its index.
+pub struct Input {
+    pub target: u64,
+    pub kick: i64,
+}
+
+/// The log of a run: the inputs of every step, in step order. Replaying the log from the same start reproduces the run.
+pub struct InputLog {
+    priv steps: Vec<Vec<Input>>,
+}
+
+/// An empty log, with no steps.
+pub fn InputLog.new() -> InputLog {
+    InputLog { steps: Vec.with_capacity(64) }
+}
+
+/// Appends one step's inputs to the log, after the steps already in it.
+pub fn InputLog.push_step(mut log: InputLog, move inputs: Vec<Input>) {
+    log.steps.push(inputs)
+}
+
+/// The number of steps in the log.
+pub fn InputLog.step_count(log: InputLog) -> u64 {
+    log.steps.len()
+}
