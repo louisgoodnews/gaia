@@ -87,6 +87,14 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - [EPIC-028](issues/epics/EPIC-028-causal-fact-stream-in-the-ledger.md) Causal fact stream in the ledger · backlog · 0/1 stories closed
 - [EPIC-029](issues/epics/EPIC-029-reactive-rules-and-verification-suite.md) Reactive rules and verification suite · backlog · 0/1 stories closed
 
+## [MS-010](milestones/MS-010-m10-ui.md) M10: UI
+
+- Status: planned
+- Target: not set
+
+_No epics assigned._
+
+
 ## Unscheduled epics
 
 _None._
