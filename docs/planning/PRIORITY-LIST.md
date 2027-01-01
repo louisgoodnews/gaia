@@ -19,22 +19,21 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 11 | [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) | Default and replay contexts | story | high | - | ready | - |
 | 12 | [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) | Ledger and manifests | story | high | - | ready | - |
 | 13 | [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) | Vulkan smoke test with validation in CI | task | high | - | in-progress | TASK-005 |
-| 14 | [TASK-020](issues/tasks/TASK-020-matching-hash-test-across-two-contexts.md) | Matching-hash test across two contexts | task | high | - | in-progress | TASK-018, TASK-019, TASK-027 |
-| 15 | [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) | Fault injection and agent query test | task | high | - | in-progress | TASK-022, TASK-027 |
-| 16 | [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) | Wayland and evdev input | epic | medium | - | ready | - |
-| 17 | [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) | Gaia shader path | epic | medium | - | ready | - |
-| 18 | [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) | gpak asset container | epic | medium | - | ready | - |
-| 19 | [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) | Deterministic ordering | epic | medium | - | ready | - |
-| 20 | [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) | Reproducibility gate | epic | medium | - | ready | - |
-| 21 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | ready | - |
-| 22 | [STORY-004](issues/stories/STORY-004-shader-compiler.md) | Shader compiler | story | medium | - | ready | - |
-| 23 | [STORY-005](issues/stories/STORY-005-gpak-format.md) | gpak format | story | medium | - | ready | - |
-| 24 | [STORY-010](issues/stories/STORY-010-ordered-collections.md) | Ordered collections | story | medium | - | ready | - |
-| 25 | [STORY-011](issues/stories/STORY-011-build-gate.md) | Build gate | story | medium | - | ready | - |
-| 26 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
-| 27 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
-| 28 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
-| 29 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
-| 30 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
-| 31 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
-| 32 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
+| 14 | [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) | Fault injection and agent query test | task | high | - | in-progress | TASK-022, TASK-027 |
+| 15 | [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) | Wayland and evdev input | epic | medium | - | ready | - |
+| 16 | [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) | Gaia shader path | epic | medium | - | ready | - |
+| 17 | [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) | gpak asset container | epic | medium | - | ready | - |
+| 18 | [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) | Deterministic ordering | epic | medium | - | ready | - |
+| 19 | [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) | Reproducibility gate | epic | medium | - | ready | - |
+| 20 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | ready | - |
+| 21 | [STORY-004](issues/stories/STORY-004-shader-compiler.md) | Shader compiler | story | medium | - | ready | - |
+| 22 | [STORY-005](issues/stories/STORY-005-gpak-format.md) | gpak format | story | medium | - | ready | - |
+| 23 | [STORY-010](issues/stories/STORY-010-ordered-collections.md) | Ordered collections | story | medium | - | ready | - |
+| 24 | [STORY-011](issues/stories/STORY-011-build-gate.md) | Build gate | story | medium | - | ready | - |
+| 25 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
+| 26 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
+| 27 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
+| 28 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
+| 29 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
+| 30 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
+| 31 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |

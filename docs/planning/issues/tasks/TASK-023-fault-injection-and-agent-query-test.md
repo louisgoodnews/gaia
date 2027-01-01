@@ -38,3 +38,9 @@ Not started.
 ## Notes
 
 Follows from the approved recommendations in the engine contract ([docs/engine/CONTRACT.md](../../engine/CONTRACT.md)).
+
+## Outcome so far
+
+The fault injection and scripted query procedure are merged. Measured score: 10 of 20, with at most 3 query calls each. The success test needs at least 18, so the test is NOT met.
+
+Cause: the ledger's state hash covers positions only (`positions_hash`), and its system facts are declared write sets, identical in clean and faulty runs. The 10 velocity faults therefore show up as position changes in the motion system, so the ledger cannot tell the kick system from the motion system. Fixing this needs a ledger format change, for example a velocity digest or the observed writes per system. That is a design decision, and it is not made here. The score also measures a scripted procedure, not an LLM agent.

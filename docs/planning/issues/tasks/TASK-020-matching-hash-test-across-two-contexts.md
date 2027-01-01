@@ -2,8 +2,8 @@
 id: TASK-020
 type: task
 title: "Matching-hash test across two contexts"
-status: in-progress
-resolution: null
+status: done
+resolution: completed
 priority: high
 story: STORY-008
 milestone: MS-002
@@ -33,7 +33,7 @@ Run the scripted M1 scene under the default and replay contexts, and fail if any
 
 ## Resolution
 
-Not started.
+Delivered in `crates/scene` (`contexts.blood`, `replay_tests.blood`): the default run goes through the capability contexts of gaia.themis, and the replay run re-runs the same scene from the recorded input log. Per-step hashes match at every frame, and the trace equals `run_scene`'s. A one-unit change to the kick at frame 100 gives first divergence at frame 100 (negative control). Limits: the systems reach positions and velocities through gaia.phoebe's accessors, not Themis's column access, and the motion system needs two contexts because Themis allows one read and one write per context. The contexts differ only in their input source, since there is no scheduler yet. The compile-fail check for an undeclared read is manual.
 
 ## Notes
 
