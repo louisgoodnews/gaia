@@ -5,7 +5,7 @@ title: "Owned Vulkan bindings"
 status: ready
 resolution: null
 priority: high
-milestone: MS-001
+milestone: MS-002
 blocked_by: []
 blocks: []
 relates_to: []
