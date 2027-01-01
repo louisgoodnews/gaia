@@ -1,0 +1,20 @@
+// Routes a request to its command, and refuses one whose version the server does not speak.
+namespace gaia.protocol
+
+/// The schema version the server speaks for a request's command.
+pub fn version_of(r: Request) -> u32 {
+    match r {
+        Request.Banner(_) => BANNER_VERSION,
+    }
+}
+
+/// Answers an envelope: refuses it when its version is not the one the server speaks, otherwise runs its command.
+pub fn handle(e: Envelope) -> Response fails { Refusal } {
+    let speaks = version_of(e.request)
+    if e.version != speaks {
+        fail Refusal.UnknownVersion { asked: e.version, speaks: speaks }
+    }
+    match e.request {
+        Request.Banner(r) => Response.Banner(banner(r)),
+    }
+}

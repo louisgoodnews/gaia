@@ -1,0 +1,27 @@
+// Tests for the protocol dispatch: a request at the served version runs, and one at any other version is refused.
+namespace gaia.protocol
+
+test "a banner request at the served version returns the banner" {
+    let e = Envelope { version: BANNER_VERSION, request: Request.Banner(BannerRequest { }) }
+    match handle(e)? {
+        Response.Banner(b) => assert b.text == "gaia 0.1.0\n",
+    }
+}
+
+test "a banner request with an unknown version is refused" {
+    let e = Envelope { version: BANNER_VERSION + 1, request: Request.Banner(BannerRequest { }) }
+    let refused = try {
+        handle(e)?
+        false
+    } catch { Refusal.UnknownVersion { asked, speaks } => asked == 2 && speaks == 1 }
+    assert refused
+}
+
+test "a banner request with version zero is refused" {
+    let e = Envelope { version: 0, request: Request.Banner(BannerRequest { }) }
+    let refused = try {
+        handle(e)?
+        false
+    } catch { Refusal.UnknownVersion { asked, speaks } => asked == 0 }
+    assert refused
+}

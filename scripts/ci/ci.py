@@ -2,7 +2,7 @@
 """Local CI. The gate every change passes before it is merged. There is no GitHub CI.
 
 Runs the checks in order: lint, type and ownership check, Blood tests (debug and release), a debug
-build of the app, then the planning, project, template, merge, source and agent scripts, and the system manifest check with their
+build of the app, then the planning, project, template, merge, source, protocol and agent scripts, and the system manifest check with their
 unit tests. `--fast` leaves out the slow steps, release tests and the build. The merge gate checks
 the fast set before a merge, and the full set runs when a branch is pushed (see docs/agents/MERGE.md).
 
@@ -134,6 +134,14 @@ def build_steps(python: str) -> List[Step]:
             (
                 (python, "scripts/source/check_source.py"),
                 (python, "-m", "unittest", "discover", "-s", "scripts/source", "-p", "test_*.py"),
+            ),
+        ),
+        Step(
+            "protocol",
+            "control protocol schemas match their lock, and the check's unit tests",
+            (
+                (python, "scripts/protocol/check_schema.py"),
+                (python, "-m", "unittest", "discover", "-s", "scripts/protocol", "-p", "test_*.py"),
             ),
         ),
         Step(

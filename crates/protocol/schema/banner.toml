@@ -1,0 +1,10 @@
+# The banner command's schema: its version, and the fields of its request and response.
+# The gate (scripts/protocol/check_schema.py) checks it against schema/lock.toml. Field types: str, u32, u64, i64, bool.
+command = "banner"
+version = 1
+
+[request]
+# The banner request has no fields.
+
+[response]
+text = "str"

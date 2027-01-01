@@ -1,0 +1,17 @@
+// The envelope every request carries: the version of the command's schema it was written against, and the request.
+namespace gaia.protocol
+
+@derive(Copy)
+/// A request: one variant per command, holding that command's typed request.
+pub enum Request { Banner(BannerRequest) }
+
+/// A response: one variant per command, holding that command's typed response.
+pub enum Response { Banner(BannerResponse) }
+
+@derive(Copy)
+/// An envelope: the schema version the client speaks for the request's command, and the request itself.
+pub struct Envelope { version: u32, request: Request }
+
+@derive(Copy)
+/// Why a request is refused. It names the version the client asked for and the version the server speaks.
+pub enum Refusal { UnknownVersion { asked: u32, speaks: u32 } }

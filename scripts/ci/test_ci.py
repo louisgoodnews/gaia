@@ -22,7 +22,7 @@ class BuildStepsTest(unittest.TestCase):
         self.assertEqual(
             names,
             ["lint", "check", "test", "test-release", "build",
-             "planning", "project", "deps", "template", "merge", "source", "vk", "manifests", "trig",
+             "planning", "project", "deps", "template", "merge", "source", "protocol", "vk", "manifests", "trig",
              "agents", "ci"],
         )
 

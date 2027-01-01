@@ -1,0 +1,6 @@
+# The versions the gate last recorded, one table per command: the version and a digest of its schema.
+# Written by `python3 scripts/protocol/check_schema.py lock`. Never edit it by hand.
+
+[banner]
+version = 1
+digest = "sha256:28a84170b5aa18e6e722b3b9d49b1987948330aa76b0986bb6a1ecd1d16b84e0"
