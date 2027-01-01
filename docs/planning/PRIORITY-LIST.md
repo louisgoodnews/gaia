@@ -30,7 +30,7 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 22 | [STORY-005](issues/stories/STORY-005-gpak-format.md) | gpak format | story | medium | - | ready | - |
 | 23 | [STORY-011](issues/stories/STORY-011-build-gate.md) | Build gate | story | medium | - | ready | - |
 | 24 | [STORY-013](issues/stories/STORY-013-phase-freezing.md) | Phase freezing | story | medium | - | backlog | STORY-012 |
-| 25 | [STORY-014](issues/stories/STORY-014-frame-regions.md) | Frame regions | story | medium | - | backlog | - |
+| 25 | [STORY-014](issues/stories/STORY-014-frame-regions.md) | Frame regions | story | medium | - | in-progress | - |
 | 26 | [STORY-016](issues/stories/STORY-016-post-m3-performance.md) | Post-M3 performance | story | medium | - | backlog | EPIC-014 |
 | 27 | [STORY-017](issues/stories/STORY-017-post-m4-performance.md) | Post-M4 performance | story | medium | - | backlog | EPIC-005, EPIC-011 |
 | 28 | [STORY-018](issues/stories/STORY-018-post-m5-performance.md) | Post-M5 performance | story | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
