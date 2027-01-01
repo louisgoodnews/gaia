@@ -39,8 +39,8 @@ priv fn fill(index: u64, e: Uevent) -> PadSlot {
 }
 
 /// Writes slot i. False only when i is past the table, which the callers have already excluded.
-priv fn store_slot(mut t: PadTable, i: u64, slot: PadSlot) -> bool {
-    t.slots.set(i, slot) catch { std.NotFound => return false }
+priv fn store_slot(mut t: PadTable, i: u64, move slot: PadSlot) -> bool {
+    t.slots.set(i, move slot) catch { std.NotFound => return false }
     true
 }
 
@@ -52,7 +52,7 @@ priv fn remove_at(mut t: PadTable, found: Option<u64>) -> Hotplug {
         return Hotplug.Ignored
     }
     let next = PadSlot { present: false, ..slot }
-    if !store_slot(mut t, i, next) {
+    if !store_slot(mut t, i, move next) {
         return Hotplug.Ignored
     }
     Hotplug.Removed { index: i }
@@ -68,7 +68,8 @@ priv fn append_pad(mut t: PadTable, e: Uevent) -> Hotplug {
 /// Reuses an absent slot, or appends one, and returns Added.
 priv fn insert_pad(mut t: PadTable, e: Uevent) -> Hotplug {
     let .Some(i) = free_index(t) else { return append_pad(mut t, e) }
-    if !store_slot(mut t, i, fill(i, e)) {
+    let slot = fill(i, e)
+    if !store_slot(mut t, i, move slot) {
         return Hotplug.Ignored
     }
     Hotplug.Added { index: i }
@@ -79,7 +80,8 @@ priv fn place_pad(mut t: PadTable, e: Uevent, found: Option<u64>) -> Hotplug {
     let .Some(i) = found else { return insert_pad(mut t, e) }
     let .Some(slot) = t.slots.get_cloned(i) else { return Hotplug.Ignored }
     let was = slot.present
-    if !store_slot(mut t, i, fill(i, e)) {
+    let next = fill(i, e)
+    if !store_slot(mut t, i, move next) {
         return Hotplug.Ignored
     }
     if was {

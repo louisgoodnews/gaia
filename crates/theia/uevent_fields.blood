@@ -18,19 +18,19 @@ priv fn unquote(text: str) -> str {
     if text.len() >= 2 && text.byte(0) == '"' && text.byte(text.len() - 1) == '"' {
         return text[1..text.len() - 1].clone()
     }
-    text
+    text.clone()
 }
 
 /// Stores one KEY=VALUE pair. A KEY bitmap or ID_INPUT_JOYSTICK=1 marks the device as a pad.
 priv fn store_pair(key: str, value: str, mut e: Uevent) {
     if key == "ACTION" {
-        e.action = value
+        e.action = value.clone()
     } else if key == "DEVPATH" {
-        e.devpath = value
+        e.devpath = value.clone()
     } else if key == "SUBSYSTEM" {
-        e.subsystem = value
+        e.subsystem = value.clone()
     } else if key == "DEVNAME" {
-        e.devname = value
+        e.devname = value.clone()
     } else if key == "NAME" {
         e.name = unquote(value)
     } else if key == "ID_INPUT_JOYSTICK" && value == "1" {

@@ -55,16 +55,17 @@ priv fn parse_udev(bytes: [u8]) -> Uevent fails { UeventError } {
     if len > bytes.len() - off {
         fail UeventError.Truncated { have: bytes.len() - off, need: len }
     }
-    parse_fields(bytes, off, off + len)
+    parse_fields(bytes, off, off + len)?
 }
 
 /// Reads one kernel kobject uevent, or one libudev monitor message when the slice starts with "libudev".
 /// Returns the fields the hot-plug table needs. Fails on a short header, a bad magic, non-UTF-8 text, or a missing action.
 pub fn parse_uevent(bytes: [u8]) -> Uevent fails { UeventError } {
     if is_udev_prefix(bytes) {
-        return parse_udev(bytes)
+        let event = parse_udev(bytes)?
+        return event
     }
-    parse_fields(bytes, 0, bytes.len())
+    parse_fields(bytes, 0, bytes.len())?
 }
 
 /// The end offset of the length-prefixed message that starts at `at`. Four little-endian bytes give the body length.
