@@ -10,6 +10,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- `docs/engine/shader-ir.md`: the shader IR text syntax and the vertex, fragment, and compute subset, with three example shaders (TASK-010). Mesh-shader syntax stays deferred, and SPIR-V emission stays TASK-011.
 - Wayland client bindings: `tools/wlgen` generates `crates/theia` from the vendored Wayland and wayland-protocols XML for xdg-shell, relative-pointer, pointer-constraints, `wl_seat` and `wl_keyboard` (TASK-007). The gate's `wayland` step checks the generated files are current.
 - Store hot-path measurements for handle lookup, freeze, and region reset (TASK-030).
 - The build-twice gate names an injected timestamp and passes a clean build (TASK-025).
