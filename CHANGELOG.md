@@ -4,6 +4,10 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep unmerged worktree commits by checking exact PR head and ancestry; isolate worktree Git invocations and test fixtures from inherited hook variables.
+
 ### Added
 
 - The fault query's no-system path is tested: a frame whose state differs while every system digest matches is returned with no system named (TASK-035).
