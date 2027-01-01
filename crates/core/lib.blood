@@ -1,0 +1,10 @@
+// The core of gaia: the identity of the engine, shared by every other module.
+namespace gaia.core
+
+/// The engine version. Kept in step with the version in each package.blood.
+pub const VERSION: str = "0.1.0"
+
+/// The line the gaia command prints: the engine name and its version.
+pub fn banner() -> str {
+    "gaia ${VERSION}\n"
+}

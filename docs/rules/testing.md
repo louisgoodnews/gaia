@@ -8,15 +8,14 @@
 
 ## Where tests live
 
-- Unit tests live in the module's `tests/` directory, never inline in the source file. See [rust.md](rust.md#modules-and-tests). *(review)*
-- Integration tests of the public API live in the crate's root `tests/`. *(review)*
-- Runnable examples live in `examples/` and MUST compile under `cargo test`. *(script)*
-- Benchmarks live in `benches/`. *(review)*
+- Unit tests live in `foo_tests.blood` beside `foo.blood`, never inline in the source file. See [blood.md](blood.md#tests). *(review)*
+- Integration tests of a package's public API live in the package's `tests/` folder. *(review)*
+- Benchmarks are measured with `blood bench`, and a performance claim cites its result. *(review)*
 
 ## How to run them
 
-- `scripts/check.sh` runs the full workspace check. It MUST pass before every commit. It is not run during work. *(review)*
-- While working, run `scripts/check-changed.sh`. It checks only the files that changed, and only the packages and scripts they belong to. *(review)*
-- Checks MUST be run over what was edited or changed, not over the whole workspace, until the commit. *(review)*
+- `scripts/check.sh` runs the full local gate: lint, check, tests in debug and release, the app build, and the script checks. It MUST pass before every commit. It is not run during work. *(review)*
+- While working, run `scripts/check-changed.sh`. It lints, checks and tests only the Blood files that changed, and the tests that reach them, and runs the script checks their changes need. *(review)*
+- Checks MUST be run over what was edited or changed, not over the whole workspace, until the commit. A change to a manifest widens the check to the workspace. *(review)*
 - Tests MUST NOT depend on network access, wall-clock time, or the order in which they run. *(review)*
 - Tests that write files MUST use a temporary directory and clean up after themselves. *(review)*

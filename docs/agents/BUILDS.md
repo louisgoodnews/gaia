@@ -2,10 +2,10 @@
 
 This file tells an agent how to share a machine with other sessions when it builds or tests the
 code. The other sessions may be deployed agents, agents started on their own, or Claude sessions a
-person is working in. Several Rust builds at once can use up the CPU, memory and disk. Then the machine
+person is working in. Several builds at once can use up the CPU, memory and disk. Then the machine
 locks up, a build is killed by the out-of-memory killer, or other sessions fail for no reason. Read
-this before you run any command that compiles code: `cargo build`, `cargo check`, `cargo test`,
-`cargo clippy`, `cargo run` and `scripts/check.sh`.
+this before you run any command that compiles code: `blood check`, `blood test`, `blood build`,
+`blood run`, `blood lint` and `scripts/check.sh`.
 
 It applies between sessions, not only inside one deployment. The contract's build waves
 ([CONTRACT.md](CONTRACT.md), section 6) coordinate the agents of one deployment. This file covers
@@ -27,7 +27,7 @@ idle.
 **Processes.** Check for compilers and test runners that are already running:
 
 ```sh
-ps -eo pid,etime,pcpu,pmem,args | grep -E 'cargo|rustc|clippy|check\.sh' | grep -v grep
+ps -eo pid,etime,pcpu,pmem,args | grep -E 'blood|check\.sh' | grep -v grep
 ```
 
 Process listings do not show which session started a process. Treat any running build as someone
@@ -92,34 +92,35 @@ have it, and `DONE` and `LOCK-FREED` when it ends. Write them even when the buil
   that is no longer running. Then message the owning session, or tell the person, before you
   remove it.
 - Use the same path in every session, whatever worktree or directory you are in.
-- A build that needs more than one command (for example `cargo build` then `cargo test`) holds the
+- A build that needs more than one command (for example `blood check` then `blood test`) holds the
   lock for all of them. Do not release it between steps.
 
 ## 4. Limit the build while others are running
 
-When another session is known to be active, run the build with fewer parallel jobs, so the machine
+When another session is known to be active, run the build with fewer compiler workers, so the machine
 keeps room for the rest:
 
 ```sh
-export CARGO_BUILD_JOBS=$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))
+export BLOOD_JOBS=$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))
 ```
 
 Use the same value for every build in the session. Keep the lock (section 3) even with a limit.
 The limit does not replace it.
 
-Test runs use threads too. Limit them with `RUST_TEST_THREADS` when the test suite is heavy.
+Tests that use the task pool take their width from `BLOOD_THREADS`. Lower it when the suite is heavy and
+other sessions are active.
 
 ## 5. Share the build cache, not the lock
 
-A shared target directory saves work, because each build reuses the output of the others. Cargo
-locks the target directory itself, so two builds on one directory wait for each other and do not
-corrupt it. A separate target directory per session costs memory and disk for each one.
+A shared store saves work, because each build reuses the output of the others. A separate store per
+session costs memory and disk for each one. Blood's default store, in the user cache, is shared by every
+session on the machine.
 
-Use the `CARGO_TARGET_DIR` that the coordinator recorded in `docs/decisions/` for the deployment
-(`CONTRACT.md`, section 6). Do not put `CARGO_TARGET_DIR` in `.cargo/config.toml`.
+Use the store that the coordinator recorded in `docs/decisions/` for the deployment (`CONTRACT.md`,
+section 6), through `BLOOD_DB`. Do not commit it to the repository.
 
-Even with a shared directory, the lock in section 3 still applies. The lock keeps the machine from
-doing several heavy builds at once, which cargo's own lock does not prevent.
+Even with a shared store, the lock in section 3 still applies. The lock keeps the machine from doing
+several heavy builds at once, which a shared cache does not prevent.
 
 ## 6. Release and report
 
@@ -136,5 +137,5 @@ doing several heavy builds at once, which cargo's own lock does not prevent.
   stale as section 3 describes.
 - Kill another session's build process. Ask its owner, or the person, first.
 - Run `scripts/check.sh` in several worktrees at once. Each one is a full build.
-- Run `cargo clean` on a target directory that another session may be using.
+- Delete a Blood store that another session may be using. `blood cache prune --dry-run` shows what it would remove.
 - Remove the lock directory to get past a wait without checking the owner.

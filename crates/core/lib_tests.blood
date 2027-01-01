@@ -1,0 +1,6 @@
+// Tests for the banner the gaia core produces.
+namespace gaia.core
+
+test "the banner names the engine and its version" {
+    assert banner() == "gaia 0.1.0\n"
+}

@@ -46,21 +46,23 @@ existing engine's ecosystem on day one. Those are non-goals, listed in section 8
 
 ### 3.1 The language is Blood, as Anomaly defines it
 
-Gaia is written in Blood from [github.com/anomalyco/blood](https://github.com/anomalyco/blood). The features
-this vision relies on, as reported by search summaries of the repository and its Chinese README, are:
+Gaia is written in Blood from [github.com/anomalyco/blood](https://github.com/anomalyco/blood). The features this vision relies on, as confirmed by Blood 0.0.24's own guide (`blood guide`), are:
 
 - **Compile-time ownership checking**, with no garbage collector and no lifetime parameters. Gaia uses
   ownership to express phases: a region borrowed for reading during a phase cannot be written to during that
   phase, and the compiler enforces it.
+- **Services.** `needs { ... }` declares the host services a function uses, and `provide { ... }` supplies them
+  to a call or a test. This is the mechanism section 6.1 is built on, and `caps` in `package.blood` bounds the
+  host access a package may be granted.
 - **Refinement types**, which suit units, fixed-point ranges and validated identifiers.
 - **Compile-time code generation** (`@derive`, per the repository's Chinese README), which suits generated
   serialisation, hashing and manifests.
 - **Incremental checking and testing** (`blood check`, `blood test`), which suits a large modular engine.
 - **Native and WebAssembly targets**, and a package manager and language server.
 
-Three things the vision needs are **not** confirmed in the sources used here, and the vision does not depend on
-them: algebraic effects, multiple dispatch, and content-addressed builds. Where an earlier draft relied on
-them, this version uses a mechanism that is available, or marks the idea as conditional.
+Algebraic effects and multiple dispatch are **not** confirmed by the guide, so the vision does not depend on
+them. The guide does not describe content-addressed builds for Blood's own build cache, so Gaia's asset
+addressing (6.4) is a layer built on top of Blood, not an assumed feature of it.
 
 The repository states that the language is **pre-alpha**, that breaking changes are expected before 1.0, and
 that the ownership checker has known gaps. That makes the language a dependency with real risk. Gaia must
@@ -72,13 +74,12 @@ production until it is.
 "Stupidly fast" is the project's own claim. Gaia treats performance as a measured question and schedules its
 first measurement in milestone M0.
 
-### 3.2 The current repository is a Rust scaffold
+### 3.2 The repository is Blood
 
-The repository was generated from the `agentic-starter-for-rust` template (version 0.2.0). Its code is Rust,
-its rules (`docs/rules/rust.md`, `docs/rules/principles.md`) are written for Rust, and its gate
-(`scripts/check.sh`) runs Cargo. The template's habits, such as the 150-line file limit and the ban on
-methods that mutate hidden state, are good engineering and this vision keeps them in spirit. They do not carry
-over to Blood unchanged. An ADR must replace the Rust rules before the first line of Blood lands (section 10).
+The Rust scaffold from the template was removed in [DEC-001](../decisions/DEC-001-replace-rust-with-blood.md),
+under [ADR 0001](../adr/0001-replace-rust-with-blood.md). Blood 0.0.24 is pinned in `workspace.blood`. The
+habits the Rust rules encoded, such as the 150-line file limit and the single-purpose test, carry over as the
+rules in [docs/rules/blood.md](../rules/blood.md).
 
 ### 3.3 Modularity is a measurable property
 
@@ -150,7 +151,7 @@ single place where a system's rights are granted, so that replay, rollback and t
 context implementation, is the proposal.
 
 **Idea.** A system is an ordinary function. It takes a capability context and declares, in its signature, the
-access it needs. The context is the only route to the world:
+access it needs. The context is the only route to the world. The signature below is illustrative; its final form is decided at M1:
 
 ```
 system integrate_motion(ctx: Ctx<Read<Velocity>, Write<Position>>, dt: Seconds)
@@ -174,8 +175,7 @@ needs its own version of the code, and the versions drift apart.
 in release builds. The ownership checker has known gaps (section 3.1), so the context's exclusivity guarantees
 must be tested, not assumed.
 
-**Conditional upgrade.** If Blood later gains algebraic effects, the context can become an effect handler with
-the same signatures. The vision does not require it.
+**Mechanism.** The context is built on Blood's `needs` and `provide` services, which the guide confirms. Algebraic effects are not required. If Blood adds them, the contexts could be expressed as handlers, as a later upgrade.
 
 **Success test.** (a) Reading a component a system did not declare fails to compile. (b) The same system runs under
 the replay and default contexts and produces identical hashes. (c) A system's measured cost above its declared
@@ -365,8 +365,8 @@ its sandbox.
 | Neural passes are not reproducible | They conflict with determinism | Exclude them from simulation (6.6); measure against the reference |
 | Cryptography and TLS are unaudited | Networking depends on them | Do not ship networking that depends on them until audited, or use an audited external implementation through a module boundary |
 | Too many abstractions before any game runs | A modular engine can stall on its seams | Milestones start from one playable scene; each seam is added when a second implementation needs it |
-| The Rust scaffold and its rules diverge from Blood | Tooling and habits will pull against the vision | An ADR replaces the Rust rules for Blood; scripts are ported or replaced in the same change |
-| Sources are secondary summaries | Language facts here come from search summaries, not a read of the repository | Read the repository, its specification and releases before each design is relied on |
+| The Rust scaffold and its rules diverge from Blood | Tooling and habits would pull against the vision | Resolved: ADR 0001 replaced the Rust rules, scripts and gate |
+| The repository itself was not read | Language details come from the installed toolchain and its guide, not the repository's source | Read the repository, its specification and releases before each upgrade |
 
 ## 8. Non-goals
 
@@ -382,10 +382,11 @@ The research was a limited search, run at the time of writing. It was not a syst
 are grouped by the approach they support.
 
 **The language (3.1).**
-- Blood, the language assumed here, by Anomaly: [github.com/anomalyco/blood](https://github.com/anomalyco/blood). Its
-  Chinese README describes the ownership model, `@derive`, and the pre-alpha status. The repository was not attached
-  to this session, so those details come from search summaries and were not read directly.
-- Blood's stated gaps and status should be checked against the repository's own releases and docs before relying on them.
+- Blood, the language assumed here, by Anomaly: [github.com/anomalyco/blood](https://github.com/anomalyco/blood).
+  Blood 0.0.24 was installed from its release and its guide was read with `blood guide` (services, packages,
+  testing and style). The repository itself is not attached to this session, so the design relies on the
+  installed toolchain and its guide rather than the repository's source.
+- Blood's stated gaps and status should be checked against the repository's releases and docs at each upgrade.
 
 **Memory and handles (6.2).**
 - Vale's generational references, the source of the handle pattern in the wider literature:
@@ -429,8 +430,8 @@ proposals or conditional.
 
 1. **Language version.** Which Blood release does M0 pin, and which features in section 3.1 are present in it? Read the
    repository's releases and docs to confirm the summary used here.
-2. **Language migration.** Does Gaia replace the Rust scaffold now, or keep it until the first Blood module is ready? Either
-   way, the ADR that replaces the Rust rules is needed first.
+2. **Language migration.** Resolved by [ADR 0001](../adr/0001-replace-rust-with-blood.md) and DEC-001: Gaia replaced the
+   Rust scaffold, and the Blood rules are in [docs/rules/blood.md](../rules/blood.md).
 3. **Numerics.** Fixed-point, integer or soft-float simulation? This decides how hard 6.3 is and which parts of the math library exist.
 4. **Graphics API.** Which GPU abstraction is the first target, and does `gaia-gpu` wrap it or define its own?
 5. **Chunking.** The target size and threshold for content-defined chunking in 6.4, to be measured on real assets.

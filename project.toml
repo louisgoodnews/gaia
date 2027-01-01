@@ -1,4 +1,5 @@
 # The project's name. Scripts read it from here, so a rename changes it in one place.
-# The Cargo manifests cannot read this file. Rename the root package and the three crates to match,
-# then run `python3 scripts/project/project.py check`, which says which ones still differ.
+# The Blood packages cannot read this file. Rename the app package (app/package.blood) and each library
+# (crates/<part>/package.blood, named <project>.<part>) to match, then run
+# `python3 scripts/project/project.py check`, which says which ones still differ.
 name = "gaia"

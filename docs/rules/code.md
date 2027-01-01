@@ -1,7 +1,7 @@
 # General code rules
 
 These rules apply to all source code, in any language. The language-specific rules are in
-[rust.md](rust.md). The [core principles](principles.md) take precedence over these.
+[blood.md](blood.md). The [core principles](principles.md) take precedence over these.
 
 ## Clarity
 
@@ -36,6 +36,6 @@ These rules apply to all source code, in any language. The language-specific rul
 
 ## Consistency
 
-- Formatting MUST be done by the project formatter, not by hand. *(script)*
+- Style MUST pass `blood lint`, which the local gate runs. *(script)*
 - Files MUST end with a newline and use LF line endings. *(review)*
 - A new file SHOULD follow the structure of the files around it. *(review)*

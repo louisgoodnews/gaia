@@ -1,0 +1,7 @@
+// The gaia command. Its entry point prints the engine banner and exits.
+namespace gaia
+
+/// The entry point. Prints the banner to standard output; fails only if writing it fails.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(gaia.core.banner())?
+}

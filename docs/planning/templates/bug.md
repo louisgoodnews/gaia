@@ -39,7 +39,7 @@ What should happen, and where that is specified.
 ## Environment
 
 - Commit or version:
-- OS / toolchain (`rustc --version`):
+- OS / toolchain (`blood --version`):
 
 ## Root cause
 

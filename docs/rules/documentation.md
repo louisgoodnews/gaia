@@ -25,25 +25,13 @@
 
 ## Code documentation
 
-Every top-level item in a crate's `src/` tree is documented in two places: inline, and in a
-Markdown page under `docs/src/`.
+Every top-level item in a package's source is documented inline, with a `///` comment. Blood reads
+these comments for `blood show --docs`, so they are the reference. There are no separate pages.
 
-### Inline
-
-- Every `.rs` file MUST start with a `//!` comment that says what the file is for. *(script)*
-- Every top-level item (`fn`, `struct`, `enum`, `trait`, `type`, `const`, `static`) MUST have a `///` doc comment directly above it, attributes excepted. *(script)*
+- Every `.blood` file MUST start with a `//` comment that says what the file is for. *(script)*
+- Every top-level item outside tests MUST have a `///` comment directly above it, attributes excepted. *(script)*
 - Inline `//` comments MUST explain why a non-obvious step is taken. They MUST NOT restate the code. *(review)*
-
-### Markdown pages
-
-- Every top-level item MUST have a page at `docs/src/<crate>/<path>/<kind>_<name>.md`. *(script)*
-  - `<crate>` is the crate name with `-` replaced by `_`.
-  - `<path>` is the `.rs` file's path under `src/`, without `.rs`. For `src/parser/tokens.rs`, that is `parser/tokens`. For `src/lib.rs`, it is `lib`.
-  - `<kind>` is `function`, `struct`, `enum`, `trait`, `type`, `const` or `static`.
-  - `<name>` is the item's name as written in the code.
-- Pages follow [docs/templates/item-doc.md](../templates/item-doc.md). *(review)*
-- A page MUST be updated in the same change as the item it describes. *(review)*
-- Items inside `tests/` directories are not documented this way. *(script)*
+- The design of a package, and the decisions behind it, are written in `docs/architecture/` and `docs/decisions/`, not in a file-by-file page set. *(review)*
 
 ## Decisions
 

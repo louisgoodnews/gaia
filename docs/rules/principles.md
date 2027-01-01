@@ -19,15 +19,14 @@ test you can apply during review.
 
 - Logic is written as functions that take data in and return data out.
 - Functions SHOULD be pure: the same input gives the same output, and nothing global is read or written.
-- Side effects (I/O, clocks, randomness) are pushed to the edges of the program, in `main.rs` or a thin adapter module.
+- Side effects (I/O, clocks, randomness) are pushed to the edges of the program, in `app/main.blood` or a thin adapter module.
 
 ## 4. No OOP
 
-- Structs are data containers. They hold fields and nothing else.
-- An `impl` block MAY contain constructors (`new`, `from_*`) and standard trait implementations (`Default`, `From`, `Display`). *(review)*
-- An `impl` block MUST NOT contain methods that hold, mutate or hide state, such as `&mut self` methods. Inherent `&mut self` methods are checked by script, and the rest in review. *(script, review)*
-- Behaviour that operates on a struct is a free function that takes it as an argument.
-- Traits MUST NOT be used as stateful object hierarchies or trait objects that carry state. *(review)*
+- Structs and enums are data. They hold fields and variants and nothing else.
+- Behaviour that operates on a type is a function that takes the value as an argument. It may be named `fn Type.name` when it belongs to the type. *(review)*
+- A function MUST NOT hold or hide state between calls. State is passed in and returned. *(review)*
+- State that comes from the outside, such as a clock or a file system, is reached through a service declared with `needs`. Tests replace the service with `provide`. *(review)*
 
 ## 5. Build code highly modular, with maximum flexibility
 
@@ -42,7 +41,7 @@ test you can apply during review.
 
 ## 7. Build reusable code
 
-- Before writing a helper, search for an existing one in the crate. Reuse beats a second copy.
+- Before writing a helper, search for an existing one in the package. Reuse beats a second copy.
 - Reusable code is generic over its inputs and has no knowledge of its caller.
 - Duplicated logic in two places is a defect once it appears a third time. Extract it then, not earlier.
 
@@ -50,17 +49,17 @@ test you can apply during review.
 
 - Split a function into named functions when it grows past one screen or needs a comment to explain a section.
 - Split a file into modules when it has more than one purpose.
-- Split a module into a crate when it has its own dependencies or could be reused elsewhere.
+- Split a module into a package when it has its own dependencies or could be reused elsewhere.
 
-## 9. Keep files short, and put tests in `tests/`
+## 9. Keep files short, and keep tests beside the code
 
-- Every `.rs` file MUST NOT exceed 150 lines, counting comments and blank lines. *(script)*
-- Modules and crates have no line limit. They grow by adding files, each within the limit. *(review)*
-- Each module MUST have a `tests/` subdirectory with its tests. Unit tests live there, not inline. *(review)*
-- Each crate MUST have a `tests/` directory at its root for integration tests. *(review)*
-- The layout is shown in [rust.md](rust.md#modules-and-tests).
+- Every `.blood` file MUST NOT exceed 150 lines, counting comments, blank lines and tests. *(script)*
+- Packages have no line limit. They grow by adding files, each within the limit. *(review)*
+- Unit tests for `foo.blood` live in `foo_tests.blood`, beside it, not inline. *(review)*
+- Integration tests of a package live in its `tests/` folder. *(review)*
+- The layout is shown in [blood.md](blood.md#modules-and-files).
 
 ## 10. Everything is single purpose
 
-- Each function, file, module and crate does one thing.
+- Each function, file, module and package does one thing.
 - Test for it: describe the item in one sentence with no "and", "also", "or", "then" or "plus". If the sentence needs one, split the item.

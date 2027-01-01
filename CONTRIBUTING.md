@@ -5,7 +5,8 @@ Thank you for working on this project. The rules are in [docs/rules/](docs/rules
 
 ## Getting set up
 
-- Install the toolchain named in `rust-toolchain.toml`. `rustup` installs it automatically.
+- Install the Blood toolchain named by the pin in `workspace.blood`, from https://blood-lang.org. The
+  gate fails with a clear message if `blood` is not on the PATH.
 - Python 3 is needed for the local gate and the planning, source and agent scripts. They use only
   the standard library.
 - Run `scripts/check.sh` once to confirm the checkout is healthy.

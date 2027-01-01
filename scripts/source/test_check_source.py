@@ -1,78 +1,87 @@
+"""Unit tests for check_source.py, run against temporary folders that hold a package."""
+
+import pathlib
+import tempfile
 import unittest
+from unittest import mock
+
+import check_source
 
 
-from check_source import ITEM, KIND_WORDS, ROOT, has_doc, has_module_comment, mut_self_problems
+class SourceCheckTests(unittest.TestCase):
+    def setUp(self):
+        self.root = pathlib.Path(tempfile.mkdtemp())
+        (self.root / "crates" / "core" / "src").mkdir(parents=True)
+        (self.root / "crates" / "core" / "package.blood").write_text(
+            'Package {\n    name: "x.core"\n}\n', encoding="utf-8")
+        patcher = mock.patch.object(check_source, "ROOT", self.root)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def write(self, rel: str, text: str) -> pathlib.Path:
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def problems_for(self, rel: str, text: str) -> list:
+        path = self.write(rel, text)
+        problems: list = []
+        check_source.check_file(path, problems)
+        return problems
 
 
-class ItemPatternTests(unittest.TestCase):
-    def test_public_function(self):
-        self.assertEqual(ITEM.match("pub fn greeting() -> u8 {").groups(), ("fn", "greeting"))
+class FileRuleTests(SourceCheckTests):
+    def test_a_file_over_the_limit_is_reported(self):
+        text = "// long\n" + "\n".join(["x = 1"] * check_source.MAX_LINES) + "\n"
+        problems = self.problems_for("crates/core/lib.blood", text)
+        self.assertTrue(any("limit is 150" in problem for problem in problems))
 
-    def test_restricted_const_fn(self):
-        self.assertEqual(ITEM.match("pub(crate) const fn size() {").groups(), ("fn", "size"))
+    def test_a_file_without_a_leading_comment_is_reported(self):
+        problems = self.problems_for("crates/core/lib.blood", "namespace x.core\n")
+        self.assertTrue(any("no // comment" in problem for problem in problems))
 
-    def test_struct_and_enum(self):
-        self.assertEqual(ITEM.match("struct Header {").groups(), ("struct", "Header"))
-        self.assertEqual(ITEM.match("pub enum Mode {").groups(), ("enum", "Mode"))
+    def test_a_file_outside_any_package_is_reported(self):
+        path = self.root / "loose" / "thing.blood"
+        path.parent.mkdir(parents=True)
+        path.write_text("// loose\n", encoding="utf-8")
+        problems: list = []
+        check_source.check_file(path, problems)
+        self.assertTrue(any("not inside a package" in problem for problem in problems))
 
-    def test_indented_lines_are_not_top_level(self):
-        self.assertIsNone(ITEM.match("    fn nested() {"))
-
-    def test_every_kind_has_a_word(self):
-        for kind in ("fn", "struct", "enum", "trait", "type", "const", "static"):
-            self.assertIn(kind, KIND_WORDS)
-
-
-class HasDocTests(unittest.TestCase):
-    def test_doc_directly_above(self):
-        self.assertTrue(has_doc(["/// Docs.", "fn a() {}"], 1))
-
-    def test_doc_above_attribute(self):
-        self.assertTrue(has_doc(["/// Docs.", "#[must_use]", "fn a() {}"], 2))
-
-    def test_missing_doc(self):
-        self.assertFalse(has_doc(["let x = 1;", "fn a() {}"], 1))
-
-    def test_blank_line_breaks_the_doc(self):
-        self.assertFalse(has_doc(["/// Docs.", "", "fn a() {}"], 2))
+    def test_manifests_are_exempt_from_the_comment_and_doc_rules(self):
+        problems = self.problems_for(
+            "crates/core/package.blood", 'Package {\n    name: "x.core"\n}\n')
+        self.assertEqual(problems, [])
 
 
-class ModuleCommentTests(unittest.TestCase):
-    def test_comment_on_first_line(self):
-        self.assertTrue(has_module_comment(["//! The module.", "use x;"]))
+class ItemRuleTests(SourceCheckTests):
+    def test_an_undocumented_public_function_is_reported(self):
+        text = "// purpose\nnamespace x.core\n\npub fn banner() -> str { \"x\" }\n"
+        problems = self.problems_for("crates/core/lib.blood", text)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("function banner", problems[0])
 
-    def test_blank_lines_before_the_comment_are_allowed(self):
-        self.assertTrue(has_module_comment(["", "//! The module."]))
+    def test_a_documented_item_passes(self):
+        text = "// purpose\nnamespace x.core\n\n/// Says hi.\npub fn banner() -> str { \"x\" }\n"
+        self.assertEqual(self.problems_for("crates/core/lib.blood", text), [])
 
-    def test_plain_comment_is_not_a_module_comment(self):
-        self.assertFalse(has_module_comment(["// A note.", "//! Later."]))
+    def test_attributes_between_the_doc_and_the_item_are_allowed(self):
+        text = "// purpose\n/// A colour.\n@derive(Copy) pub enum Colour { Red, Blue }\n"
+        self.assertEqual(self.problems_for("crates/core/lib.blood", text), [])
 
-    def test_no_comment(self):
-        self.assertFalse(has_module_comment(["use x;"]))
+    def test_a_method_name_with_a_dot_is_checked_as_one_item(self):
+        text = "// purpose\npub fn Line.total(l: Line) -> u64 { l.qty }\n"
+        problems = self.problems_for("crates/core/lib.blood", text)
+        self.assertIn("Line.total", problems[0])
 
+    def test_test_files_are_exempt_from_the_doc_rule(self):
+        text = "// tests\nnamespace x.core\n\ntest \"banner\" { assert banner() == \"x\" }\n"
+        self.assertEqual(self.problems_for("crates/core/lib_tests.blood", text), [])
 
-class MutSelfTests(unittest.TestCase):
-    path = ROOT / "crates" / "x" / "src" / "a.rs"
-
-    def test_inherent_method_is_flagged(self):
-        lines = ["impl Thing {", "    fn put(&mut self, v: u8) {", "    }", "}"]
-        self.assertEqual(len(mut_self_problems(self.path, lines)), 1)
-
-    def test_trait_impl_is_allowed(self):
-        lines = ["impl Visit for Thing {", "    fn record(&mut self, v: u8) {", "    }", "}"]
-        self.assertEqual(mut_self_problems(self.path, lines), [])
-
-    def test_shared_self_is_allowed(self):
-        lines = ["impl Thing {", "    fn get(&self) -> u8 {", "    }", "}"]
-        self.assertEqual(mut_self_problems(self.path, lines), [])
-
-    def test_block_ends_at_next_top_level_line(self):
-        lines = ["impl Thing {", "    fn get(&self) {", "    }", "}", "fn free(x: &mut u8) {}",
-                 "    fn not_in_block(&mut self) {}"]
-        self.assertEqual(mut_self_problems(self.path, lines), [])
-
-    def test_free_function_with_mut_reference_is_allowed(self):
-        self.assertEqual(mut_self_problems(self.path, ["fn put(f: &mut Thing) {", "}"]), [])
+    def test_the_tests_folder_is_exempt_from_the_doc_rule(self):
+        text = "// helper\npub fn helper() -> u64 { 1 }\n"
+        self.assertEqual(self.problems_for("crates/core/tests/helper.blood", text), [])
 
 
 if __name__ == "__main__":

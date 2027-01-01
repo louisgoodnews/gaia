@@ -1,5 +1,5 @@
 # The local CI gate, for PowerShell. Runs scripts/ci/ci.py, which holds every check that must
-# pass before a change is merged. Pass the same arguments, for example -List or --only format.
+# pass before a change is merged. Pass the same arguments, for example -List or --only lint.
 # Works in Windows PowerShell 5.1 and in PowerShell 7 and later.
 #
 # Usage (from the repository root):

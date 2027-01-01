@@ -107,7 +107,7 @@ While you work, run `scripts/check-changed.sh`. It checks only the files you cha
 packages they belong to. Do not run the full workspace check during work. *(rule: testing.md, agents.md)*
 
 Every commit MUST pass the fast checks, `scripts/check.sh --fast`, before it is committed. The
-fast checks are the tests and the script checks; the slow ones, release tests and the feature matrix,
+fast checks are the tests and the script checks; the slow ones, release tests and the app build,
 are left to the full check at push. Several commits may go into one merge: the merge gate checks the
 tip, and the checks on the tip cover the commits under it. *(rule: git.md)*
 

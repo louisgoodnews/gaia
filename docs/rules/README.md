@@ -6,7 +6,7 @@ These rules apply to every contributor, human or agent. Each file covers one are
 |----------------------------------------|--------------------------------------------------|
 | [principles.md](principles.md)         | The ten core principles. These take precedence   |
 | [code.md](code.md)                     | General code quality, for any language           |
-| [rust.md](rust.md)                     | Rust idioms, modules, tests, errors and API      |
+| [blood.md](blood.md)                   | Blood packages, services, errors, tests and naming |
 | [planning.md](planning.md)             | Issue tracking, statuses, links, generated views |
 | [git.md](git.md)                       | Branches, commits, pull requests                 |
 | [testing.md](testing.md)               | What must be tested, and how                     |

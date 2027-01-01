@@ -12,8 +12,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 BASE="${1:-HEAD}"
-# The project name comes from project.toml, the one place it is set.
-ROOT_PACKAGE=$(sed -n 's/^name = "\(.*\)"/\1/p' project.toml | head -1)
 
 # Windows installs often provide only `python`, so fall back to it when `python3` is missing.
 PYTHON="${PYTHON:-$(command -v python3 || command -v python)}"
@@ -34,54 +32,29 @@ fi
 echo "Changed files relative to $BASE:"
 echo "$changed" | sed 's/^/  /'
 
-# Packages to check, added once each. Expanding an empty array needs the ${arr[@]+...} form on old bash.
-packages=()
-add_package() {
-    local existing
-    for existing in ${packages[@]+"${packages[@]}"}; do
-        [ "$existing" = "$1" ] && return 0
-    done
-    packages+=("$1")
-}
-
-# Prints the package name declared in a crate's Cargo.toml, or nothing when the crate is gone.
-crate_name() {
-    sed -n 's/^name = "\(.*\)"/\1/p' "$1/Cargo.toml" 2>/dev/null | head -1 || true
-}
-
-rust_files=()
+# Blood files that still exist. A change to a manifest or to project.toml can affect other
+# packages, so it widens the check to the whole workspace.
+blood_files=()
+workspace_wide=false
 run_python_planning=false
 run_python_source=false
 run_python_agents=false
 run_planning_unit=false
 run_source_unit=false
 run_agents_unit=false
-all_members=false
 
 while IFS= read -r path; do
     [ -z "$path" ] && continue
 
     case "$path" in
-        *.rs) [ -f "$path" ] && rust_files+=("$path") ;;
+        *.blood) [ -f "$path" ] && blood_files+=("$path") ;;
+    esac
+    case "$path" in
+        workspace.blood|*/package.blood|project.toml) workspace_wide=true ;;
     esac
 
     case "$path" in
-        crates/*/*)
-            rest="${path#crates/}"
-            name=$(crate_name "crates/${rest%%/*}")
-            if [ -n "$name" ]; then add_package "$name"; fi
-            ;;
-        Cargo.toml|Cargo.lock|project.toml|rust-toolchain.toml|rustfmt.toml|.cargo/*)
-            # Workspace-wide settings affect every crate.
-            all_members=true
-            ;;
-        src/*|tests/*|examples/*|benches/*)
-            add_package "$ROOT_PACKAGE"
-            ;;
-    esac
-
-    case "$path" in
-        *.rs|docs/src/*|scripts/source/*) run_python_source=true ;;
+        *.blood|scripts/source/*) run_python_source=true ;;
     esac
     case "$path" in
         docs/planning/*|scripts/planning/*) run_python_planning=true ;;
@@ -96,25 +69,19 @@ while IFS= read -r path; do
     esac
 done <<< "$changed"
 
-if [ "$all_members" = true ]; then
-    add_package "$ROOT_PACKAGE"
-    for crate_dir in crates/*/; do
-        name=$(crate_name "${crate_dir%/}")
-        if [ -n "$name" ]; then add_package "$name"; fi
-    done
+if [ "$workspace_wide" = true ]; then
+    echo "==> blood check (workspace: a manifest changed)"
+    blood check
+    echo "==> blood test (workspace: a manifest changed)"
+    blood test
+elif [ ${#blood_files[@]} -gt 0 ]; then
+    echo "==> blood lint (changed files)"
+    blood lint "${blood_files[@]}"
+    echo "==> blood check (changed files)"
+    blood check "${blood_files[@]}"
+    echo "==> blood test (changed files and the tests that reach them)"
+    blood test "${blood_files[@]}"
 fi
-
-if [ ${#rust_files[@]} -gt 0 ]; then
-    echo "==> rustfmt (changed files)"
-    rustfmt --edition 2024 --check "${rust_files[@]}"
-fi
-
-for package in ${packages[@]+"${packages[@]}"}; do
-    echo "==> clippy -p $package"
-    cargo clippy -p "$package" --all-targets --all-features -- -D warnings
-    echo "==> test -p $package"
-    cargo test -p "$package" --all-features
-done
 
 if [ "$run_python_planning" = true ]; then
     echo "==> planning check"

@@ -5,13 +5,14 @@ you change anything. Then follow the reading order below.
 
 ## What this project is
 
-A template for agentic Rust development. It holds the rules, planning system, agent contract and
-tooling that every project built from it uses. The code in it is still a starting point.
+gaia is a 3D game engine written in Blood. Its vision, with the proposed approaches, risks and
+milestones, is in [docs/vision/VISION.md](docs/vision/VISION.md). The code is still a starting point: an
+app that prints the engine banner, and one library package.
 
 ## Reading order
 
 1. [docs/rules/principles.md](docs/rules/principles.md): ten core principles. They override everything else.
-2. [docs/rules/code.md](docs/rules/code.md) and [docs/rules/rust.md](docs/rules/rust.md): how code is written.
+2. [docs/rules/code.md](docs/rules/code.md) and [docs/rules/blood.md](docs/rules/blood.md): how code is written.
 3. [docs/rules/documentation.md](docs/rules/documentation.md): where documentation goes.
 4. [docs/agents/CONTRACT.md](docs/agents/CONTRACT.md): how agents work together, if you are deployed.
 5. [docs/planning/README.md](docs/planning/README.md): how work is tracked.
@@ -49,10 +50,10 @@ the forum, so that you do not duplicate someone else's work.
 
 | You are adding                         | Put it in                                       |
 |----------------------------------------|-------------------------------------------------|
-| Code                                   | a crate's `src/`, one purpose per file          |
-| Tests for a module                     | that module's `tests/` directory                |
-| Integration tests for a crate          | the crate's root `tests/` directory             |
-| A page for a top-level item            | `docs/src/<crate>/<path>/<kind>_<name>.md`      |
+| Code                                   | `app/` or a library under `crates/`, one purpose per file |
+| Tests for a file                       | `<name>_tests.blood` beside it                  |
+| Integration tests for a package        | the package's `tests/` folder                   |
+| A vision or design document            | `docs/vision/` or `docs/architecture/`          |
 | A decision                             | `docs/decisions/DEC-NNN-<title>.md`             |
 | An architecture decision               | `docs/adr/NNNN-<title>.md`, plus a DEC file     |
 | A planning item                        | `docs/planning/issues/` or `milestones/`        |
@@ -60,10 +61,10 @@ the forum, so that you do not duplicate someone else's work.
 
 ## Rules you must not break
 
-- A `.rs` file has at most 150 lines. Modules and crates have no limit.
+- A `.blood` file has at most 150 lines. Packages have no limit.
 - Functions nest at most two control blocks deep. Return early instead.
 - Structs hold data only. No stateful methods on them. See principles 2 to 4.
-- Every top-level item has a `///` comment and a page under `docs/src/`.
+- Every top-level item has a `///` comment, and every `.blood` file starts with a `//` comment.
 - Planning views (`BOARD.md`, `ROADMAP.md`, `PRIORITY-LIST.md`) are generated. Never edit them by hand.
 - Every decision is recorded in `docs/decisions/`. Do not decide silently.
 - Never commit secrets, tokens or credentials. Never disable a check to make it pass.
@@ -72,7 +73,8 @@ the forum, so that you do not duplicate someone else's work.
 ## Checks
 
 `scripts/check-changed.sh` runs the checks over the files you changed while you work. `scripts/check.sh`
-runs the full workspace check: format, clippy, tests, planning, source and agent scripts. Run it
+runs the full local gate: lint, check, tests in debug and release, the app build, and the planning, project,
+source and agent scripts. Run it
 before each commit, not during work. Report the real result, including failures.
 
 ## When you are stuck

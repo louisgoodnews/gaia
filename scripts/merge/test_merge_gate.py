@@ -11,7 +11,7 @@ PR = {"number": 42, "state": "open", "base": "main", "draft": False, "mergeable_
 PASS = {"sha": HEAD, "status": "pass"}
 
 
-def refusals(role="agent", files=("src/x.rs",), record=PASS, confirmed=False, **pr_changes):
+def refusals(role="agent", files=("app/x.blood",), record=PASS, confirmed=False, **pr_changes):
     return mg.decide(dict(PR, **pr_changes), list(files), record, role, confirmed)
 
 
@@ -25,7 +25,7 @@ class ProtectedPathTests(unittest.TestCase):
             self.assertTrue(mg.is_protected(path), path)
 
     def test_ordinary_code_is_not_protected(self):
-        self.assertFalse(mg.is_protected("crates/logging/src/redact.rs"))
+        self.assertFalse(mg.is_protected("crates/core/lib.blood"))
 
 
 class ItemTests(unittest.TestCase):

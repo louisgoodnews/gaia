@@ -21,15 +21,25 @@ class BuildStepsTest(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         self.assertEqual(
             names,
-            ["format", "clippy", "test", "test-release", "feature-matrix",
+            ["lint", "check", "test", "test-release", "build",
              "planning", "project", "template", "merge", "source", "agents", "ci"],
         )
 
     def test_python_steps_use_the_given_interpreter(self):
         for step in self.steps:
             for args in step.commands:
-                if args[0] != "cargo":
+                if args[0] != ci.BLOOD:
                     self.assertEqual(args[0], PYTHON, msg=f"{step.name}: {args}")
+
+    def test_blood_steps_use_the_blood_command(self):
+        blood_steps = {step.name for step in self.steps
+                       if any(args[0] == ci.BLOOD for args in step.commands)}
+        self.assertEqual(blood_steps, {"lint", "check", "test", "test-release", "build"})
+
+    def test_build_uses_the_project_entry_and_output(self):
+        build = next(step for step in self.steps if step.name == "build")
+        self.assertEqual(build.commands[0][2], "gaia.main")
+        self.assertEqual(build.commands[0][-1], "target/gaia")
 
     def test_every_script_and_folder_a_step_names_exists(self):
         # A renamed or deleted script must fail here, not in the middle of a run.
@@ -46,7 +56,7 @@ class SelectStepsTest(unittest.TestCase):
 
     def test_fast_leaves_out_exactly_the_slow_steps(self):
         names = [step.name for step in ci.select_steps(self.steps, [], list(ci.SLOW_STEPS))]
-        self.assertEqual(ci.SLOW_STEPS, ("test-release", "feature-matrix"))
+        self.assertEqual(ci.SLOW_STEPS, ("test-release", "build"))
         self.assertIn("test", names)
         self.assertFalse(set(ci.SLOW_STEPS) & set(names))
 
@@ -54,8 +64,8 @@ class SelectStepsTest(unittest.TestCase):
         self.assertEqual(ci.select_steps(self.steps, [], []), self.steps)
 
     def test_only_keeps_ci_order_not_argument_order(self):
-        chosen = ci.select_steps(self.steps, ["agents", "format"], [])
-        self.assertEqual([step.name for step in chosen], ["format", "agents"])
+        chosen = ci.select_steps(self.steps, ["agents", "lint"], [])
+        self.assertEqual([step.name for step in chosen], ["lint", "agents"])
 
     def test_skip_removes_named_steps(self):
         chosen = ci.select_steps(self.steps, [], ["test-release"])
@@ -64,31 +74,15 @@ class SelectStepsTest(unittest.TestCase):
 
     def test_unknown_name_is_an_error_that_lists_known_steps(self):
         with self.assertRaises(ValueError) as raised:
-            ci.select_steps(self.steps, ["clipy"], [])
-        self.assertIn("clipy", str(raised.exception))
-        self.assertIn("clippy", str(raised.exception))
+            ci.select_steps(self.steps, ["chek"], [])
+        self.assertIn("chek", str(raised.exception))
+        self.assertIn("check", str(raised.exception))
 
     def test_split_names_handles_commas_repeats_and_spaces(self):
         self.assertEqual(
-            ci.split_names(["format, clippy", "clippy,agents", ""]),
-            ["format", "clippy", "agents"],
+            ci.split_names(["lint, check", "check,agents", ""]),
+            ["lint", "check", "agents"],
         )
-
-
-class CommandEnvTest(unittest.TestCase):
-    def test_cargo_gets_warnings_as_errors(self):
-        env = ci.command_env(["cargo", "test"], base={})
-        self.assertEqual(env["RUSTFLAGS"], "-D warnings")
-
-    def test_existing_rustflags_are_kept_and_not_duplicated(self):
-        env = ci.command_env(["cargo", "test"], base={"RUSTFLAGS": "-C target-cpu=native"})
-        self.assertEqual(env["RUSTFLAGS"], "-C target-cpu=native -D warnings")
-        again = ci.command_env(["cargo", "test"], base={"RUSTFLAGS": env["RUSTFLAGS"]})
-        self.assertEqual(again["RUSTFLAGS"], env["RUSTFLAGS"])
-
-    def test_python_commands_do_not_get_rustflags(self):
-        env = ci.command_env([PYTHON, "scripts/source/check_source.py"], base={})
-        self.assertNotIn("RUSTFLAGS", env)
 
 
 class RunStepsTest(unittest.TestCase):
@@ -106,7 +100,7 @@ class RunStepsTest(unittest.TestCase):
 
         def runner(args, dry_run):
             calls.append(args[1])
-            return 1 if args[1] == "clippy" else 0
+            return 1 if args[1] == "check" else 0
 
         with redirect_stdout(io.StringIO()):
             results = ci.run_steps(self.steps, runner=runner)
@@ -116,7 +110,7 @@ class RunStepsTest(unittest.TestCase):
 
     def test_keep_going_runs_every_step_after_a_failure(self):
         def runner(args, dry_run):
-            return 1 if args[1] == "clippy" else 0
+            return 1 if args[1] == "check" else 0
 
         with redirect_stdout(io.StringIO()):
             results = ci.run_steps(self.steps, keep_going=True, runner=runner)
@@ -126,7 +120,7 @@ class RunStepsTest(unittest.TestCase):
     def test_a_step_stops_at_its_first_failing_command(self):
         commands_seen = []
         step = ci.Step("two", "two commands",
-                       (("cargo", "check", "a"), ("cargo", "check", "b")))
+                       ((ci.BLOOD, "check"), (ci.BLOOD, "test")))
 
         def runner(args, dry_run):
             commands_seen.append(args)
@@ -134,7 +128,7 @@ class RunStepsTest(unittest.TestCase):
 
         with redirect_stdout(io.StringIO()):
             ci.run_steps([step], runner=runner)
-        self.assertEqual(commands_seen, [("cargo", "check", "a")])
+        self.assertEqual(commands_seen, [(ci.BLOOD, "check")])
 
 
 class MainTest(unittest.TestCase):

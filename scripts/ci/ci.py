@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Local CI. The gate every change passes before it is merged. There is no GitHub CI.
 
-Runs the checks in order: formatting, clippy, Rust tests (debug and release), the feature matrix,
-then the planning, source and agent scripts with their unit tests. `--fast` leaves out the two slow
-steps, release tests and the feature matrix. The merge gate checks the fast set before a merge, and
-the full set runs when a branch is pushed (see docs/agents/MERGE.md).
+Runs the checks in order: lint, type and ownership check, Blood tests (debug and release), a debug
+build of the app, then the planning, project, template, merge, source and agent scripts with their
+unit tests. `--fast` leaves out the slow steps, release tests and the build. The merge gate checks
+the fast set before a merge, and the full set runs when a branch is pushed (see docs/agents/MERGE.md).
 
 Works in any console on Linux, macOS and Windows (bash, zsh, cmd, PowerShell). Each command runs
 without a shell, and the Python steps run with the interpreter that started this script, so the
@@ -14,39 +14,42 @@ Usage, from anywhere in the repository:
     python3 scripts/ci/ci.py                        run every step
     python3 scripts/ci/ci.py --fast                 run every step except the slow ones
     python3 scripts/ci/ci.py --list                 list the steps
-    python3 scripts/ci/ci.py --only format,clippy   run only the named steps
-    python3 scripts/ci/ci.py --skip test-release    run every step except the named ones
+    python3 scripts/ci/ci.py --only lint,check      run only the named steps
+    python3 scripts/ci/ci.py --skip build           run every step except the named ones
     python3 scripts/ci/ci.py --keep-going           run every step even after a failure
     python3 scripts/ci/ci.py --dry-run              print the commands without running them
 
 `--only` and `--skip` take step names separated by commas, and may be repeated.
 Exit status: 0 when every step that ran passed, 1 when a step failed, 2 for a usage error.
 
-Standard library only. Cargo commands get `-D warnings` in RUSTFLAGS, so warnings fail the run.
+Standard library only. The Blood steps need the `blood` command on PATH.
 """
 
 from __future__ import annotations
 
 import argparse
 import dataclasses
-import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import time
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Iterable, List, Optional, Sequence, Tuple
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "project"))
 from project import project_name  # noqa: E402  (the name comes from project.toml)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-RUST_FLAGS_FOR_CI = "-D warnings"
+BLOOD = "blood"
 
 
-def debugging_package() -> str:
-    """The debugging crate's package name, derived from the project name in project.toml."""
-    return f"{project_name()}-debugging"
+def app_entry() -> str:
+    """The entry point of the app package: its namespace, which is the project name, then `.main`."""
+    return f"{project_name()}.main"
+
+
+def app_output() -> str:
+    """Where the debug build of the app is written. The target folder is ignored by Git."""
+    return f"target/{project_name()}"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -62,32 +65,29 @@ def build_steps(python: str) -> List[Step]:
     """The steps, in the order they run. `python` is the interpreter for the Python scripts."""
     return [
         Step(
-            "format",
-            "cargo fmt, checking only",
-            (("cargo", "fmt", "--all", "--", "--check"),),
+            "lint",
+            "blood lint: style, soundness and dead-code findings fail the run",
+            ((BLOOD, "lint"),),
         ),
         Step(
-            "clippy",
-            "clippy over the whole workspace, warnings are errors",
-            (("cargo", "clippy", "--workspace", "--all-targets", "--all-features"),),
+            "check",
+            "blood check: types and ownership over the whole workspace",
+            ((BLOOD, "check"),),
         ),
         Step(
             "test",
-            "cargo test over the whole workspace",
-            (("cargo", "test", "--workspace", "--all-features"),),
+            "blood test: every test in debug mode",
+            ((BLOOD, "test"),),
         ),
         Step(
             "test-release",
-            "cargo test in release mode",
-            (("cargo", "test", "--workspace", "--all-features", "--release"),),
+            "blood test in release mode",
+            ((BLOOD, "test", "--release"),),
         ),
         Step(
-            "feature-matrix",
-            "feature combinations of the debugging crate",
-            (
-                ("cargo", "check", "-p", debugging_package(), "--no-default-features"),
-                ("cargo", "check", "-p", debugging_package(), "--features", "invariants"),
-            ),
+            "build",
+            "blood build of the app in debug mode",
+            ((BLOOD, "build", app_entry(), "--dev", "-o", app_output()),),
         ),
         Step(
             "planning",
@@ -99,7 +99,7 @@ def build_steps(python: str) -> List[Step]:
         ),
         Step(
             "project",
-            "project name in project.toml matches the manifests, and its unit tests",
+            "project name in project.toml matches the packages, and its unit tests",
             (
                 (python, "scripts/project/project.py", "check"),
                 (python, "-m", "unittest", "discover", "-s", "scripts/project", "-p", "test_*.py"),
@@ -144,16 +144,6 @@ def build_steps(python: str) -> List[Step]:
     ]
 
 
-def command_env(args: Sequence[str], base: Optional[Dict[str, str]] = None) -> Dict[str, str]:
-    """The environment for one command. Cargo commands get `-D warnings`."""
-    env = dict(os.environ if base is None else base)
-    if args[0] == "cargo":
-        flags = env.get("RUSTFLAGS", "").strip()
-        if RUST_FLAGS_FOR_CI not in flags:
-            env["RUSTFLAGS"] = (flags + " " + RUST_FLAGS_FOR_CI).strip()
-    return env
-
-
 def split_names(values: Iterable[str]) -> List[str]:
     """Flattens repeated `--only a,b --only c` values into one list of names, in order."""
     names: List[str] = []
@@ -186,10 +176,10 @@ def run_command(args: Sequence[str], dry_run: bool) -> int:
     if dry_run:
         return 0
     try:
-        completed = subprocess.run(list(args), cwd=str(ROOT), env=command_env(args))
+        completed = subprocess.run(list(args), cwd=str(ROOT))
     except FileNotFoundError:
-        if args[0] == "cargo":
-            print("    error: cargo was not found on PATH. Install Rust with rustup: https://rustup.rs",
+        if args[0] == BLOOD:
+            print("    error: blood was not found on PATH. Install it: https://blood-lang.org",
                   flush=True)
         else:
             print(f"    error: could not start {args[0]}", flush=True)
@@ -233,7 +223,7 @@ def print_summary(results: Sequence[Tuple[str, str, float]]) -> None:
         print(f"  {name:<{width}}  {status:<8} {timing}".rstrip())
 
 
-SLOW_STEPS = ("test-release", "feature-matrix")
+SLOW_STEPS = ("test-release", "build")
 
 
 def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:

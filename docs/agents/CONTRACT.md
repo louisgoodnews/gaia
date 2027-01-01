@@ -83,21 +83,21 @@ git branch -d task/task-004-parse-links
 
 ## 6. Shared build and build waves
 
-**One build.** All worktrees of a deployment build into the same target directory, so that there is
-one build cache. The template does not choose the path, because each project differs. The
-coordinator chooses it for each deployment, records the choice as a decision in `docs/decisions/`,
-and every agent in that deployment builds with it:
+**One build.** All worktrees of a deployment build against the same Blood store, so that there is one
+build cache. Blood keeps its store in the user cache by default, which every session on the machine
+shares. The coordinator records any other store as a decision in `docs/decisions/`, and every agent in
+that deployment builds with it, for example:
 
 ```sh
-export CARGO_TARGET_DIR="<the path recorded in the decision>"
+export BLOOD_DB="<the store recorded in the decision>"
 ```
 
-The variable is set in the environment each agent runs in. It MUST NOT be committed as a
-`.cargo/config.toml` entry, because relative paths in that file resolve differently in each worktree.
+The variable is set in the environment each agent runs in. Do not commit it to the repository, because a
+relative path resolves differently in each worktree.
 
-**What counts as a build.** Any command that compiles or runs the code: `cargo build`, `cargo check`,
-`cargo test`, `cargo clippy`, `cargo run`, and `scripts/check.sh`. Editing code, docs and planning
-items is not a build, and agents MAY do it at any time.
+**What counts as a build.** Any command that compiles or runs the code: `blood lint`, `blood check`,
+`blood test`, `blood build`, `blood run`, and `scripts/check.sh`. Editing code, docs and planning items
+is not a build, and agents MAY do it at any time.
 
 **Builds happen only in waves.** An agent MUST NOT build outside an open wave.
 

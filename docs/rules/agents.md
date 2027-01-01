@@ -6,8 +6,8 @@ These rules apply to AI agents working in this repository, in addition to the ot
 
 - An agent MUST read the planning item it works on, and the rules for the area it changes. *(review)*
 - An agent MUST read [principles.md](principles.md) and follow it in all code it writes or changes. *(review)*
-- An agent MUST check its own change against the 150-line `.rs` file limit, the two-level nesting limit and the single-purpose test before reporting it done. *(review)*
-- An agent MUST write a `//!` file comment, a `///` comment on every new top-level item, and the matching Markdown page under `docs/src/`. *(review)*
+- An agent MUST check its own change against the 150-line `.blood` file limit, the two-level nesting limit and the single-purpose test before reporting it done. *(review)*
+- An agent MUST write a `//` file comment at the top of each new `.blood` file, and a `///` comment on every new top-level item. *(review)*
 - An agent MUST check `docs/planning/BOARD.md` or `PRIORITY-LIST.md` before picking work, so it does not duplicate an in-progress item. *(review)*
 - If the request has no item, an agent SHOULD ask whether to create one, rather than doing untracked work. *(review)*
 

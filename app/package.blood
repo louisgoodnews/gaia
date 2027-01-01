@@ -1,0 +1,7 @@
+Package {
+    name: "gaia"
+    version: "0.1.0"
+    entry: "gaia.main"
+    deps: [Dep { name: "gaia.core" }]
+    caps: [.Stdio]
+}
