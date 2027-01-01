@@ -32,7 +32,7 @@
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
 - [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) Post-M7 performance optimisation · task · medium
 
-## Ready (23)
+## Ready (22)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
@@ -56,7 +56,6 @@
 - [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) Build-twice reproducibility gate · task · medium
 - [TASK-035](issues/tasks/TASK-035-test-the-no-system-path-of-the-fault-query.md) Test the no-system path of the fault query · task · medium
 - [TASK-036](issues/tasks/TASK-036-correct-the-documents-that-still-describe-the-position-write.md) Correct the documents that still describe the position-writer fallback · task · medium
-- [TASK-040](issues/tasks/TASK-040-correct-the-story-024-measurement-text.md) Correct the STORY-024 measurement text · task · medium
 
 ## In Progress (2)
 
@@ -68,7 +67,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (63)
+## Closed (64)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
@@ -133,4 +132,5 @@
 - [TASK-029](issues/tasks/TASK-029-post-m2-performance-optimisation.md) Post-M2 performance optimisation · task · medium
 - [TASK-037](issues/tasks/TASK-037-use-the-loops-step-hash-as-the-ledger-state-hash.md) Use the loop's step hash as the ledger state hash · task · medium
 - [TASK-039](issues/tasks/TASK-039-merge-the-slow-scene-tests-change-and-reduce-repeated-fault.md) Merge the slow-scene-tests change and reduce repeated fault runs · task · medium
+- [TASK-040](issues/tasks/TASK-040-correct-the-story-024-measurement-text.md) Correct the STORY-024 measurement text · task · medium
 

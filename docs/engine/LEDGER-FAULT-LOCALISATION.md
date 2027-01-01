@@ -276,28 +276,48 @@ digests with a fixed pairing are not used: GAP-025 showed they misattribute when
 
 ## Cost of the ledger with the digests (STORY-024)
 
-**Result.** The frame ledger costs about 203 µs a frame on the M2 scene, median of 15 interleaved rounds. That is about
-1.2 percent of the 16.67 ms fixed-step frame (worst round 1.95 percent), so it **passes** the 5 percent budget, with about
-2.6 times headroom at the worst round. Against the loop's own frame (no ledger, about 191 µs) the ledger costs about as
-much again, which is the diagnostic share and not the pass test (GAP-022). The per-system digests did not change the
-ledger's time materially: the digest cost on the ledger frame is a median of about 19 µs a frame (IQR 4 to 73 µs),
-about 0.1 percent of the budget frame, and is within the run-to-run spread of the measurement.
+**Status: measured on the pre-merge harness, not re-measured on the merged loop.** The figures below were taken on
+`ba2c8c8` (the TASK-029 merge) before STORY-023 moved the digest boundaries into the loop. The harness each number came
+from is given beside it in the table, and the harness section after the result says what is missing for the merged loop.
+
+**Result.** The frame ledger costs about 203 µs a frame on the M2 scene, median of 15 interleaved rounds (pre-merge
+harness). That is about 1.2 percent of the 16.67 ms fixed-step frame (worst round 1.95 percent), so it **passes** the
+5 percent budget on the pre-merge harness, with about 2.6 times headroom at the worst round. Against the loop's own frame
+(no ledger, about 191 µs, the TASK-029 loop form) the ledger costs about as much again, which is the diagnostic share and
+not the pass test (GAP-022). The per-system digests did not change the ledger's time materially: the digest cost on the
+ledger frame is a median of about 19 µs a frame (IQR 4 to 73 µs), about 0.1 percent of the budget frame, and is within
+the run-to-run spread of the measurement (pre-merge harness).
+
+**Harness for each number.** Three harnesses appear in this section:
+
+- **Pre-merge harness** (`ba2c8c8`, with the scene closing its own digests, and each step allocating its own hash buffer).
+  The ledger run (`run_with_ledger`, which calls `gaia.phoebe.step` each frame, so one buffer per step), the ledger base
+  (`bench_probe_fault_loop`, also `step` per frame), and the pre-digest control. The ledger cost, the digest cost, the
+  383 µs full-ledger frame, the 181 µs base and the 111 percent share all come from this harness.
+- **TASK-029 loop form** (`ba2c8c8`, one hash buffer for the whole run, via `gaia.phoebe.run`). The only number from it
+  is the loop frame without a ledger, 190.6 µs (`run_scene`). It predates STORY-023's loop-owned digest boundary.
+- **Merged harness on `origin/main`** (not measured). `run_with_ledger` now calls `step_into` with one buffer for the run,
+  and the loop opens and closes each system's digest (STORY-023). No figure in this section was taken on that code. The
+  ledger cost, base and share on `origin/main` are **pending re-measurement**. Re-measuring is not done here, as this
+  task makes no new measurement; it needs the probe run on `origin/main`.
 
 **Commands.** The probe is scratch code, not committed. It is one file, `crates/scene/probe_bench.blood`, copied into
 three scratch trees of the repository, each from `git archive`:
 
-- `new`: `ba2c8c8` (HEAD of this branch, the digests in place).
+- `new`: `ba2c8c8` (the TASK-029 merge, with the digests in place). Its loop has one buffer per run, but the scene
+  closes its own digests, which STORY-023 later moved into the loop. Its ledger harness calls `step`, one buffer per step.
 - `old2`: `83bcccd` (the commit before the digest, STORY-021's tree), with `crates/phoebe/loop.blood` and
-  `crates/phoebe/hash.blood` taken from `ba2c8c8`. This control is the pre-digest ledger on the same loop as HEAD.
+  `crates/phoebe/hash.blood` taken from `ba2c8c8`. This control is the pre-digest ledger on the same loop as `new`, and
+  it has the same pre-merge ledger harness.
 - `old`: `83bcccd` unchanged (its loop lacks TASK-029's buffer). Used only in the first run, below.
 
 The probe has three benches, each one 600-frame run per sample:
 
-- `bench_probe_loop`: `run_scene()`, the scene's loop with no ledger.
+- `bench_probe_loop`: `run_scene()`, the scene's loop with no ledger. It uses the TASK-029 loop form (one buffer per run).
 - `bench_probe_fault_loop`: the fault harness loop (`gaia.phoebe.step` with `advance_with_fault`, and
-  `take_digests` where the tree has it), with no ledger. This is the base for the ledger cost, because it runs the same
-  steps as the ledger run.
-- `bench_probe_ledger`: `run_with_ledger(clean_fault())`, the full ledger.
+  `take_digests` where the tree has it), with no ledger. It allocates one buffer per step (pre-merge). This is the base
+  for the ledger cost, because it runs the same steps as the ledger run.
+- `bench_probe_ledger`: `run_with_ledger(clean_fault())`, the full ledger, also one buffer per step (pre-merge).
 
 ```
 export PATH="$HOME/.blood/bin:$PATH"
@@ -310,29 +330,34 @@ cost is the ledger run minus the base run in the same round, and the digest cost
 
 **Medians and spread** (µs a frame, n = 15 rounds; IQR is the inter-quartile range, min–max the full range):
 
-| Quantity | Median | IQR | Min to max |
-|---|---|---|---|
-| Loop frame, no ledger (`run_scene`) | 190.6 | 180.2 to 242.0 | 177.6 to 316.8 |
-| Frame with the full ledger (`run_with_ledger`) | 383.3 | 381.0 to 480.6 | 376.6 to 507.1 |
-| Base for the ledger (fault harness loop, no ledger) | 180.7 | 178.9 to 191.8 | 176.9 to 391.5 |
-| **Ledger cost, with digests** (ledger minus base) | **202.6** | 197.9 to 276.0 | 89.2 to 324.3 |
-| Ledger cost, pre-digest, same loop (control) | 201.2 | 189.7 to 242.6 | 75.9 to 322.2 |
-| Ledger-only digest effect (paired, new minus control) | +1.9 | −54.5 to +57.4 | −150.1 to +248.4 |
-| Write-path fold and close/take (paired, new base minus control base) | +6.2 | −27.9 to +12.8 | −133.8 to +223.0 |
-| Total digest cost on the ledger frame (paired, new minus control) | +18.5 | 3.8 to 72.9 | −109.0 to +114.6 |
+| Quantity | Harness (where it was measured) | Median | IQR | Min to max |
+|---|---|---|---|---|
+| Loop frame, no ledger (`run_scene`) | TASK-029 loop form, one buffer per run; pre-STORY-023 digests | 190.6 | 180.2 to 242.0 | 177.6 to 316.8 |
+| Frame with the full ledger (`run_with_ledger`) | Pre-merge: `step`, one buffer per step | 383.3 | 381.0 to 480.6 | 376.6 to 507.1 |
+| Base for the ledger (fault harness loop, no ledger) | Pre-merge: `step`, one buffer per step | 180.7 | 178.9 to 191.8 | 176.9 to 391.5 |
+| **Ledger cost, with digests** (ledger minus base) | Pre-merge: `step`, one buffer per step | **202.6** | 197.9 to 276.0 | 89.2 to 324.3 |
+| Ledger cost, pre-digest, same loop (control) | Pre-merge: `step`, one buffer per step | 201.2 | 189.7 to 242.6 | 75.9 to 322.2 |
+| Ledger-only digest effect (paired, new minus control) | Pre-merge: `step`, one buffer per step | +1.9 | −54.5 to +57.4 | −150.1 to +248.4 |
+| Write-path fold and close/take (paired, new base minus control base) | Pre-merge: `step`, one buffer per step | +6.2 | −27.9 to +12.8 | −133.8 to +223.0 |
+| Total digest cost on the ledger frame (paired, new minus control) | Pre-merge: `step`, one buffer per step | +18.5 | 3.8 to 72.9 | −109.0 to +114.6 |
 
-**Shares.**
+None of these rows was measured on `origin/main`. The ledger rows are pre-merge; the loop row is the TASK-029 form before
+STORY-023.
 
-- The ledger's share of the loop frame: the ledger cost is a median of 111 percent of the loop frame (median of the
-  per-round ratios). The full ledger frame is about 2.1 times the loop frame. The ledger is about 53 percent of the frame
-  with the ledger on.
-- Against the 16.67 ms fixed-step budget base: the ledger cost is a median of 1.22 percent, worst round 1.95 percent
-  (324 µs). The 5 percent budget is 833 µs. **Pass.**
-- The total digest cost (write-path fold, close, take and the ledger's digest handling) is 0.11 percent of the 16.67 ms
-  frame at the median, and 0.69 percent at the worst round.
+**Shares.** All pre-merge harness, except that the loop frame is the TASK-029 loop form (see the table).
+
+- The ledger's share of the loop frame (pre-merge ledger over TASK-029 loop form): the ledger cost is a median of 111
+  percent of the loop frame (median of the per-round ratios). The full ledger frame is about 2.1 times the loop frame. The
+  ledger is about 53 percent of the frame with the ledger on. These two harnesses differ, so this ratio is not a like-for-like
+  share on one harness.
+- Against the 16.67 ms fixed-step budget base (pre-merge harness): the ledger cost is a median of 1.22 percent, worst round
+  1.95 percent (324 µs). The 5 percent budget is 833 µs. **Pass on the pre-merge harness; pending re-measurement on
+  `origin/main`.**
+- The total digest cost (write-path fold, close, take and the ledger's digest handling; pre-merge harness) is 0.11 percent
+  of the 16.67 ms frame at the median, and 0.69 percent at the worst round.
 
 **Against STORY-021 (131 µs, before digests).** The digests did not change the ledger's time materially. The same-session
-pre-digest control gives 201 µs, so the 131 µs figure and today's figures differ by about 70 µs for reasons that are
+pre-digest control (pre-merge harness) gives 201 µs, so the 131 µs figure and today's figures differ by about 70 µs for reasons that are
 not the digests. The container was loaded during these rounds (load average 7 to 8 on 4 CPUs), and the cause of the gap
 to 131 µs was not isolated. The digest cost on the ledger frame is about 19 µs at the median.
 
@@ -351,6 +376,10 @@ frame's inter-quartile range is about 32 percent of its median.
 - Per-system cost (the scene harness records `cost_ns` as 0), the checked path, and faulted runs (the clean run only).
 - The record volume, which was not re-measured (103.3 bytes a frame is from the layout).
 - Quiet-machine figures. Each median rests on 15 rounds of single-sample runs on a loaded container.
-- The ledger harness calls `step`, which allocates a hash buffer per step, as the existing harness does. `run_scene`
-  uses `run`, which owns one buffer. The ledger cost uses the harness's own base, so the two loop bases are not mixed.
+- **The merged harness on `origin/main` is not measured (pending).** On `origin/main`, `run_with_ledger` calls
+  `step_into` with one buffer for the run, and the loop opens and closes each system's digest (STORY-023). The ledger
+  run, its base and the share were all measured on the pre-merge harness above. Re-measuring the merged harness needs the
+  probe run on `origin/main`; it was not done for TASK-040, which makes no new measurement.
+- The ledger cost uses the harness's own base, so the two loop bases are not mixed. The loop frame (`run_scene`) and the
+  ledger run use different harnesses; see the shares above.
 - The ledger cost is the pure Blood BLAKE3 on this build, not a native hash.
