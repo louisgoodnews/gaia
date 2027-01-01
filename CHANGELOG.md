@@ -29,6 +29,10 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 - Planning items for the engine: milestones MS-001 to MS-007, epics, stories and tasks, starting with M1 (MS-001)
   and M2 (MS-002).
 
+### Fixed
+
+- Reject out-of-range public World component writes without mutating state (BUG-006).
+
 ### Changed
 
 - M1 (Decide) is done (MS-001). ADR 0005 (Wayland and evdev input) and ADR 0006 (gaia shader path) are rescheduled

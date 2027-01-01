@@ -74,10 +74,9 @@ pub fn World.velocity_at(w: World, i: u64) -> Option<i64> {
     .None
 }
 
-/// Sets the raw position of entity i and returns true. Returns false, and changes nothing, when the world has no entity i.
-/// The caller keeps the value inside BOUND_RAW, as the motion system does.
+/// Sets the raw position of entity i within ±BOUND_RAW. Returns false without mutation for an invalid index or value.
 pub fn World.set_position(mut w: World, i: u64, v: i64) -> bool {
-    if i < w.pos.len() {
+    if i < w.pos.len() && v >= 0 - BOUND_RAW && v <= BOUND_RAW {
         w.pos[i] = v
         w.open_digest = mix_write(w.open_digest, DIGEST_POSITION, i, v)
         return true
@@ -85,13 +84,30 @@ pub fn World.set_position(mut w: World, i: u64, v: i64) -> bool {
     false
 }
 
-/// Sets the raw velocity of entity i and returns true. Returns false, and changes nothing, when the world has no entity i.
-/// The caller keeps the value inside VEL_LIMIT_RAW, as the kick system does.
+/// Sets the raw velocity of entity i within ±VEL_LIMIT_RAW. Returns false without mutation for an invalid index or value.
 pub fn World.set_velocity(mut w: World, i: u64, v: i64) -> bool {
-    if i < w.vel.len() {
+    if i < w.vel.len() && v >= 0 - VEL_LIMIT_RAW && v <= VEL_LIMIT_RAW {
         w.vel[i] = v
         w.open_digest = mix_write(w.open_digest, DIGEST_VELOCITY, i, v)
         return true
     }
     false
+}
+
+/// Explicit authority to inject the narrowly bounded synthetic TASK-023 fault.
+pub service FaultInjection {
+    fn authorise() -> bool
+}
+
+/// Injects the synthetic TASK-023 past-bound position fault, not a general unchecked setter.
+/// The excess must be positive and no more than one whole fixed-point unit, keeping the next step safe.
+/// The caller must explicitly supply FaultInjection; production systems use the checked setters.
+pub fn World.inject_past_bound_for_test(mut w: World, i: u64, excess: i64) -> bool needs { FaultInjection } {
+    if !FaultInjection.authorise() || i >= w.pos.len() || excess <= 0 || excess > gaia.core.RAW_ONE {
+        return false
+    }
+    let v = BOUND_RAW + excess
+    w.pos[i] = v
+    w.open_digest = mix_write(w.open_digest, DIGEST_POSITION, i, v)
+    true
 }
