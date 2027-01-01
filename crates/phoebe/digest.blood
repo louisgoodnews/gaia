@@ -49,6 +49,18 @@ pub fn World.take_digests(mut w: World) -> Vec<SystemDigest> {
     std.mem.take(mut w.closed)
 }
 
+/// Moves the digests closed since the last take into out, in the order they were closed, and clears the world's list. out is
+/// cleared first and keeps its capacity, so a loop that reuses one list allocates nothing. The frame ledger reads one take a frame.
+pub fn World.take_digests_into(mut w: World, mut out: Vec<SystemDigest>) {
+    out.clear()
+    let i: u64 = 0
+    while i < w.closed.len() {
+        out.push(w.closed[i])
+        i = i + 1
+    }
+    w.closed.clear()
+}
+
 /// Drops the digests closed since the last take, and keeps the list's capacity, so a loop that discards them allocates nothing.
 pub fn World.clear_digests(mut w: World) {
     w.closed.clear()

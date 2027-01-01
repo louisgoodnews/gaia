@@ -1,0 +1,78 @@
+// Tests for the allocation of the frame ledger's run: the frame work allocates nothing per frame, and the run's count is pinned.
+namespace gaia.scene
+
+/// The heap allocations of one run_with_ledger call with no fault: 600 for the list each frame's fact owns, which the ledger keeps,
+/// and 142 for the batches (the open list, each record's bytes and the record list). Measured with heap_allocs, before this
+/// change 2539. The frame work itself allocates nothing, as the test above checks.
+const LEDGER_RUN_ALLOCS: u64 = 742
+
+/// The ledger's frame work for the given frames, on caller-owned buffers: the step with its fault, the digests taken into a
+/// reused list, and the state hash over the positions. The fact each frame leaves is not built here. The budget traps on any allocation.
+@budget(max_heap_allocs: 0)
+priv fn frame_work_without_allocation(
+    mut w: gaia.phoebe.World,
+    mut inputs: Vec<gaia.phoebe.Input>,
+    order: Vec<u16>,
+    mut buf: std.bytes.Bytes,
+    mut state_buf: std.bytes.Bytes,
+    mut closed: Vec<gaia.phoebe.SystemDigest>,
+    fault: Fault,
+    frames: u64,
+) -> u64 fails { gaia.phoebe.LoopError } {
+    let frame: u64 = 0
+    while frame < frames {
+        frame_inputs_into(frame, mut inputs)
+        let _h = gaia.phoebe.step_into(mut w, inputs, order, { (mut ww: gaia.phoebe.World, inp: Vec<gaia.phoebe.Input>, sys: u16) -> () => run_system_with_fault(mut ww, inp, sys, fault) }, mut buf)?
+        gaia.phoebe.World.take_digests_into(mut w, mut closed)
+        let _s = positions_hash_into(mut state_buf, w)
+        frame = frame + 1
+    }
+    0
+}
+
+test "the ledger's frame work allocates nothing over a full run, whatever the frame count" {
+    let w = start_world()?
+    let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+    let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(w))
+    let state_buf = std.bytes.Bytes.with_capacity(8 * gaia.phoebe.World.entity_count(w))
+    let closed: Vec<gaia.phoebe.SystemDigest> = Vec.with_capacity(gaia.phoebe.DIGEST_CAPACITY)
+    let n = frame_work_without_allocation(mut w, mut inputs, frame_order(), mut buf, mut state_buf, mut closed, clean_fault(), FRAMES)?
+    assert n == 0
+    assert gaia.phoebe.World.step_count(w) == FRAMES
+}
+
+test "a full ledger run allocates a pinned count: one fact's list a frame, and the batches" {
+    let before = std.perf.heap_allocs()
+    let r = run_with_ledger(clean_fault())?
+    let after = std.perf.heap_allocs()
+    assert gaia.ledger.verify_chain(r.ledger) == gaia.ledger.Verdict.Intact { records: 10 }
+    assert after - before == LEDGER_RUN_ALLOCS
+}
+
+/// True when two 32-byte hashes hold the same bytes.
+priv fn same_bytes(a: [u8; 32], b: [u8; 32]) -> bool {
+    let i: u64 = 0
+    while i < 32 {
+        if a[i] != b[i] {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+test "the buffered positions hash equals the ledger's positions hash, at every frame of a short run" {
+    let w = start_world()?
+    let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+    let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(w))
+    let state_buf = std.bytes.Bytes.with_capacity(8 * gaia.phoebe.World.entity_count(w))
+    let frame: u64 = 0
+    while frame < 120 {
+        frame_inputs_into(frame, mut inputs)
+        let _h = gaia.phoebe.step_into(mut w, inputs, frame_order(), run_system, mut buf)?
+        let want = gaia.ledger.positions_hash(positions_of(w))
+        assert same_bytes(positions_hash_into(mut state_buf, w), want)
+        gaia.phoebe.World.clear_digests(mut w)
+        frame = frame + 1
+    }
+}
