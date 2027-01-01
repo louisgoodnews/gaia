@@ -2,9 +2,9 @@
 
 # Board
 
-117 work items. Closed items stay in the Closed column so their resolution is visible.
+118 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (18)
+## Backlog (19)
 
 - [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
@@ -14,6 +14,7 @@
 - [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) The NVIDIA Vulkan run on Arch has not been done · gap · medium
 - [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) The two-machine determinism check has not been run · gap · medium
 - [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) Three milestones have no epics · gap · medium
+- [GAP-031](issues/gaps/GAP-031-handles-carry-no-store-identity.md) Handles carry no store identity, so a handle from another store can resolve · gap · medium
 - [STORY-016](issues/stories/STORY-016-post-m3-performance.md) Post-M3 performance · story · medium · blocked by EPIC-014
 - [STORY-017](issues/stories/STORY-017-post-m4-performance.md) Post-M4 performance · story · medium · blocked by EPIC-005, EPIC-011
 - [STORY-018](issues/stories/STORY-018-post-m5-performance.md) Post-M5 performance · story · medium · blocked by EPIC-002, EPIC-003, EPIC-004
