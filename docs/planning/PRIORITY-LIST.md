@@ -18,7 +18,7 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 10 | [STORY-007](issues/stories/STORY-007-baseline-measurement.md) | Baseline measurement | story | high | - | ready | - |
 | 11 | [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) | Default and replay contexts | story | high | - | ready | - |
 | 12 | [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) | Ledger and manifests | story | high | - | ready | - |
-| 13 | [TASK-002](issues/tasks/TASK-002-implement-q32-32-fixed-point.md) | Implement Q32.32 fixed-point | task | high | - | ready | - |
+| 13 | [TASK-002](issues/tasks/TASK-002-implement-q32-32-fixed-point.md) | Implement Q32.32 fixed-point | task | high | - | in-progress | - |
 | 14 | [TASK-005](issues/tasks/TASK-005-write-the-vk-xml-binding-generator.md) | Write the vk.xml binding generator | task | high | - | ready | - |
 | 15 | [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) | Vulkan smoke test with validation in CI | task | high | - | blocked | TASK-005 |
 | 16 | [TASK-013](issues/tasks/TASK-013-implement-blake3-256-in-crates-core.md) | Implement BLAKE3-256 in crates/core | task | high | - | ready | - |

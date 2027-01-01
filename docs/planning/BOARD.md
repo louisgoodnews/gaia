@@ -8,7 +8,7 @@
 
 _None._
 
-## Ready (37)
+## Ready (36)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
@@ -22,7 +22,6 @@ _None._
 - [STORY-007](issues/stories/STORY-007-baseline-measurement.md) Baseline measurement · story · high
 - [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) Default and replay contexts · story · high
 - [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) Ledger and manifests · story · high
-- [TASK-002](issues/tasks/TASK-002-implement-q32-32-fixed-point.md) Implement Q32.32 fixed-point · task · high
 - [TASK-005](issues/tasks/TASK-005-write-the-vk-xml-binding-generator.md) Write the vk.xml binding generator · task · high
 - [TASK-013](issues/tasks/TASK-013-implement-blake3-256-in-crates-core.md) Implement BLAKE3-256 in crates/core · task · high
 - [TASK-015](issues/tasks/TASK-015-add-the-dependency-check-to-the-gate.md) Add the dependency check to the gate · task · high
@@ -48,9 +47,9 @@ _None._
 - [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium
 - [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) Build-twice reproducibility gate · task · medium
 
-## In Progress (0)
+## In Progress (1)
 
-_None._
+- [TASK-002](issues/tasks/TASK-002-implement-q32-32-fixed-point.md) Implement Q32.32 fixed-point · task · high
 
 ## Blocked (7)
 

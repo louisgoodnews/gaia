@@ -1,0 +1,46 @@
+// Tests for multiplication: edge cases and a reference model.
+namespace gaia.core
+
+/// True when a * b fails.
+priv fn mul_fails(a: i64, b: i64) -> bool {
+    try { let _ = mul(from_raw(a), from_raw(b))?
+        false } catch { FixedError.Overflow | FixedError.DivByZero => true }
+}
+
+test "mul -9223372036854775808 -9223372036854775808 fails" { assert mul_fails((-9223372036854775808), (-9223372036854775808)) }
+test "mul 9223372036854775807 9223372036854775807 fails" { assert mul_fails(9223372036854775807, 9223372036854775807) }
+test "mul -9223372036854775808 4294967296" { assert to_raw(mul(from_raw((-9223372036854775808)), from_raw(4294967296))?) == (-9223372036854775808) }
+test "mul -9223372036854775808 -4294967296 fails" { assert mul_fails((-9223372036854775808), (-4294967296)) }
+test "mul 9223372036854775807 4294967296" { assert to_raw(mul(from_raw(9223372036854775807), from_raw(4294967296))?) == 9223372036854775807 }
+test "mul 0 -9223372036854775808" { assert to_raw(mul(from_raw(0), from_raw((-9223372036854775808)))?) == 0 }
+test "mul -1 -9223372036854775808" { assert to_raw(mul(from_raw((-1)), from_raw((-9223372036854775808)))?) == 2147483648 }
+test "mul 4294967296 4294967296" { assert to_raw(mul(from_raw(4294967296), from_raw(4294967296))?) == 4294967296 }
+test "mul 2147483648 2147483648" { assert to_raw(mul(from_raw(2147483648), from_raw(2147483648))?) == 1073741824 }
+test "mul 12884901888 -8589934592" { assert to_raw(mul(from_raw(12884901888), from_raw((-8589934592)))?) == (-25769803776) }
+test "mul -1066197049517 0" { assert to_raw(mul(from_raw((-1066197049517)), from_raw(0))?) == 0 }
+test "mul 1 -1" { assert to_raw(mul(from_raw(1), from_raw((-1)))?) == 0 }
+test "mul -1 0" { assert to_raw(mul(from_raw((-1)), from_raw(0))?) == 0 }
+test "mul -7540205667 1" { assert to_raw(mul(from_raw((-7540205667)), from_raw(1))?) == (-1) }
+test "mul 4957185214050215605 -1" { assert to_raw(mul(from_raw(4957185214050215605), from_raw((-1)))?) == (-1154184624) }
+test "mul 9380244755 0" { assert to_raw(mul(from_raw(9380244755), from_raw(0))?) == 0 }
+test "mul 6309201896 -1" { assert to_raw(mul(from_raw(6309201896), from_raw((-1)))?) == (-1) }
+test "mul -8456524460 -9141026334625184827 fails" { assert mul_fails((-8456524460), (-9141026334625184827)) }
+test "mul 1 1" { assert to_raw(mul(from_raw(1), from_raw(1))?) == 0 }
+test "mul 802967696120 945538815" { assert to_raw(mul(from_raw(802967696120), from_raw(945538815))?) == 176773668237 }
+test "mul -1 1" { assert to_raw(mul(from_raw((-1)), from_raw(1))?) == 0 }
+test "mul 6530180413 0" { assert to_raw(mul(from_raw(6530180413), from_raw(0))?) == 0 }
+test "mul 1 -285328766782" { assert to_raw(mul(from_raw(1), from_raw((-285328766782)))?) == (-66) }
+test "mul 1 1055291834209" { assert to_raw(mul(from_raw(1), from_raw(1055291834209))?) == 245 }
+test "mul -618580345139 -952406895303" { assert to_raw(mul(from_raw((-618580345139)), from_raw((-952406895303)))?) == 137169888710904 }
+test "mul 0 11915746593" { assert to_raw(mul(from_raw(0), from_raw(11915746593))?) == 0 }
+test "mul -1012520462827 1" { assert to_raw(mul(from_raw((-1012520462827)), from_raw(1))?) == (-235) }
+test "mul 0 11739925117" { assert to_raw(mul(from_raw(0), from_raw(11739925117))?) == 0 }
+test "mul 0 -1035338448987" { assert to_raw(mul(from_raw(0), from_raw((-1035338448987)))?) == 0 }
+test "mul -1497143515 1" { assert to_raw(mul(from_raw((-1497143515)), from_raw(1))?) == 0 }
+test "mul 0 -5458199825" { assert to_raw(mul(from_raw(0), from_raw((-5458199825)))?) == 0 }
+test "mul 1 7338281810429636249" { assert to_raw(mul(from_raw(1), from_raw(7338281810429636249))?) == 1708576877 }
+test "mul 0 0" { assert to_raw(mul(from_raw(0), from_raw(0))?) == 0 }
+test "mul 947834422 5447230913" { assert to_raw(mul(from_raw(947834422), from_raw(5447230913))?) == 1202121601 }
+test "mul 5049392149964722828 -64955940545 fails" { assert mul_fails(5049392149964722828, (-64955940545)) }
+test "mul 0 -1" { assert to_raw(mul(from_raw(0), from_raw((-1)))?) == 0 }
+test "mul -345938003894 1" { assert to_raw(mul(from_raw((-345938003894)), from_raw(1))?) == (-80) }

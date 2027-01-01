@@ -10,6 +10,8 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
   architecture sketch, proposed approaches, risks, research basis and milestones.
 - The Blood workspace: the `gaia` app (`app/`) and the `gaia.core` library (`crates/core/`), with tests.
 - `docs/rules/blood.md`, the rules for Blood code, and ADR 0001 and DEC-001 for the change to Blood.
+- `crates/core/fixed.blood`: Q32.32 fixed-point numbers (add, sub, neg, mul, div) with typed overflow and division-by-zero
+  failures, tested against a reference model (TASK-002, sqrt still to do).
 - `docs/engine/CONTRACT.md`, the engine contract that binds agents to the approved technical decisions:
   platform, dependencies, numerics, graphics, input, shaders, assets, determinism and naming.
 - ADRs 0002 to 0007 and DEC-002 to DEC-007: every dependency is Gaia code; Q32.32 fixed-point simulation; Vulkan

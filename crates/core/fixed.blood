@@ -1,0 +1,125 @@
+// Q32.32 fixed-point numbers: the number type of simulation state (ADR 0009).
+namespace gaia.core
+
+@derive(Copy)
+/// A signed Q32.32 number: an i64 holding the value times 2^32. Range about ±2.1e9, resolution 2^-32.
+pub struct Fixed {
+    priv raw: i64,
+}
+
+@derive(Copy)
+/// Why a fixed-point operation failed. Overflow means the result does not fit the type.
+pub enum FixedError {
+    Overflow,
+    DivByZero,
+}
+
+/// The largest raw value, 2^63 - 1.
+pub const RAW_MAX: i64 = 9223372036854775807
+
+/// The smallest raw value, -2^63.
+pub const RAW_MIN: i64 = -9223372036854775807 - 1
+
+/// The raw value of one, 2^32.
+pub const RAW_ONE: i64 = 4294967296
+
+/// Wraps a raw i64 as a fixed-point number, with no scaling.
+pub fn from_raw(raw: i64) -> Fixed {
+    Fixed { raw: raw }
+}
+
+/// Returns the raw i64 of a fixed-point number.
+pub fn to_raw(x: Fixed) -> i64 {
+    x.raw
+}
+
+/// Converts a whole number, failing when it is outside ±2^31.
+pub fn from_int(n: i64) -> Fixed fails { FixedError } {
+    if n > 2147483647 || n < -2147483648 {
+        fail .Overflow
+    }
+    Fixed { raw: n * RAW_ONE }
+}
+
+/// Returns a + b, failing on overflow.
+pub fn add(a: Fixed, b: Fixed) -> Fixed fails { FixedError } {
+    if b.raw > 0 && a.raw > RAW_MAX - b.raw {
+        fail .Overflow
+    }
+    if b.raw < 0 && a.raw < RAW_MIN - b.raw {
+        fail .Overflow
+    }
+    Fixed { raw: a.raw + b.raw }
+}
+
+/// Returns a - b, failing on overflow.
+pub fn sub(a: Fixed, b: Fixed) -> Fixed fails { FixedError } {
+    if b.raw < 0 && a.raw > RAW_MAX + b.raw {
+        fail .Overflow
+    }
+    if b.raw > 0 && a.raw < RAW_MIN + b.raw {
+        fail .Overflow
+    }
+    Fixed { raw: a.raw - b.raw }
+}
+
+/// Returns -a, failing when a is the smallest value.
+pub fn neg(a: Fixed) -> Fixed fails { FixedError } {
+    if a.raw == RAW_MIN {
+        fail .Overflow
+    }
+    Fixed { raw: 0 - a.raw }
+}
+
+/// The magnitude of a raw value as a u64. It is exact for the smallest value, whose magnitude is 2^63.
+priv fn magnitude(raw: i64) -> u64 {
+    if raw < 0 {
+        return (-(raw + 1)).to_u64() + 1
+    }
+    raw.to_u64()
+}
+
+/// Returns a * b rounded toward zero, failing on overflow. The 128-bit product comes from std.u64.mul_wide.
+pub fn mul(a: Fixed, b: Fixed) -> Fixed fails { FixedError } {
+    let w = std.u64.mul_wide(magnitude(a.raw), magnitude(b.raw))
+    if w.hi >> 32 != 0 {
+        fail .Overflow
+    }
+    let mag: u64 = (w.hi << 32) | (w.lo >> 32)
+    let negative = (a.raw < 0) != (b.raw < 0)
+    from_magnitude(mag, negative)?
+}
+
+/// Returns a / b rounded toward zero, failing on division by zero or overflow.
+pub fn div(a: Fixed, b: Fixed) -> Fixed fails { FixedError } {
+    if b.raw == 0 {
+        fail .DivByZero
+    }
+    let mb = magnitude(b.raw)
+    let ma = magnitude(a.raw)
+    let hi = ma >> 32
+    if hi >= mb {
+        fail .Overflow
+    }
+    let lo = ma << 32
+    // The checks above rule out both failures that div_rem_wide can raise, so they are mapped, not dropped.
+    let (q, _r) = try { std.u64.div_rem_wide(std.u64.Wide { hi: hi, lo: lo }, mb)? } catch { _ => fail .Overflow }
+    from_magnitude(q, (a.raw < 0) != (b.raw < 0))?
+}
+
+/// Builds a signed value from a magnitude, failing when it is outside the range of i64 for its sign.
+priv fn from_magnitude(mag: u64, negative: bool) -> Fixed fails { FixedError } {
+    if negative {
+        if mag > 9223372036854775808 {
+            fail .Overflow
+        }
+        if mag == 9223372036854775808 {
+            return Fixed { raw: RAW_MIN }
+        }
+        return Fixed { raw: 0 - mag.to_i64() }
+    }
+    if mag > 9223372036854775807 {
+        fail .Overflow
+    }
+    Fixed { raw: mag.to_i64() }
+}

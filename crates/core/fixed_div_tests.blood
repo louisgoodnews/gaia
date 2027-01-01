@@ -1,0 +1,38 @@
+// Tests for division: edge cases and a reference model.
+namespace gaia.core
+
+/// True when a / b fails.
+priv fn div_fails(a: i64, b: i64) -> bool {
+    try { let _ = div(from_raw(a), from_raw(b))?
+        false } catch { FixedError.Overflow | FixedError.DivByZero => true }
+}
+
+test "div -9223372036854775808 4294967296" { assert to_raw(div(from_raw((-9223372036854775808)), from_raw(4294967296))?) == (-9223372036854775808) }
+test "div -9223372036854775808 -4294967295 fails" { assert div_fails((-9223372036854775808), (-4294967295)) }
+test "div 4294967296 0 fails" { assert div_fails(4294967296, 0) }
+test "div 21474836480 0 fails" { assert div_fails(21474836480, 0) }
+test "div -9223372036854775808 8589934592" { assert to_raw(div(from_raw((-9223372036854775808)), from_raw(8589934592))?) == (-4611686018427387904) }
+test "div 7 9223372036854775807" { assert to_raw(div(from_raw(7), from_raw(9223372036854775807))?) == 0 }
+test "div -442939725210 0 fails" { assert div_fails((-442939725210), 0) }
+test "div 0 -1" { assert to_raw(div(from_raw(0), from_raw((-1)))?) == 0 }
+test "div 266746136038 6739015085847180186" { assert to_raw(div(from_raw(266746136038), from_raw(6739015085847180186))?) == 170 }
+test "div 0 1" { assert to_raw(div(from_raw(0), from_raw(1))?) == 0 }
+test "div -1 0 fails" { assert div_fails((-1), 0) }
+test "div 0 4536683569125267448" { assert to_raw(div(from_raw(0), from_raw(4536683569125267448))?) == 0 }
+test "div 0 -3519361592517269968" { assert to_raw(div(from_raw(0), from_raw((-3519361592517269968)))?) == 0 }
+test "div 3541797065487054701 1 fails" { assert div_fails(3541797065487054701, 1) }
+test "div 1070195635453 8503725163" { assert to_raw(div(from_raw(1070195635453), from_raw(8503725163))?) == 540522555290 }
+test "div 1 1088260925436" { assert to_raw(div(from_raw(1), from_raw(1088260925436))?) == 0 }
+test "div -1 -7981988275659918576" { assert to_raw(div(from_raw((-1)), from_raw((-7981988275659918576)))?) == 0 }
+test "div 1 -399293492665" { assert to_raw(div(from_raw(1), from_raw((-399293492665)))?) == 0 }
+test "div -1935305669267218911 -1 fails" { assert div_fails((-1935305669267218911), (-1)) }
+test "div -3667048759319941247 465051585894" { assert to_raw(div(from_raw((-3667048759319941247)), from_raw(465051585894))?) == (-33866897720259390) }
+test "div -3347876036 -484434733933" { assert to_raw(div(from_raw((-3347876036)), from_raw((-484434733933)))?) == 29682054 }
+test "div 0 -6690328941555642859" { assert to_raw(div(from_raw(0), from_raw((-6690328941555642859)))?) == 0 }
+test "div -111971747206049323 10314338939" { assert to_raw(div(from_raw((-111971747206049323)), from_raw(10314338939))?) == (-46625866686186975) }
+test "div 3759359209165893605 0 fails" { assert div_fails(3759359209165893605, 0) }
+test "div -2692982901021703119 -4362361708" { assert to_raw(div(from_raw((-2692982901021703119)), from_raw((-4362361708)))?) == 2651378831646259233 }
+test "div -4586732252486370446 -1 fails" { assert div_fails((-4586732252486370446), (-1)) }
+test "div 6772565818 0 fails" { assert div_fails(6772565818, 0) }
+test "div -2521795125054101708 -2614852755" { assert to_raw(div(from_raw((-2521795125054101708)), from_raw((-2614852755)))?) == 4142117589072275339 }
+test "div 302661915480 0 fails" { assert div_fails(302661915480, 0) }

@@ -1,0 +1,55 @@
+// Tests for addition and subtraction: edge cases and a reference model.
+namespace gaia.core
+
+/// True when a + b fails.
+priv fn add_fails(a: i64, b: i64) -> bool {
+    try { let _ = add(from_raw(a), from_raw(b))?
+        false } catch { FixedError.Overflow | FixedError.DivByZero => true }
+}
+
+/// True when a - b fails.
+priv fn sub_fails(a: i64, b: i64) -> bool {
+    try { let _ = sub(from_raw(a), from_raw(b))?
+        false } catch { FixedError.Overflow | FixedError.DivByZero => true }
+}
+
+test "add 9223372036854775807 9223372036854775807 fails" { assert add_fails(9223372036854775807, 9223372036854775807) }
+test "add -9223372036854775808 -1 fails" { assert add_fails((-9223372036854775808), (-1)) }
+test "add 9223372036854775807 1 fails" { assert add_fails(9223372036854775807, 1) }
+test "add -9223372036854775808 -9223372036854775808 fails" { assert add_fails((-9223372036854775808), (-9223372036854775808)) }
+test "add -9223372036854775808 0" { assert to_raw(add(from_raw((-9223372036854775808)), from_raw(0))?) == (-9223372036854775808) }
+test "add 9845765445 0" { assert to_raw(add(from_raw(9845765445), from_raw(0))?) == 9845765445 }
+test "add 6508523348171719215 -1" { assert to_raw(add(from_raw(6508523348171719215), from_raw((-1)))?) == 6508523348171719214 }
+test "add -7580495168858041700 -5689610921" { assert to_raw(add(from_raw((-7580495168858041700)), from_raw((-5689610921)))?) == (-7580495174547652621) }
+test "add 280020762643 0" { assert to_raw(add(from_raw(280020762643), from_raw(0))?) == 280020762643 }
+test "add 746522147400 8550874580" { assert to_raw(add(from_raw(746522147400), from_raw(8550874580))?) == 755073021980 }
+test "add 1 213521732890" { assert to_raw(add(from_raw(1), from_raw(213521732890))?) == 213521732891 }
+test "add 3860625903508874889 1" { assert to_raw(add(from_raw(3860625903508874889), from_raw(1))?) == 3860625903508874890 }
+test "add -2170528390 6557703428847295650" { assert to_raw(add(from_raw((-2170528390)), from_raw(6557703428847295650))?) == 6557703426676767260 }
+test "add -6776989395 652254910422" { assert to_raw(add(from_raw((-6776989395)), from_raw(652254910422))?) == 645477921027 }
+test "add 1058302387435 1" { assert to_raw(add(from_raw(1058302387435), from_raw(1))?) == 1058302387436 }
+test "add -335049082 -1" { assert to_raw(add(from_raw((-335049082)), from_raw((-1)))?) == (-335049083) }
+test "add 0 2790671769" { assert to_raw(add(from_raw(0), from_raw(2790671769))?) == 2790671769 }
+test "add 7063011776500210185 0" { assert to_raw(add(from_raw(7063011776500210185), from_raw(0))?) == 7063011776500210185 }
+test "add -1 -1" { assert to_raw(add(from_raw((-1)), from_raw((-1)))?) == (-2) }
+test "add 1 215854109283" { assert to_raw(add(from_raw(1), from_raw(215854109283))?) == 215854109284 }
+test "sub 9223372036854775807 9223372036854775807" { assert to_raw(sub(from_raw(9223372036854775807), from_raw(9223372036854775807))?) == 0 }
+test "sub -9223372036854775808 -1" { assert to_raw(sub(from_raw((-9223372036854775808)), from_raw((-1)))?) == (-9223372036854775807) }
+test "sub 9223372036854775807 1" { assert to_raw(sub(from_raw(9223372036854775807), from_raw(1))?) == 9223372036854775806 }
+test "sub -9223372036854775808 -9223372036854775808" { assert to_raw(sub(from_raw((-9223372036854775808)), from_raw((-9223372036854775808)))?) == 0 }
+test "sub -9223372036854775808 0" { assert to_raw(sub(from_raw((-9223372036854775808)), from_raw(0))?) == (-9223372036854775808) }
+test "sub 9845765445 0" { assert to_raw(sub(from_raw(9845765445), from_raw(0))?) == 9845765445 }
+test "sub 6508523348171719215 -1" { assert to_raw(sub(from_raw(6508523348171719215), from_raw((-1)))?) == 6508523348171719216 }
+test "sub -7580495168858041700 -5689610921" { assert to_raw(sub(from_raw((-7580495168858041700)), from_raw((-5689610921)))?) == (-7580495163168430779) }
+test "sub 280020762643 0" { assert to_raw(sub(from_raw(280020762643), from_raw(0))?) == 280020762643 }
+test "sub 746522147400 8550874580" { assert to_raw(sub(from_raw(746522147400), from_raw(8550874580))?) == 737971272820 }
+test "sub 1 213521732890" { assert to_raw(sub(from_raw(1), from_raw(213521732890))?) == (-213521732889) }
+test "sub 3860625903508874889 1" { assert to_raw(sub(from_raw(3860625903508874889), from_raw(1))?) == 3860625903508874888 }
+test "sub -2170528390 6557703428847295650" { assert to_raw(sub(from_raw((-2170528390)), from_raw(6557703428847295650))?) == (-6557703431017824040) }
+test "sub -6776989395 652254910422" { assert to_raw(sub(from_raw((-6776989395)), from_raw(652254910422))?) == (-659031899817) }
+test "sub 1058302387435 1" { assert to_raw(sub(from_raw(1058302387435), from_raw(1))?) == 1058302387434 }
+test "sub -335049082 -1" { assert to_raw(sub(from_raw((-335049082)), from_raw((-1)))?) == (-335049081) }
+test "sub 0 2790671769" { assert to_raw(sub(from_raw(0), from_raw(2790671769))?) == (-2790671769) }
+test "sub 7063011776500210185 0" { assert to_raw(sub(from_raw(7063011776500210185), from_raw(0))?) == 7063011776500210185 }
+test "sub -1 -1" { assert to_raw(sub(from_raw((-1)), from_raw((-1)))?) == 0 }
+test "sub 1 215854109283" { assert to_raw(sub(from_raw(1), from_raw(215854109283))?) == (-215854109282) }
