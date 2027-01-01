@@ -2,8 +2,8 @@
 id: GAP-009
 type: gap
 title: "hash_world allocates a buffer on every step"
-status: open
-resolution: null
+status: accepted
+resolution: accepted
 priority: medium
 area: engine
 epic: null
@@ -34,3 +34,7 @@ hash_world allocates nothing per step, and a full run passes the zero-allocation
 ## Notes
 
 Tracked in TASK-029 (post-M2 performance).
+
+## Decision
+
+Accepted by the project owner, without review, on the measurement recommendation in [docs/engine/RECOMMENDATIONS-MEASURE.md](../../../engine/RECOMMENDATIONS-MEASURE.md): Keep a loop-owned buffer and use push_u64_le. Allocations drop from 12 to 0 per call. The allocation alone is inside noise; push_u64_le saves about 16 percent.

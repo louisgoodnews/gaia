@@ -2,8 +2,8 @@
 id: GAP-020
 type: gap
 title: "Is the remaining fixed-point gap worth more work?"
-status: open
-resolution: null
+status: accepted
+resolution: accepted
 priority: medium
 area: engine
 epic: null
@@ -34,3 +34,7 @@ A decision on whether the remaining gap is worth more work, from a measured expl
 ## Notes
 
 Measurements on this container are noisy.
+
+## Decision
+
+Accepted by the project owner, without review, on the measurement recommendation in [docs/engine/RECOMMENDATIONS-MEASURE.md](../../../engine/RECOMMENDATIONS-MEASURE.md): Do not spend more on the scene step. The residual is about 1.5 microseconds of a 197 microsecond frame, under 1 percent, and about 80 percent of the frame is BLAKE3.

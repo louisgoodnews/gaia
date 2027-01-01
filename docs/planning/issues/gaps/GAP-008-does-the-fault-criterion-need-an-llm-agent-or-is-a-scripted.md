@@ -2,8 +2,8 @@
 id: GAP-008
 type: gap
 title: "Does the fault criterion need an LLM agent, or is a scripted procedure enough?"
-status: open
-resolution: null
+status: accepted
+resolution: accepted
 priority: medium
 area: docs
 epic: null
@@ -34,3 +34,7 @@ A decision on whether the criterion is met by a scripted procedure, by an LLM me
 ## Notes
 
 Changing the criterion is a change to the milestone, so it needs a decision record.
+
+## Decision
+
+Accepted by the project owner, without review, on the measurement recommendation in [docs/engine/RECOMMENDATIONS-MEASURE.md](../../../engine/RECOMMENDATIONS-MEASURE.md): Read criterion 3 as a fixed scripted procedure, and move the LLM reading to M8. Neither counts until GAP-003 is decided, because the ledger cannot name the 10 velocity faults.

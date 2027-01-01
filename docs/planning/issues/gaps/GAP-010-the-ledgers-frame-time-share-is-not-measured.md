@@ -2,8 +2,8 @@
 id: GAP-010
 type: gap
 title: "The ledger's frame-time share is not measured"
-status: open
-resolution: null
+status: accepted
+resolution: accepted
 priority: medium
 area: engine
 epic: null
@@ -34,3 +34,7 @@ The ledger's time per frame is measured against the 5 percent budget on the M2 s
 ## Notes
 
 Tracked in TASK-029.
+
+## Decision
+
+Accepted by the project owner, without review, on the measurement recommendation in [docs/engine/RECOMMENDATIONS-MEASURE.md](../../../engine/RECOMMENDATIONS-MEASURE.md): The ledger costs about 84 microseconds a frame, about 43 percent of the M2 scene frame, so the M2 result fails as written. Against a 16.7 ms frame it is 0.5 percent. The budget base is decided in GAP-022.
