@@ -4,7 +4,7 @@
 
 106 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (27)
+## Backlog (26)
 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
@@ -18,7 +18,6 @@
 - [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) The NVIDIA Vulkan run on Arch has not been done · gap · medium
 - [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) The two-machine determinism check has not been run · gap · medium
 - [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) Three milestones have no epics · gap · medium
-- [GAP-026](issues/gaps/GAP-026-should-the-ledger-fall-back-to-the-position-writer-when-no-d.md) Should the ledger fall back to the position writer when no digest differs? · gap · medium
 - [GAP-028](issues/gaps/GAP-028-which-statements-are-stale-after-the-ledger-changes.md) Which statements are stale after the ledger changes? · gap · medium
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium
@@ -67,7 +66,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (55)
+## Closed (56)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
@@ -119,6 +118,7 @@
 - [GAP-018](issues/gaps/GAP-018-the-agent-control-milestone-has-draft-criteria-and-no-protoc.md) The agent-control milestone has draft criteria and no protocol · gap · medium
 - [GAP-020](issues/gaps/GAP-020-is-the-remaining-fixed-point-gap-worth-more-work.md) Is the remaining fixed-point gap worth more work? · gap · medium
 - [GAP-023](issues/gaps/GAP-023-the-m1-and-m2-labels-refer-to-the-same-scene-inconsistently.md) The M1 and M2 labels refer to the same scene inconsistently · gap · medium
+- [GAP-026](issues/gaps/GAP-026-should-the-ledger-fall-back-to-the-position-writer-when-no-d.md) Should the ledger fall back to the position writer when no digest differs? · gap · medium
 - [STORY-010](issues/stories/STORY-010-ordered-collections.md) Ordered collections · story · medium
 - [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) Generate trigonometry tables · task · medium
 - [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium
