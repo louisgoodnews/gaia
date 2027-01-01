@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- ADR 0012 and DEC-019 name `gaia.transport` as the closed libc grant for the Wayland display socket, file-descriptor passing, and two maps. `gaia.theia` stays `caps: []` and does not depend on it. No socket is opened. GAP-032 and the Vulkan loader grant are unchanged.
 - Snapshot and restore of a `gaia.phoebe` world, the rollback slice of STORY-034. A snapshot stores the step count, positions, and velocities. Restore writes those three back and leaves the digests empty. The Merkle root and the whole-world hash are unchanged.
 - Off-path chunked Merkle root and one-pass bisection in `gaia.phoebe` (STORY-034, DEC-017). The root sits beside `hash_world_into` and is not the step hash. The whole-world hash is unchanged.
 - Event-stream determinism and the zero-alloc budget (TASK-048): one thousand `EventStream` frames emit, canonicalize, read a frozen slice, and end with no heap allocation after the stream is created. The same causal facts and summaries seal to equal `causal_hash` bytes in either push order, across a short chain. Frames that differ only in `cost_ns` and `budget_ns` keep that hash, and `verify_causal_chain` stays intact. The hash input is unchanged.

@@ -13,7 +13,7 @@ blocked_by: []
 blocks: []
 relates_to: [EPIC-003, STORY-003]
 duplicate_of: null
-references: [docs/adr/0005-wayland-and-evdev-input.md, docs/decisions/DEC-018-wayland-window-needs-a-host-transport.md]
+references: [docs/adr/0005-wayland-and-evdev-input.md, docs/adr/0012-wayland-host-transport.md, docs/decisions/DEC-018-wayland-window-needs-a-host-transport.md, docs/decisions/DEC-019-wayland-host-transport.md]
 commits: []
 pull_requests: []
 labels: []
@@ -29,8 +29,8 @@ updated: 2027-01-02
 
 ## Desired state
 
-A host transport, named by an ADR, that connects to the compositor socket, reads and writes the byte stream, passes file descriptors, and maps memory. `gaia.theia` stays free of an unreviewed libc surface. No new ffi binding without that ADR.
+`gaia.transport` implements the four operations in [ADR 0012](../../../adr/0012-wayland-host-transport.md). `gaia.theia` stays `caps: []` and does not depend on it.
 
 ## Notes
 
-Recorded in [DEC-018](../../../decisions/DEC-018-wayland-window-needs-a-host-transport.md). This is not [GAP-032](GAP-032-gamepad-reads-need-a-host-service.md). EPIC-003 stays open until a window can open.
+[DEC-018](../../../decisions/DEC-018-wayland-window-needs-a-host-transport.md) required the ADR. [DEC-019](../../../decisions/DEC-019-wayland-host-transport.md) and [ADR 0012](../../../adr/0012-wayland-host-transport.md) name the crate and the closed symbol list. The crate is not in the tree, so this gap stays open. This is not [GAP-032](GAP-032-gamepad-reads-need-a-host-service.md).
