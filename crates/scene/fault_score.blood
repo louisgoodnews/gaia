@@ -1,0 +1,40 @@
+// Scores the scripted query procedure over the fault table: runs each fault, localises it against the clean run, and counts the answers that are right.
+namespace gaia.scene
+
+/// The score of the procedure: how many faults it named with the right system and frame, out of how many, the most query
+/// calls any one answer took, and the ids of the faults it got wrong.
+pub struct Score {
+    pub correct: u64,
+    pub total: u64,
+    pub max_calls: u64,
+    pub missed: Vec<u64>,
+}
+
+/// True when an answer names the fault's system and its frame, both from the ground truth.
+priv fn names_fault(a: Answer, f: Fault) -> bool {
+    a.frame == Option.Some(f.frame) && a.system == Option.Some(fault_system(f))
+}
+
+/// Runs every fault of the table, localises each against the clean run's ledger, and scores the answers against the ground truth.
+/// Fails only if a run cannot be built, which the fixed scene never causes.
+pub fn score_table() -> Score fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
+    let reference = run_with_ledger(clean_fault())?.ledger
+    let table = fault_table()
+    let total = table.len()
+    let correct: u64 = 0
+    let max_calls: u64 = 0
+    let missed: Vec<u64> = Vec.new()
+    for f in table {
+        let faulty = run_with_ledger(f)?.ledger
+        let a = localise(faulty, reference)
+        if a.calls > max_calls {
+            max_calls = a.calls
+        }
+        if names_fault(a, f) {
+            correct = correct + 1
+        } else {
+            missed.push(f.id)
+        }
+    }
+    Score { correct: correct, total: total, max_calls: max_calls, missed: missed }
+}

@@ -19,3 +19,20 @@ The systems reach entity state only through the accessors of `gaia.phoebe.World`
 The frame body allocates nothing: `scene_tests.blood` runs the two systems under `@budget(max_heap_allocs: 0)`. The
 loop's hashing does allocate (`hash_world` builds a byte buffer each step), so a full `run_scene` call does not meet
 that budget. Removing that allocation is a change to `gaia.phoebe`, not to this package.
+
+## Fault injection (TASK-023)
+
+The fault fixtures are test-only models. They run the scene's own `apply_kicks` and `move_entities`, then write one
+fault after the system it belongs to. The scene's normal code path is unchanged.
+
+| Item | File | Role |
+|------|------|------|
+| `Fault`, `FaultKind`, `fault_table`, `fault_system` | `fault_model.blood` | The 20 faults (10 velocity, 10 position) and their ground truth: the system and the frame. |
+| `advance_with_fault`, `kick_with_fault`, `motion_with_fault` | `fault_inject.blood` | The faulted frame. |
+| `run_with_ledger`, `LedgerRun` | `fault_ledger.blood` | Runs the frames and writes a `gaia.ledger` frame ledger, one frame fact per step. |
+| `localise`, `Answer` | `fault_query.blood` | The scripted query procedure: three ledger query calls per fault. |
+| `score_table`, `Score` | `fault_score.blood` | Scores the procedure against the ground truth. |
+
+The procedure is a scripted stand-in for an agent. It is not an LLM agent, and its score does not measure one. The
+ledger hashes Position only, so a velocity fault is seen first in the position it moves and is named under the motion
+system. See `fault_tests.blood` for the measured score.

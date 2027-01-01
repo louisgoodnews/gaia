@@ -1,0 +1,52 @@
+// The fault injection: runs the scene's real systems, then writes one fault after the system it belongs to. Test-only model.
+namespace gaia.scene
+
+/// The frame a world is in during a step. The loop advances the step count before the systems run, so the frame is one less.
+priv fn frame_of(w: gaia.phoebe.World) -> u64 {
+    gaia.phoebe.World.step_count(w) - 1
+}
+
+/// Writes a velocity offset to one entity, as a kick that computed the wrong value would. Changes nothing when the entity is missing.
+priv fn offset_velocity(mut w: gaia.phoebe.World, entity: u64, amount: i64) {
+    let .Some(v) = gaia.phoebe.World.velocity_at(w, entity) else { return }
+    let _ = gaia.phoebe.World.set_velocity(mut w, entity, v + amount)
+}
+
+/// Writes a position offset to one entity, as a motion that computed the wrong value would.
+priv fn offset_position(mut w: gaia.phoebe.World, entity: u64, amount: i64) {
+    let .Some(p) = gaia.phoebe.World.position_at(w, entity) else { return }
+    let _ = gaia.phoebe.World.set_position(mut w, entity, p + amount)
+}
+
+/// One kick step with its fault: the real kick system runs, then a velocity fault of this frame is written over it.
+pub fn kick_with_fault(mut w: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>, fault: Fault) {
+    apply_kicks(mut w, inputs)
+    if fault.kind == FaultKind.KickVelocityOffset && frame_of(w) == fault.frame {
+        offset_velocity(mut w, fault.entity, fault.amount)
+    }
+}
+
+/// One frame with its fault: the kick step, then the motion step, as the scene's advance does. Used as the loop's system.
+pub fn advance_with_fault(mut w: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>, fault: Fault) {
+    kick_with_fault(mut w, inputs, fault)
+    motion_with_fault(mut w, fault)
+}
+
+/// One motion step with its fault: the real motion system runs, then a position fault of this frame is written over it.
+/// A stuck fault restores the entity's position from before the step, so the entity does not move this frame.
+pub fn motion_with_fault(mut w: gaia.phoebe.World, fault: Fault) {
+    let before = gaia.phoebe.World.position_at(w, fault.entity) ?? 0
+    move_entities(mut w)
+    if frame_of(w) != fault.frame {
+        return
+    }
+    if fault.kind == FaultKind.MotionPositionOffset {
+        offset_position(mut w, fault.entity, fault.amount)
+    }
+    if fault.kind == FaultKind.MotionPositionPastBound {
+        let _ = gaia.phoebe.World.set_position(mut w, fault.entity, gaia.phoebe.BOUND_RAW + fault.amount)
+    }
+    if fault.kind == FaultKind.MotionPositionStuck {
+        let _ = gaia.phoebe.World.set_position(mut w, fault.entity, before)
+    }
+}
