@@ -8,6 +8,11 @@ The frame ledger is the record an agent queries to localise a fault (vision 6.9,
 One record covers a batch of `BATCH_FRAMES` = 60 frames, one simulated second at 60 frames a second. Records are
 sealed in frame order. Each record is hash-chained to the one before it.
 
+Storage (TASK-041): the ledger keeps every appended frame in one flat store, in frame order. A record is a span of that
+store: its first frame, the index of its first frame in the store and its frame count. Sealing a record writes no frame
+and hashes its bytes in a buffer the ledger reserves, so a run allocates its setup only. The store, the record list and
+the hash buffer are reserved by `new_ledger_for(frames)`. The bytes a record hashes are the same as before.
+
 A record's covered bytes, all little-endian, in this order:
 
 | Field          | Bytes | Meaning                                                          |
@@ -85,11 +90,12 @@ The record's own hash is BLAKE3-256 of the covered bytes, stored after them. It 
 ## Query interface
 
 - `record_index_of(l, frame)`: index of the record that holds the frame, or None.
-- `read_frame(l, frame)`: a copy of one frame's facts, or None.
-- `records_in_range(l, from, to)`: copies of the records that overlap `[from, to)`, in frame order.
+- `read_frame(l, frame)`: a copy of one frame's facts, read from the flat store, or None.
+- `records_in_range(l, from, to)`: copies of the records (spans) that overlap `[from, to)`, in frame order.
+- `frames_of(l, r)`: copies of one record's frames, read from the flat store, in frame order.
 
-Lookup is a binary search over the records. Frames still waiting for a full batch are in `open` and are not in any
-record until `flush_ledger` seals them.
+Lookup is a binary search over the records. Frames still waiting for a full batch are in the flat store after the last
+record's frames and are not in any record until `flush_ledger` seals them.
 
 ## Batch size
 

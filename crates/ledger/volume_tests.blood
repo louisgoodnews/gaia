@@ -47,7 +47,7 @@ test "the M2 scene's batch record is 48 header bytes and 76 bytes per frame" {
     }
     assert verify_chain(l) == Verdict.Intact { records: 1 }
     let r = l.records[0]
-    let body = record_bytes(r.first_frame, r.prev_hash, r.frames)
+    let body = record_bytes(r.first_frame, r.prev_hash, l.facts, r.first, r.count)
     assert body.len() == HEADER_BYTES + BATCH_FRAMES * FRAME_BYTES
 }
 

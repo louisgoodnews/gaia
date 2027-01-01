@@ -40,19 +40,20 @@ test "a flushed partial batch is a record and the chain still verifies" {
     assert l.records.len() == 0
     flush_ledger(mut l)
     assert l.records.len() == 1
-    assert l.records[0].frames.len() == 10
+    assert l.records[0].count == 10
     assert verify_chain(l) == Verdict.Intact { records: 1 }
 }
 
 test "changing one byte of a middle record breaks verification at that record" {
     let l = chain_of(3)
-    l.records[1].frames[5].state_hash[7] = 1
+    l.facts[l.records[1].first + 5].state_hash[7] = 1
     assert verify_chain(l) == Verdict.Broken { index: 1, first_frame: 60, kind: BreakKind.RecordHash }
 }
 
 test "dropping one record breaks verification at the gap" {
     let l = chain_of(3)
     let kept = new_ledger()
+    kept.facts = l.facts.clone()
     kept.records.push(l.records[0].clone())
     kept.records.push(l.records[2].clone())
     assert verify_chain(kept) == Verdict.Broken { index: 1, first_frame: 120, kind: BreakKind.Gap }

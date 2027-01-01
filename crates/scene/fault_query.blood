@@ -10,30 +10,36 @@ pub struct Answer {
     pub calls: u64,
 }
 
-/// The facts of a frame among copied records, or None when no record holds the frame. Reads the copies in memory.
-priv fn fact_in(recs: Vec<gaia.ledger.Record>, frame: u64) -> Option<gaia.ledger.FrameFact> {
+/// The facts of a frame in the flat store of l, among the records recs, or None when no record holds the frame. Reads the
+/// store's spans in place, so it allocates nothing.
+priv fn fact_in(l: gaia.ledger.Ledger, recs: Vec<gaia.ledger.Record>, frame: u64) -> Option<gaia.ledger.FrameFact> {
     for r in recs {
-        for f in r.frames {
-            if f.frame == frame {
-                return Option.Some(f.clone())
+        let k: u64 = r.first
+        while k < r.first + r.count {
+            if l.facts[k].frame == frame {
+                return Option.Some(l.facts[k].clone())
             }
+            k = k + 1
         }
     }
     Option.None
 }
 
-/// The first frame, in frame order, whose state hash differs between the faulty copy and the reference copy. A frame the
-/// reference does not hold counts as a difference. Returns None when the two agree on every frame of the faulty copy.
-priv fn first_difference(faulty: Vec<gaia.ledger.Record>, reference: Vec<gaia.ledger.Record>) -> Option<u64> {
-    for r in faulty {
-        for f in r.frames {
-            let same = match fact_in(reference, f.frame) {
+/// The first frame, in frame order, whose state hash differs between the faulty run and the reference run, over the faulty
+/// records. A frame the reference does not hold counts as a difference. Returns None when the two agree on every faulty frame.
+priv fn first_difference(faulty: gaia.ledger.Ledger, reference: gaia.ledger.Ledger, faulty_recs: Vec<gaia.ledger.Record>, reference_recs: Vec<gaia.ledger.Record>) -> Option<u64> {
+    for r in faulty_recs {
+        let k: u64 = r.first
+        while k < r.first + r.count {
+            let f = faulty.facts[k].clone()
+            let same = match fact_in(reference, reference_recs, f.frame) {
                 Option.Some(rf) => rf.state_hash == f.state_hash,
                 Option.None => false,
             }
             if !same {
                 return Option.Some(f.frame)
             }
+            k = k + 1
         }
     }
     Option.None
@@ -106,11 +112,11 @@ priv fn changed_system(f: gaia.ledger.FrameFact, r: Option<gaia.ledger.FrameFact
 pub fn localise(faulty: gaia.ledger.Ledger, reference: gaia.ledger.Ledger) -> Answer {
     let from_faulty = gaia.ledger.records_in_range(faulty, 0, std.u64.MAX)
     let from_reference = gaia.ledger.records_in_range(reference, 0, std.u64.MAX)
-    let .Some(frame) = first_difference(from_faulty, from_reference) else {
+    let .Some(frame) = first_difference(faulty, reference, from_faulty, from_reference) else {
         return Answer { frame: Option.None, system: Option.None, calls: 2 }
     }
     let system: Option<u16> = match gaia.ledger.read_frame(faulty, frame) {
-        Option.Some(f) => changed_system(f, fact_in(from_reference, frame)),
+        Option.Some(f) => changed_system(f, fact_in(reference, from_reference, frame)),
         Option.None => Option.None,
     }
     Answer { frame: Option.Some(frame), system: system, calls: 3 }
@@ -121,7 +127,7 @@ pub fn localise(faulty: gaia.ledger.Ledger, reference: gaia.ledger.Ledger) -> An
 pub fn localise_by_state(faulty: gaia.ledger.Ledger, reference: gaia.ledger.Ledger) -> Answer {
     let from_faulty = gaia.ledger.records_in_range(faulty, 0, FRAMES)
     let from_reference = gaia.ledger.records_in_range(reference, 0, FRAMES)
-    let .Some(frame) = first_difference(from_faulty, from_reference) else {
+    let .Some(frame) = first_difference(faulty, reference, from_faulty, from_reference) else {
         return Answer { frame: Option.None, system: Option.None, calls: 2 }
     }
     let system: Option<u16> = match gaia.ledger.read_frame(faulty, frame) {
