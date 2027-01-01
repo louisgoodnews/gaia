@@ -32,7 +32,7 @@
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
 - [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) Post-M7 performance optimisation · task · medium
 
-## Ready (26)
+## Ready (25)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
@@ -57,13 +57,13 @@
 - [TASK-035](issues/tasks/TASK-035-test-the-no-system-path-of-the-fault-query.md) Test the no-system path of the fault query · task · medium
 - [TASK-036](issues/tasks/TASK-036-correct-the-documents-that-still-describe-the-position-write.md) Correct the documents that still describe the position-writer fallback · task · medium
 - [TASK-037](issues/tasks/TASK-037-use-the-loops-step-hash-as-the-ledger-state-hash.md) Use the loop's step hash as the ledger state hash · task · medium
-- [TASK-038](issues/tasks/TASK-038-remove-per-frame-allocations-from-the-ledger-path.md) Remove per-frame allocations from the ledger path · task · medium
 - [TASK-039](issues/tasks/TASK-039-merge-the-slow-scene-tests-change-and-reduce-repeated-fault.md) Merge the slow-scene-tests change and reduce repeated fault runs · task · medium
 - [TASK-040](issues/tasks/TASK-040-correct-the-story-024-measurement-text.md) Correct the STORY-024 measurement text · task · medium
 
-## In Progress (1)
+## In Progress (2)
 
 - [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
+- [TASK-038](issues/tasks/TASK-038-remove-per-frame-allocations-from-the-ledger-path.md) Remove per-frame allocations from the ledger path · task · medium
 
 ## Blocked (2)
 
