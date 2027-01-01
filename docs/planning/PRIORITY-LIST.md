@@ -28,34 +28,33 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 20 | [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) | The two-machine determinism check has not been run | gap | medium | - | open | - |
 | 21 | [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) | Three milestones have no epics | gap | medium | - | open | - |
 | 22 | [GAP-029](issues/gaps/GAP-029-zero-allocation-budget-scope.md) | Is the zero-allocation budget per frame or per run? | gap | medium | - | open | - |
-| 23 | [GAP-030](issues/gaps/GAP-030-ledger-system-cap-per-frame.md) | Should the ledger cap the systems per frame at four? | gap | medium | - | open | - |
-| 24 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | ready | - |
-| 25 | [STORY-004](issues/stories/STORY-004-shader-compiler.md) | Shader compiler | story | medium | - | ready | - |
-| 26 | [STORY-005](issues/stories/STORY-005-gpak-format.md) | gpak format | story | medium | - | ready | - |
-| 27 | [STORY-011](issues/stories/STORY-011-build-gate.md) | Build gate | story | medium | - | ready | - |
-| 28 | [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) | Stale-safe handles | story | medium | - | backlog | - |
-| 29 | [STORY-013](issues/stories/STORY-013-phase-freezing.md) | Phase freezing | story | medium | - | backlog | - |
-| 30 | [STORY-014](issues/stories/STORY-014-frame-regions.md) | Frame regions | story | medium | - | backlog | - |
-| 31 | [STORY-015](issues/stories/STORY-015-post-m2-performance.md) | Post-M2 performance | story | medium | - | ready | - |
-| 32 | [STORY-016](issues/stories/STORY-016-post-m3-performance.md) | Post-M3 performance | story | medium | - | backlog | EPIC-014 |
-| 33 | [STORY-017](issues/stories/STORY-017-post-m4-performance.md) | Post-M4 performance | story | medium | - | backlog | EPIC-005, EPIC-011 |
-| 34 | [STORY-018](issues/stories/STORY-018-post-m5-performance.md) | Post-M5 performance | story | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
-| 35 | [STORY-019](issues/stories/STORY-019-post-m6-performance.md) | Post-M6 performance | story | medium | - | backlog | - |
-| 36 | [STORY-020](issues/stories/STORY-020-post-m7-performance.md) | Post-M7 performance | story | medium | - | backlog | - |
-| 37 | [STORY-025](issues/stories/STORY-025-ledger-follow-ups.md) | Ledger follow-ups | story | medium | - | ready | - |
-| 38 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
-| 39 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
-| 40 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
-| 41 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
-| 42 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
-| 43 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
-| 44 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
-| 45 | [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) | Post-M3 performance optimisation | task | medium | - | backlog | EPIC-014 |
-| 46 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | EPIC-005, EPIC-011 |
-| 47 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
-| 48 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
-| 49 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |
-| 50 | [TASK-035](issues/tasks/TASK-035-test-the-no-system-path-of-the-fault-query.md) | Test the no-system path of the fault query | task | medium | - | ready | - |
-| 51 | [TASK-036](issues/tasks/TASK-036-correct-the-documents-that-still-describe-the-position-write.md) | Correct the documents that still describe the position-writer fallback | task | medium | - | ready | - |
-| 52 | [TASK-038](issues/tasks/TASK-038-remove-per-frame-allocations-from-the-ledger-path.md) | Remove per-frame allocations from the ledger path | task | medium | - | in-progress | - |
-| 53 | [TASK-041](issues/tasks/TASK-041-store-ledger-records-in-run-owned-storage.md) | Store ledger records in run-owned storage | task | low | - | ready | - |
+| 23 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | ready | - |
+| 24 | [STORY-004](issues/stories/STORY-004-shader-compiler.md) | Shader compiler | story | medium | - | ready | - |
+| 25 | [STORY-005](issues/stories/STORY-005-gpak-format.md) | gpak format | story | medium | - | ready | - |
+| 26 | [STORY-011](issues/stories/STORY-011-build-gate.md) | Build gate | story | medium | - | ready | - |
+| 27 | [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) | Stale-safe handles | story | medium | - | backlog | - |
+| 28 | [STORY-013](issues/stories/STORY-013-phase-freezing.md) | Phase freezing | story | medium | - | backlog | - |
+| 29 | [STORY-014](issues/stories/STORY-014-frame-regions.md) | Frame regions | story | medium | - | backlog | - |
+| 30 | [STORY-015](issues/stories/STORY-015-post-m2-performance.md) | Post-M2 performance | story | medium | - | ready | - |
+| 31 | [STORY-016](issues/stories/STORY-016-post-m3-performance.md) | Post-M3 performance | story | medium | - | backlog | EPIC-014 |
+| 32 | [STORY-017](issues/stories/STORY-017-post-m4-performance.md) | Post-M4 performance | story | medium | - | backlog | EPIC-005, EPIC-011 |
+| 33 | [STORY-018](issues/stories/STORY-018-post-m5-performance.md) | Post-M5 performance | story | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
+| 34 | [STORY-019](issues/stories/STORY-019-post-m6-performance.md) | Post-M6 performance | story | medium | - | backlog | - |
+| 35 | [STORY-020](issues/stories/STORY-020-post-m7-performance.md) | Post-M7 performance | story | medium | - | backlog | - |
+| 36 | [STORY-025](issues/stories/STORY-025-ledger-follow-ups.md) | Ledger follow-ups | story | medium | - | ready | - |
+| 37 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
+| 38 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
+| 39 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
+| 40 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
+| 41 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
+| 42 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
+| 43 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
+| 44 | [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) | Post-M3 performance optimisation | task | medium | - | backlog | EPIC-014 |
+| 45 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | EPIC-005, EPIC-011 |
+| 46 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
+| 47 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
+| 48 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |
+| 49 | [TASK-035](issues/tasks/TASK-035-test-the-no-system-path-of-the-fault-query.md) | Test the no-system path of the fault query | task | medium | - | ready | - |
+| 50 | [TASK-036](issues/tasks/TASK-036-correct-the-documents-that-still-describe-the-position-write.md) | Correct the documents that still describe the position-writer fallback | task | medium | - | ready | - |
+| 51 | [TASK-038](issues/tasks/TASK-038-remove-per-frame-allocations-from-the-ledger-path.md) | Remove per-frame allocations from the ledger path | task | medium | - | in-progress | - |
+| 52 | [TASK-041](issues/tasks/TASK-041-store-ledger-records-in-run-owned-storage.md) | Store ledger records in run-owned storage | task | low | - | ready | - |
