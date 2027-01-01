@@ -2,8 +2,8 @@
 id: STORY-011
 type: story
 title: "Build gate"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: medium
 epic: EPIC-011
 milestone: MS-004
@@ -26,4 +26,4 @@ Build-twice comparison and named inputs.
 
 ## Acceptance criteria
 
-- [ ] The epic's acceptance criteria for this part are met.
+- [x] The epic's acceptance criteria for this part are met.

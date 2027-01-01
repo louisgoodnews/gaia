@@ -6,6 +6,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- The build-twice gate names an injected timestamp and passes a clean build (TASK-025).
 - `docs/engine/gpak-v0.md`: the byte layout, index, raw codec and test vectors for gpak version 0 (TASK-012).
 - The fault query's no-system path is tested: a frame whose state differs while every system digest matches is returned with no system named (TASK-035).
 - M2 (Replay), first wave: the capability context `gaia.themis` (TASK-018), the fixed-step loop and input log `gaia.phoebe` (TASK-019), the frame ledger `gaia.ledger` with its format doc (TASK-022), the system manifest format and checker with a `manifests` gate step (TASK-021), and deterministic ordering for collections in `gaia.core` (TASK-024).
