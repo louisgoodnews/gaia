@@ -1,0 +1,37 @@
+// A read-only frozen view of the M2 scene's world: its positions, read through a shared borrow in parallel or one at a time.
+namespace gaia.scene
+
+@derive(Copy)
+/// A world frozen for a read-only phase. It holds a shared borrow of the world, so the world cannot be stepped or written
+/// while the view is used. Reads through it take no lock: the borrow is the guarantee.
+pub struct FrozenWorld {
+    world: view gaia.phoebe.World,
+}
+
+/// Freezes a world for a read-only phase. The view borrows the world until the phase's last use of it.
+pub fn freeze_world(w: view gaia.phoebe.World) -> FrozenWorld {
+    FrozenWorld { world: w }
+}
+
+/// The raw position of entity i, read through the frozen borrow, or None when the world has no entity i. Takes no lock.
+pub fn FrozenWorld.position_at(f: FrozenWorld, i: u64) -> Option<i64> {
+    gaia.phoebe.World.position_at(f.world, i)
+}
+
+/// Reads the positions of the given entities in parallel through one freeze of the world. Returns one position per index,
+/// in order, None for an index the world does not have.
+pub fn read_positions_parallel(w: view gaia.phoebe.World, idx: [u64]) -> Vec<Option<i64>> needs { std.tasks.Tasks } {
+    let f = freeze_world(w)
+    std.tasks.par_map(idx, { i => FrozenWorld.position_at(f, i) })
+}
+
+/// Reads the positions of the given entities one after another through one freeze. The serial run that the parallel read
+/// must match.
+pub fn read_positions_serial(w: view gaia.phoebe.World, idx: [u64]) -> Vec<Option<i64>> {
+    let f = freeze_world(w)
+    let out: Vec<Option<i64>> = Vec.with_capacity(idx.len())
+    for i in idx {
+        out.push(FrozenWorld.position_at(f, i))
+    }
+    out
+}
