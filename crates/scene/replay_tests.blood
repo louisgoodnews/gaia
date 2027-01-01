@@ -1,0 +1,62 @@
+// Tests for the matching-hash check: a default run is replayed from its own input log, and a changed input is found at its frame.
+namespace gaia.scene
+
+/// The frame whose kick the negative control changes. It is a kick frame, so the change reaches the world at that step.
+priv const CHANGED_FRAME: u64 = 100
+
+/// The raw change made to that kick: the smallest step the fixed-point scale allows, one raw unit.
+priv const CHANGE_RAW: i64 = 1
+
+/// The scripted log, with the kick of one frame changed by delta raw units. With delta 0 it is the scripted log.
+priv fn log_with_change(changed: u64, delta: i64) -> gaia.phoebe.InputLog {
+    let log = gaia.phoebe.InputLog.new()
+    let frame: u64 = 0
+    while frame < FRAMES {
+        let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+        if frame % KICK_EVERY == 0 {
+            let kick = kick_input(frame / KICK_EVERY)
+            let change = if frame == changed { delta } else { 0 }
+            inputs.push(gaia.phoebe.Input { target: kick.target, kick: kick.kick + change })
+        }
+        gaia.phoebe.InputLog.push_step(mut log, move inputs)
+        frame = frame + 1
+    }
+    log
+}
+
+/// The default run: the scripted inputs from the start world, recording the input log and the trace.
+priv fn default_run() -> gaia.phoebe.Run fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
+    let w = start_world()?
+    gaia.phoebe.run(mut w, move scripted_inputs(), advance)?
+}
+
+/// Replays a log from the start world through the scene's frame.
+priv fn replay_of(move log: gaia.phoebe.InputLog) -> gaia.phoebe.Trace fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
+    let w = start_world()?
+    gaia.phoebe.replay(mut w, move log, advance)?
+}
+
+test "a default run and its replay from the recorded log give the same hash at every frame" {
+    let run = default_run()?
+    let replayed = replay_of(move run.log)?
+    assert gaia.phoebe.Trace.step_count(replayed) == FRAMES
+    assert gaia.phoebe.first_divergence(run.trace, replayed) == .None
+}
+
+test "the default run's trace is the scene's trace" {
+    let run = default_run()?
+    let scene = run_scene()?
+    assert gaia.phoebe.first_divergence(run.trace, scene.trace) == .None
+}
+
+test "the unchanged control log replays to the default trace" {
+    let run = default_run()?
+    let control = replay_of(move log_with_change(CHANGED_FRAME, 0))?
+    assert gaia.phoebe.first_divergence(run.trace, control) == .None
+}
+
+test "a one-raw change to the input at one frame first diverges at that frame" {
+    let run = default_run()?
+    let changed = replay_of(move log_with_change(CHANGED_FRAME, CHANGE_RAW))?
+    assert gaia.phoebe.first_divergence(run.trace, changed) == .Some(CHANGED_FRAME)
+}
