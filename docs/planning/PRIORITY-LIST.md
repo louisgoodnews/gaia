@@ -40,12 +40,11 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 32 | [STORY-005](issues/stories/STORY-005-gpak-format.md) | gpak format | story | medium | - | ready | - |
 | 33 | [STORY-010](issues/stories/STORY-010-ordered-collections.md) | Ordered collections | story | medium | - | ready | - |
 | 34 | [STORY-011](issues/stories/STORY-011-build-gate.md) | Build gate | story | medium | - | ready | - |
-| 35 | [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) | Generate trigonometry tables | task | medium | - | blocked | TASK-002 |
-| 36 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
-| 37 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
-| 38 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
-| 39 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
-| 40 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
-| 41 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
-| 42 | [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) | Deterministic iteration in engine collections | task | medium | - | ready | - |
-| 43 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |
+| 35 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | ready | - |
+| 36 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
+| 37 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | ready | - |
+| 38 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
+| 39 | [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) | Write the gpak v0 specification | task | medium | - | ready | - |
+| 40 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |
+| 41 | [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) | Deterministic iteration in engine collections | task | medium | - | ready | - |
+| 42 | [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) | Build-twice reproducibility gate | task | medium | - | ready | - |

@@ -1,0 +1,30 @@
+// Sine and cosine of a turn in integer steps, from the generated quarter table (ADR 0003, TASK-003).
+namespace gaia.core
+
+/// Steps in one full turn. Angles are whole steps of a turn, so 1024 steps is a quarter turn.
+pub const STEPS_PER_TURN: i64 = 4096
+
+/// Steps in one quarter turn, which is the length of the generated table.
+pub const STEPS_PER_QUARTER: i64 = 1024
+
+/// Sine of an angle given in steps of a turn. Any whole number of steps is accepted.
+pub fn sin_turn(step: i64) -> Fixed {
+    let s = ((step % STEPS_PER_TURN) + STEPS_PER_TURN) % STEPS_PER_TURN
+    let q = s / STEPS_PER_QUARTER
+    let i = s % STEPS_PER_QUARTER
+    if q == 0 {
+        return from_raw(SIN_QUARTER[i.to_u64()])
+    }
+    if q == 1 {
+        return from_raw(SIN_QUARTER[(STEPS_PER_QUARTER - i).to_u64()])
+    }
+    if q == 2 {
+        return from_raw(0 - SIN_QUARTER[i.to_u64()])
+    }
+    from_raw(0 - SIN_QUARTER[(STEPS_PER_QUARTER - i).to_u64()])
+}
+
+/// Cosine of an angle given in steps of a turn. It is the sine a quarter turn on.
+pub fn cos_turn(step: i64) -> Fixed {
+    sin_turn(step + STEPS_PER_QUARTER)
+}

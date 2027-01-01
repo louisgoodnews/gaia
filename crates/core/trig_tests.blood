@@ -1,0 +1,43 @@
+// Tests for the trig lookups: exact points, symmetry, and the Pythagorean identity.
+namespace gaia.core
+
+test "sine is zero at the start and the end of the turn" {
+    assert to_raw(sin_turn(0)) == 0
+    assert to_raw(sin_turn(STEPS_PER_TURN)) == 0
+}
+
+test "sine hits one, zero, minus one and zero on the quarter turns" {
+    assert to_raw(sin_turn(1024)) == RAW_ONE
+    assert to_raw(sin_turn(2048)) == 0
+    assert to_raw(sin_turn(3072)) == 0 - RAW_ONE
+    assert to_raw(sin_turn(4096 + 1024)) == RAW_ONE
+}
+
+test "cosine is one at the start and zero on the quarter turn" {
+    assert to_raw(cos_turn(0)) == RAW_ONE
+    assert to_raw(cos_turn(1024)) == 0
+}
+
+test "negative and wrapped angles match their equivalent angle" {
+    assert to_raw(sin_turn(0 - 1024)) == 0 - RAW_ONE
+    assert to_raw(sin_turn(5120)) == RAW_ONE
+}
+
+test "sine of an eighth of a turn is root two over two to within two raw units" {
+    // sqrt(2) / 2 is 3037000499.97 raw units, and the table rounds it to 3037000500.
+    let eighth = to_raw(sin_turn(512))
+    assert eighth >= 3037000498 && eighth <= 3037000502
+}
+
+test "sin squared plus cos squared is one to within a few raw units, at every 16th step" {
+    let step: i64 = 0
+    while step < STEPS_PER_TURN {
+        let s = to_raw(sin_turn(step))
+        let c = to_raw(cos_turn(step))
+        let sq = to_raw(mul(from_raw(s), from_raw(s))?) + to_raw(mul(from_raw(c), from_raw(c))?)
+        assert sq >= RAW_ONE - 4 && sq <= RAW_ONE + 4
+        step = step + 16
+    }
+    // The loop must have covered the whole turn, or the checks above proved nothing.
+    assert step == STEPS_PER_TURN
+}

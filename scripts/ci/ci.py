@@ -129,6 +129,11 @@ def build_steps(python: str) -> List[Step]:
             ),
         ),
         Step(
+            "trig",
+            "generated trig table is current with its generator",
+            ((python, "scripts/trig/gen_trig.py", "--check"),),
+        ),
+        Step(
             "agents",
             "agent script lint and their unit tests",
             (

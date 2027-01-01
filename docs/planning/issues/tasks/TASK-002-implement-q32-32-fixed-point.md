@@ -8,7 +8,7 @@ priority: high
 story: STORY-001
 milestone: MS-001
 blocked_by: []
-blocks: [TASK-003]
+blocks: []
 relates_to: []
 duplicate_of: null
 references: [docs/adr/0009-q32-product-and-overflow.md, docs/engine/CONTRACT.md]

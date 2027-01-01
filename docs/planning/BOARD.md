@@ -51,17 +51,16 @@ _None._
 
 _None._
 
-## Blocked (7)
+## Blocked (6)
 
 - [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
 - [TASK-017](issues/tasks/TASK-017-measure-the-blood-baseline-on-one-scene.md) Measure the Blood baseline on one scene · task · high · blocked by TASK-016
 - [TASK-020](issues/tasks/TASK-020-matching-hash-test-across-two-contexts.md) Matching-hash test across two contexts · task · high · blocked by TASK-018, TASK-019
 - [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) Fault injection and agent query test · task · high · blocked by TASK-022
-- [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) Generate trigonometry tables · task · medium · blocked by TASK-002
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (6)
+## Closed (7)
 
 - [GAP-001](issues/gaps/GAP-001-keymap-parsing-decision.md) Decide keyboard keymap parsing (XKB) · gap · high
 - [GAP-002](issues/gaps/GAP-002-blood-i128-and-ffi-linking.md) Confirm Blood integer width and FFI loading route · gap · high
@@ -69,4 +68,5 @@ _None._
 - [TASK-002](issues/tasks/TASK-002-implement-q32-32-fixed-point.md) Implement Q32.32 fixed-point · task · high
 - [TASK-004](issues/tasks/TASK-004-confirm-blood-ffi-link-or-dlopen.md) Confirm Blood FFI: link or dlopen · task · high
 - [TASK-008](issues/tasks/TASK-008-decide-keyboard-keymap-parsing.md) Decide keyboard keymap parsing · task · high
+- [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) Generate trigonometry tables · task · medium
 

@@ -22,7 +22,7 @@ class BuildStepsTest(unittest.TestCase):
         self.assertEqual(
             names,
             ["lint", "check", "test", "test-release", "build",
-             "planning", "project", "template", "merge", "source", "agents", "ci"],
+             "planning", "project", "template", "merge", "source", "trig", "agents", "ci"],
         )
 
     def test_python_steps_use_the_given_interpreter(self):
