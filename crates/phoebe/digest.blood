@@ -1,4 +1,4 @@
-// The per-system digest of the world's writes: each write is folded in, and a system closes its digest at the end of its step.
+// The per-system digest of the world's writes: each write is folded in, and the loop opens and closes each system's digest.
 namespace gaia.phoebe
 
 /// The component tag folded into a velocity write, so a velocity and a position with the same index and value differ.
@@ -25,15 +25,31 @@ pub fn mix_write(h: u64, tag: u64, i: u64, v: i64) -> u64 {
     (b ^ v.to_u64()).wrapping_mul(DIGEST_PRIME)
 }
 
-/// Ends the current system's step: records the digest of the writes since the last close as the digest of system, and starts
-/// an empty digest for the next system. A system that wrote nothing closes a digest of zero.
+/// Starts a system's step with an empty digest: writes made before it, since the last close, are not counted in it. The loop
+/// calls this before each system runs.
+pub fn World.open_system(mut w: World) {
+    w.open_digest = 0
+}
+
+/// Ends the current system's step: records the digest of the writes since the open as the digest of system. A system that
+/// wrote nothing closes a digest of zero. The loop calls this after each system runs, under the id it ran the system as.
 pub fn World.close_system(mut w: World, system: u16) {
     w.closed.push(SystemDigest { system: system, digest: w.open_digest })
     w.open_digest = 0
+}
+
+/// The number of digests closed and not yet taken.
+pub fn World.closed_count(w: World) -> u64 {
+    w.closed.len()
 }
 
 /// The digests closed since the last take, in the order the systems closed them, and clears the list. The frame ledger reads
 /// one take per frame.
 pub fn World.take_digests(mut w: World) -> Vec<SystemDigest> {
     std.mem.take(mut w.closed)
+}
+
+/// Drops the digests closed since the last take, and keeps the list's capacity, so a loop that discards them allocates nothing.
+pub fn World.clear_digests(mut w: World) {
+    w.closed.clear()
 }

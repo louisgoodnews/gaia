@@ -1,0 +1,82 @@
+// Tests for the loop's ownership of the system digests: each system is opened and closed by the loop, and a misuse is refused.
+namespace gaia.phoebe
+
+/// A world of one entity at rest, for the digest tests.
+priv fn one_world() -> World fails { WorldError } {
+    let pos: Vec<i64> = Vec.with_capacity(1)
+    let vel: Vec<i64> = Vec.with_capacity(1)
+    pos.push(0)
+    vel.push(0)
+    World.from_parts(move pos, move vel)?
+}
+
+/// An order of the given ledger ids, in the order given.
+priv fn order_of(a: u16, b: u16) -> Vec<u16> {
+    let order: Vec<u16> = Vec.with_capacity(2)
+    order.push(a)
+    order.push(b)
+    order
+}
+
+/// A system that writes one velocity under the id it runs as: the only write the loop can attribute to that id.
+priv fn writes_velocity(mut w: World, inp: Vec<Input>, id: u16) {
+    let _ = World.set_velocity(mut w, 0, id.to_i64())
+}
+
+/// A system that writes nothing.
+priv fn writes_nothing(mut w: World, inp: Vec<Input>, id: u16) {
+}
+
+/// A system that closes its own digest, as a scene could if close_system were left to it.
+priv fn closes_itself(mut w: World, inp: Vec<Input>, id: u16) {
+    World.close_system(mut w, id)
+}
+
+test "the loop closes one digest per system, in the order of the schedule, under each system's id" {
+    let w = one_world()?
+    let inputs: Vec<Input> = Vec.new()
+    let _h = step(mut w, inputs, order_of(7, 9), writes_nothing)?
+    let closed = World.take_digests(mut w)
+    assert closed.len() == 2
+    assert closed[0].system == 7
+    assert closed[1].system == 9
+}
+
+test "a system that writes nothing closes a digest of zero, and the loop still closes it" {
+    let w = one_world()?
+    let inputs: Vec<Input> = Vec.new()
+    let _h = step(mut w, inputs, order_of(7, 9), writes_nothing)?
+    let closed = World.take_digests(mut w)
+    assert closed[0].digest == 0
+    assert closed[1].digest == 0
+}
+
+test "a write is attributed to the id the loop ran its system under, and not to any other" {
+    let w = one_world()?
+    let inputs: Vec<Input> = Vec.new()
+    let _h = step(mut w, inputs, order_of(7, 9), writes_velocity)?
+    let closed = World.take_digests(mut w)
+    assert closed[0].digest != 0
+    assert closed[1].digest != 0
+    assert closed[0].digest != closed[1].digest
+}
+
+test "a step whose digests were not taken is refused before the world changes" {
+    let w = one_world()?
+    let inputs: Vec<Input> = Vec.new()
+    let _first = step(mut w, Vec.new(), order_of(7, 9), writes_nothing)?
+    match try step(mut w, inputs, order_of(7, 9), writes_nothing) {
+        .Ok(_) => assert false,
+        .Err(e) => assert e == .DigestsNotTaken { step: 1, count: 2 },
+    }
+    assert World.step_count(w) == 1
+}
+
+test "a system that closes its own digest is refused at its step" {
+    let w = one_world()?
+    let inputs: Vec<Input> = Vec.new()
+    match try step(mut w, inputs, order_of(7, 9), closes_itself) {
+        .Ok(_) => assert false,
+        .Err(e) => assert e == .DigestMisrouted { step: 0, system: 7 },
+    }
+}

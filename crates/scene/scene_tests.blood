@@ -10,10 +10,11 @@ priv fn one_entity(p: i64, v: i64) -> gaia.phoebe.World fails { gaia.phoebe.Worl
     gaia.phoebe.World.from_parts(move pos, move vel)?
 }
 
-/// One frame of the scene's systems, with no allocation allowed: the budget traps if the frame allocates.
+/// One frame of the scene's systems, with no allocation allowed: the budget traps if a system allocates.
 @budget(max_heap_allocs: 0)
 priv fn frame_without_allocation(mut w: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>) -> u64 {
-    advance(mut w, inputs)
+    run_system(mut w, inputs, KICK_SYSTEM)
+    run_system(mut w, inputs, MOTION_SYSTEM)
     0
 }
 
@@ -40,7 +41,7 @@ test "the trace has one hash per frame, and the world ends at the last frame" {
 
 test "replaying the scripted log reproduces the scene's trace" {
     let w = start_world()?
-    let t = gaia.phoebe.replay(mut w, move scripted_inputs(), advance)?
+    let t = gaia.phoebe.replay(mut w, move scripted_inputs(), frame_order(), run_system)?
     let r = run_scene()?
     assert gaia.phoebe.first_divergence(r.trace, t) == .None
 }
@@ -79,4 +80,23 @@ test "a frame of the scene's systems allocates nothing" {
     inputs.push(kick_input(3))
     let faults = frame_without_allocation(mut w, inputs)
     assert faults == 0
+}
+
+test "the loop closes each scene system's digest, under its ledger id, in step order" {
+    let w = start_world()?
+    let _h = gaia.phoebe.step(mut w, frame_inputs(0), frame_order(), run_system)?
+    let closed = gaia.phoebe.World.take_digests(mut w)
+    assert closed.len() == 2
+    assert closed[0].system == KICK_SYSTEM
+    assert closed[1].system == MOTION_SYSTEM
+}
+
+test "a scene that never takes its digests is refused at the next frame, not kept in the world's list" {
+    let w = start_world()?
+    let order = frame_order()
+    let _first = gaia.phoebe.step(mut w, frame_inputs(0), order, run_system)?
+    match try gaia.phoebe.step(mut w, frame_inputs(1), order, run_system) {
+        .Ok(_) => assert false,
+        .Err(e) => assert e == .DigestsNotTaken { step: 1, count: 2 },
+    }
 }

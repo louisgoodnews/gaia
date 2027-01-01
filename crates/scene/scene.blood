@@ -7,17 +7,29 @@ pub struct SceneRun {
     pub trace: gaia.phoebe.Trace,
 }
 
-/// One frame of the scene: applies the frame's kicks, then moves every entity, each system through its Themis context.
-/// The loop calls it once per frame.
-pub fn advance(mut world: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>) {
-    apply_kicks(kick_context(), mut world, inputs)
-    move_entities(motion_velocity_context(), motion_position_context(), mut world)
+/// The systems of one frame, by ledger id, in the order the loop runs them: the kick system, then the motion system.
+pub fn frame_order() -> Vec<u16> {
+    let order: Vec<u16> = Vec.with_capacity(2)
+    order.push(KICK_SYSTEM)
+    order.push(MOTION_SYSTEM)
+    order
+}
+
+/// Runs one system of a frame, chosen by its ledger id, each through its Themis context. The loop opens and closes the
+/// system's digest around this call, so the system does not close it, and cannot name another system's id.
+pub fn run_system(mut world: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>, system: u16) {
+    if system == KICK_SYSTEM {
+        apply_kicks(kick_context(), mut world, inputs)
+    }
+    if system == MOTION_SYSTEM {
+        move_entities(motion_velocity_context(), motion_position_context(), mut world)
+    }
 }
 
 /// Runs the scene for FRAMES frames from the start world, with the scripted inputs. Every call gives the same world and
 /// trace. Fails only if the loop refuses a step, which the fixed script never causes.
 pub fn run_scene() -> SceneRun fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
     let world = start_world()?
-    let r = gaia.phoebe.run(mut world, move scripted_inputs(), advance)?
+    let r = gaia.phoebe.run(mut world, move scripted_inputs(), frame_order(), run_system)?
     SceneRun { world: world, trace: r.trace }
 }
