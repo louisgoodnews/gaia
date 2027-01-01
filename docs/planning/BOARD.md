@@ -8,7 +8,7 @@
 
 _None._
 
-## Ready (34)
+## Ready (33)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
@@ -23,7 +23,6 @@ _None._
 - [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) Default and replay contexts · story · high
 - [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) Ledger and manifests · story · high
 - [TASK-005](issues/tasks/TASK-005-write-the-vk-xml-binding-generator.md) Write the vk.xml binding generator · task · high
-- [TASK-016](issues/tasks/TASK-016-confirm-the-blood-features-in-vision-3-1.md) Confirm the Blood features in vision 3.1 · task · high
 - [TASK-018](issues/tasks/TASK-018-capability-context-in-gaia-themis.md) Capability context in gaia.themis · task · high
 - [TASK-019](issues/tasks/TASK-019-fixed-step-loop-in-gaia-phoebe.md) Fixed-step loop in gaia.phoebe · task · high
 - [TASK-021](issues/tasks/TASK-021-system-manifests-checked-in-ci.md) System manifests checked in CI · task · high
@@ -58,7 +57,7 @@ _None._
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (9)
+## Closed (10)
 
 - [GAP-001](issues/gaps/GAP-001-keymap-parsing-decision.md) Decide keyboard keymap parsing (XKB) · gap · high
 - [GAP-002](issues/gaps/GAP-002-blood-i128-and-ffi-linking.md) Confirm Blood integer width and FFI loading route · gap · high
@@ -68,5 +67,6 @@ _None._
 - [TASK-008](issues/tasks/TASK-008-decide-keyboard-keymap-parsing.md) Decide keyboard keymap parsing · task · high
 - [TASK-013](issues/tasks/TASK-013-implement-blake3-256-in-crates-core.md) Implement BLAKE3-256 in crates/core · task · high
 - [TASK-015](issues/tasks/TASK-015-add-the-dependency-check-to-the-gate.md) Add the dependency check to the gate · task · high
+- [TASK-016](issues/tasks/TASK-016-confirm-the-blood-features-in-vision-3-1.md) Confirm the Blood features in vision 3.1 · task · high
 - [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) Generate trigonometry tables · task · medium
 

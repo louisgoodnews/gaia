@@ -51,30 +51,49 @@ existing engine's ecosystem on day one. Those are non-goals, listed in section 8
 
 ### 3.1 The language is Blood, as Anomaly defines it
 
-Gaia is written in Blood from [github.com/anomalyco/blood](https://github.com/anomalyco/blood). The features this vision relies on, as confirmed by Blood 0.0.24's own guide (`blood guide`), are:
+Gaia is written in Blood from [github.com/anomalyco/blood](https://github.com/anomalyco/blood). TASK-016 checked each
+feature this vision relies on against Blood 0.0.24: the repository README (English, and the Chinese README for the
+code-generation claim), `blood guide`, and the compiler's own behaviour on probe programs. The status of each is:
 
-- **Compile-time ownership checking**, with no garbage collector and no lifetime parameters. Gaia uses
-  ownership to express phases: a region borrowed for reading during a phase cannot be written to during that
-  phase, and the compiler enforces it.
-- **Services.** `needs { ... }` declares the host services a function uses, and `provide { ... }` supplies them
-  to a call or a test. This is the mechanism section 6.1 is built on, and `caps` in `package.blood` bounds the
-  host access a package may be granted.
-- **Refinement types**, which suit units, fixed-point ranges and validated identifiers.
-- **Compile-time code generation** (`@derive`, per the repository's Chinese README), which suits generated
-  serialisation, hashing and manifests.
-- **Incremental checking and testing** (`blood check`, `blood test`), which suits a large modular engine.
-- **Native and WebAssembly targets**, and a package manager and language server.
+- **Compile-time ownership checking, with no garbage collector and no lifetime parameters.** Confirmed. The README says
+  so, and `blood guide ownership` says there is "no lifetime syntax" and "no hidden reference counting". A probe showed a
+  view that escapes its owner refused at check time. Gaia uses ownership to express phases: a region borrowed for reading
+  during a phase cannot be written to during that phase, and the compiler enforces it.
+- **Services.** Confirmed. `needs { ... }` and `provide { ... }` are checked at compile time (a probe showed a missing
+  `needs` refused with `service_wiring`), and `caps` and `Grant` in `package.blood` bound the host access a package may
+  have (`blood guide packages`). This is the mechanism section 6.1 is built on.
+- **Refinement types.** Not confirmed. Blood has no refinement types in its type system. The nearest feature is
+  `requires` and `ensures` contracts on functions, checked with `requires_violation` and `ensures_violation`. Gaia uses
+  contracts for bounds and units, and does not rely on refinement types.
+- **Compile-time code generation.** Confirmed. `@derive` generates code at compile time, as the Chinese README says
+  ("编译期代码生成"), and `blood guide` shows `@derive(Copy)`, `@derive(Eq, Show)` and `@derive(std.Json)`.
+- **Incremental checking and testing.** Confirmed. The README says `blood check` reuses earlier results and `blood test`
+  skips tests whose results cannot have changed. Test output reports cached results.
+- **Native and WebAssembly targets.** Confirmed by the README, and by `blood build --target wasm32-wasip1` in the guide.
+- **A package manager and a language server.** Confirmed. `blood pkg` adds, locks and fetches packages, and `blood lsp` is
+  the language server. Packages come from Git tags, with no central registry.
 
-Algebraic effects and multiple dispatch are **not** confirmed by the guide, so the vision does not depend on
-them. The guide does not describe content-addressed builds for Blood's own build cache, so Gaia's asset
-addressing (6.4) is a layer built on top of Blood, not an assumed feature of it.
+Not confirmed: **algebraic effects** and **multiple dispatch**. The guide and README do not describe either, so the vision
+does not depend on them.
 
-The repository states that the language is **pre-alpha**, that breaking changes are expected before 1.0, and
-that the ownership checker has known gaps. That makes the language a dependency with real risk. Gaia must
-therefore pin a Blood version per release, record each language feature it uses in a decision, keep a written
-fallback for any feature that could break, and report gaps upstream rather than working around them silently.
-The same source says the cryptography and TLS code is not audited, so Gaia's networking must not rely on it in
-production until it is.
+Two behaviours the design must respect, both from `blood guide traps`:
+
+- **Checked arithmetic traps.** `+`, `-` and `*` trap on overflow (`integer_overflow`), and they do not return a typed
+  failure. Gaia's fixed-point code therefore tests for overflow before it operates (ADR 0009), and never relies on a trap.
+  `@overflow(wrap)` exists, and Gaia does not use it in simulation.
+- **Conversions wrap.** `to_u64()` and similar conversions never trap; a value that does not fit wraps. Gaia limits a
+  value before converting it.
+
+The repository states that the language is **pre-alpha** and that breaking changes are expected before 1.0 (README). That
+makes the language a dependency with real risk. Gaia must therefore pin a Blood version per release, record each language
+feature it uses in a decision, keep a written fallback for any feature that could break, and report gaps upstream rather
+than working around them silently. The README also says Blood's cryptography and TLS are early pre-alpha and unaudited
+(`std.crypto`, BLAKE3 in `std.hash`, and packages built on them), so Gaia's own hashing and networking must not rely on
+them in production until they are audited. Gaia implements its own BLAKE3 (TASK-013).
+
+The earlier claim that the ownership checker has known gaps is not in the repository's README, its docs, or the guide,
+so the vision no longer states it. Gaia does not assume the checker is complete. Any unsound case it finds is recorded as a
+gap in the planning system.
 
 "Stupidly fast" is the project's own claim. Gaia treats performance as a measured question and schedules its
 first measurement in milestone M0.
@@ -224,7 +243,7 @@ not declare: the context simply has no method for it. The engine uses the declar
 needs its own version of the code, and the versions drift apart.
 
 **What it costs.** Passing a context adds an argument to every system, and the default context must compile away
-in release builds. The ownership checker has known gaps (section 3.1), so the context's exclusivity guarantees
+in release builds. The ownership checker is not assumed complete (section 3.1), so the context's exclusivity guarantees
 must be tested, not assumed.
 
 **Mechanism.** The context is built on Blood's `needs` and `provide` services, which the guide confirms. Algebraic effects are not required. If Blood adds them, the contexts could be expressed as handlers, as a later upgrade.
@@ -282,7 +301,7 @@ structure names the component and the step where it first differed.
 
 **What it costs.** Hashing every chunk every step is too slow, so the write path must mark chunks dirty, and writes go through
 the context (6.1), which knows them. Floating-point results must be bit-reproducible across machines, which constrains the math
-library and rules out some fast intrinsics. Refinement types can express fixed-point ranges, but the numeric choice is open
+library and rules out some fast intrinsics. Blood has no refinement types (section 3.1), so fixed-point ranges are stated with `requires` contracts, and the numeric choice is open
 (section 10).
 
 **Success test.** (a) Two runs of a scripted scene on two machines produce identical roots for every step. (b) A deliberately
@@ -449,7 +468,7 @@ its sandbox.
 | Risk | Why it matters | Mitigation |
 |------|----------------|------------|
 | Blood is pre-alpha and its features may change or break | Every approach depends on it | Pin a Blood version per release; record each feature used in a decision; report gaps upstream; keep a fallback for each |
-| Ownership checker gaps | 6.1, 6.2 and 6.8 rely on its guarantees | Test each guarantee with a compile-fail test; track the checker's known gaps in a decision |
+| Ownership checker incomplete | 6.1, 6.2 and 6.8 rely on its guarantees | Test each guarantee with a compile-fail test; record any unsound case as a planning gap |
 | "Stupidly fast" is unmeasured | Context passing and generated code must stay cheap | Measure in M0 against a Rust or C baseline on the same scene; publish the numbers |
 | Bit-exact determinism across machines is hard | 6.3 and rollback depend on it | Fixed-step, fixed-point or integer math in simulation; floats only in presentation; test on at least two machine types |
 | Neural passes are not reproducible | They conflict with determinism | Exclude them from simulation (6.6); measure against the reference |
