@@ -18,6 +18,8 @@ pub struct World {
     priv tick: u64,
     priv pos: Vec<i64>,
     priv vel: Vec<i64>,
+    priv open_digest: u64,
+    priv closed: Vec<SystemDigest>,
 }
 
 @derive(Copy)
@@ -43,7 +45,7 @@ pub fn World.from_parts(move pos: Vec<i64>, move vel: Vec<i64>) -> World fails {
         }
         i = i + 1
     }
-    World { tick: 0, pos: pos, vel: vel }
+    World { tick: 0, pos: pos, vel: vel, open_digest: 0, closed: Vec.with_capacity(DIGEST_CAPACITY) }
 }
 
 /// The number of entities in the world.
@@ -55,6 +57,9 @@ pub fn World.entity_count(w: World) -> u64 {
 pub fn World.step_count(w: World) -> u64 {
     w.tick
 }
+
+/// Digests the world holds before any is taken: room for the systems of one step, so a step does not allocate.
+pub const DIGEST_CAPACITY: u64 = 4
 
 /// The raw position of entity i, or None when the world has no entity i. A system reads positions through this.
 pub fn World.position_at(w: World, i: u64) -> Option<i64> {
@@ -77,6 +82,7 @@ pub fn World.velocity_at(w: World, i: u64) -> Option<i64> {
 pub fn World.set_position(mut w: World, i: u64, v: i64) -> bool {
     if i < w.pos.len() {
         w.pos[i] = v
+        w.open_digest = mix_write(w.open_digest, DIGEST_POSITION, i, v)
         return true
     }
     false
@@ -87,6 +93,7 @@ pub fn World.set_position(mut w: World, i: u64, v: i64) -> bool {
 pub fn World.set_velocity(mut w: World, i: u64, v: i64) -> bool {
     if i < w.vel.len() {
         w.vel[i] = v
+        w.open_digest = mix_write(w.open_digest, DIGEST_VELOCITY, i, v)
         return true
     }
     false

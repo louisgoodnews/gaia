@@ -40,3 +40,15 @@ pub fn fixture_log(steps: u64, bump_step: u64, bump: i64) -> InputLog {
     }
     log
 }
+
+/// The order of the fixture's systems: one system, under ledger id 1.
+pub fn fixture_order() -> Vec<u16> {
+    let order: Vec<u16> = Vec.with_capacity(1)
+    order.push(1)
+    order
+}
+
+/// The fixture's system: integrates the world, whatever the id it runs under.
+pub fn fixture_system(mut w: World, inp: Vec<Input>, id: u16) {
+    integrate(mut w, inp)
+}

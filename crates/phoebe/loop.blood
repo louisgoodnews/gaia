@@ -1,11 +1,14 @@
-// The fixed-step loop: advances a world one constant step at a time, feeding each step its inputs and hashing the result.
+// The fixed-step loop: advances a world one constant step at a time. The loop opens and closes each system's digest around the system's step.
 namespace gaia.phoebe
 
 @derive(Copy, Eq)
-/// Why a step was refused. The step does not run: the world is left as it was before the step.
+/// Why a step was refused. A refused input or an untaken digest stops the step before the world changes. A misrouted digest
+/// is found after the system ran, so the step's world is not valid and the run stops.
 pub enum LoopError {
     TargetOutOfRange { step: u64, target: u64 },
     KickOutOfRange { step: u64, kick: i64 },
+    DigestsNotTaken { step: u64, count: u64 },
+    DigestMisrouted { step: u64, system: u16 },
 }
 
 /// The outcome of a run: the input log the run applied, and the hash after each step.
@@ -27,31 +30,91 @@ priv fn check_inputs(world: World, inputs: Vec<Input>, step: u64) -> () fails { 
     }
 }
 
-/// Advances the world by one step: checks the inputs, counts the step, runs the system, and returns the hash of the result.
-/// Fails when an input is out of range, before the world changes.
-pub fn step(mut world: World, inputs: Vec<Input>, system: (mut World, Vec<Input>) -> ()) -> Hash fails { LoopError } {
-    check_inputs(world, inputs, world.tick)?
-    world.tick = world.tick + 1
-    system(mut world, inputs)
-    hash_world(world)
+/// Runs the systems of one step in the order given. For each, the loop opens its digest, runs it under its id, checks that
+/// it closed nothing and took nothing, then closes the digest under that id. A scene names the systems only by id.
+priv fn run_systems(
+    mut world: World,
+    inputs: Vec<Input>,
+    order: Vec<u16>,
+    system: (mut World, Vec<Input>, u16) -> (),
+    step: u64,
+) -> () fails { LoopError } {
+    let i: u64 = 0
+    while i < order.len() {
+        let id = order[i]
+        World.open_system(mut world)
+        let before = World.closed_count(world)
+        system(mut world, inputs, id)
+        if World.closed_count(world) != before {
+            fail .DigestMisrouted { step: step, system: id }
+        }
+        World.close_system(mut world, id)
+        i = i + 1
+    }
+}
+
+/// Advances the world by one step with a caller-owned hash buffer: refuses a step while digests are untaken, checks the
+/// inputs, counts the step, runs each system in order with its digest, and returns the hash of the result. The caller takes
+/// the step's digests with World.take_digests before the next step.
+pub fn step_into(
+    mut world: World,
+    inputs: Vec<Input>,
+    order: Vec<u16>,
+    system: (mut World, Vec<Input>, u16) -> (),
+    mut buf: std.bytes.Bytes,
+) -> Hash fails { LoopError } {
+    let step = world.tick
+    let untaken = World.closed_count(world)
+    if untaken != 0 {
+        fail .DigestsNotTaken { step: step, count: untaken }
+    }
+    check_inputs(world, inputs, step)?
+    world.tick = step + 1
+    run_systems(mut world, inputs, order, system, step)?
+    hash_world_into(mut buf, world)
+}
+
+/// Advances the world by one step, as step_into does, with a hash buffer for this one call. A loop of many steps
+/// should call run, or step_into with one buffer, so that it allocates the buffer once.
+pub fn step(
+    mut world: World,
+    inputs: Vec<Input>,
+    order: Vec<u16>,
+    system: (mut World, Vec<Input>, u16) -> (),
+) -> Hash fails { LoopError } {
+    let buf = std.bytes.Bytes.with_capacity(hash_buffer_capacity(world))
+    step_into(mut world, inputs, order, system, mut buf)?
 }
 
 /// Runs every step of a log from the world, in order. Records the inputs each step applied, and the hash after each step.
-/// Fails with the first step whose inputs are refused; the steps before it are not returned.
-pub fn run(mut world: World, move log: InputLog, system: (mut World, Vec<Input>) -> ()) -> Run fails { LoopError } {
-    let hashes: Vec<Hash> = Vec.with_capacity(64)
+/// The loop owns one hash buffer for the whole run, and takes each step's digests itself, so none stay in the world's list.
+/// Fails with the first step that is refused; the steps before it are not returned.
+pub fn run(
+    mut world: World,
+    move log: InputLog,
+    order: Vec<u16>,
+    system: (mut World, Vec<Input>, u16) -> (),
+) -> Run fails { LoopError } {
+    let hashes: Vec<Hash> = Vec.with_capacity(log.steps.len())
     let recorded = InputLog.new()
+    let buf = std.bytes.Bytes.with_capacity(hash_buffer_capacity(world))
     for inputs in move log.steps {
-        let h = step(mut world, inputs, system)?
+        let h = step_into(mut world, inputs, order, system, mut buf)?
         hashes.push(h)
         InputLog.push_step(mut recorded, move inputs)
+        World.clear_digests(mut world)
     }
     Run { log: recorded, trace: Trace.from_hashes(move hashes) }
 }
 
 /// Replays a logged run from the same start and returns its trace. A replay that matches the recorded trace
 /// reproduces the run step for step.
-pub fn replay(mut world: World, move log: InputLog, system: (mut World, Vec<Input>) -> ()) -> Trace fails { LoopError } {
-    let r = run(mut world, move log, system)?
+pub fn replay(
+    mut world: World,
+    move log: InputLog,
+    order: Vec<u16>,
+    system: (mut World, Vec<Input>, u16) -> (),
+) -> Trace fails { LoopError } {
+    let r = run(mut world, move log, order, system)?
     r.trace
 }

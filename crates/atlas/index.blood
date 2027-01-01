@@ -1,0 +1,115 @@
+// One pass over the index: type, alignment, codec, where the chunk sits, and the hash of a raw chunk.
+namespace gaia.atlas
+
+/// The index entry at i. The header check has already required the whole index to be inside the file.
+priv fn entry_at(file: [u8], i: u64) -> Section {
+    let at = 64 + i * 64
+    Section {
+        hash: hash_at(file, at),
+        offset: std.bytes.load_u64_le(file, at + 32),
+        length: std.bytes.load_u64_le(file, at + 40),
+        stored_length: std.bytes.load_u64_le(file, at + 48),
+        codec: std.bytes.load_u16_le(file, at + 56),
+        section_type: std.bytes.load_u16_le(file, at + 58),
+        align: std.bytes.load_u16_le(file, at + 60),
+    }
+}
+
+/// The reserved half of entry i. A value other than zero is BadReserved.
+priv fn reserved_at(file: [u8], i: u64) -> u16 {
+    std.bytes.load_u16_le(file, 64 + i * 64 + 62)
+}
+
+/// Fails with BadManifest when entry 0 is not the manifest, or when a later entry is a second manifest.
+priv fn check_kind(i: u64, kind: u16) fails { ReadError } {
+    if i == 0 && kind != 1 {
+        fail .BadManifest
+    }
+    if i != 0 && kind == 1 {
+        fail .BadManifest
+    }
+}
+
+/// Fails with BadAlign when align is zero, a manifest is not aligned to 64, or a buffer is not aligned to 256. An unknown type may use any other align.
+priv fn check_align(section: Section) fails { ReadError } {
+    if section.align == 0 {
+        fail .BadAlign
+    }
+    if section.section_type == 1 && section.align != 64 {
+        fail .BadAlign
+    }
+    if section.section_type == 2 && section.align != 256 {
+        fail .BadAlign
+    }
+}
+
+/// Fails with BadCodec when a manifest or a buffer is not raw. An unknown type may use any codec.
+priv fn check_codec(section: Section) fails { ReadError } {
+    if section.section_type == 1 && section.codec != 0 {
+        fail .BadCodec
+    }
+    if section.section_type == 2 && section.codec != 0 {
+        fail .BadCodec
+    }
+}
+
+/// Moves cursor to the entry's alignment and checks the stored offset and the padding. Fails with BadLayout on a wrap, a short file, a wrong offset, or a non-zero pad byte.
+priv fn place(file: [u8], section: Section, cursor: u64) fails { ReadError } {
+    let at = aligned(cursor, section.align.to_u64())?
+    if at > file.len() {
+        fail .BadLayout
+    }
+    if section.offset != at {
+        fail .BadLayout
+    }
+    if !zeros(file, cursor, at) {
+        fail .BadLayout
+    }
+}
+
+/// Returns the byte after the stored range. Fails with BadLayout when that end wraps or passes the end of the file.
+priv fn ranged(file: [u8], section: Section) -> u64 fails { ReadError } {
+    let end = add_layout(section.offset, section.stored_length)?
+    if end > file.len() {
+        fail .BadLayout
+    }
+    end
+}
+
+/// BLAKE3-256 of a raw payload. A zero length hashes no file bytes, including when the offset is the file length.
+priv fn hash_len(file: [u8], offset: u64, length: u64) -> [u8; 32] fails { ReadError } {
+    if length == 0 {
+        let empty: Vec<u8> = []
+        return gaia.core.blake3_256(empty)
+    }
+    let end = add_layout(offset, length)?
+    gaia.core.blake3_256(file[offset..end])
+}
+
+/// For raw chunks, including an unknown type stored raw: stored_length must equal length, and hash must be BLAKE3-256 of those bytes. A non-raw unknown type is skipped.
+priv fn check_stored(file: [u8], section: Section) fails { ReadError } {
+    if section.codec != 0 {
+        return
+    }
+    if section.stored_length != section.length {
+        fail .BadLayout
+    }
+    if hash_len(file, section.offset, section.length)? != section.hash {
+        fail .BadHash
+    }
+}
+
+/// Checks entry i and returns it with the cursor after its stored bytes. Fails with the first error inside that entry.
+priv fn check_entry(file: [u8], i: u64, cursor: u64) -> (Section, u64) fails { ReadError } {
+    if reserved_at(file, i) != 0 {
+        fail .BadReserved
+    }
+    let section = entry_at(file, i)
+    check_kind(i, section.section_type)?
+    check_align(section)?
+    check_codec(section)?
+    place(file, section, cursor)?
+    let next = ranged(file, section)?
+    check_stored(file, section)?
+    (section, next)
+}

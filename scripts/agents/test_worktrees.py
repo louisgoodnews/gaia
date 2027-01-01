@@ -1,7 +1,9 @@
+import os
 import pathlib
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 import worktrees
 
@@ -14,7 +16,7 @@ DONE = "## 2026-12-02T15:00:00+01:00 | AGT-001 | task-001-x | DONE TASK-001\n\nP
 def git(cwd: pathlib.Path, *args: str) -> None:
     subprocess.run(
         ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", *args],
-        cwd=cwd, check=True, capture_output=True, text=True,
+        cwd=cwd, check=True, capture_output=True, text=True, env=worktrees.git_environment(),
     )
 
 
@@ -26,6 +28,11 @@ def commit_file(cwd: pathlib.Path, name: str) -> None:
 
 class RemoveMergedTests(unittest.TestCase):
     def setUp(self):
+        # Git exports repository-local variables to pre-push hooks. Never let a temporary
+        # fixture inherit those variables or it can initialise or commit in the real checkout.
+        environment = mock.patch.dict(os.environ, worktrees.git_environment(), clear=True)
+        environment.start()
+        self.addCleanup(environment.stop)
         self._tmp = tempfile.TemporaryDirectory()
         self.root = pathlib.Path(self._tmp.name)
         git(self.root, "init", "-q", "-b", "main")
@@ -74,6 +81,56 @@ class RemoveMergedTests(unittest.TestCase):
         forum_path.write_text(TEMPLATE + "\n" + DEPLOY, encoding="utf-8")
         self.assertEqual(worktrees.remove_merged(self.root, "main", dry_run=False), 0)
         self.assertTrue(self.worktree.exists())
+
+    def merged_pr(self, **changes):
+        def sha(path):
+            return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=path, text=True).strip()
+        pr = {"headRefName": "task/task-001-x", "baseRefName": "main",
+              "headRefOid": sha(self.worktree), "mergeCommit": {"oid": sha(self.root)},
+              "isCrossRepository": False}
+        pr.update(changes)
+        return pr
+
+    def pr_is_merged(self, pr, base="main"):
+        with mock.patch.object(worktrees, "merged_prs", return_value=[pr]):
+            return worktrees.merged_by_pull_request(self.root, "task/task-001-x", base)
+
+    def test_merged_pr_must_match_exact_tip_base_and_repository(self):
+        commit_file(self.worktree, "feature.txt")
+        self.assertTrue(self.pr_is_merged(self.merged_pr()))
+        self.assertFalse(self.pr_is_merged(self.merged_pr(baseRefName="dev")))
+        self.assertFalse(self.pr_is_merged(self.merged_pr(isCrossRepository=True)))
+        self.assertFalse(self.pr_is_merged(self.merged_pr(mergeCommit=None)))
+        self.assertFalse(self.pr_is_merged(self.merged_pr(mergeCommit={"oid": "a" * 40})))
+
+    def test_a_merged_pr_for_an_old_tip_does_not_authorise_deletion(self):
+        commit_file(self.worktree, "feature.txt")
+        old_pr = self.merged_pr()
+        commit_file(self.worktree, "later.txt")
+        self.assertFalse(self.pr_is_merged(old_pr))
+        with mock.patch.object(worktrees, "merged_prs", return_value=[old_pr]):
+            self.assertEqual(worktrees.remove_merged(self.root, "main", dry_run=False), 0)
+        self.assertTrue(self.worktree.exists())
+        self.assertTrue((self.worktree / "later.txt").exists())
+
+    def test_exact_squash_pr_head_can_be_removed(self):
+        commit_file(self.worktree, "feature.txt")
+        # A distinct commit on main represents the squash result.
+        commit_file(self.root, "squashed.txt")
+        pr = self.merged_pr()
+        with mock.patch.object(worktrees, "merged_prs", return_value=[pr]):
+            self.assertEqual(worktrees.remove_merged(self.root, "main", dry_run=False), 1)
+        self.assertFalse(self.worktree.exists())
+
+    def test_git_environment_does_not_redirect_worktree_operations(self):
+        # A Git hook can supply GIT_DIR and GIT_WORK_TREE for the root checkout, even
+        # though the operation explicitly targets another worktree by cwd.
+        with mock.patch.dict(os.environ, {"GIT_DIR": str(self.root / ".git"),
+                                         "GIT_WORK_TREE": str(self.root)}):
+            self.assertEqual(worktrees.branch_of(self.worktree), "task/task-001-x")
+            self.assertNotIn("GIT_DIR", worktrees.git_environment())
+            self.assertNotIn("GIT_WORK_TREE", worktrees.git_environment())
+        self.assertEqual(worktrees.branch_of(self.root), "main")
 
     def test_dry_run_removes_nothing(self):
         self.merge_worktree_work()

@@ -1,0 +1,86 @@
+// Equal-priority tie-breaks, then the stream checks gathered for one manifest run (TASK-044).
+namespace gaia.manifest
+
+/// The integer in key, or -1 when the field is absent or not an integer.
+priv fn int_field(e: Entry, key: str) -> i64 {
+    std.num.parse_i64(text_of(e, key)) ?? -1
+}
+
+/// True when both tie-break keys are present. Their values are checked separately.
+priv fn has_tie(e: Entry) -> bool {
+    e.fields.contains("namespace_id") && e.fields.contains("system_id")
+}
+
+/// True when k is another valid entry that declares the same priority number.
+priv fn same_priority(entries: Vec<Entry>, valid: Vec<bool>, i: u64, k: u64) -> bool {
+    if k == i || !valid[k] || !entries[k].fields.contains("priority") {
+        return false
+    }
+    int_field(entries[k].clone(), "priority") == int_field(entries[i].clone(), "priority")
+}
+
+/// True when some other valid entry declares the same priority.
+priv fn shares_priority(entries: Vec<Entry>, valid: Vec<bool>, i: u64) -> bool {
+    let k: u64 = 0
+    while k < entries.len() {
+        if same_priority(entries, valid, i, k) {
+            return true
+        }
+        k = k + 1
+    }
+    false
+}
+
+/// True when an earlier entry collides on priority and on both tie-break ids.
+priv fn collides_earlier(entries: Vec<Entry>, valid: Vec<bool>, i: u64, k: u64) -> bool {
+    if k >= i || !same_priority(entries, valid, i, k) || !has_tie(entries[k].clone()) {
+        return false
+    }
+    let same_ns: bool = int_field(entries[i].clone(), "namespace_id") == int_field(entries[k].clone(), "namespace_id")
+    let same_sys: bool = int_field(entries[i].clone(), "system_id") == int_field(entries[k].clone(), "system_id")
+    same_ns && same_sys
+}
+
+/// True when i shares a priority and either omits its tie-break or repeats an earlier one.
+/// A full collision is reported only for the later manifest, so one pair is one violation.
+priv fn has_priority_conflict(entries: Vec<Entry>, valid: Vec<bool>, i: u64) -> bool {
+    if !has_tie(entries[i].clone()) {
+        return shares_priority(entries, valid, i)
+    }
+    let k: u64 = 0
+    while k < entries.len() {
+        if collides_earlier(entries, valid, i, k) {
+            return true
+        }
+        k = k + 1
+    }
+    false
+}
+
+/// Reports ambiguous-priority when this valid entry shares a priority without a distinct tie-break.
+priv fn report_ambiguous(entries: Vec<Entry>, valid: Vec<bool>, j: u64, mut out: Vec<Violation>) {
+    if !valid[j] || !entries[j].fields.contains("priority") {
+        return
+    }
+    if !has_priority_conflict(entries, valid, j) {
+        return
+    }
+    push_stream(entries[j].clone(), ViolationKind.AmbiguousPriority, "equal priority lacks distinct (namespace_id, system_id)", mut out)
+}
+
+/// Stream syntax, access, ownership, and priority tie-breaks for every entry.
+pub fn check_stream_entries(entries: Vec<Entry>, mut out: Vec<Violation>) {
+    let valid: Vec<bool> = Vec.new()
+    let i: u64 = 0
+    while i < entries.len() {
+        let ok: bool = check_stream_fields(entries[i].clone(), mut out)
+        valid.push(ok)
+        i = i + 1
+    }
+    check_stream_owners(entries, mut out)
+    let j: u64 = 0
+    while j < entries.len() {
+        report_ambiguous(entries, valid, j, mut out)
+        j = j + 1
+    }
+}

@@ -1,0 +1,7 @@
+// Compile-fail fixture: emit while a FrozenStream borrow is still used. Not a workspace member.
+Package {
+    name: "gaia.region.emit_while_frozen"
+    version: "0.1.0"
+    deps: [Dep { name: "gaia.region" }]
+    caps: []
+}

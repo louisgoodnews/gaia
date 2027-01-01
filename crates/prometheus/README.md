@@ -8,7 +8,7 @@ Gaia's graphics bindings for Vulkan (ADR 0004), loaded at run time (ADR 0010). N
 | File | Written by | Contents |
 |---|---|---|
 | `vk_enums.blood` | `tools/vkgen` (generated) | VkResult codes, and the structure-type values the subset uses |
-| `vk_structs.blood` | `tools/vkgen` (generated) | The subset's structs, laid out as C does on x86-64, and each size |
+| `vk_<struct>.blood`, `vk_zero_<struct>.blood` | `tools/vkgen` (generated) | One file per struct in the subset, laid out as C does on x86-64, with its size and a zeroed constructor |
 | `vk_calls.blood` | `tools/vkgen` (generated) | The raw `@indirect` declarations, and one typed wrapper per command |
 | `loader.blood` | hand-written | Opens `libvulkan.so.1`, resolves entry points through `vkGetInstanceProcAddr`, and the error type |
 | `lib.blood` | hand-written | The header version |
@@ -32,9 +32,12 @@ The gate checks that the files are current: `blood run tools/vkgen -- ... --chec
 
 ## The subset
 
-The generator emits only the commands in `tools/vkgen/types.blood`: instance version, create and destroy
-instance, enumerate physical devices, and queue-family properties. Adding a command means adding its name there,
-and its structs to `subset_structs`. A parameter or type the generator does not know is a refusal, never a guess.
+The generator emits only the commands listed in `tools/vkgen/subset.blood`: instance version, create and destroy
+instance, enumerate physical devices, queue-family properties, properties, and device creation with its queue
+(`vkCreateDevice`, `vkDestroyDevice`, `vkGetDeviceQueue`). Adding a command means adding its name there, and its
+structs to `subset_structs`. A parameter or type the generator does not know is a refusal, never a guess.
+Device-level layers are not set: instance layers apply to the device in Vulkan 1.3, so the device is created under
+the validation layer that the instance enables.
 
 ## Spec
 

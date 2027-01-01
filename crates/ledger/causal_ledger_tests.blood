@@ -1,0 +1,115 @@
+// Determinism of sealed causal hashes: registration order and cost_ns (TASK-048).
+namespace gaia.ledger
+
+@derive(Copy, Eq)
+priv enum RegOrder {
+    Given,
+    Reversed,
+}
+
+priv fn chain_tag(frame: u64) -> [u8; 32] {
+    let h: [u8; 32] = [0; 32]
+    h[0] = (frame + 1).to_u8()
+    h
+}
+
+priv fn order_fact(frame: u64, id: u64, has_parent: bool, parent: u64, sys: u16, stream: u16, seq: u32, stage: u8) -> CausalFact {
+    CausalFact {
+        fact_id: id, has_parent: has_parent, causal_parent: parent, frame: frame, namespace_id: 1,
+        system_id: sys, stream_id: stream, sequence: seq, stage_tag: stage, entity: id, value_a: 10, value_b: 20,
+    }
+}
+
+priv fn order_summary(frame: u64, phase: u16, stream: u16, count: u32, n: u16, c0: u16, c1: u16, outcome: DispatchOutcome, errors: u16) -> DispatchSummary {
+    DispatchSummary {
+        frame: frame, phase_id: phase, stream_id: stream, event_count: count, consumer_count: n,
+        consumers: [c0, c1, 0, 0], outcome: outcome, error_count: errors, cost_ns: 0, budget_ns: 100,
+    }
+}
+
+priv fn push_given(mut l: CausalLedger, frame: u64) {
+    let a = (frame * 10) + 1
+    let b = (frame * 10) + 2
+    let c = (frame * 10) + 3
+    push_causal_fact(mut l, order_fact(frame, a, false, 0, 1, 1, 0, STAGE_INPUT))
+    push_causal_fact(mut l, order_fact(frame, b, true, a, 2, 1, 1, STAGE_SYSTEM))
+    push_causal_fact(mut l, order_fact(frame, c, true, b, 3, 2, 0, STAGE_FACT))
+    push_dispatch_summary(mut l, order_summary(frame, 1, 1, 2, 2, 8, 3, DispatchOutcome.Ok, 0))
+    push_dispatch_summary(mut l, order_summary(frame, 2, 2, 1, 1, 4, 0, DispatchOutcome.Overflow, 1))
+}
+
+priv fn push_reversed(mut l: CausalLedger, frame: u64) {
+    let a = (frame * 10) + 1
+    let b = (frame * 10) + 2
+    let c = (frame * 10) + 3
+    push_causal_fact(mut l, order_fact(frame, c, true, b, 3, 2, 0, STAGE_FACT))
+    push_causal_fact(mut l, order_fact(frame, a, false, 0, 1, 1, 0, STAGE_INPUT))
+    push_causal_fact(mut l, order_fact(frame, b, true, a, 2, 1, 1, STAGE_SYSTEM))
+    push_dispatch_summary(mut l, order_summary(frame, 2, 2, 1, 1, 4, 0, DispatchOutcome.Overflow, 1))
+    push_dispatch_summary(mut l, order_summary(frame, 1, 1, 2, 2, 8, 3, DispatchOutcome.Ok, 0))
+}
+
+priv fn seal_registered(mut l: CausalLedger, frame: u64, order: RegOrder) -> [u8; 32] {
+    let fact_start = begin_causal_frame(l)
+    let summary_start = begin_causal_summaries(l)
+    if order is .Reversed {
+        push_reversed(mut l, frame)
+    } else {
+        push_given(mut l, frame)
+    }
+    seal_causal_frame(mut l, frame, chain_tag(frame), fact_start, summary_start)
+}
+
+test "permuted registration order seals equal causal hashes across a chain" {
+    let given = new_causal_ledger()
+    let reversed = new_causal_ledger()
+    let frame: u64 = 0
+    let matched: u64 = 0
+    while frame < 4 {
+        let left = seal_registered(mut given, frame, RegOrder.Given)
+        let right = seal_registered(mut reversed, frame, RegOrder.Reversed)
+        if gaia.core.hashes_equal(left, right) {
+            matched = matched + 1
+        }
+        frame = frame + 1
+    }
+    assert matched == 4
+    assert first_causal_divergence(given, reversed) == Option.None
+}
+
+priv fn timed_summary(frame: u64, phase: u16, cost: u32, budget: u32) -> DispatchSummary {
+    DispatchSummary {
+        frame: frame, phase_id: phase, stream_id: 1, event_count: 1, consumer_count: 1,
+        consumers: [4, 0, 0, 0], outcome: DispatchOutcome.Ok, error_count: 0, cost_ns: cost, budget_ns: budget,
+    }
+}
+
+priv fn seal_timed(mut l: CausalLedger, frame: u64, first_cost: u32, first_budget: u32, second_cost: u32, second_budget: u32) -> [u8; 32] {
+    let fact_start = begin_causal_frame(l)
+    let summary_start = begin_causal_summaries(l)
+    push_causal_fact(mut l, order_fact(frame, frame + 1, false, 0, 1, 1, 0, STAGE_SYSTEM))
+    push_dispatch_summary(mut l, timed_summary(frame, 1, first_cost, first_budget))
+    push_dispatch_summary(mut l, timed_summary(frame, 2, second_cost, second_budget))
+    seal_causal_frame(mut l, frame, chain_tag(frame), fact_start, summary_start)
+}
+
+test "cost_ns and budget_ns leave causal_hash unchanged and the chain intact" {
+    let low = new_causal_ledger()
+    let high = new_causal_ledger()
+    let frame: u64 = 0
+    let matched: u64 = 0
+    while frame < 3 {
+        let left = seal_timed(mut low, frame, 10, 1000, 20, 2000)
+        let right = seal_timed(mut high, frame, 900001, 3, 4, 800000)
+        if gaia.core.hashes_equal(left, right) {
+            matched = matched + 1
+        }
+        frame = frame + 1
+    }
+    assert matched == 3
+    assert low.summaries[0].cost_ns != high.summaries[0].cost_ns
+    assert low.summaries[0].budget_ns != high.summaries[0].budget_ns
+    assert low.summaries[1].cost_ns != high.summaries[1].cost_ns
+    assert verify_causal_chain(low) == Verdict.Intact { records: 3 }
+    assert verify_causal_chain(high) == Verdict.Intact { records: 3 }
+}

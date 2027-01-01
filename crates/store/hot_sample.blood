@@ -1,0 +1,136 @@
+// Samples of the store hot path for TASK-030: a live-handle check, the same sweep without the generation compare, and a frozen read.
+namespace gaia.store
+
+/// Slots in one sweep, the same count as the M2 scene.
+pub const HOT_SLOTS: u64 = 4096
+
+/// Window: Store.is_live, which checks the generation on every handle.
+pub const WINDOW_CHECKED: u64 = 0
+
+/// Window: the live flag only. The baseline that leaves the generation compare out.
+pub const WINDOW_PLAIN: u64 = 1
+
+/// Window: Frozen.is_live. The freeze is taken before the clock starts, once for the whole call.
+pub const WINDOW_FROZEN: u64 = 2
+
+/// Clock reads made, untimed, before a window's samples.
+priv const WARM_READS: u64 = 100
+
+/// A store of HOT_SLOTS live entities, and their handles in sweep order. Every handle is generation 0.
+pub fn hot_store() -> (Store, Vec<Handle>) {
+    let s = Store.new()
+    let hs: Vec<Handle> = Vec.with_capacity(HOT_SLOTS)
+    let i: u64 = 0
+    while i < HOT_SLOTS {
+        hs.push(Store.create(mut s))
+        i = i + 1
+    }
+    (s, hs)
+}
+
+/// True when the slot is in the table and live. It does not read the generation: that is the compare this baseline leaves out.
+priv fn plain_is_live(s: Store, index: u64) -> bool {
+    if index >= s.generations.len() {
+        return false
+    }
+    s.live[index]
+}
+
+/// One sweep of Store.is_live. Returns how many handles were live.
+priv fn sweep_checked(s: Store, hs: Vec<Handle>) -> u64 {
+    let acc: u64 = 0
+    let i: u64 = 0
+    while i < hs.len() {
+        if Store.is_live(s, hs[i]) {
+            acc = acc + 1
+        }
+        i = i + 1
+    }
+    acc
+}
+
+/// One sweep of the plain baseline. Returns how many slots were live, ignoring generation.
+priv fn sweep_plain(s: Store, hs: Vec<Handle>) -> u64 {
+    let acc: u64 = 0
+    let i: u64 = 0
+    while i < hs.len() {
+        if plain_is_live(s, hs[i].index) {
+            acc = acc + 1
+        }
+        i = i + 1
+    }
+    acc
+}
+
+/// One sweep of Frozen.is_live. The caller holds the freeze, so this is only the read.
+priv fn sweep_frozen(f: Frozen, hs: Vec<Handle>) -> u64 {
+    let acc: u64 = 0
+    let i: u64 = 0
+    while i < hs.len() {
+        if Frozen.is_live(f, hs[i]) {
+            acc = acc + 1
+        }
+        i = i + 1
+    }
+    acc
+}
+
+/// The open sweep for a window that is not frozen. An unknown window runs the checked sweep, so a bad constant still does the real check.
+priv fn sweep_open(s: Store, hs: Vec<Handle>, window: u64) -> u64 {
+    if window == WINDOW_PLAIN {
+        return sweep_plain(s, hs)
+    }
+    sweep_checked(s, hs)
+}
+
+/// Reads the clock WARM_READS times, untimed, so the first sample is not the cold clock.
+priv fn warm_clock() {
+    let w: u64 = 0
+    while w < WARM_READS {
+        let _t = std.perf.now_ns()
+        w = w + 1
+    }
+}
+
+/// Times `samples` open sweeps. Each sample is one sweep of every handle. Returns the nanoseconds of each sweep and the sum of live answers.
+priv fn sample_open(s: Store, hs: Vec<Handle>, samples: u64, window: u64) -> (Vec<u64>, u64) {
+    warm_clock()
+    let times: Vec<u64> = Vec.with_capacity(samples)
+    let acc: u64 = 0
+    let n: u64 = 0
+    while n < samples {
+        let t0 = std.perf.now_ns()
+        let live = sweep_open(s, hs, window)
+        let t1 = std.perf.now_ns()
+        times.push(t1 - t0)
+        acc = acc + live
+        n = n + 1
+    }
+    (times, acc)
+}
+
+/// Times `samples` frozen sweeps. The freeze is taken once, before the clock, the way a phase holds one borrow.
+priv fn sample_frozen(s: Store, hs: Vec<Handle>, samples: u64) -> (Vec<u64>, u64) {
+    warm_clock()
+    let f = freeze(s)
+    let times: Vec<u64> = Vec.with_capacity(samples)
+    let acc: u64 = 0
+    let n: u64 = 0
+    while n < samples {
+        let t0 = std.perf.now_ns()
+        let live = sweep_frozen(f, hs)
+        let t1 = std.perf.now_ns()
+        times.push(t1 - t0)
+        acc = acc + live
+        n = n + 1
+    }
+    (times, acc)
+}
+
+/// Times `samples` sweeps of one window over s and hs. Returns each sweep's nanoseconds and the sum of live answers, which the caller must use so the sweeps cannot be dropped.
+pub fn sample_window(s: Store, hs: Vec<Handle>, samples: u64, window: u64) -> (Vec<u64>, u64) {
+    if window == WINDOW_FROZEN {
+        return sample_frozen(s, hs, samples)
+    }
+    sample_open(s, hs, samples, window)
+}

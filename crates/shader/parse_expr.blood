@@ -1,0 +1,98 @@
+// The expression part of the parser: operands, binary operations, casts and vec4 constructors.
+// rhs := atom | atom OP atom | f32 '(' atom ')' | i32 '(' atom ')' | vec4 '(' atom ',' atom ',' atom ',' atom ')'
+// atom := NAME | INT | FLOAT
+namespace gaia.shader
+
+/// Reads the right-hand side of a let statement.
+priv fn parse_rhs(mut c: Cursor) -> Rhs fails { ShaderError } {
+    if c.kind() == Kind.Ident && c.ahead_is_sym("(") {
+        return parse_call(mut c)?
+    }
+    let a: Atom = parse_atom(mut c)?
+    match binop(c) {
+        .Some(op) => {
+            c.next()
+            let b: Atom = parse_atom(mut c)?
+            Rhs.Binary { op: op, lhs: a, rhs: b }
+        }
+        .None => Rhs.Plain(a),
+    }
+}
+
+/// The binary operator at the cursor, if the cursor is on one.
+priv fn binop(c: Cursor) -> Option<BinOp> {
+    if c.is_sym("+") {
+        return .Some(BinOp.Add)
+    }
+    if c.is_sym("-") {
+        return .Some(BinOp.Sub)
+    }
+    if c.is_sym("*") {
+        return .Some(BinOp.Mul)
+    }
+    if c.is_sym("&") {
+        return .Some(BinOp.And)
+    }
+    if c.is_sym("<<") {
+        return .Some(BinOp.Shl)
+    }
+    .None
+}
+
+/// Reads a cast f32(x) or i32(x), or a vec4(a, b, c, d) constructor.
+priv fn parse_call(mut c: Cursor) -> Rhs fails { ShaderError } {
+    let name: str = c.text()
+    c.next()
+    expect_sym(mut c, "(")?
+    let a: Atom = parse_atom(mut c)?
+    if name == "vec4" {
+        expect_sym(mut c, ",")?
+        let b: Atom = parse_atom(mut c)?
+        expect_sym(mut c, ",")?
+        let d: Atom = parse_atom(mut c)?
+        expect_sym(mut c, ",")?
+        let e: Atom = parse_atom(mut c)?
+        expect_sym(mut c, ")")?
+        return Rhs.Vec4 { a: a, b: b, c: d, d: e }
+    }
+    let to: Ty = if name == "f32" {
+        Ty.F32
+    } else if name == "i32" {
+        Ty.I32
+    } else {
+        fail ShaderError.Syntax { line: c.line(), what: "only f32, i32 and vec4 can be called" }
+    }
+    expect_sym(mut c, ")")?
+    Rhs.Cast { to: to, arg: a }
+}
+
+/// Reads one operand: a name, an integer literal or a float literal.
+priv fn parse_atom(mut c: Cursor) -> Atom fails { ShaderError } {
+    if c.kind() == Kind.Ident {
+        return Atom.Name(take_name(mut c)?)
+    }
+    if c.kind() == Kind.Int {
+        return Atom.Int(take_int(mut c)?)
+    }
+    if c.kind() == Kind.Float {
+        let text: str = c.text()
+        c.next()
+        let parsed: Option<f64> = try std.num.parse_f64(text)
+        let .Some(f) = parsed else {
+            fail ShaderError.Syntax { line: c.line(), what: "malformed float literal" }
+        }
+        return Atom.Float(f.to_f32())
+    }
+    fail ShaderError.Syntax { line: c.line(), what: "expected a name or a number" }
+}
+
+/// Reads an integer literal, and fails if it does not fit in 64 bits.
+priv fn take_int(mut c: Cursor) -> u64 fails { ShaderError } {
+    let text: str = c.text()
+    c.next()
+    let parsed: Option<u64> = try std.num.parse_u64(text)
+    let .Some(n) = parsed else {
+        fail ShaderError.Syntax { line: c.line(), what: "malformed integer literal" }
+    }
+    n
+}

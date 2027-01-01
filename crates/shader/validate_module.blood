@@ -1,0 +1,81 @@
+// Gaia's validator, the module: one Shader capability, the Logical GLSL450 memory model, one entry point named main,
+// its interface, its execution mode, and the decorations that bind the interface to the stage.
+namespace gaia.shader
+
+/// Checks the module-level instructions after the rest. Fails when the module lacks its capability, memory model or
+/// entry point, or when a decoration or execution mode is outside the subset.
+pub fn check_module(words: [u32], insts: [Inst], defs: [Def]) fails { Invalid } {
+    let shader_caps: u64 = 0
+    let mem_models: u64 = 0
+    let entries: u64 = 0
+    let found: Option<Inst> = .None
+    for i in insts {
+        if i.op == OP_CAPABILITY {
+            if word(words, i.at, 1) == CAP_SHADER {
+                shader_caps = shader_caps + 1
+            }
+        } else if i.op == OP_MEMORY_MODEL {
+            if word(words, i.at, 1) != ADDR_LOGICAL || word(words, i.at, 2) != MEM_GLSL450 {
+                fail Invalid { word: i.at, what: "the memory model is Logical GLSL450" }
+            }
+            mem_models = mem_models + 1
+        } else if i.op == OP_ENTRY_POINT {
+            entries = entries + 1
+            found = .Some(i)
+        }
+    }
+    if shader_caps != 1 || mem_models != 1 || entries != 1 {
+        fail Invalid { word: 0, what: "the module needs one Shader capability, one memory model and one entry point" }
+    }
+    let e: Inst = match found {
+        .Some(e) => e,
+        .None => fail Invalid { word: 0, what: "the module has no entry point" },
+    }
+    check_entry(words, e, defs)?
+    check_decorations(words, insts, defs, e)?
+}
+
+/// Checks the entry point: its model is vertex or fragment, its function is defined, its name is main, and every
+/// interface id is an Input or Output variable.
+priv fn check_entry(words: [u32], e: Inst, defs: [Def]) fails { Invalid } {
+    let model: u32 = word(words, e.at, 1)
+    if model != MODEL_VERTEX && model != MODEL_FRAGMENT {
+        fail Invalid { word: e.at + 1, what: "the execution model is vertex or fragment" }
+    }
+    let f: Def = match find_def(defs, word(words, e.at, 2)) {
+        .Some(d) => d,
+        .None => fail Invalid { word: e.at + 2, what: "the entry point names no function" },
+    }
+    if f.op != OP_FUNCTION {
+        fail Invalid { word: e.at + 2, what: "the entry point names no function" }
+    }
+    let name: Vec<u32> = name_words("main")
+    let k: u64 = name.len()
+    if e.wc < 3 + k {
+        fail Invalid { word: e.at, what: "the entry point has no name" }
+    }
+    for j in 0..k {
+        if word(words, e.at, 3 + j) != name[j] {
+            fail Invalid { word: e.at + 3 + j, what: "the entry point must be named main" }
+        }
+    }
+    for j in (3 + k)..e.wc {
+        let v: Def = need_variable(defs, word(words, e.at, j), e.at + j)?
+        if v.a != SC_INPUT && v.a != SC_OUTPUT {
+            fail Invalid { word: e.at + j, what: "an interface variable is Input or Output" }
+        }
+    }
+}
+
+/// The variable an interface id names. It may be defined after the entry point, since interfaces are checked last.
+priv fn need_variable(defs: [Def], id: u32, at: u64) -> Def fails { Invalid } {
+    match find_def(defs, id) {
+        .Some(d) => {
+            if d.op != OP_VARIABLE {
+                fail Invalid { word: at, what: "an interface id is not a variable" }
+            }
+            d
+        }
+        .None => fail Invalid { word: at, what: "an interface id is not defined" },
+    }
+}

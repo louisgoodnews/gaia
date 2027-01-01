@@ -3,7 +3,7 @@ namespace gaia.manifest
 
 /// True when the key is one the manifest format defines. Any other key is refused.
 pub fn is_known_key(key: str) -> bool {
-    listed(required_keys(), key)
+    listed(required_keys(), key) || listed(optional_keys(), key)
 }
 
 /// Splits a comma-separated list into its names, trimmed, with empty names dropped.

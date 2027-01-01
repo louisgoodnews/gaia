@@ -1,0 +1,46 @@
+// The index walk: every entry in order, then the file length, then a repeated buffer hash.
+namespace gaia.atlas
+
+/// True when a later type-2 entry repeats the hash of entry i.
+priv fn later_same(sections: Vec<Section>, i: u64) -> bool {
+    let j = i + 1
+    while j < sections.len() {
+        if sections[j].section_type == 2 && sections[j].hash == sections[i].hash {
+            return true
+        }
+        j = j + 1
+    }
+    false
+}
+
+/// True when two buffer sections share a hash. The spec names that BadLayout.
+priv fn duplicate_buffers(sections: Vec<Section>) -> bool {
+    let i: u64 = 0
+    while i < sections.len() {
+        if sections[i].section_type == 2 && later_same(sections, i) {
+            return true
+        }
+        i = i + 1
+    }
+    false
+}
+
+/// Reads count entries from payload onward. Returns them in index order. Fails with the first entry error, a trailing byte, or a repeated buffer hash.
+priv fn read_sections(file: [u8], count: u64, payload: u64) -> Vec<Section> fails { ReadError } {
+    let sections: Vec<Section> = []
+    let cursor = payload
+    let i: u64 = 0
+    while i < count {
+        let (section, next) = check_entry(file, i, cursor)?
+        sections.push(section)
+        cursor = next
+        i = i + 1
+    }
+    if cursor != file.len() {
+        fail .BadLayout
+    }
+    if duplicate_buffers(sections) {
+        fail .BadLayout
+    }
+    sections
+}

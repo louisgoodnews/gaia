@@ -30,6 +30,15 @@ test "a repeated key is refused" {
     assert e.refusal == "line 2: repeated key 'system'"
 }
 
+test "event-stream keys are accepted and are not required" {
+    let e: Entry = parse_entry("x.manifest", "priority: 1\nnamespace_id: 2\nsystem_id: 3\nobserved_reads: EventStream<Hit>\n")
+    assert e.refusal == ""
+    assert text_of(e, "priority") == "1"
+    assert text_of(e, "namespace_id") == "2"
+    assert text_of(e, "system_id") == "3"
+    assert text_of(e, "observed_reads") == "EventStream<Hit>"
+}
+
 test "an empty value is kept as an empty field" {
     let e: Entry = parse_entry("x.manifest", "writes:\n")
     assert e.refusal == ""

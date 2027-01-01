@@ -1,0 +1,11 @@
+# The step command's schema: its version, and the fields of its request and response.
+# The gate (scripts/protocol/check_schema.py) checks it against schema/lock.toml. Field types: str, u32, u64, i64, bool.
+command = "step"
+version = 1
+
+[request]
+frames = "u32"
+
+[response]
+frame = "u64"
+state_hash = "str"

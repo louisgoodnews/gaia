@@ -1,0 +1,16 @@
+// One measurement line: the 25th, 50th and 75th percentiles of a sample list, the same points tools/regionbench prints.
+namespace gaia.hotbench
+
+/// The value at percentile p (0 to 100) of a sorted list. The list must not be empty. The index is the same formula as tools/regionbench.
+priv fn at(sorted: Vec<u64>, p: u64) -> u64 {
+    sorted[(sorted.len() - 1) * p / 100]
+}
+
+/// Sorts samples and writes one line. kind names the window. detail is the sweep length or the object count.
+pub fn report(round: u64, kind: str, detail: u64, mut samples: Vec<u64>) needs { std.sys.Stdio } {
+    samples.sort()
+    let p25 = at(samples, 25)
+    let p50 = at(samples, 50)
+    let p75 = at(samples, 75)
+    std.sys.Stdio.eprintln("round=${round} kind=${kind} detail=${detail} p25_ns=${p25} median_ns=${p50} p75_ns=${p75}")
+}

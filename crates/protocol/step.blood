@@ -1,0 +1,28 @@
+// The step command: advances the session's scene by a number of frames and returns the last frame's state hash. Its schema is schema/step.toml.
+namespace gaia.protocol
+
+/// The version of the step command's schema. Bump it, and record the change with the gate, when the schema changes.
+pub const STEP_VERSION: u32 = 1
+
+@derive(Copy)
+/// The step request: how many frames to advance the scene by. It must be at least one.
+pub struct StepRequest { frames: u32 }
+
+/// The step response: the number of the last frame stepped, and that frame's state hash as 64 lowercase hex digits.
+pub struct StepResponse { frame: u64, state_hash: str }
+
+/// Steps the session's scene by the requested frames, each recorded in the ledger, and returns the last frame's number and hash.
+/// Refuses a request for zero frames.
+pub fn step(mut s: Session, r: StepRequest) -> StepResponse fails { Refusal } {
+    if r.frames == 0 {
+        fail Refusal.NoFrames
+    }
+    let n: u32 = 0
+    let last = gaia.phoebe.Hash { bytes: [0; 32] }
+    while n < r.frames {
+        last = Session.step_frame(mut s) catch { _ => fail Refusal.Failed }
+        n = n + 1
+    }
+    let text = hex_of(last.bytes) catch { _ => fail Refusal.Failed }
+    StepResponse { frame: gaia.phoebe.World.step_count(s.world) - 1, state_hash: text }
+}

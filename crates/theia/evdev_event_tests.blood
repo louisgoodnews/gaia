@@ -1,0 +1,62 @@
+// Tests that evdev event bytes round-trip. No device is opened (TASK-009).
+namespace gaia.theia
+
+priv fn push_event(mut b: std.bytes.Bytes, sec: u64, usec: u64, kind: u16, code: u16, value: i32) {
+    b.push_u64_le(sec)
+    b.push_u64_le(usec)
+    b.push_u16_le(kind)
+    b.push_u16_le(code)
+    b.push_u32_le(std.i32.to_u32(value))
+}
+
+priv fn short_by(bytes: [u8]) -> u64 {
+    let ev = read_events(bytes) catch { EvdevError.Short { leftover } => return leftover }
+    ev.len()
+}
+
+test "one event round-trips, including a negative axis" {
+    let b = std.bytes.Bytes.new()
+    push_event(mut b, 1700000000, 25, EV_ABS, ABS_X, -1000)
+    let ev = read_events(b.view_of())?
+    assert ev.len() == 1
+    assert ev[0].sec == 1700000000
+    assert ev[0].usec == 25
+    assert ev[0].kind == EV_ABS
+    assert ev[0].code == ABS_X
+    assert ev[0].value == -1000
+}
+
+test "two events are read in order" {
+    let b = std.bytes.Bytes.new()
+    push_event(mut b, 1, 2, EV_KEY, BTN_SOUTH, 1)
+    push_event(mut b, 1, 3, EV_SYN, SYN_REPORT, 0)
+    let ev = read_events(b.view_of())?
+    assert ev.len() == 2
+    assert ev[0].code == BTN_SOUTH
+    assert ev[1].kind == EV_SYN
+    assert ev[1].code == SYN_REPORT
+    assert ev[1].value == 0
+}
+
+test "an empty slice has no events" {
+    let b = std.bytes.Bytes.new()
+    let ev = read_events(b.view_of())?
+    assert ev.len() == 0
+}
+
+test "a one-byte tail is refused" {
+    let b = std.bytes.Bytes.new()
+    push_event(mut b, 0, 0, EV_SYN, SYN_REPORT, 0)
+    b.push_byte(1)
+    assert short_by(b.view_of()) == 1
+}
+
+test "twenty-three zero bytes are a short event" {
+    let b = std.bytes.Bytes.new()
+    let i: u64 = 0
+    while i < 23 {
+        b.push_byte(0)
+        i = i + 1
+    }
+    assert short_by(b.view_of()) == 23
+}

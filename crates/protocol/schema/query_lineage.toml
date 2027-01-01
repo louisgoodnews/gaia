@@ -1,0 +1,22 @@
+# The query_lineage command's schema: its version, and the fields of its request and response.
+# The gate (scripts/protocol/check_schema.py) checks it against schema/lock.toml. Field types: str, u32, u64, i64, bool.
+# One link of a causal chain. fact_id 0 is the frame sentinel: it means a diverging frame, and frame selects that sealed
+# frame. index then selects one fact of that frame, in stored order. Any other fact_id walks that fact's parents from the
+# root, and frame is ignored. A stored fact id is never 0. It is served under the read_frames right.
+command = "query_lineage"
+version = 1
+
+[request]
+fact_id = "u64"
+frame = "u64"
+index = "u32"
+
+[response]
+count = "u32"
+fact_id = "u64"
+causal_parent = "u64"
+has_parent = "u32"
+frame = "u64"
+stage_tag = "u32"
+entity = "u64"
+state_hash = "str"

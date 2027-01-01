@@ -22,19 +22,91 @@ test "each fault first changes the run at its own frame" {
     }
 }
 
-test "a velocity fault is localised to its frame, but to the motion system, because the ledger hashes Position only" {
+test "a velocity fault is localised to its frame and to the kick system, by its digest" {
     let clean = run_with_ledger(clean_fault())?
     let faulty = run_with_ledger(fault_table()[0])?
     let a = localise(faulty.ledger, clean.ledger)
     assert a.frame == .Some(3)
+    assert a.system == .Some(KICK_SYSTEM)
+}
+
+test "a position fault is localised to its frame and to the motion system" {
+    let clean = run_with_ledger(clean_fault())?
+    let faulty = run_with_ledger(fault_table()[10])?
+    let a = localise(faulty.ledger, clean.ledger)
+    assert a.frame == .Some(12)
     assert a.system == .Some(MOTION_SYSTEM)
 }
 
 @timeout(ms: 180000)
-test "the scripted procedure names 10 of the 20 faults, with at most five query calls each" {
+test "the per-system digest query names 20 of the 20 faults, with at most five query calls each" {
     let s = score_table()?
+    assert s.total == 20
+    assert s.max_calls <= 5
+    assert s.correct == 20
+    assert s.missed.len() == 0
+}
+
+@timeout(ms: 180000)
+test "the TASK-023 state-only procedure still names 10 of the 20 faults, with at most five query calls each" {
+    let s = score_with(localise_by_state)?
     assert s.total == 20
     assert s.max_calls <= 5
     assert s.correct == 10
     assert s.missed.len() == 10
+}
+
+/// The loop's trace as one 32-byte hash per step, in step order, for the ledger's state-hash check.
+priv fn trace_hashes(t: gaia.phoebe.Trace) -> Vec<[u8; 32]> {
+    let out: Vec<[u8; 32]> = Vec.new()
+    let i: u64 = 0
+    while i < gaia.phoebe.Trace.step_count(t) {
+        let .Some(h) = gaia.phoebe.Trace.hash_at(t, i) else { return out }
+        out.push(h.bytes)
+        i = i + 1
+    }
+    out
+}
+
+test "each frame's ledger state hash is the loop's step hash, in the clean and a faulty run" {
+    let clean = run_with_ledger(clean_fault())?
+    assert gaia.ledger.first_state_mismatch(clean.ledger, trace_hashes(clean.trace)) == Option.None
+    let faulty = run_with_ledger(fault_table()[0])?
+    assert gaia.ledger.first_state_mismatch(faulty.ledger, trace_hashes(faulty.trace)) == Option.None
+}
+
+/// The frame number at index i of the no-system fixture. The three frames are contiguous, because a record's span is its first frame plus its count, and a gap would make the frame read miss.
+priv fn no_system_frame(i: u64) -> u64 {
+    10 + i
+}
+
+/// A ledger of frames 10, 11 and 12. Each lists kick then motion with the same digests, so only a state-hash edit differs.
+priv fn ledger_with_same_digests() -> gaia.ledger.Ledger {
+    let l = gaia.ledger.new_ledger_for(3)
+    let i: u64 = 0
+    while i < 3 {
+        let h: [u8; 32] = [0; 32]
+        let fact = gaia.ledger.new_frame(no_system_frame(i), h, 1, 0)
+        let kick = gaia.ledger.SystemFact { system: KICK_SYSTEM, writes: VELOCITY_BIT, digest: 1, cost_ns: 0, budget_ns: KICK_BUDGET_NS }
+        let motion = gaia.ledger.SystemFact { system: MOTION_SYSTEM, writes: POSITION_BIT, digest: 2, cost_ns: 0, budget_ns: MOTION_BUDGET_NS }
+        let with_kick = gaia.ledger.with_system(move fact, kick)
+        gaia.ledger.append_frame(mut l, gaia.ledger.with_system(move with_kick, motion))
+        i = i + 1
+    }
+    gaia.ledger.flush_ledger(mut l)
+    l
+}
+
+test "a frame whose state differs while no system digest does names that frame and no system" {
+    let clean = ledger_with_same_digests()
+    let faulty = ledger_with_same_digests()
+    assert faulty.facts[1].frame == 11
+    faulty.facts[1].state_hash[0] = 1
+    // Frame 12 also differs, so the named frame is the first difference, not the only one.
+    assert faulty.facts[2].frame == 12
+    faulty.facts[2].state_hash[0] = 2
+    let a = localise(faulty, clean)
+    assert a.frame == .Some(11)
+    assert a.system == .None
+    assert a.calls == 3
 }

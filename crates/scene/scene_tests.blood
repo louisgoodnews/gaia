@@ -10,10 +10,11 @@ priv fn one_entity(p: i64, v: i64) -> gaia.phoebe.World fails { gaia.phoebe.Worl
     gaia.phoebe.World.from_parts(move pos, move vel)?
 }
 
-/// One frame of the scene's systems, with no allocation allowed: the budget traps if the frame allocates.
+/// One frame of the scene's systems, with no allocation allowed: the budget traps if a system allocates.
 @budget(max_heap_allocs: 0)
 priv fn frame_without_allocation(mut w: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>) -> u64 {
-    advance(mut w, inputs)
+    run_system(mut w, inputs, KICK_SYSTEM)
+    run_system(mut w, inputs, MOTION_SYSTEM)
     0
 }
 
@@ -40,7 +41,7 @@ test "the trace has one hash per frame, and the world ends at the last frame" {
 
 test "replaying the scripted log reproduces the scene's trace" {
     let w = start_world()?
-    let t = gaia.phoebe.replay(mut w, move scripted_inputs(), advance)?
+    let t = gaia.phoebe.replay(mut w, move scripted_inputs(), frame_order(), run_system)?
     let r = run_scene()?
     assert gaia.phoebe.first_divergence(r.trace, t) == .None
 }
@@ -73,10 +74,57 @@ test "a position that leaves the bound resets to the origin" {
     assert gaia.phoebe.World.position_at(w, 0) == .Some(0)
 }
 
+/// The heap allocations of one run_scene call, all in its setup: the start world's two lists and its digest list, the input
+/// buffer, the hash buffer, the frame order and the hash list. None is per frame, so the count does not grow with FRAMES.
+const RUN_SETUP_ALLOCS: u64 = 7
+
+/// All FRAMES frames of the scene on caller-owned buffers, under the allocation budget: the budget traps if any frame allocates.
+@budget(max_heap_allocs: 0)
+priv fn frames_without_allocation(mut w: gaia.phoebe.World, mut inputs: Vec<gaia.phoebe.Input>, order: Vec<u16>, mut buf: std.bytes.Bytes, mut hashes: Vec<gaia.phoebe.Hash>) -> u64 fails { gaia.phoebe.LoopError } {
+    run_frames(mut w, mut inputs, order, mut buf, mut hashes)?
+    0
+}
+
+test "a full run of the scene's frames allocates nothing" {
+    let w = start_world()?
+    let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+    let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(w))
+    let hashes: Vec<gaia.phoebe.Hash> = Vec.with_capacity(FRAMES)
+    let faults = frames_without_allocation(mut w, mut inputs, frame_order(), mut buf, mut hashes)?
+    assert faults == 0
+}
+
+test "a full run_scene allocates only its setup, the same count whatever the frames" {
+    let before = std.perf.heap_allocs()
+    let r = run_scene()?
+    let after = std.perf.heap_allocs()
+    assert after - before == RUN_SETUP_ALLOCS
+    assert gaia.phoebe.Trace.step_count(r.trace) == FRAMES
+}
+
 test "a frame of the scene's systems allocates nothing" {
     let w = start_world()?
     let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
     inputs.push(kick_input(3))
     let faults = frame_without_allocation(mut w, inputs)
     assert faults == 0
+}
+
+test "the loop closes each scene system's digest, under its ledger id, in step order" {
+    let w = start_world()?
+    let _h = gaia.phoebe.step(mut w, frame_inputs(0), frame_order(), run_system)?
+    let closed = gaia.phoebe.World.take_digests(mut w)
+    assert closed.len() == 2
+    assert closed[0].system == KICK_SYSTEM
+    assert closed[1].system == MOTION_SYSTEM
+}
+
+test "a scene that never takes its digests is refused at the next frame, not kept in the world's list" {
+    let w = start_world()?
+    let order = frame_order()
+    let _first = gaia.phoebe.step(mut w, frame_inputs(0), order, run_system)?
+    match try gaia.phoebe.step(mut w, frame_inputs(1), order, run_system) {
+        .Ok(_) => assert false,
+        .Err(e) => assert e == .DigestsNotTaken { step: 1, count: 2 },
+    }
 }

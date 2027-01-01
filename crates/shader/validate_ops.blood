@@ -1,0 +1,149 @@
+// Gaia's validator, the instructions: walks the module in order, keeps the one function in its structure (a label
+// first, a return last), and checks the operand types of each value operation.
+namespace gaia.shader
+
+/// Checks every instruction against the definitions. Declarations come before the function, and the function has one
+/// label first and one return last.
+pub fn check_insts(words: [u32], insts: [Inst], defs: [Def]) fails { Invalid } {
+    let in_fn: bool = false
+    let fn_count: u64 = 0
+    let last_op: u32 = 0
+    for i in insts {
+        if i.op == OP_FUNCTION {
+            if in_fn {
+                fail Invalid { word: i.at, what: "a function starts inside another function" }
+            }
+            fn_count = fn_count + 1
+            if fn_count > 1 {
+                fail Invalid { word: i.at, what: "the subset has one function" }
+            }
+            check_function(words, i, defs)?
+            in_fn = true
+        } else if i.op == OP_FUNCTION_END {
+            if !in_fn || last_op != OP_RETURN {
+                fail Invalid { word: i.at, what: "a function must end with a return" }
+            }
+            in_fn = false
+        } else if layout_of(i.op).rank == 7 {
+            if !in_fn {
+                fail Invalid { word: i.at, what: "a function instruction is outside a function" }
+            }
+            check_value(words, i, defs, last_op)?
+        } else {
+            if in_fn {
+                fail Invalid { word: i.at, what: "a declaration is inside a function" }
+            }
+            check_decl(words, i, defs)?
+        }
+        last_op = i.op
+    }
+    if in_fn || fn_count != 1 {
+        fail Invalid { word: 0, what: "the module needs exactly one complete function" }
+    }
+}
+
+/// Checks the header of the function: its return type is void, and its type is a function type that returns it.
+priv fn check_function(words: [u32], i: Inst, defs: [Def]) fails { Invalid } {
+    let ret: Def = need(defs, word(words, i.at, 1), i.at)?
+    if ret.op != 19 || word(words, i.at, 3) != 0 {
+        fail Invalid { word: i.at, what: "the function must return void with no control flags" }
+    }
+    let fty: Def = need(defs, word(words, i.at, 4), i.at)?
+    if fty.op != 33 || fty.ty != ret.id {
+        fail Invalid { word: i.at, what: "the function type does not return the function's type" }
+    }
+}
+
+/// Checks a value operation inside the function: its operand ids and types.
+priv fn check_value(words: [u32], i: Inst, defs: [Def], last_op: u32) fails { Invalid } {
+    if i.op == OP_LABEL {
+        if last_op != OP_FUNCTION {
+            fail Invalid { word: i.at, what: "the label must come first in the function" }
+        }
+        return
+    }
+    if i.op == OP_RETURN {
+        return
+    }
+    if i.op == OP_LOAD {
+        check_load(words, i, defs)?
+    } else if i.op == OP_STORE {
+        check_store(words, i, defs)?
+    } else if i.op == OP_COMPOSITE_CONSTRUCT {
+        check_composite(words, i, defs)?
+    } else if i.op == OP_CONVERT_F_TO_S || i.op == OP_CONVERT_S_TO_F {
+        check_convert(words, i, defs)?
+    } else {
+        check_arith(words, i, defs)?
+    }
+}
+
+/// Checks that a load reads the pointee of its pointer, and that the result has that type.
+priv fn check_load(words: [u32], i: Inst, defs: [Def]) fails { Invalid } {
+    let rty: Def = need(defs, word(words, i.at, 1), i.at)?
+    let ptr: Def = need(defs, word(words, i.at, 3), i.at)?
+    if ptr.op != OP_VARIABLE || !is_type_op(rty.op) {
+        fail Invalid { word: i.at, what: "a load reads a variable into a type" }
+    }
+    let pointee: Def = need(defs, ptr.ty, i.at)?
+    if pointee.ty != rty.id {
+        fail Invalid { word: i.at, what: "the load type differs from the pointee type" }
+    }
+}
+
+/// Checks that a store writes a value of the pointee type into an Output variable.
+priv fn check_store(words: [u32], i: Inst, defs: [Def]) fails { Invalid } {
+    let ptr: Def = need(defs, word(words, i.at, 1), i.at)?
+    if ptr.op != OP_VARIABLE || ptr.a != SC_OUTPUT {
+        fail Invalid { word: i.at, what: "a store writes to an Output variable" }
+    }
+    let val: Def = need(defs, word(words, i.at, 2), i.at)?
+    let pointee: Def = need(defs, ptr.ty, i.at)?
+    if !is_value_op(val.op) || val.ty != pointee.ty {
+        fail Invalid { word: i.at, what: "the stored value does not have the pointee type" }
+    }
+}
+
+/// Checks that a composite has the count and component type of its vector type.
+priv fn check_composite(words: [u32], i: Inst, defs: [Def]) fails { Invalid } {
+    let vty: Def = need(defs, word(words, i.at, 1), i.at)?
+    if vty.op != 23 || i.wc - 3 != vty.a.to_u64() {
+        fail Invalid { word: i.at, what: "the composite does not match its vector type" }
+    }
+    for k in 3..i.wc {
+        let part: Def = need(defs, word(words, i.at, k), i.at)?
+        if !is_value_op(part.op) || part.ty != vty.ty {
+            fail Invalid { word: i.at, what: "a composite member has the wrong type" }
+        }
+    }
+}
+
+/// Checks a conversion between i32 and f32: the operand's type and the result's type must be the two number types.
+priv fn check_convert(words: [u32], i: Inst, defs: [Def]) fails { Invalid } {
+    let rty: Def = need(defs, word(words, i.at, 1), i.at)?
+    let arg: Def = need(defs, word(words, i.at, 3), i.at)?
+    let from: Def = need(defs, arg.ty, i.at)?
+    let to_float: bool = i.op == OP_CONVERT_S_TO_F
+    let want_from: u32 = if to_float { 21 } else { 22 }
+    let want_to: u32 = if to_float { 22 } else { 21 }
+    if !is_value_op(arg.op) || from.op != want_from || rty.op != want_to {
+        fail Invalid { word: i.at, what: "the conversion does not go between i32 and f32" }
+    }
+}
+
+/// Checks an arithmetic or bitwise operation: both operands and the result have the same number type, which the
+/// operator accepts. The float operators take f32, and the integer operators take i32.
+priv fn check_arith(words: [u32], i: Inst, defs: [Def]) fails { Invalid } {
+    let rty: Def = need(defs, word(words, i.at, 1), i.at)?
+    let float_op: bool = i.op == OP_F_ADD || i.op == OP_F_SUB || i.op == OP_F_MUL
+    let want: u32 = if float_op { 22 } else { 21 }
+    if rty.op != want {
+        fail Invalid { word: i.at, what: "the operation's result has the wrong number type" }
+    }
+    for k in 3..5 {
+        let x: Def = need(defs, word(words, i.at, k), i.at)?
+        if !is_value_op(x.op) || x.ty != rty.id {
+            fail Invalid { word: i.at, what: "an operand does not have the result's type" }
+        }
+    }
+}

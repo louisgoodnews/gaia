@@ -1,0 +1,22 @@
+// The Gaia shader compiler: the shader IR subset, its compiler to SPIR-V, and Gaia's own validator (ADR 0006,
+// DEC-006). Shaders are written in the IR, never in GLSL, HLSL or WGSL. The Khronos validator is only a test oracle.
+namespace gaia.shader
+
+/// Compiles one shader stage, written in the IR, to a SPIR-V module of words. Fails with a syntax or type error at
+/// the line of the first mistake.
+pub fn compile(src: str) -> Vec<u32> fails { ShaderError } {
+    let toks: Vec<Token> = lex(src)?
+    let prog: Program = parse(move toks)?
+    check(prog)?
+    emit(prog)?
+}
+
+/// Checks a SPIR-V module against Gaia's validator for the subset the compiler emits. Fails with the index of the
+/// first bad word and what is wrong with it.
+pub fn validate(words: [u32]) fails { Invalid } {
+    check_header(words)?
+    let insts: Vec<Inst> = scan(words)?
+    let defs: Vec<Def> = collect_defs(words, insts, words[3])?
+    check_insts(words, insts, defs)?
+    check_module(words, insts, defs)?
+}

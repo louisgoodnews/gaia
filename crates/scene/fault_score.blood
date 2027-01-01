@@ -15,9 +15,15 @@ priv fn names_fault(a: Answer, f: Fault) -> bool {
     a.frame == Option.Some(f.frame) && a.system == Option.Some(fault_system(f))
 }
 
-/// Runs every fault of the table, localises each against the clean run's ledger, and scores the answers against the ground truth.
+/// Runs every fault of the table with the per-system digest query, and scores the answers against the ground truth.
 /// Fails only if a run cannot be built, which the fixed scene never causes.
 pub fn score_table() -> Score fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
+    score_with(localise)?
+}
+
+/// Runs every fault of the table, localises each with the given procedure against the clean run's ledger, and scores the answers.
+/// Fails only if a run cannot be built, which the fixed scene never causes.
+pub fn score_with(localiser: (gaia.ledger.Ledger, gaia.ledger.Ledger) -> Answer) -> Score fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
     let reference = run_with_ledger(clean_fault())?.ledger
     let table = fault_table()
     let total = table.len()
@@ -26,7 +32,7 @@ pub fn score_table() -> Score fails { gaia.phoebe.WorldError, gaia.phoebe.LoopEr
     let missed: Vec<u64> = Vec.new()
     for f in table {
         let faulty = run_with_ledger(f)?.ledger
-        let a = localise(faulty, reference)
+        let a = localiser(faulty, reference)
         if a.calls > max_calls {
             max_calls = a.calls
         }

@@ -1,0 +1,9 @@
+# Seeded violation: negative priority fails non-negative integer check.
+system: bad_priority
+owns:
+reads:
+writes:
+observed_writes:
+priority: -1
+budget_us: 50
+determinism: strict

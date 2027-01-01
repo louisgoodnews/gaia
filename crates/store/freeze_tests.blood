@@ -1,0 +1,89 @@
+// Tests for the freeze: a frozen read sees the store's liveness, and a parallel phase returns the values of a serial run.
+namespace gaia.store
+
+/// Entities in the phase tests, the same count as the M2 scene.
+priv const PHASE_ENTITIES: u64 = 4096
+
+/// A store of PHASE_ENTITIES entities with every third one removed, then 1000 new ones reissued into freed slots. Returns
+/// the store and every handle issued, so the handle list holds live, stale and reissued handles.
+priv fn populated() -> (Store, Vec<Handle>) fails { HandleError } {
+    let s = Store.new()
+    let hs: Vec<Handle> = Vec.with_capacity(PHASE_ENTITIES + 1000)
+    let i: u64 = 0
+    while i < PHASE_ENTITIES {
+        hs.push(Store.create(mut s))
+        i = i + 1
+    }
+    i = 0
+    while i < PHASE_ENTITIES {
+        if i % 3 == 0 {
+            Store.remove(mut s, hs[i])?
+        }
+        i = i + 1
+    }
+    i = 0
+    while i < 1000 {
+        hs.push(Store.create(mut s))
+        i = i + 1
+    }
+    (s, hs)
+}
+
+test "a frozen read sees the same liveness as the store for every handle" {
+    let (s, hs) = populated()?
+    let f = freeze(s)
+    for h in hs {
+        assert Frozen.is_live(f, h) == Store.is_live(s, h)
+    }
+}
+
+test "a frozen read of a stale handle is None, and of a live handle its slot" {
+    let s = Store.new()
+    let a = Store.create(mut s)
+    let b = Store.create(mut s)
+    Store.remove(mut s, a)?
+    let f = freeze(s)
+    assert Frozen.slot_of(f, a) == .None
+    assert Frozen.slot_of(f, b) == .Some(1)
+}
+
+test "a parallel phase returns the values of a serial run, in order" {
+    provide { std.tasks.PoolTasks } {
+        let (s, hs) = populated()?
+        let par = read_phase(s, hs)
+        let ser = read_serial(s, hs)
+        assert par.len() == ser.len()
+        assert par.len() == hs.len()
+        let i: u64 = 0
+        while i < par.len() {
+            assert par[i] == ser[i]
+            i = i + 1
+        }
+    }
+}
+
+test "a phase over a store with removals reads the stale handles as None" {
+    provide { std.tasks.PoolTasks } {
+        let (s, hs) = populated()?
+        let out = read_phase(s, hs)
+        assert out[0] == .None
+        assert out[1] == .Some(1)
+    }
+}
+
+/// A freeze and the read through it, in a function whose budget traps on any allocation.
+@budget(max_heap_allocs: 0)
+priv fn freeze_and_read(s: Store, h: Handle) -> bool {
+    let f = freeze(s)
+    Frozen.is_live(f, h)
+}
+
+test "taking a freeze and reading through it allocates nothing" {
+    let s = Store.new()
+    let h = Store.create(mut s)
+    let before = std.perf.heap_allocs()
+    let live = freeze_and_read(s, h)
+    let after = std.perf.heap_allocs()
+    assert live
+    assert after - before == 0
+}

@@ -1,0 +1,28 @@
+// The Region package: a frame region, a scratch store of objects freed in one step at the end of the frame (vision 6.2).
+// Its reset does not visit the objects, so its time does not depend on how many it held. A Ref made before a reset is
+// refused after it, by a generation check, and is never read. Event streams live beside it: typed append-only buffers
+// whose later reads are frozen slices (ADR 0011).
+namespace gaia.region
+
+@derive(Copy)
+/// One scratch object: two integer fields, which is all the frame needs to hold a record of a step.
+pub struct Object {
+    pub a: i64,
+    pub b: i64,
+}
+
+@derive(Copy, Eq)
+/// The reasons a read through a Ref fails. Stale: the region was reset after the Ref was made. OutOfRange: the index is
+/// past the objects the region holds now.
+pub enum RegionError {
+    Stale,
+    OutOfRange,
+}
+
+@derive(Copy)
+/// A handle to an object in a frame region. It names the object by index and carries the region's generation when it was
+/// made, so it is refused once the region has been reset.
+pub struct Ref {
+    pub index: u64,
+    pub generation: u64,
+}

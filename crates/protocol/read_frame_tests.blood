@@ -1,0 +1,69 @@
+// Tests for the read_frame command: the frame it reads is the ledger's own frame, and a frame or index it does not hold is refused.
+namespace gaia.protocol
+
+/// Steps a session through the protocol by the scene's frames, so its ledger holds the whole run.
+priv fn step_all(mut s: Session) fails { Refusal } {
+    let e = Envelope { version: STEP_VERSION, request: Request.Step(StepRequest { frames: gaia.scene.FRAMES.to_u32() }) }
+    let _ = handle(mut s, e)?
+}
+
+/// Reads one frame and system fact through the protocol, at the served version.
+priv fn read_one(mut s: Session, frame: u64, index: u32) -> ReadFrameResponse fails { Refusal } {
+    let e = Envelope { version: READ_FRAME_VERSION, request: Request.ReadFrame(ReadFrameRequest { frame: frame, index: index }) }
+    match handle(mut s, e)? {
+        Response.ReadFrame(r) => r,
+        _ => fail Refusal.Failed,
+    }
+}
+
+test "reading a frame through the protocol gives the ledger's own frame and its first system fact" {
+    let s = Session.new(Rights.operator())?
+    step_all(mut s)?
+    let own = gaia.ledger.read_frame(s.ledger, 7).get()?
+    let r = read_one(mut s, 7, 0)?
+    assert r.frame == 7
+    assert r.state_hash == gaia.protocol.hex_of(own.state_hash)?
+    assert r.system_count == 2
+    assert r.system == own.systems[0].system.to_u32()
+    assert r.writes == own.systems[0].writes
+    assert r.digest == own.systems[0].digest
+}
+
+test "a frame past the run is refused as no such frame" {
+    let s = Session.new(Rights.operator())?
+    step_all(mut s)?
+    let refused = try {
+        read_one(mut s, gaia.scene.FRAMES, 0)?
+        false
+    } catch {
+        Refusal.NoSuchFrame { frame } => frame == gaia.scene.FRAMES,
+        _ => ?,
+    }
+    assert refused
+}
+
+test "a system index past the frame's systems is refused" {
+    let s = Session.new(Rights.operator())?
+    step_all(mut s)?
+    let refused = try {
+        read_one(mut s, 7, 2)?
+        false
+    } catch {
+        Refusal.NoSuchFrameSystem { index, count } => index == 2 && count == 2,
+        _ => ?,
+    }
+    assert refused
+}
+
+test "a read_frame request with a version the server does not speak is refused" {
+    let s = Session.new(Rights.operator())?
+    let e = Envelope { version: READ_FRAME_VERSION + 1, request: Request.ReadFrame(ReadFrameRequest { frame: 0, index: 0 }) }
+    let refused = try {
+        handle(mut s, e)?
+        false
+    } catch {
+        Refusal.UnknownVersion { asked, speaks } => asked == 2 && speaks == 1,
+        _ => ?,
+    }
+    assert refused
+}

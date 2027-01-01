@@ -1,0 +1,33 @@
+// Tests for the rights an agent holds: each declared agent's flags, and that a session with no rights allows no command.
+namespace gaia.protocol
+
+test "an observer may list systems, read frames and read the banner, but not step the scene" {
+    let o = Rights.observer()
+    assert Rights.permits(o, Command.Banner)
+    assert Rights.permits(o, Command.ListSystems)
+    assert Rights.permits(o, Command.ReadFrames)
+    assert !Rights.permits(o, Command.Step)
+}
+
+test "an operator may call every command" {
+    let o = Rights.operator()
+    assert Rights.permits(o, Command.Banner)
+    assert Rights.permits(o, Command.ListSystems)
+    assert Rights.permits(o, Command.Step)
+    assert Rights.permits(o, Command.ReadFrames)
+}
+
+test "a session with no rights permits no command" {
+    let n = Rights.none()
+    assert !Rights.permits(n, Command.Banner)
+    assert !Rights.permits(n, Command.ListSystems)
+    assert !Rights.permits(n, Command.Step)
+    assert !Rights.permits(n, Command.ReadFrames)
+}
+
+test "the command a request calls is the one its variant names" {
+    assert command_of(Request.Banner(BannerRequest { })) == Command.Banner
+    assert command_of(Request.ListSystems(ListSystemsRequest { index: 0 })) == Command.ListSystems
+    assert command_of(Request.Step(StepRequest { frames: 1 })) == Command.Step
+    assert command_of(Request.ReadFrames(ReadFramesRequest { from: 0, to: 1, index: 0 })) == Command.ReadFrames
+}

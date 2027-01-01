@@ -8,9 +8,9 @@ with BLAKE3-256 from `gaia.core`. All state is Q32.32 raw `i64`; no floating-poi
 |------|------|------|
 | `World` | `world.blood` | Step count, positions and velocities; `World.from_parts` checks the limits that keep a step from overflowing. |
 | `Input`, `InputLog` | `input.blood` | One kick to one entity; the inputs of every step, in order. |
-| `step`, `run`, `replay` | `loop.blood` | One step; a whole log, returning the recorded log and a `Trace`; replaying a log from the same start. |
+| `step`, `step_into`, `run`, `replay` | `loop.blood` | One step over an order of system ids (`step_into` takes a caller-owned hash buffer). The loop opens and closes each system's digest around its call, and refuses a step while digests are untaken or a system closed its own. A whole log, returning the recorded log and a `Trace`; replaying a log from the same start. |
 | `Trace`, `first_divergence` | `trace.blood` | The hash after each step; the first step at which two runs differ. |
-| `hash_world`, `Hash` | `hash.blood` | The hash of a world after a step. |
+| `hash_world_into`, `hash_buffer_capacity`, `Hash` | `hash.blood` | The hash of a world after a step, written into a reused buffer (no allocation per call). |
 | `integrate` | `systems.blood` | A sample system the tests run. |
 | `World.position_at`, `velocity_at`, `set_position`, `set_velocity` | `world.blood` | Read and write one entity by index, for systems in other packages (`gaia.scene`). |
 

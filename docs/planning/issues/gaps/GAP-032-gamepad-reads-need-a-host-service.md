@@ -1,0 +1,36 @@
+---
+id: GAP-032
+type: gap
+title: "Gamepad reads need a host service for evdev and uevent"
+status: open
+resolution: null
+priority: medium
+area: engine
+epic: null
+story: STORY-003
+milestone: MS-001
+blocked_by: []
+blocks: []
+relates_to: [TASK-009]
+duplicate_of: null
+references: [docs/adr/0005-wayland-and-evdev-input.md, docs/decisions/DEC-016-gamepad-bytes-without-a-host-service.md]
+commits: []
+pull_requests: []
+labels: []
+created: 2027-01-01
+updated: 2027-01-01
+---
+
+# GAP-032: Gamepad reads need a host service for evdev and uevent
+
+## Current state
+
+`gaia.theia` is `caps: []`. It can parse Linux `input_event` bytes and a kernel or libudev uevent into a pad table. It cannot open `/dev/input` or a netlink socket. `std.sys.Fs` cannot ioctl an evdev node, and `std.sys.Net` is IP only.
+
+## Desired state
+
+A host service that returns `input_event` bytes from a caller-supplied device node, and a source that returns one kobject or libudev uevent at a time. No new ffi binding without an ADR.
+
+## Notes
+
+Recorded in [DEC-016](../../../decisions/DEC-016-gamepad-bytes-without-a-host-service.md). TASK-009 stays in progress until this service exists.

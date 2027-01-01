@@ -2,4 +2,4 @@
 namespace gaia.ledger
 
 /// The layout version written at the start of every record's covered bytes. A reader checks it before decoding.
-pub const FORMAT_VERSION: u32 = 1
+pub const FORMAT_VERSION: u32 = 3

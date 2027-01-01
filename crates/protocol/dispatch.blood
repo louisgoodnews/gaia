@@ -1,0 +1,50 @@
+// Routes a request to its command, and refuses one whose version the server does not speak.
+namespace gaia.protocol
+
+/// The schema version the server speaks for a request's command.
+pub fn version_of(r: Request) -> u32 {
+    match r {
+        Request.Banner(_) => BANNER_VERSION,
+        Request.ListSystems(_) => LIST_SYSTEMS_VERSION,
+        Request.Step(_) => STEP_VERSION,
+        Request.ReadFrames(_) => READ_FRAMES_VERSION,
+        Request.ReadFrame(_) => READ_FRAME_VERSION,
+        Request.QueryLineage(_) => QUERY_LINEAGE_VERSION,
+    }
+}
+
+/// The command a request calls.
+pub fn command_of(r: Request) -> Command {
+    match r {
+        Request.Banner(_) => Command.Banner,
+        Request.ListSystems(_) => Command.ListSystems,
+        Request.Step(_) => Command.Step,
+        Request.ReadFrames(_) => Command.ReadFrames,
+        Request.ReadFrame(_) => Command.ReadFrames,
+        Request.QueryLineage(_) => Command.ReadFrames,
+    }
+}
+
+/// Answers an envelope against a session. It first refuses the command when the session's rights do not allow it, then refuses
+/// the envelope when its version is not the one the server speaks, and otherwise runs its command. A refused command runs nothing,
+/// and a command refused for its rights is logged in the session's refusals.
+/// The session holds the scene the commands read and step.
+pub fn handle(mut s: Session, e: Envelope) -> Response fails { Refusal } {
+    let c = command_of(e.request)
+    if !Rights.permits(s.rights, c) {
+        s.refusals.push(c)
+        fail Refusal.NotPermitted { command: c }
+    }
+    let speaks = version_of(e.request)
+    if e.version != speaks {
+        fail Refusal.UnknownVersion { asked: e.version, speaks: speaks }
+    }
+    match e.request {
+        Request.Banner(r) => Response.Banner(banner(r)),
+        Request.ListSystems(r) => Response.ListSystems(list_systems(r)?),
+        Request.Step(r) => Response.Step(step(mut s, r)?),
+        Request.ReadFrames(r) => Response.ReadFrames(read_frames(s, r)?),
+        Request.ReadFrame(r) => Response.ReadFrame(read_frame(s, r)?),
+        Request.QueryLineage(r) => Response.QueryLineage(query_lineage(s, r)?),
+    }
+}

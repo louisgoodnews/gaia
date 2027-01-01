@@ -1,0 +1,21 @@
+// Emit after the frozen stream borrow ends at its last use. The control for emit_while_frozen.
+namespace gaia.region.emit_after_freeze
+
+@derive(Copy)
+/// Dummy event payload for the accepted control check.
+pub struct Ping {
+    pub value: u64,
+}
+
+/// Freezes a stream, reads it, then emits once that borrow is no longer used. Must be accepted.
+pub fn emit_after_freeze() -> u64 fails { gaia.region.StreamError } {
+    let s: gaia.region.EventStream<Ping> = gaia.region.EventStream.new(
+        1, 8, gaia.region.StreamLifetime.Frame, gaia.region.OverflowPolicy.Error
+    )
+    let _id = gaia.region.EventStream.emit(mut s, 0, 1, 1, 0, Option.None, Ping { value: 1 })?
+    gaia.region.canonicalize(mut s)
+    let f = gaia.region.freeze_stream(s)
+    let a = gaia.region.FrozenStream.len(f)
+    let _id2 = gaia.region.EventStream.emit(mut s, 0, 1, 1, 1, Option.None, Ping { value: 2 })?
+    a
+}

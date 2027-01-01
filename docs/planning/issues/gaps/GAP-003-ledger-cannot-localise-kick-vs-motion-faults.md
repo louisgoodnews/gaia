@@ -2,8 +2,8 @@
 id: GAP-003
 type: gap
 title: "The frame ledger cannot tell a kick fault from a motion fault"
-status: open
-resolution: null
+status: resolved
+resolution: delivered
 priority: high
 area: engine
 epic: null
@@ -36,3 +36,7 @@ The ledger carries enough to localise a fault to the system that caused it, for 
 ## Notes
 
 Options to weigh are in TASK-028: a digest of velocities in the state hash, the observed writes per system, or both. The decision is the user's; the research recommends one and its cost.
+
+## Resolution
+
+Resolved. The digest decision (GAP-021, GAP-025) and its implementation (STORY-022, format version 2) localise the kick and motion faults: the TASK-023 fault query scores 20 of 20 on the scene, against the target of 18. The cost is in STORY-021 and is to be measured in STORY-024.
