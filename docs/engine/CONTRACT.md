@@ -47,7 +47,7 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 
 1. Bindings are generated from `vk.xml` by the generator in `crates/prometheus`. Generated files are checked in and
    MUST NOT be edited by hand. *(review)*
-2. The loader is `libvulkan.so.1`. Gaia resolves everything through `vkGetInstanceProcAddr`. *(review)*
+2. The loader is loaded at run time with `dlopen` and `dlsym` from libc, and called through `@indirect` services inside `std.Unsafe`. Gaia resolves everything through `vkGetInstanceProcAddr`. *(review)*
 3. Mesh shaders are used only after a feature query. The renderer MUST have a reference path that runs without them. *(review)*
 4. Validation layers are enabled in every CI run that creates a device. *(script, once TASK-006 lands)*
 5. Every synchronisation barrier has a comment that names the resources and the stages it orders. *(review)*
@@ -125,7 +125,6 @@ These are not decided. An agent MUST NOT assume an answer.
 | Question                                          | Planning item | Options                                                    |
 |---------------------------------------------------|---------------|------------------------------------------------------------|
 | Keyboard keymap parsing                           | TASK-008      | Gaia-owned XKB subset, or a `libxkbcommon` binding as an approved system interface |
-| Whether Blood has `i128`, and whether `dlopen` is usable | TASK-001, TASK-004 | Confirm with the toolchain; otherwise the fallbacks in ADR 0003 and 0004 |
 
 ## 15. Novel approaches
 

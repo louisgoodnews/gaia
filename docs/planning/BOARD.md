@@ -2,13 +2,13 @@
 
 # Board
 
-47 work items. Closed items stay in the Closed column so their resolution is visible.
+49 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (0)
+## Backlog (1)
 
-_None._
+- [GAP-001](issues/gaps/GAP-001-keymap-parsing-decision.md) Decide keyboard keymap parsing (XKB) · gap · high
 
-## Ready (37)
+## Ready (35)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
@@ -22,8 +22,6 @@ _None._
 - [STORY-007](issues/stories/STORY-007-baseline-measurement.md) Baseline measurement · story · high
 - [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) Default and replay contexts · story · high
 - [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) Ledger and manifests · story · high
-- [TASK-001](issues/tasks/TASK-001-confirm-blood-i128-support.md) Confirm Blood i128 support · task · high
-- [TASK-004](issues/tasks/TASK-004-confirm-blood-ffi-link-or-dlopen.md) Confirm Blood FFI: link or dlopen · task · high
 - [TASK-013](issues/tasks/TASK-013-implement-blake3-256-in-crates-core.md) Implement BLAKE3-256 in crates/core · task · high
 - [TASK-015](issues/tasks/TASK-015-add-the-dependency-check-to-the-gate.md) Add the dependency check to the gate · task · high
 - [TASK-016](issues/tasks/TASK-016-confirm-the-blood-features-in-vision-3-1.md) Confirm the Blood features in vision 3.1 · task · high
@@ -65,7 +63,9 @@ _None._
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (0)
+## Closed (3)
 
-_None._
+- [GAP-002](issues/gaps/GAP-002-blood-i128-and-ffi-linking.md) Confirm Blood integer width and FFI loading route · gap · high
+- [TASK-001](issues/tasks/TASK-001-confirm-blood-i128-support.md) Confirm Blood i128 support · task · high
+- [TASK-004](issues/tasks/TASK-004-confirm-blood-ffi-link-or-dlopen.md) Confirm Blood FFI: link or dlopen · task · high
 

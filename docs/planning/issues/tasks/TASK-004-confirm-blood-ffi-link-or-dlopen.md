@@ -2,8 +2,8 @@
 id: TASK-004
 type: task
 title: "Confirm Blood FFI: link or dlopen"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 story: STORY-002
 milestone: MS-001
@@ -33,7 +33,7 @@ Build a probe that links libvulkan.so.1 through extern service and Link entries,
 
 ## Resolution
 
-Not started.
+Linking `libvulkan` by name fails in this sandbox. Runtime loading works: `dlopen`/`dlsym` from libc, then an `@indirect` call inside `std.Unsafe` returned VK_SUCCESS and API 1.3. ADR 0004 now uses the runtime route. Probe in the scratchpad, not committed.
 
 ## Notes
 

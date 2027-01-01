@@ -2,8 +2,8 @@
 id: TASK-001
 type: task
 title: "Confirm Blood i128 support"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 story: STORY-001
 milestone: MS-001
@@ -33,7 +33,7 @@ Write a probe package that multiplies two 64-bit values into a 128-bit result. I
 
 ## Resolution
 
-Not started.
+Blood 0.0.24 has no `i128` or `u128`. `std.u64.mul_wide` gives a correct 64×64→128 product, checked on 2^32 × 2^32. ADR 0003 now wraps it. Probe in the scratchpad, not committed.
 
 ## Notes
 
