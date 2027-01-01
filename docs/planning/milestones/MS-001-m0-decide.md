@@ -2,7 +2,7 @@
 id: MS-001
 type: milestone
 title: "M0: Decide"
-status: active
+status: released
 target_date: null
 references: [docs/vision/VISION.md, docs/engine/CONTRACT.md]
 created: 2027-01-01

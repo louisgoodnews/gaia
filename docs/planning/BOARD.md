@@ -2,13 +2,13 @@
 
 # Board
 
-49 work items. Closed items stay in the Closed column so their resolution is visible.
+50 work items. Closed items stay in the Closed column so their resolution is visible.
 
 ## Backlog (0)
 
 _None._
 
-## Ready (32)
+## Ready (33)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
@@ -42,6 +42,7 @@ _None._
 - [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) Write the gpak v0 specification · task · medium
 - [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium
 - [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) Build-twice reproducibility gate · task · medium
+- [TASK-026](issues/tasks/TASK-026-optimise-the-fixed-point-scene-step.md) Optimise the fixed-point scene step against the M0 baseline · task · medium
 
 ## In Progress (1)
 
