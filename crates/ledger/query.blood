@@ -49,9 +49,12 @@ pub fn frames_of(l: Ledger, r: Record) -> Vec<FrameFact> {
     out
 }
 
-/// Copies of the records that overlap the frames from up to, not including, to. They are in frame order.
+/// Copies of records overlapping [from, to), in frame order. Empty or reversed ranges return no records.
 pub fn records_in_range(l: Ledger, from: u64, to: u64) -> Vec<Record> {
     let out: Vec<Record> = Vec.new()
+    if from >= to {
+        return out
+    }
     let i = first_ending_after(l, from)
     while i < l.records.len() && l.records[i].first_frame < to {
         out.push(l.records[i].clone())

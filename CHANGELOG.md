@@ -6,6 +6,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Fixed
 
+- Return no records for empty or reversed half-open ledger ranges.
 - Keep unmerged worktree commits by checking exact PR head and ancestry; isolate worktree Git invocations and test fixtures from inherited hook variables.
 
 ### Added
