@@ -4,3 +4,15 @@
 [banner]
 version = 1
 digest = "sha256:28a84170b5aa18e6e722b3b9d49b1987948330aa76b0986bb6a1ecd1d16b84e0"
+
+[list_systems]
+version = 1
+digest = "sha256:a1676df00aeb2952e809815d789736856cc19c2f89adfe1426a6f85de230d31d"
+
+[read_frames]
+version = 1
+digest = "sha256:d52ec8f69c5b698203fbf80bd69d16fa2fc8f5c4dc96b92d231b983664a79739"
+
+[step]
+version = 1
+digest = "sha256:83e5b4bacd6321dade45812f9c3753c8bae14ec6b249dff2d538b9143ba77d26"

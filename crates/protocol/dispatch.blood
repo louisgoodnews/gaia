@@ -5,16 +5,23 @@ namespace gaia.protocol
 pub fn version_of(r: Request) -> u32 {
     match r {
         Request.Banner(_) => BANNER_VERSION,
+        Request.ListSystems(_) => LIST_SYSTEMS_VERSION,
+        Request.Step(_) => STEP_VERSION,
+        Request.ReadFrames(_) => READ_FRAMES_VERSION,
     }
 }
 
-/// Answers an envelope: refuses it when its version is not the one the server speaks, otherwise runs its command.
-pub fn handle(e: Envelope) -> Response fails { Refusal } {
+/// Answers an envelope against a session: refuses it when its version is not the one the server speaks, otherwise runs its
+/// command. The session holds the scene the commands read and step.
+pub fn handle(mut s: Session, e: Envelope) -> Response fails { Refusal } {
     let speaks = version_of(e.request)
     if e.version != speaks {
         fail Refusal.UnknownVersion { asked: e.version, speaks: speaks }
     }
     match e.request {
         Request.Banner(r) => Response.Banner(banner(r)),
+        Request.ListSystems(r) => Response.ListSystems(list_systems(r)?),
+        Request.Step(r) => Response.Step(step(mut s, r)?),
+        Request.ReadFrames(r) => Response.ReadFrames(read_frames(s, r)?),
     }
 }

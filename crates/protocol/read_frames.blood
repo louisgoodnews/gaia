@@ -1,0 +1,33 @@
+// The read_frames command: reads the frame ledger's records that cover a frame range, one per call by index. Its schema is schema/read_frames.toml.
+namespace gaia.protocol
+
+/// The version of the read_frames command's schema. Bump it, and record the change with the gate, when the schema changes.
+pub const READ_FRAMES_VERSION: u32 = 1
+
+@derive(Copy)
+/// The read_frames request: the frame range, from inclusive to to exclusive, and the index of the record to read, in frame order.
+pub struct ReadFramesRequest { from: u64, to: u64, index: u32 }
+
+/// The read_frames response: how many records the range covers, and one record's first frame, frame count and hashes. Each
+/// hash is 64 lowercase hex digits.
+pub struct ReadFramesResponse {
+    count: u32,
+    first_frame: u64,
+    frame_count: u64,
+    prev_hash: str,
+    hash: str,
+}
+
+/// Reads the record at the requested index of the ledger records that overlap the range, as the ledger's own range query gives them.
+/// Refuses an index past the last record of the range.
+pub fn read_frames(s: Session, r: ReadFramesRequest) -> ReadFramesResponse fails { Refusal } {
+    let records = gaia.ledger.records_in_range(s.ledger, r.from, r.to)
+    let count = records.len().to_u32()
+    if r.index >= count {
+        fail Refusal.NoSuchRecord { index: r.index, count: count }
+    }
+    let rec = records[r.index.to_u64()]
+    let prev = hex_of(rec.prev_hash) catch { _ => fail Refusal.Failed }
+    let hash = hex_of(rec.hash) catch { _ => fail Refusal.Failed }
+    ReadFramesResponse { count: count, first_frame: rec.first_frame, frame_count: rec.count, prev_hash: prev, hash: hash }
+}

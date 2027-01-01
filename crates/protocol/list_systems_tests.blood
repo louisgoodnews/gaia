@@ -1,0 +1,58 @@
+// Tests for the list_systems command: the systems and manifests the protocol lists are the scene's own, and a bad index is refused.
+namespace gaia.protocol
+
+/// Asks the session through the protocol for the system at an index, at the served version.
+priv fn list_at(mut s: Session, index: u32) -> ListSystemsResponse fails { Refusal } {
+    let e = Envelope { version: LIST_SYSTEMS_VERSION, request: Request.ListSystems(ListSystemsRequest { index: index }) }
+    match handle(mut s, e)? {
+        Response.ListSystems(l) => l,
+        _ => fail Refusal.Failed,
+    }
+}
+
+test "the protocol lists two systems, kick then motion, as the scene runs them" {
+    let s = Session.new()?
+    let first = list_at(mut s, 0)?
+    assert first.count == 2
+    assert first.id == 1
+    assert first.name == "kick"
+    assert first.id == gaia.scene.scene_systems()[0].id.to_u32()
+}
+
+test "the listed manifest fields match the scene's own systems, and the manifest files" {
+    let s = Session.new()?
+    let own = gaia.scene.scene_systems()
+    let i: u32 = 0
+    while i < 2 {
+        let l = list_at(mut s, i)?
+        let o = own[i.to_u64()]
+        assert l.id == o.id.to_u32()
+        assert l.name == o.name
+        assert l.owns == o.owns
+        assert l.reads == o.reads
+        assert l.writes == o.writes
+        assert l.observed_writes == o.observed_writes
+        assert l.budget_us == o.budget_us
+        assert l.determinism == o.determinism
+        i = i + 1
+    }
+    let kick = list_at(mut s, 0)?
+    assert kick.owns == "Velocity" && kick.reads == "Velocity" && kick.writes == "Velocity"
+    assert kick.observed_writes == "Velocity" && kick.budget_us == 50 && kick.determinism == "strict"
+    let motion = list_at(mut s, 1)?
+    assert motion.name == "motion" && motion.owns == "Position" && motion.reads == "Velocity, Position"
+    assert motion.writes == "Position" && motion.observed_writes == "Position" && motion.budget_us == 150
+    assert motion.determinism == "strict"
+}
+
+test "an index past the last system is refused" {
+    let s = Session.new()?
+    let refused = try {
+        list_at(mut s, 2)?
+        false
+    } catch {
+        Refusal.NoSuchSystem { index, count } => index == 2 && count == 2,
+        _ => ?,
+    }
+    assert refused
+}
