@@ -2,9 +2,9 @@
 
 # Board
 
-116 work items. Closed items stay in the Closed column so their resolution is visible.
+117 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (25)
+## Backlog (26)
 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
@@ -18,6 +18,7 @@
 - [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) The two-machine determinism check has not been run · gap · medium
 - [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) Three milestones have no epics · gap · medium
 - [GAP-029](issues/gaps/GAP-029-zero-allocation-budget-scope.md) Is the zero-allocation budget per frame or per run? · gap · medium
+- [GAP-030](issues/gaps/GAP-030-ledger-system-cap-per-frame.md) Should the ledger cap the systems per frame at four? · gap · medium
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium
 - [STORY-014](issues/stories/STORY-014-frame-regions.md) Frame regions · story · medium
