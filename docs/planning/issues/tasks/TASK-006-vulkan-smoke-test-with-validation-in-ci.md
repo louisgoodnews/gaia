@@ -11,7 +11,7 @@ blocked_by: [TASK-005]
 blocks: []
 relates_to: []
 duplicate_of: null
-references: [docs/adr/0004-vulkan-through-owned-bindings.md, docs/engine/CONTRACT.md]
+references: [docs/adr/0004-vulkan-through-owned-bindings.md, docs/adr/0010-runtime-vulkan-loader.md, docs/engine/CONTRACT.md]
 commits: []
 pull_requests: []
 labels: []

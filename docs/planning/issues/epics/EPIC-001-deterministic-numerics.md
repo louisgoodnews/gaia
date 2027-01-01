@@ -10,7 +10,7 @@ blocked_by: []
 blocks: []
 relates_to: []
 duplicate_of: null
-references: [docs/adr/0003-fixed-point-numerics.md]
+references: [docs/adr/0009-q32-product-and-overflow.md]
 commits: []
 pull_requests: []
 labels: []

@@ -13,7 +13,7 @@ blocked_by: []
 blocks: []
 relates_to: [TASK-001, TASK-004]
 duplicate_of: null
-references: [docs/adr/0003-fixed-point-numerics.md, docs/adr/0004-vulkan-through-owned-bindings.md, docs/engine/CONTRACT.md, docs/decisions/DEC-008-integer-and-loader-routes.md]
+references: [docs/adr/0009-q32-product-and-overflow.md, docs/adr/0004-vulkan-through-owned-bindings.md, docs/adr/0010-runtime-vulkan-loader.md, docs/engine/CONTRACT.md, docs/decisions/DEC-008-integer-and-loader-routes.md]
 commits: []
 pull_requests: []
 labels: []
