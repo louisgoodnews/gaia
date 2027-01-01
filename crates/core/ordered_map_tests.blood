@@ -1,0 +1,90 @@
+// Tests for the ordered map: iteration follows key order whatever the insertion order, and the hash follows the contents.
+namespace gaia.core
+
+/// The number of keys the tests use. It is prime, so a multiplier coprime to it visits every key once.
+priv const KEY_COUNT: u64 = 41
+
+/// The value stored under key k in the tests: it runs through negative and positive numbers.
+priv fn value_for(k: u64) -> i64 {
+    k.to_i64() * 1000 - 20000
+}
+
+/// A map holding every key, inserted in the order j times step modulo KEY_COUNT, for a step coprime to KEY_COUNT.
+priv fn build_in_step(step: u64) -> OrderedMap {
+    let m = new_ordered_map()
+    let j: u64 = 0
+    while j < KEY_COUNT {
+        let k = (j * step) % KEY_COUNT
+        insert(mut m, k, value_for(k))
+        j = j + 1
+    }
+    m
+}
+
+/// The key at position i of the map, or a sentinel that no test key uses when i is past the end.
+priv fn key_at(m: OrderedMap, i: u64) -> u64 {
+    entry_at(m, i).unwrap_or(Entry { key: KEY_COUNT, value: 0 }).key
+}
+
+test "iteration runs in ascending key order" {
+    let m = build_in_step(9)
+    let i: u64 = 0
+    while i < KEY_COUNT {
+        assert key_at(m, i) == i
+        i = i + 1
+    }
+    assert len(m) == KEY_COUNT
+    assert entry_at(m, KEY_COUNT).is_none()
+}
+
+test "the same contents in three insertion orders give the same iteration and the same hash" {
+    let forward = build_in_step(1)
+    let reverse = build_in_step(KEY_COUNT - 1)
+    let scattered = build_in_step(9)
+    assert hashes_equal(hash_entries(forward), hash_entries(reverse))
+    assert hashes_equal(hash_entries(forward), hash_entries(scattered))
+    let i: u64 = 0
+    while i < KEY_COUNT {
+        assert key_at(forward, i) == key_at(scattered, i)
+        i = i + 1
+    }
+}
+
+test "one changed value changes the hash" {
+    let a = build_in_step(1)
+    let b = build_in_step(1)
+    insert(mut b, 7, value_for(7) + 1)
+    assert !hashes_equal(hash_entries(a), hash_entries(b))
+}
+
+test "insert replaces the value of an existing key without growing the map" {
+    let m = build_in_step(1)
+    insert(mut m, 5, 42)
+    assert len(m) == KEY_COUNT
+    assert lookup(m, 5).unwrap_or(0) == 42
+}
+
+test "lookup finds present keys and misses absent ones" {
+    let m = build_in_step(3)
+    assert lookup(m, 0).unwrap_or(1) == value_for(0)
+    assert lookup(m, KEY_COUNT - 1).unwrap_or(1) == value_for(KEY_COUNT - 1)
+    assert lookup(m, KEY_COUNT + 5).is_none()
+}
+
+test "remove takes out one key and keeps the rest in order" {
+    let m = build_in_step(1)
+    let gone = remove(mut m, 10)?
+    assert gone.unwrap_or(0) == value_for(10)
+    assert len(m) == KEY_COUNT - 1
+    assert lookup(m, 10).is_none()
+    let again = remove(mut m, 10)?
+    assert again.is_none()
+    let i: u64 = 0
+    while i < len(m) {
+        assert key_at(m, i) != 10
+        if i > 0 {
+            assert key_at(m, i - 1) < key_at(m, i)
+        }
+        i = i + 1
+    }
+}

@@ -1,0 +1,104 @@
+// Splits a fixed list of work items into chunks, runs them in a recorded order and merges them in index order, so the
+// merged hash depends on the items and not on how many workers ran them.
+namespace gaia.core
+
+/// The number of items in the fixed work list. It is prime, so the keys below are distinct.
+pub const ITEM_COUNT: u64 = 101
+
+/// The fixed work list. Item i has key (i times 37) modulo ITEM_COUNT and an input that depends on i. The list is
+/// not in key order, so the merge has to sort it.
+pub fn work_items() -> Vec<Entry> {
+    let items: Vec<Entry> = Vec.new()
+    let i: u64 = 0
+    while i < ITEM_COUNT {
+        items.push(Entry { key: (i * 37) % ITEM_COUNT, value: i.to_i64() * 3 - 150 })
+        i = i + 1
+    }
+    items
+}
+
+/// The result of one item: a fixed function of its input and its key.
+priv fn work(item: Entry) -> i64 {
+    item.value * 7 - item.key.to_i64()
+}
+
+/// The first item index of chunk c when the items are split into n chunks. Chunk c runs from its start to the next.
+priv fn chunk_start(c: u64, n: u64) -> u64 {
+    c * ITEM_COUNT / n
+}
+
+/// Runs the work for chunk c of n. The chunk's results go into a map of its own, which is returned to the merge.
+pub fn run_chunk(items: [Entry], c: u64, n: u64) -> OrderedMap {
+    let out = new_ordered_map()
+    let i = chunk_start(c, n)
+    let end = chunk_start(c + 1, n)
+    while i < end {
+        insert(mut out, items[i].key, work(items[i]))
+        i = i + 1
+    }
+    out
+}
+
+/// The order in which the n chunks are run: the last chunk first, then the rest in index order. It differs from index
+/// order on purpose, so a merge that trusted run order would be caught.
+pub fn run_order(n: u64) -> Vec<u64> {
+    let order: Vec<u64> = Vec.new()
+    order.push(n - 1)
+    let c: u64 = 0
+    while c + 1 < n {
+        order.push(c)
+        c = c + 1
+    }
+    order
+}
+
+/// The position in ids of chunk c, or a NotFound failure when no run produced it.
+priv fn position_of(ids: [u64], c: u64) -> u64 fails { std.NotFound } {
+    let j: u64 = 0
+    while j < ids.len() {
+        if ids[j] == c {
+            return j
+        }
+        j = j + 1
+    }
+    fail std.NotFound {}
+}
+
+/// Merges the results of the chunks in chunk index order, whatever order they were run in. parts[j] is the result of
+/// chunk ids[j], and ids holds every chunk from zero to n minus one exactly once.
+pub fn merge_in_index_order(parts: [OrderedMap], ids: [u64], n: u64) -> OrderedMap fails { std.NotFound } {
+    let merged = new_ordered_map()
+    let c: u64 = 0
+    while c < n {
+        absorb(mut merged, parts[position_of(ids, c)?])
+        c = c + 1
+    }
+    merged
+}
+
+/// The hash of the result of running all n chunks in run order and merging them in index order.
+pub fn chunked_hash(n: u64) -> [u8; 32] fails { std.NotFound } {
+    let items = work_items()
+    let order = run_order(n)
+    let parts: Vec<OrderedMap> = Vec.new()
+    let k: u64 = 0
+    while k < n {
+        parts.push(run_chunk(items, order[k], n))
+        k = k + 1
+    }
+    hash_entries(merge_in_index_order(parts, order, n)?)
+}
+
+/// The hash of the chunks' entries concatenated in run order, with no merge. It is the control: it changes with n,
+/// which shows the chunked check is able to fail.
+pub fn unmerged_hash(n: u64) -> [u8; 32] {
+    let items = work_items()
+    let order = run_order(n)
+    let all: Vec<Entry> = Vec.new()
+    let k: u64 = 0
+    while k < n {
+        append_entries(mut all, run_chunk(items, order[k], n))
+        k = k + 1
+    }
+    hash_entry_sequence(all.view_of())
+}

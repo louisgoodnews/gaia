@@ -1,0 +1,116 @@
+// An ordered map from u64 keys to i64 values, iterated in ascending key order, so output never depends on insertion order.
+namespace gaia.core
+
+@derive(Copy)
+/// One key and its value, as returned by entry_at. Copied freely, since both fields are plain numbers.
+pub struct Entry {
+    pub key: u64,
+    pub value: i64,
+}
+
+/// A map kept as a vector of entries sorted by key, with no duplicate keys. Lookup is a binary search; insert and
+/// remove shift the tail, so they cost time linear in the map size.
+pub struct OrderedMap {
+    priv entries: Vec<Entry>,
+}
+
+/// An empty map.
+pub fn new_ordered_map() -> OrderedMap {
+    OrderedMap { entries: Vec.new() }
+}
+
+/// The number of entries in the map.
+pub fn len(m: OrderedMap) -> u64 {
+    m.entries.len()
+}
+
+/// The index of the first entry whose key is not less than key, or the length when every key is less.
+priv fn lower_bound(entries: [Entry], key: u64) -> u64 {
+    let lo: u64 = 0
+    let hi = entries.len()
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2
+        if entries[mid].key < key {
+            lo = mid + 1
+        } else {
+            hi = mid
+        }
+    }
+    lo
+}
+
+/// The value stored under key, or None when the key is absent. Does not change the map.
+pub fn lookup(m: OrderedMap, key: u64) -> Option<i64> {
+    let at = lower_bound(m.entries, key)
+    if at < m.entries.len() && m.entries[at].key == key {
+        return .Some(m.entries[at].value)
+    }
+    .None
+}
+
+/// The entry at position i in key order, or None past the end. Walk i from zero up to len to iterate in order.
+pub fn entry_at(m: OrderedMap, i: u64) -> Option<Entry> {
+    m.entries.get_cloned(i)
+}
+
+/// Stores value under key, replacing any value already there. The new entry goes at its sorted place.
+pub fn insert(mut m: OrderedMap, key: u64, value: i64) {
+    let at = lower_bound(m.entries, key)
+    if at < m.entries.len() && m.entries[at].key == key {
+        m.entries[at] = Entry { key: key, value: value }
+        return
+    }
+    m.entries.push(Entry { key: key, value: value })
+    shift_up(mut m.entries, at)
+}
+
+/// Moves the last entry down to position at, shifting the entries in between up by one.
+priv fn shift_up(mut entries: Vec<Entry>, at: u64) {
+    let i = entries.len() - 1
+    let moved = entries[i]
+    while i > at {
+        entries[i] = entries[i - 1]
+        i = i - 1
+    }
+    entries[at] = moved
+}
+
+/// Removes key and returns its value, or None when the key is absent. The entries after it move down one place.
+pub fn remove(mut m: OrderedMap, key: u64) -> Option<i64> fails { std.NotFound } {
+    let at = lower_bound(m.entries, key)
+    if at >= m.entries.len() || m.entries[at].key != key {
+        return .None
+    }
+    let gone = m.entries[at].value
+    shift_down(mut m.entries, at)?
+    .Some(gone)
+}
+
+/// Drops the entry at position at, moving each later entry down one place. The vector must not be empty.
+priv fn shift_down(mut entries: Vec<Entry>, at: u64) fails { std.NotFound } {
+    let last = entries.len() - 1
+    let i = at
+    while i < last {
+        entries[i] = entries[i + 1]
+        i = i + 1
+    }
+    let _last = entries.pop()?
+}
+
+/// Inserts every entry of other into m. A key already in m takes the value from other.
+pub fn absorb(mut m: OrderedMap, other: OrderedMap) {
+    let i: u64 = 0
+    while i < other.entries.len() {
+        insert(mut m, other.entries[i].key, other.entries[i].value)
+        i = i + 1
+    }
+}
+
+/// Appends every entry of m to out, in key order.
+pub fn append_entries(mut out: Vec<Entry>, m: OrderedMap) {
+    let i: u64 = 0
+    while i < m.entries.len() {
+        out.push(m.entries[i])
+        i = i + 1
+    }
+}
