@@ -6,7 +6,7 @@ status: in-progress
 resolution: null
 priority: high
 epic: EPIC-002
-milestone: MS-001
+milestone: MS-005
 blocked_by: []
 blocks: []
 relates_to: []
