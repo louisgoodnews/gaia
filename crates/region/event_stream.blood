@@ -1,0 +1,150 @@
+// Region-backed typed append-only event streams: plain-data envelopes in a pre-sized buffer (ADR 0011).
+namespace gaia.region
+
+@derive(Copy, Eq)
+/// Whether the stream drops its entries at the end of the frame or keeps them until an explicit reset.
+pub enum StreamLifetime {
+    Frame,
+    Persistent,
+}
+
+@derive(Copy, Eq)
+/// What emit does once every pre-sized slot is live. Error fails. RingDrop overwrites the oldest slot.
+pub enum OverflowPolicy {
+    Error,
+    RingDrop,
+}
+
+@derive(Copy, Eq)
+/// Why a stream operation failed. Overflow: the buffer is full, or its capacity is zero.
+/// NotLinearized: a contiguous slice was requested while a ring still has its head off zero.
+pub enum StreamError {
+    Overflow { stream_id: u16, capacity: u64 },
+    NotLinearized { stream_id: u16 },
+}
+
+@derive(Copy)
+/// One emitted event. fact_id is deterministic and never zero. Order is frame, then namespace, system, and sequence.
+pub struct EventEnvelope<T: Discard> {
+    pub fact_id: u64,
+    pub causal_parent: Option<u64>,
+    pub frame: u64,
+    pub namespace_id: u16,
+    pub system_id: u16,
+    pub sequence: u32,
+    pub payload: T,
+}
+
+/// A bounded event buffer. new allocates the slots once. Later emits, resets, and reads allocate nothing.
+pub struct EventStream<T: Discard> {
+    pub stream_id: u16,
+    pub capacity: u64,
+    pub generation: u64,
+    pub lifetime: StreamLifetime,
+    pub overflow: OverflowPolicy,
+    pub dropped: u64,
+    priv head: u64,
+    priv count: u64,
+    priv items: Vec<EventEnvelope<T>>,
+}
+
+/// Odd SplitMix64 Weyl constant. It mixes every input bit so a fact_id does not follow registration order.
+priv const SPLITMIX_WEYL: u64 = 0x9e3779b97f4a7c15
+/// First SplitMix64 avalanche multiply.
+priv const SPLITMIX_MUL_1: u64 = 0xbf58476d1ce4e5b9
+/// Second SplitMix64 avalanche multiply.
+priv const SPLITMIX_MUL_2: u64 = 0x94d049bb133111eb
+
+/// High bit forced on so a fact_id stays non-zero even when the mix is zero.
+priv const FACT_ID_NONZERO: u64 = 0x8000000000000000
+
+/// One SplitMix64 step. Wrapping arithmetic keeps the mix defined for every u64 input.
+priv fn splitmix64(x: u64) -> u64 {
+    let z = x.wrapping_add(SPLITMIX_WEYL)
+    let a = (z ^ (z >> 30)).wrapping_mul(SPLITMIX_MUL_1)
+    let b = (a ^ (a >> 27)).wrapping_mul(SPLITMIX_MUL_2)
+    b ^ (b >> 31)
+}
+
+/// A non-zero fact_id from the full width of frame, stream, namespace, system, and sequence. The same inputs always match.
+pub fn derive_fact_id(frame: u64, stream_id: u16, namespace_id: u16, system_id: u16, sequence: u32) -> u64 {
+    let packed: u64 = (stream_id.to_u64() << 32) | (namespace_id.to_u64() << 16) | system_id.to_u64()
+    let mixed = splitmix64(splitmix64(splitmix64(frame) ^ packed) ^ sequence.to_u64())
+    mixed | FACT_ID_NONZERO
+}
+
+/// A stream with room for capacity envelopes allocated up front. generation, the head, and the drop count start at zero.
+pub fn EventStream.new<T>(stream_id: u16, capacity: u64, lifetime: StreamLifetime, overflow: OverflowPolicy) -> EventStream<T> {
+    EventStream {
+        stream_id: stream_id,
+        capacity: capacity,
+        generation: 0,
+        lifetime: lifetime,
+        overflow: overflow,
+        dropped: 0,
+        head: 0,
+        count: 0,
+        items: Vec.with_capacity(capacity),
+    }
+}
+
+/// Appends one envelope and returns its fact_id. Fails with Overflow when capacity is zero or an Error stream is full.
+/// RingDrop overwrites the oldest slot, advances the head, and counts the drop. Neither path allocates.
+pub fn EventStream.emit<T>(
+    mut s: EventStream<T>,
+    frame: u64,
+    namespace_id: u16,
+    system_id: u16,
+    sequence: u32,
+    causal_parent: Option<u64>,
+    move payload: T,
+) -> u64 fails { StreamError } {
+    if s.capacity == 0 {
+        fail StreamError.Overflow { stream_id: s.stream_id, capacity: 0 }
+    }
+    let id = derive_fact_id(frame, s.stream_id, namespace_id, system_id, sequence)
+    let env = EventEnvelope {
+        fact_id: id,
+        causal_parent: causal_parent,
+        frame: frame,
+        namespace_id: namespace_id,
+        system_id: system_id,
+        sequence: sequence,
+        payload: move payload,
+    }
+    if s.count < s.capacity {
+        s.items.push(move env)
+        s.count = s.count + 1
+        return id
+    }
+    if s.overflow is .Error {
+        fail StreamError.Overflow { stream_id: s.stream_id, capacity: s.capacity }
+    }
+    s.items.set(s.head, move env) catch {
+        std.NotFound => fail StreamError.Overflow { stream_id: s.stream_id, capacity: s.capacity }
+    }
+    s.head = (s.head + 1) % s.capacity
+    s.dropped = s.dropped + 1
+    id
+}
+
+/// The number of envelopes a reader can observe. A full ring reports its capacity, not how many emits have happened.
+pub fn EventStream.len<T>(s: view EventStream<T>) -> u64 {
+    s.count
+}
+
+/// Drops the entries in O(1), keeps the allocation, and advances generation so this frame is distinct from the last.
+pub fn EventStream.reset<T>(mut s: EventStream<T>) {
+    s.generation = s.generation + 1
+    s.head = 0
+    s.count = 0
+    s.dropped = 0
+    s.items.clear()
+}
+
+/// Ends a frame. A Frame stream resets. A Persistent stream keeps its entries, its head, and its generation.
+pub fn EventStream.end_frame<T>(mut s: EventStream<T>) {
+    if s.lifetime is .Frame {
+        EventStream.reset(mut s)
+    }
+}

@@ -1,0 +1,90 @@
+// Edge cases for EventStream<T>: a one-slot persistent ring, fact_id boundaries, and a multi-cycle wrap.
+namespace gaia.region
+
+@derive(Copy, Eq)
+priv struct EdgeEv {
+    v: u64,
+}
+
+// A full ring overwrites by set, not by growing, so the drop and the sort after it must not allocate.
+@budget(max_heap_allocs: 0)
+priv fn drop_one(mut s: EventStream<EdgeEv>) -> u64 fails { StreamError } {
+    let _a = EventStream.emit(mut s, 0, 1, 1, 0, Option.None, EdgeEv { v: 1 })?
+    let _b = EventStream.emit(mut s, 0, 1, 1, 1, Option.None, EdgeEv { v: 2 })?
+    canonicalize(mut s)
+    s.dropped
+}
+
+test "capacity 1 RingDrop Persistent tracks the drop count, at(0), and the slice across frames" {
+    let s: EventStream<EdgeEv> = EventStream.new(10, 1, StreamLifetime.Persistent, OverflowPolicy.RingDrop)
+    let _f0 = EventStream.emit(mut s, 0, 1, 1, 0, Option.None, EdgeEv { v: 11 })?
+    EventStream.end_frame(mut s)
+    assert EventStream.len(s) == 1 && s.dropped == 0
+    let _f1 = EventStream.emit(mut s, 1, 1, 1, 0, Option.None, EdgeEv { v: 22 })?
+    EventStream.end_frame(mut s)
+    assert EventStream.len(s) == 1 && s.dropped == 1
+    let _f2 = EventStream.emit(mut s, 2, 1, 1, 0, Option.None, EdgeEv { v: 33 })?
+    assert EventStream.len(s) == 1 && s.dropped == 2
+    let raw = freeze_stream(s)
+    match FrozenStream.at(raw, 0) {
+        .Some(ev) => assert ev.payload.v == 33 && ev.frame == 2,
+        .None => assert false,
+    }
+    let wv = FrozenStream.with_slice(raw, { (row: [EventEnvelope<EdgeEv>]) -> u64 => row[0].payload.v })?
+    assert wv == 33
+    canonicalize(mut s)
+    let lin = freeze_stream(s)
+    let ordered = FrozenStream.with_slice(lin, { (row: [EventEnvelope<EdgeEv>]) -> u64 => row.len() * 100 + row[0].payload.v })?
+    assert ordered == 133
+}
+
+test "derive_fact_id resists collisions at u64, u16, and u32 boundary values" {
+    let max_u64: u64 = std.u64.MAX
+    let hi_u64: u64 = 1u64 << 63
+    let max_u16: u16 = std.u16.MAX
+    let max_u32: u32 = std.u32.MAX
+    let id0 = derive_fact_id(max_u64, max_u16, max_u16, max_u16, max_u32)
+    let id1 = derive_fact_id(max_u64, max_u16, max_u16, max_u16, 65536)
+    let id2 = derive_fact_id(hi_u64, max_u16, max_u16, max_u16, max_u32)
+    let id3 = derive_fact_id(0, max_u16, 0, 1, 0)
+    let id4 = derive_fact_id(0, max_u16, 0, 0, 65536)
+    let id5 = derive_fact_id(0, 0, max_u16, 0, 0)
+    assert id0 != 0 && id1 != 0 && id2 != 0 && id3 != 0 && id4 != 0 && id5 != 0
+    assert id0 != id1 && id0 != id2 && id1 != id2
+    assert id3 != id4 && id3 != id5 && id4 != id5
+}
+
+test "RingDrop wrap-around with the head at capacity - 1 canonicalizes across cycles" {
+    let s: EventStream<EdgeEv> = EventStream.new(12, 4, StreamLifetime.Frame, OverflowPolicy.RingDrop)
+    let i: u32 = 0
+    while i < 7 {
+        let _id = EventStream.emit(mut s, 0, 1, 1, i, Option.None, EdgeEv { v: i.to_u64() })?
+        i = i + 1
+    }
+    assert s.dropped == 3
+    let raw = freeze_stream(s)
+    let raw_with = try FrozenStream.with_slice(raw, { (row: [EventEnvelope<EdgeEv>]) -> u64 => row.len() })
+    assert raw_with.err() == Option.Some(StreamError.NotLinearized { stream_id: 12 })
+    canonicalize(mut s)
+    let lin = freeze_stream(s)
+    let order = FrozenStream.with_slice(lin, { (row: [EventEnvelope<EdgeEv>]) -> u64 => row[0].payload.v * 1000 + row[1].payload.v * 100 + row[2].payload.v * 10 + row[3].payload.v })?
+    assert order == 3456
+    let j: u32 = 7
+    while j < 20 {
+        let _id = EventStream.emit(mut s, 0, 1, 1, j, Option.None, EdgeEv { v: j.to_u64() })?
+        j = j + 1
+    }
+    assert s.dropped == 16
+    canonicalize(mut s)
+    let lin2 = freeze_stream(s)
+    let order2 = FrozenStream.with_slice(lin2, { (row: [EventEnvelope<EdgeEv>]) -> u64 => row[0].payload.v * 1000 + row[1].payload.v * 100 + row[2].payload.v * 10 + row[3].payload.v })?
+    assert order2 == 17899
+}
+
+test "RingDrop emit and canonicalize allocate nothing after the buffer exists" {
+    let s: EventStream<EdgeEv> = EventStream.new(4, 1, StreamLifetime.Frame, OverflowPolicy.RingDrop)
+    let before = std.perf.heap_allocs()
+    let dropped = drop_one(mut s)?
+    let after = std.perf.heap_allocs()
+    assert dropped == 1 && after - before == 0
+}

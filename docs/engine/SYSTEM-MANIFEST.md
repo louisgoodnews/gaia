@@ -56,7 +56,7 @@ no spaces or nested angle brackets.
 - **Phase-delimited capability checks:** The specification pairs manifest declarations with `EventCtx<R, W>`
   (`StreamReads<E>` / `StreamWrites<E>`) in `gaia.themis`, and has `tools/manifest` verify that every `EventStream<T>` in
   `observed_reads` is listed in `reads` and every `EventStream<T>` in `observed_writes` is listed in `writes`.
-  That code is TASK-043 and TASK-044. It is not in the tree yet.
+  The stream buffer is `gaia.region` (TASK-043). `EventCtx` and the manifest checker are TASK-044 and are not in the tree yet.
 - **Deterministic tie-breaking:** When two or more manifests declare the same `priority`, every equal-priority manifest
   must provide `namespace_id` and `system_id`, and no two systems may share the same `(priority, namespace_id, system_id)`
   tuple. That tuple orders systems. It is not the event tie-break. Within a stream the tie-break is
