@@ -1,0 +1,34 @@
+// The scripted input log of the M1 scene: fixed kicks at fixed frames, the same in every run.
+namespace gaia.scene
+
+/// A kick lands every this many frames, so the script kicks thirty times in the scene.
+pub const KICK_EVERY: u64 = 20
+
+/// The raw size of one scripted kick unit, 2^24, the same unit as the start velocities.
+priv const KICK_UNIT_RAW: i64 = 16777216
+
+/// The entity a kick names at a frame. The kick count picks the entity, so kicks spread over the whole scene.
+pub fn kick_target(kick_index: u64) -> u64 {
+    (kick_index * 1543 + 7) % ENTITY_COUNT
+}
+
+/// The kick a frame gets, as one input: the target entity and its raw kick.
+pub fn kick_input(kick_index: u64) -> gaia.phoebe.Input {
+    gaia.phoebe.Input { target: kick_target(kick_index), kick: pattern_value(kick_index * 3 + 1) * KICK_UNIT_RAW }
+}
+
+/// The scripted inputs of the scene: one log of FRAMES steps, where every KICK_EVERY-th step kicks one entity.
+/// Every call builds the same log, so every run of the scene applies the same inputs.
+pub fn scripted_inputs() -> gaia.phoebe.InputLog {
+    let log = gaia.phoebe.InputLog.new()
+    let frame: u64 = 0
+    while frame < FRAMES {
+        let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+        if frame % KICK_EVERY == 0 {
+            inputs.push(kick_input(frame / KICK_EVERY))
+        }
+        gaia.phoebe.InputLog.push_step(mut log, move inputs)
+        frame = frame + 1
+    }
+    log
+}

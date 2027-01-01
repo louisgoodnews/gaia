@@ -1,0 +1,8 @@
+# The kick system: applies the step's kicks to velocities, clamped to the velocity limit.
+system: kick
+owns: Velocity
+reads: Velocity
+writes: Velocity
+observed_writes: Velocity
+budget_us: 50
+determinism: strict

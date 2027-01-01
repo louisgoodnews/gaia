@@ -1,0 +1,22 @@
+// The scene's entry point: runs the scripted frames from the start world, and returns the world and the trace of hashes.
+namespace gaia.scene
+
+/// The outcome of the scene: the world after its last frame, and the hash of the world after each frame.
+pub struct SceneRun {
+    pub world: gaia.phoebe.World,
+    pub trace: gaia.phoebe.Trace,
+}
+
+/// One frame of the scene: applies the frame's kicks, then moves every entity. The loop calls it once per frame.
+pub fn advance(mut world: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>) {
+    apply_kicks(mut world, inputs)
+    move_entities(mut world)
+}
+
+/// Runs the scene for FRAMES frames from the start world, with the scripted inputs. Every call gives the same world and
+/// trace. Fails only if the loop refuses a step, which the fixed script never causes.
+pub fn run_scene() -> SceneRun fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
+    let world = start_world()?
+    let r = gaia.phoebe.run(mut world, move scripted_inputs(), advance)?
+    SceneRun { world: world, trace: r.trace }
+}

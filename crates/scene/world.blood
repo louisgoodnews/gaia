@@ -1,0 +1,29 @@
+// The start state of the M1 scene: 4096 entities built from the fixed pattern of the TASK-017 baseline, so runs compare.
+namespace gaia.scene
+
+/// Entities in the scene, the same count as the baseline measurement (TASK-017).
+pub const ENTITY_COUNT: u64 = 4096
+
+/// Frames the scene runs: ten seconds at sixty frames a second.
+pub const FRAMES: u64 = 600
+
+/// The raw velocity unit of the start pattern, 2^24: one two-hundred-and-fifty-sixth of a unit a second.
+priv const VEL_UNIT_RAW: i64 = 16777216
+
+/// The start world: every entity at the origin, with velocities from the fixed pattern. The same call gives the same world.
+pub fn start_world() -> gaia.phoebe.World fails { gaia.phoebe.WorldError } {
+    let pos: Vec<i64> = Vec.with_capacity(ENTITY_COUNT)
+    let vel: Vec<i64> = Vec.with_capacity(ENTITY_COUNT)
+    let i: u64 = 0
+    while i < ENTITY_COUNT {
+        pos.push(0)
+        vel.push(pattern_value(i) * VEL_UNIT_RAW)
+        i = i + 1
+    }
+    gaia.phoebe.World.from_parts(move pos, move vel)?
+}
+
+/// A value in the range from minus 1000 to 1000 that depends only on an index, from a fixed formula.
+pub fn pattern_value(i: u64) -> i64 {
+    ((i * 7919) % 2001).to_i64() - 1000
+}

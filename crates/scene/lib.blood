@@ -1,0 +1,2 @@
+// The scripted M1 scene: 4096 entities in a phoebe world, a fixed input script, and the systems that advance them.
+namespace gaia.scene

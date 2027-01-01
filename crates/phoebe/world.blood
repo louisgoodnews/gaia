@@ -55,3 +55,39 @@ pub fn World.entity_count(w: World) -> u64 {
 pub fn World.step_count(w: World) -> u64 {
     w.tick
 }
+
+/// The raw position of entity i, or None when the world has no entity i. A system reads positions through this.
+pub fn World.position_at(w: World, i: u64) -> Option<i64> {
+    if i < w.pos.len() {
+        return .Some(w.pos[i])
+    }
+    .None
+}
+
+/// The raw velocity of entity i, or None when the world has no entity i. A system reads velocities through this.
+pub fn World.velocity_at(w: World, i: u64) -> Option<i64> {
+    if i < w.vel.len() {
+        return .Some(w.vel[i])
+    }
+    .None
+}
+
+/// Sets the raw position of entity i and returns true. Returns false, and changes nothing, when the world has no entity i.
+/// The caller keeps the value inside BOUND_RAW, as the motion system does.
+pub fn World.set_position(mut w: World, i: u64, v: i64) -> bool {
+    if i < w.pos.len() {
+        w.pos[i] = v
+        return true
+    }
+    false
+}
+
+/// Sets the raw velocity of entity i and returns true. Returns false, and changes nothing, when the world has no entity i.
+/// The caller keeps the value inside VEL_LIMIT_RAW, as the kick system does.
+pub fn World.set_velocity(mut w: World, i: u64, v: i64) -> bool {
+    if i < w.vel.len() {
+        w.vel[i] = v
+        return true
+    }
+    false
+}

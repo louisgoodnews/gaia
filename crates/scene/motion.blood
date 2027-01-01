@@ -1,0 +1,24 @@
+// The motion system: moves each entity by its velocity over one step, and resets a position that leaves the bound.
+namespace gaia.scene
+
+/// The position after one step: the position plus the velocity times the step length, in raw Q32.32 units.
+priv fn next_position(p: i64, v: i64) -> i64 {
+    p + (v * gaia.phoebe.STEP_RAW) / gaia.core.RAW_ONE
+}
+
+/// Moves every entity by its velocity over one step. A position past BOUND_RAW in either direction resets to the origin.
+/// Stops early only if an index is missing, which cannot happen: every index is below the entity count.
+pub fn move_entities(mut world: gaia.phoebe.World) {
+    let n = gaia.phoebe.World.entity_count(world)
+    let i: u64 = 0
+    while i < n {
+        let .Some(p) = gaia.phoebe.World.position_at(world, i) else { return }
+        let .Some(v) = gaia.phoebe.World.velocity_at(world, i) else { return }
+        let next = next_position(p, v)
+        let bounded = if next > gaia.phoebe.BOUND_RAW || next < 0 - gaia.phoebe.BOUND_RAW { 0 } else { next }
+        if !gaia.phoebe.World.set_position(mut world, i, bounded) {
+            return
+        }
+        i = i + 1
+    }
+}
