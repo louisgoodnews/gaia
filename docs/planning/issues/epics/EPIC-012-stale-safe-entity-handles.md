@@ -2,8 +2,8 @@
 id: EPIC-012
 type: epic
 title: "Stale-safe entity handles"
-status: backlog
-resolution: null
+status: done
+resolution: completed
 priority: high
 milestone: MS-003
 blocked_by: []
@@ -25,7 +25,7 @@ Entities are generational handles: an index plus a generation. A handle to a rem
 
 ## Acceptance criteria
 
-- [ ] A stale handle returns an error in a debug build (vision 6.2, success test a).
-- [ ] A stale handle returns an error in a release build (vision 6.2, success test a).
-- [ ] A reused index gets a new generation, so the old handle cannot reach the new entity.
-- [ ] The check costs a measured amount per lookup, recorded in the story.
+- [x] A stale handle returns an error in a debug build (vision 6.2, success test a).
+- [x] A stale handle returns an error in a release build (vision 6.2, success test a).
+- [x] A reused index gets a new generation, so the old handle cannot reach the new entity.
+- [x] The check costs a measured amount per lookup, recorded in the story.
