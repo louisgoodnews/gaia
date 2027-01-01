@@ -1,0 +1,74 @@
+// Tests for Gaia's validator: the compiled stages pass, and each corruption of a module is refused.
+namespace gaia.shader
+
+priv fn valid(w: [u32]) -> bool {
+    let r: Result<(), Invalid> = try validate(w)
+    r.is_ok()
+}
+
+test "the compiled fullscreen triangle passes the validator" {
+    let w: Vec<u32> = compile(fullscreen_vertex_src())?
+    assert valid(w)
+}
+
+test "the compiled solid fragment passes the validator" {
+    let w: Vec<u32> = compile(solid_fragment_src())?
+    assert valid(w)
+}
+
+test "a wrong magic number is refused" {
+    let w: Vec<u32> = compile(fullscreen_vertex_src())?
+    w[0] = 0
+    assert !valid(w)
+}
+
+test "a module shorter than its header is refused" {
+    let w: Vec<u32> = Vec.new()
+    w.push(SPIRV_MAGIC)
+    assert !valid(w)
+}
+
+test "an opcode outside the subset is refused" {
+    let w: Vec<u32> = compile(fullscreen_vertex_src())?
+    w[5] = (1 << 16) | 9999
+    assert !valid(w)
+}
+
+test "a truncated instruction is refused" {
+    let w: Vec<u32> = compile(fullscreen_vertex_src())?
+    let short: Vec<u32> = w.slice(0, w.len() - 1)
+    assert !valid(short)
+}
+
+test "a variable in the wrong storage class is refused" {
+    let w: Vec<u32> = compile(fullscreen_vertex_src())?
+    let insts: Vec<Inst> = scan(w)?
+    for i in insts {
+        if i.op == OP_VARIABLE {
+            w[i.at + 3] = SC_INPUT
+        }
+    }
+    assert !valid(w)
+}
+
+test "an entry point not named main is refused" {
+    let w: Vec<u32> = compile(solid_fragment_src())?
+    let insts: Vec<Inst> = scan(w)?
+    for i in insts {
+        if i.op == OP_ENTRY_POINT {
+            w[i.at + 3] = w[i.at + 3] ^ 1
+        }
+    }
+    assert !valid(w)
+}
+
+test "a fragment stage without OriginUpperLeft is refused" {
+    let w: Vec<u32> = compile(solid_fragment_src())?
+    let insts: Vec<Inst> = scan(w)?
+    for i in insts {
+        if i.op == OP_EXECUTION_MODE {
+            w[i.at + 2] = 1
+        }
+    }
+    assert !valid(w)
+}

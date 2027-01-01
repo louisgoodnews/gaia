@@ -1,0 +1,12 @@
+// The write after the phase: the frozen borrow ends at its last use, so a write after it is accepted. The control for write_in_phase.
+namespace gaia.store.write_after_phase
+
+/// A frozen read, then a write to the store once the frozen borrow is no longer used. Must be accepted.
+pub fn write_after_frozen() -> u64 {
+    let s = gaia.store.Store.new()
+    let h = gaia.store.Store.create(mut s)
+    let f = gaia.store.freeze(s)
+    let a = gaia.store.Frozen.slot_of(f, h) ?? 9
+    gaia.store.Store.create(mut s)
+    a
+}

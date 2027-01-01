@@ -1,0 +1,59 @@
+// Linux input type, sync, button and axis codes the gamepad parser reads (TASK-009, ADR 0005).
+namespace gaia.theia
+
+/// Bytes in one input_event on Linux x86-64: two 8-byte time fields, then type, code and value.
+pub const EVDEV_EVENT_BYTES: u64 = 24
+
+/// EV_SYN. A report boundary or a dropped-frame marker, not a button or an axis.
+pub const EV_SYN: u16 = 0
+
+/// EV_KEY. A button. value 0 is released, 1 is pressed, 2 is an auto-repeat.
+pub const EV_KEY: u16 = 1
+
+/// EV_ABS. An absolute axis. The value is a position, not a delta.
+pub const EV_ABS: u16 = 3
+
+/// SYN_REPORT. The device has finished one input frame.
+pub const SYN_REPORT: u16 = 0
+
+/// SYN_DROPPED. The kernel discarded events since the previous report.
+pub const SYN_DROPPED: u16 = 3
+
+/// BTN_SOUTH, also called BTN_GAMEPAD and BTN_A. The first code of the gamepad button block.
+pub const BTN_SOUTH: u16 = 0x130
+
+/// BTN_THUMBR. The last code of the gamepad button block that starts at BTN_SOUTH.
+pub const BTN_THUMBR: u16 = 0x13e
+
+/// BTN_DPAD_UP. D-pad buttons sit in their own block, above the face buttons.
+pub const BTN_DPAD_UP: u16 = 0x220
+
+/// BTN_DPAD_RIGHT. The last d-pad code this parser maps into the button word.
+pub const BTN_DPAD_RIGHT: u16 = 0x223
+
+/// ABS_X. Left stick, horizontal.
+pub const ABS_X: u16 = 0
+
+/// ABS_Y. Left stick, vertical.
+pub const ABS_Y: u16 = 1
+
+/// ABS_Z. Left trigger on many pads.
+pub const ABS_Z: u16 = 2
+
+/// ABS_RX. Right stick, horizontal.
+pub const ABS_RX: u16 = 3
+
+/// ABS_RY. Right stick, vertical.
+pub const ABS_RY: u16 = 4
+
+/// ABS_RZ. Right trigger on many pads.
+pub const ABS_RZ: u16 = 5
+
+/// ABS_HAT0X. Hat horizontal, when the pad reports a hat axis instead of d-pad buttons.
+pub const ABS_HAT0X: u16 = 0x10
+
+/// ABS_HAT0Y. Hat vertical.
+pub const ABS_HAT0Y: u16 = 0x11
+
+/// Bit number of BTN_GAMEPAD in a kernel KEY= bitmap. The code is BTN_SOUTH.
+pub const BTN_GAMEPAD_BIT: u64 = 0x130

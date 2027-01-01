@@ -1,0 +1,110 @@
+// The manifest object: canonical key order, then one blob asset per element, names included.
+namespace gaia.atlas
+
+/// One asset decoded from the manifest, before its bytes are copied from a buffer section.
+priv struct Named {
+    name: str,
+    hash: [u8; 32],
+}
+
+/// True when named already holds name. Uniqueness is on the decoded bytes, with no normalization.
+priv fn same_name(named: Vec<Named>, i: u64, name: str) -> bool {
+    let .Some(item) = named.get_view(i) else { return false }
+    item.name == name
+}
+
+/// An owned copy of asset i's name. Fails with BadAsset when the index is missing.
+priv fn name_at(named: Vec<Named>, i: u64) -> str fails { ReadError } {
+    let .Some(item) = named.get_view(i) else { fail .BadAsset }
+    copy_str(item.name)?
+}
+
+/// True when asset i's name is empty, banned, or already used by an earlier asset.
+priv fn asset_bad(named: Vec<Named>, i: u64) -> bool fails { ReadError } {
+    let name = name_at(named, i)?
+    if !chars_ok(name) {
+        return true
+    }
+    let j: u64 = 0
+    while j < i {
+        if same_name(named, j, name) {
+            return true
+        }
+        j = j + 1
+    }
+    false
+}
+
+/// Fails with BadAsset when any decoded name is empty, contains a slash or a NUL, or is repeated.
+priv fn check_asset_names(named: Vec<Named>) fails { ReadError } {
+    let i: u64 = 0
+    while i < named.len() {
+        if asset_bad(named, i)? {
+            fail .BadAsset
+        }
+        i = i + 1
+    }
+}
+
+/// One asset object at i. Returns the asset and the index after its closing brace. A wrong key or a non-blob type is BadManifest.
+priv fn parse_named(body: [u8], at: u64) -> (Named, u64) fails { ReadError } {
+    let i = take_str(body, at, "{\"name\":")?
+    let parsed = parse_string(body, i)?
+    let name_end = parsed.1
+    let name = parsed.0
+    i = take_str(body, name_end, ",\"type\":\"blob\",\"hash\":")?
+    let hashed = parse_hash(body, i)?
+    let hash_end = hashed.1
+    let hash = hashed.0
+    let end = take(body, hash_end, '}')?
+    (Named { name: name, hash: hash }, end)
+}
+
+/// The index after one asset, and whether the list has closed. A comma continues the list. A bracket ends it. Anything else is BadManifest.
+priv fn after_item(body: [u8], i: u64) -> (u64, bool) fails { ReadError } {
+    if i < body.len() && body[i] == ',' {
+        return (i + 1, false)
+    }
+    (take(body, i, ']')?, true)
+}
+
+/// Appends every asset from i and returns the index after the closing bracket. A broken object is BadManifest. Names are checked after the whole manifest parses.
+priv fn read_named(body: [u8], at: u64, mut named: Vec<Named>) -> u64 fails { ReadError } {
+    let i = at
+    while i < body.len() {
+        let one = parse_named(body, i)?
+        let end = one.1
+        let step = after_item(body, end)?
+        named.push(one.0)
+        i = step.0
+        if step.1 {
+            return i
+        }
+    }
+    fail .BadManifest
+}
+
+/// The asset array at i. An empty array is legal. Returns the assets and the index after the closing bracket.
+priv fn parse_asset_list(body: [u8], i: u64) -> (Vec<Named>, u64) fails { ReadError } {
+    if i < body.len() && body[i] == ']' {
+        let named: Vec<Named> = []
+        return (named, i + 1)
+    }
+    let named: Vec<Named> = []
+    let end = read_named(body, i, mut named)?
+    (named, end)
+}
+
+/// Decodes a canonical manifest. Returns the assets. Fails with BadManifest when a byte is not the spec's JSON, and with BadAsset for a bad name.
+priv fn parse_manifest(body: [u8]) -> Vec<Named> fails { ReadError } {
+    let i = take_str(body, 0, "{\"format\":\"gpak\",\"version\":0,\"assets\":[")?
+    let listed = parse_asset_list(body, i)?
+    let at = listed.1
+    let named = listed.0
+    let end = take(body, at, '}')?
+    if end != body.len() {
+        fail .BadManifest
+    }
+    check_asset_names(named)?
+    named
+}

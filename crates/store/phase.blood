@@ -1,0 +1,19 @@
+// A read-only phase over a store: the parallel readers, and the serial run they must match. Both read through one freeze.
+namespace gaia.store
+
+/// Reads the slot of each handle in parallel through one freeze of the store. The store is borrowed for the whole call,
+/// so no write can reach it while the readers run. Returns one slot per handle, in order, None for a stale handle.
+pub fn read_phase(s: view Store, hs: [Handle]) -> Vec<Option<u64>> needs { std.tasks.Tasks } {
+    let f = freeze(s)
+    std.tasks.par_map(hs, { h => Frozen.slot_of(f, h) })
+}
+
+/// Reads the slot of each handle one after another through one freeze. The serial run that read_phase must match.
+pub fn read_serial(s: view Store, hs: [Handle]) -> Vec<Option<u64>> {
+    let f = freeze(s)
+    let out: Vec<Option<u64>> = Vec.with_capacity(hs.len())
+    for h in hs {
+        out.push(Frozen.slot_of(f, h))
+    }
+    out
+}

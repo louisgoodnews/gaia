@@ -1,0 +1,68 @@
+// Benchmarks of the lookup: a generational handle resolved through the slot table, against a plain index lookup of the same table.
+namespace gaia.store
+
+/// The number of live slots the lookup benchmarks sweep over.
+priv const BENCH_SLOTS: u64 = 4096
+
+/// The plain index lookup the handle is measured against: a bounds check and one load from the same table, with no
+/// generation or liveness check.
+priv fn plain_slot(s: Store, i: u64) -> Option<u64> {
+    if i < s.generations.len() {
+        return .Some(s.generations[i].to_u64())
+    }
+    .None
+}
+
+/// Cost of one generational lookup: each step resolves one live handle of the sweep through Store.resolve.
+pub fn bench_handle_lookup(mut b: std.perf.Bencher) -> u64 {
+    let s = Store.new()
+    let i: u64 = 0
+    while i < BENCH_SLOTS {
+        let _ = Store.create(mut s)
+        i = i + 1
+    }
+    let hs: Vec<Handle> = Vec.with_capacity(BENCH_SLOTS)
+    i = 0
+    while i < BENCH_SLOTS {
+        hs.push(Handle { index: i, generation: 0 })
+        i = i + 1
+    }
+    let acc: u64 = 0
+    let k: u64 = 0
+    while b.step() {
+        acc = acc.wrapping_add(Store.resolve(s, hs[k]) ?? 0)
+        if k + 1 == BENCH_SLOTS {
+            k = 0
+        } else {
+            k = k + 1
+        }
+    }
+    acc
+}
+
+/// Cost of one plain index lookup over the same sweep, for comparison with bench_handle_lookup.
+pub fn bench_plain_lookup(mut b: std.perf.Bencher) -> u64 {
+    let s = Store.new()
+    let i: u64 = 0
+    while i < BENCH_SLOTS {
+        let _ = Store.create(mut s)
+        i = i + 1
+    }
+    let idx: Vec<u64> = Vec.with_capacity(BENCH_SLOTS)
+    i = 0
+    while i < BENCH_SLOTS {
+        idx.push(i)
+        i = i + 1
+    }
+    let acc: u64 = 0
+    let k: u64 = 0
+    while b.step() {
+        acc = acc.wrapping_add(plain_slot(s, idx[k]) ?? 0)
+        if k + 1 == BENCH_SLOTS {
+            k = 0
+        } else {
+            k = k + 1
+        }
+    }
+    acc
+}

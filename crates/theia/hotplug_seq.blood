@@ -1,0 +1,17 @@
+// A length-prefixed sequence of uevent messages, so a test can play hot-plug without a netlink socket (TASK-009).
+namespace gaia.theia
+
+/// Applies each length-prefixed message in order. A message is a little-endian u32 length, then that many bytes.
+/// Each body is one kernel uevent or one libudev monitor message. Returns one Hotplug per message.
+/// Fails on a cut-off length, a body past MAX_UEVENT_BYTES, or a body parse_uevent refuses.
+/// Messages before the failure have already been applied. This does not open a socket.
+pub fn PadTable.apply_sequence(mut t: PadTable, bytes: [u8]) -> Vec<Hotplug> fails { UeventError } {
+    let out: Vec<Hotplug> = []
+    let at: u64 = 0
+    while at < bytes.len() {
+        let end = message_end(bytes, at)?
+        out.push(t.apply(parse_uevent(bytes[at + 4..end])?))
+        at = end
+    }
+    out
+}

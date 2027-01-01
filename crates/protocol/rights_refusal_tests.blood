@@ -1,0 +1,121 @@
+// Tests for the refusal of commands outside an agent's rights: each command is refused with NotPermitted when its own right is
+// missing, and a refused step changes nothing in the scene.
+namespace gaia.protocol
+
+/// The rights of an agent that holds every command but the one given.
+priv fn all_but(c: Command) -> Rights {
+    match c {
+        Command.Banner => Rights { banner: false, list_systems: true, step: true, read_frames: true },
+        Command.ListSystems => Rights { banner: true, list_systems: false, step: true, read_frames: true },
+        Command.Step => Rights { banner: true, list_systems: true, step: false, read_frames: true },
+        Command.ReadFrames => Rights { banner: true, list_systems: true, step: true, read_frames: false },
+    }
+}
+
+/// A request that calls the given command, with arguments that would succeed if the command were permitted.
+priv fn request_for(c: Command) -> Request {
+    match c {
+        Command.Banner => Request.Banner(BannerRequest { }),
+        Command.ListSystems => Request.ListSystems(ListSystemsRequest { index: 0 }),
+        Command.Step => Request.Step(StepRequest { frames: 1 }),
+        Command.ReadFrames => Request.ReadFrames(ReadFramesRequest { from: 0, to: 1, index: 0 }),
+    }
+}
+
+/// The envelope a request is sent in, at the version its command is served at.
+priv fn envelope_of(r: Request) -> Envelope {
+    Envelope { version: version_of(r), request: r }
+}
+
+test "a banner request is refused as not permitted when the session lacks the banner right" {
+    let s = Session.new(all_but(Command.Banner))?
+    let refused = try {
+        handle(mut s, envelope_of(request_for(Command.Banner)))?
+        false
+    } catch {
+        Refusal.NotPermitted { command } => command == Command.Banner,
+        _ => ?,
+    }
+    assert refused
+}
+
+test "a list_systems request is refused as not permitted when the session lacks the list_systems right" {
+    let s = Session.new(all_but(Command.ListSystems))?
+    let refused = try {
+        handle(mut s, envelope_of(request_for(Command.ListSystems)))?
+        false
+    } catch {
+        Refusal.NotPermitted { command } => command == Command.ListSystems,
+        _ => ?,
+    }
+    assert refused
+}
+
+test "a step request is refused as not permitted when the session lacks the step right" {
+    let s = Session.new(all_but(Command.Step))?
+    let refused = try {
+        handle(mut s, envelope_of(request_for(Command.Step)))?
+        false
+    } catch {
+        Refusal.NotPermitted { command } => command == Command.Step,
+        _ => ?,
+    }
+    assert refused
+}
+
+test "a read_frames request is refused as not permitted when the session lacks the read_frames right" {
+    let s = Session.new(all_but(Command.ReadFrames))?
+    let refused = try {
+        handle(mut s, envelope_of(request_for(Command.ReadFrames)))?
+        false
+    } catch {
+        Refusal.NotPermitted { command } => command == Command.ReadFrames,
+        _ => ?,
+    }
+    assert refused
+}
+
+test "a refused step changes nothing in the scene: its frame count, world and ledger stay as they were" {
+    let s = Session.new(all_but(Command.Step))?
+    let refused = try {
+        handle(mut s, envelope_of(Request.Step(StepRequest { frames: 5 })))?
+        false
+    } catch {
+        Refusal.NotPermitted { command } => command == Command.Step,
+        _ => ?,
+    }
+    assert refused
+    assert gaia.phoebe.World.step_count(s.world) == 0
+    assert s.ledger.facts.len() == 0
+    assert s.ledger.records.len() == 0
+    let fresh = gaia.scene.start_world()?
+    assert same_world(s.world, fresh)
+}
+
+test "a permitted step of the same request does change the scene, so the refused one's check can fail" {
+    let s = Session.new(Rights.operator())?
+    let e = Envelope { version: STEP_VERSION, request: Request.Step(StepRequest { frames: 5 }) }
+    let _ = handle(mut s, e)?
+    assert gaia.phoebe.World.step_count(s.world) == 5
+    assert s.ledger.facts.len() == 5
+    let fresh = gaia.scene.start_world()?
+    assert !same_world(s.world, fresh)
+}
+
+/// Whether two worlds have the same step count, and the same position and velocity for every entity.
+priv fn same_world(a: gaia.phoebe.World, b: gaia.phoebe.World) -> bool {
+    if gaia.phoebe.World.step_count(a) != gaia.phoebe.World.step_count(b) {
+        return false
+    }
+    let i: u64 = 0
+    while i < gaia.scene.ENTITY_COUNT {
+        if gaia.phoebe.World.position_at(a, i) != gaia.phoebe.World.position_at(b, i) {
+            return false
+        }
+        if gaia.phoebe.World.velocity_at(a, i) != gaia.phoebe.World.velocity_at(b, i) {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}

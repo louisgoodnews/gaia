@@ -1,0 +1,72 @@
+// The 64-byte gpak header: the fields the spec checks, in the order it checks them.
+namespace gaia.atlas
+
+@derive(Copy)
+/// A header that passed every header check. section_count is at least 1. payload_offset is where the payload starts.
+priv struct Header {
+    version: u16,
+    section_count: u64,
+    payload_offset: u64,
+}
+
+/// True when the first four bytes are GPAK. The caller has already required 64 bytes.
+priv fn magic_ok(file: [u8]) -> bool {
+    file[0] == 'G' && file[1] == 'P' && file[2] == 'A' && file[3] == 'K'
+}
+
+/// True when the 24 reserved bytes at offset 40 are zero.
+priv fn reserved2_ok(file: [u8]) -> bool {
+    zeros(file, 40, 64)
+}
+
+/// The payload offset the spec requires for count sections: 64 plus count times 64. Fails with BadLayout if that does not fit in u64.
+priv fn payload_at(count: u64) -> u64 fails { ReadError } {
+    add_layout(64, mul_layout(count, 64)?)?
+}
+
+/// Reads the header. Returns it when every field matches version 0. Fails with the first header error the spec names.
+priv fn parse_header(file: [u8]) -> Header fails { ReadError } {
+    if file.len() < 64 {
+        fail .BadHeader
+    }
+    if !magic_ok(file) {
+        fail .BadMagic
+    }
+    if std.bytes.load_u16_le(file, 4) != 0 {
+        fail .BadVersion
+    }
+    if std.bytes.load_u16_le(file, 6) != 64 {
+        fail .BadHeader
+    }
+    if std.bytes.load_u16_le(file, 8) != 0 {
+        fail .BadFlags
+    }
+    if std.bytes.load_u16_le(file, 10) != 0 {
+        fail .BadReserved
+    }
+    let count = std.bytes.load_u32_le(file, 12).to_u64()
+    if std.bytes.load_u64_le(file, 16) != 64 {
+        fail .BadIndex
+    }
+    if std.bytes.load_u32_le(file, 24) != 64 {
+        fail .BadIndex
+    }
+    if std.bytes.load_u32_le(file, 28) != 0 {
+        fail .BadReserved
+    }
+    if !reserved2_ok(file) {
+        fail .BadReserved
+    }
+    let expect = payload_at(count)?
+    let got = std.bytes.load_u64_le(file, 32)
+    if got != expect {
+        fail .BadLayout
+    }
+    if file.len() < got {
+        fail .BadIndex
+    }
+    if count == 0 {
+        fail .BadManifest
+    }
+    Header { version: 0, section_count: count, payload_offset: got }
+}

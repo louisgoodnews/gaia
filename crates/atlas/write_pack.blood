@@ -1,0 +1,150 @@
+// The writer: one manifest, then one raw buffer per distinct payload hash, padded to the spec's alignment.
+namespace gaia.atlas
+
+/// A chunk the writer will emit. bytes are the uncompressed payload. offset is the absolute file offset.
+priv struct Planned {
+    hash: [u8; 32],
+    bytes: Vec<u8>,
+    section_type: u16,
+    align: u16,
+    offset: u64,
+}
+
+/// An owned copy of asset i's name. Fails with BadAsset when the index is missing, which the caller does not pass.
+priv fn asset_name(assets: Vec<Blob>, i: u64) -> str fails { ReadError } {
+    let .Some(blob) = assets.get_view(i) else { fail .BadAsset }
+    copy_str(blob.name)?
+}
+
+/// True when asset j's name equals name. A missing index is not a match.
+priv fn same_asset(assets: Vec<Blob>, j: u64, name: str) -> bool {
+    let .Some(prev) = assets.get_view(j) else { return false }
+    prev.name == name
+}
+
+/// True when asset i's name is empty, banned, or already used by an earlier asset.
+priv fn bad_name(assets: Vec<Blob>, i: u64) -> bool fails { ReadError } {
+    let name = asset_name(assets, i)?
+    if !chars_ok(name) {
+        return true
+    }
+    let j: u64 = 0
+    while j < i {
+        if same_asset(assets, j, name) {
+            return true
+        }
+        j = j + 1
+    }
+    false
+}
+
+/// Fails with BadAsset when any name is empty, contains a slash or a NUL, or is repeated.
+priv fn check_names(assets: Vec<Blob>) fails { ReadError } {
+    let i: u64 = 0
+    while i < assets.len() {
+        if bad_name(assets, i)? {
+            fail .BadAsset
+        }
+        i = i + 1
+    }
+}
+
+/// True when the planned chunk at i has hash. A missing index is not a match.
+priv fn plan_is(out: Vec<Planned>, i: u64, hash: [u8; 32]) -> bool {
+    let .Some(item) = out.get_view(i) else { return false }
+    item.hash == hash
+}
+
+/// True when out already stores hash.
+priv fn buffer_has(out: Vec<Planned>, hash: [u8; 32]) -> bool {
+    let i: u64 = 0
+    while i < out.len() {
+        if plan_is(out, i, hash) {
+            return true
+        }
+        i = i + 1
+    }
+    false
+}
+
+/// One new buffer for asset i, or nothing when its hash is already planned. The caller holds no other borrow of out.
+priv fn push_new_buffer(assets: Vec<Blob>, i: u64, mut out: Vec<Planned>) {
+    let .Some(blob) = assets.get_view(i) else { return }
+    let hash = gaia.core.blake3_256(blob.bytes)
+    let bytes = copy_bytes(blob.bytes)
+    if buffer_has(out, hash) {
+        return
+    }
+    out.push(Planned { hash: hash, bytes: bytes, section_type: 2, align: 256, offset: 0 })
+}
+
+/// The buffer chunks, in the order their hashes first appear in assets. Identical bytes are stored once.
+priv fn plan_buffers(assets: Vec<Blob>) -> Vec<Planned> {
+    let out: Vec<Planned> = []
+    let i: u64 = 0
+    while i < assets.len() {
+        push_new_buffer(assets, i, mut out)
+        i = i + 1
+    }
+    out
+}
+
+/// Appends n zero bytes. Padding between chunks is zero and is not hashed.
+priv fn push_zeros(mut b: std.bytes.Bytes, n: u64) {
+    let i: u64 = 0
+    while i < n {
+        b.push_byte(0)
+        i = i + 1
+    }
+}
+
+/// Sets each chunk's offset from payload, manifest first, then the buffers. Returns the manifest and the buffers as one list.
+priv fn place_all(move manifest: Vec<u8>, buffers: Vec<Planned>, payload: u64) -> Vec<Planned> fails { ReadError } {
+    let out: Vec<Planned> = []
+    let man_len = manifest.len()
+    let hash = gaia.core.blake3_256(manifest)
+    let cursor = aligned(payload, 64)?
+    out.push(Planned { hash: hash, bytes: manifest, section_type: 1, align: 64, offset: cursor })
+    cursor = add_layout(cursor, man_len)?
+    place_buffers(buffers, cursor, mut out)?
+    out
+}
+
+/// The payload length of planned chunk i. A missing index is zero.
+priv fn planned_len(buffers: Vec<Planned>, i: u64) -> u64 {
+    let .Some(buf) = buffers.get_view(i) else { return 0 }
+    buf.bytes.len()
+}
+
+/// The hash of planned chunk i. A missing index is thirty-two zero bytes.
+priv fn planned_hash(buffers: Vec<Planned>, i: u64) -> [u8; 32] {
+    let .Some(buf) = buffers.get_view(i) else {
+        let zero: [u8; 32] = [0; 32]
+        return zero
+    }
+    buf.hash
+}
+
+/// A copy of planned chunk i's bytes. A missing index is an empty vector.
+priv fn planned_bytes(buffers: Vec<Planned>, i: u64) -> Vec<u8> {
+    let .Some(buf) = buffers.get_view(i) else {
+        let empty: Vec<u8> = []
+        return empty
+    }
+    copy_bytes(buf.bytes)
+}
+
+/// Appends each buffer, aligned to 256, and advances the cursor by its stored length.
+priv fn place_buffers(buffers: Vec<Planned>, start: u64, mut out: Vec<Planned>) fails { ReadError } {
+    let cursor = start
+    let i: u64 = 0
+    while i < buffers.len() {
+        let at = aligned(cursor, 256)?
+        let len = planned_len(buffers, i)
+        let hash = planned_hash(buffers, i)
+        let bytes = planned_bytes(buffers, i)
+        out.push(Planned { hash: hash, bytes: bytes, section_type: 2, align: 256, offset: at })
+        cursor = add_layout(at, len)?
+        i = i + 1
+    }
+}

@@ -1,0 +1,2 @@
+// The control protocol: the versioned commands an agent uses to control Gaia (EPIC-022, vision 6).
+namespace gaia.protocol

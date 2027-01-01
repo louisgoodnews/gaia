@@ -1,0 +1,49 @@
+// Gaia's validator, the layout table: for each opcode of the subset, the section it belongs to and its word count.
+// The opcode numbers are the SPIR-V 1.0 values named in spirv_ops.blood; each arm names its instruction.
+namespace gaia.shader
+
+@derive(Copy)
+/// The layout of one opcode: its section (lower sections come first), its exact word count or 0 when the count
+/// varies, and the least words it may have. A section of 99 marks an opcode outside the subset.
+pub struct Layout {
+    rank: u64,
+    fixed: u64,
+    min: u64,
+}
+
+/// The layout of an opcode of the subset, or a section of 99 when the opcode is not in the subset.
+pub fn layout_of(op: u32) -> Layout {
+    match op {
+        17 => Layout { rank: 0, fixed: 2, min: 2 },    // OpCapability
+        14 => Layout { rank: 1, fixed: 3, min: 3 },    // OpMemoryModel
+        15 => Layout { rank: 2, fixed: 0, min: 4 },    // OpEntryPoint
+        16 => Layout { rank: 3, fixed: 3, min: 3 },    // OpExecutionMode
+        71 => Layout { rank: 4, fixed: 4, min: 4 },    // OpDecorate
+        19 => Layout { rank: 5, fixed: 2, min: 2 },    // OpTypeVoid
+        21 => Layout { rank: 5, fixed: 4, min: 4 },    // OpTypeInt
+        22 => Layout { rank: 5, fixed: 3, min: 3 },    // OpTypeFloat
+        23 => Layout { rank: 5, fixed: 4, min: 4 },    // OpTypeVector
+        32 => Layout { rank: 5, fixed: 4, min: 4 },    // OpTypePointer
+        33 => Layout { rank: 5, fixed: 0, min: 3 },    // OpTypeFunction
+        43 => Layout { rank: 5, fixed: 4, min: 4 },    // OpConstant
+        59 => Layout { rank: 6, fixed: 4, min: 4 },    // OpVariable
+        54 => Layout { rank: 7, fixed: 5, min: 5 },    // OpFunction
+        56 => Layout { rank: 7, fixed: 1, min: 1 },    // OpFunctionEnd
+        248 => Layout { rank: 7, fixed: 2, min: 2 },   // OpLabel
+        253 => Layout { rank: 7, fixed: 1, min: 1 },   // OpReturn
+        61 => Layout { rank: 7, fixed: 4, min: 4 },    // OpLoad
+        62 => Layout { rank: 7, fixed: 3, min: 3 },    // OpStore
+        80 => Layout { rank: 7, fixed: 0, min: 3 },    // OpCompositeConstruct
+        110 => Layout { rank: 7, fixed: 4, min: 4 },   // OpConvertFToS
+        111 => Layout { rank: 7, fixed: 4, min: 4 },   // OpConvertSToF
+        128 => Layout { rank: 7, fixed: 5, min: 5 },   // OpIAdd
+        129 => Layout { rank: 7, fixed: 5, min: 5 },   // OpFAdd
+        130 => Layout { rank: 7, fixed: 5, min: 5 },   // OpISub
+        131 => Layout { rank: 7, fixed: 5, min: 5 },   // OpFSub
+        132 => Layout { rank: 7, fixed: 5, min: 5 },   // OpIMul
+        133 => Layout { rank: 7, fixed: 5, min: 5 },   // OpFMul
+        196 => Layout { rank: 7, fixed: 5, min: 5 },   // OpShiftLeftLogical
+        199 => Layout { rank: 7, fixed: 5, min: 5 },   // OpBitwiseAnd
+        _ => Layout { rank: 99, fixed: 0, min: 0 },
+    }
+}

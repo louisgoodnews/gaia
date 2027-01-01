@@ -1,0 +1,120 @@
+// Gaia's validator, the definitions: every result id of a module, with the facts later checks need about it. The
+// definitions are collected in one pass, so an operand can be checked against the definition it names.
+namespace gaia.shader
+
+@derive(Copy)
+/// A defined id: its opcode, the index of the instruction that defines it, its type word, and one more operand.
+/// For a type, ty is its component, pointee or return type, and a is its width, count or storage class.
+pub struct Def {
+    id: u32,
+    op: u32,
+    at: u64,
+    ty: u32,
+    a: u32,
+}
+
+/// The word at offset k from the first word of the instruction at index at.
+pub fn word(words: [u32], at: u64, k: u64) -> u32 {
+    words[at + k]
+}
+
+/// The word offset of the result id within an instruction, or 0 when the instruction defines no id.
+pub fn result_word(op: u32) -> u64 {
+    match op {
+        19 => 1,
+        21 => 1,
+        22 => 1,
+        23 => 1,
+        32 => 1,
+        33 => 1,
+        248 => 1,
+        43 => 2,
+        59 => 2,
+        54 => 2,
+        61 => 2,
+        80 => 2,
+        110 => 2,
+        111 => 2,
+        128 => 2,
+        129 => 2,
+        130 => 2,
+        131 => 2,
+        132 => 2,
+        133 => 2,
+        196 => 2,
+        199 => 2,
+        _ => 0,
+    }
+}
+
+/// Whether an opcode is a type declaration.
+pub fn is_type_op(op: u32) -> bool {
+    op == 19 || op == 21 || op == 22 || op == 23 || op == 32 || op == 33
+}
+
+/// Whether an opcode produces a value an operand can name: a constant, a load, a composite, a conversion or an
+/// arithmetic or bitwise operation.
+pub fn is_value_op(op: u32) -> bool {
+    op == 43 || op == 61 || op == 80 || op == 110 || op == 111 || op == 128 || op == 129 || op == 130 || op == 131
+        || op == 132 || op == 133 || op == 196 || op == 199
+}
+
+/// Builds the definition of the id that the instruction i defines.
+priv fn make_def(words: [u32], i: Inst, id: u32) -> Def {
+    let w1: u32 = word(words, i.at, 1)
+    let w2: u32 = word(words, i.at, 2)
+    let w3: u32 = word(words, i.at, 3)
+    match i.op {
+        23 => Def { id: id, op: i.op, at: i.at, ty: w2, a: w3 },
+        32 => Def { id: id, op: i.op, at: i.at, ty: w3, a: w2 },
+        33 => Def { id: id, op: i.op, at: i.at, ty: w2, a: 0 },
+        43 => Def { id: id, op: i.op, at: i.at, ty: w1, a: w3 },
+        59 => Def { id: id, op: i.op, at: i.at, ty: w1, a: w3 },
+        54 => Def { id: id, op: i.op, at: i.at, ty: w1, a: word(words, i.at, 4) },
+        21 => Def { id: id, op: i.op, at: i.at, ty: 0, a: w2 },
+        22 => Def { id: id, op: i.op, at: i.at, ty: 0, a: w2 },
+        _ => Def { id: id, op: i.op, at: i.at, ty: w1, a: 0 },
+    }
+}
+
+/// Collects the definitions of the module. Fails when an id is zero, not below the bound, or defined twice.
+pub fn collect_defs(words: [u32], insts: [Inst], bound: u32) -> Vec<Def> fails { Invalid } {
+    let defs: Vec<Def> = Vec.new()
+    for i in insts {
+        let r: u64 = result_word(i.op)
+        if r != 0 {
+            let id: u32 = word(words, i.at, r)
+            if id == 0 || id >= bound {
+                fail Invalid { word: i.at + r, what: "a result id is zero or not below the bound" }
+            }
+            if find_def(defs, id).is_some() {
+                fail Invalid { word: i.at + r, what: "an id is defined twice" }
+            }
+            defs.push(make_def(words, i, id))
+        }
+    }
+    defs
+}
+
+/// The definition of an id, if the module defines it.
+pub fn find_def(defs: [Def], id: u32) -> Option<Def> {
+    for d in defs {
+        if d.id == id {
+            return .Some(d)
+        }
+    }
+    .None
+}
+
+/// The definition of an id that an instruction at index at uses. The id must be defined earlier in the module.
+pub fn need(defs: [Def], id: u32, at: u64) -> Def fails { Invalid } {
+    match find_def(defs, id) {
+        .Some(d) => {
+            if d.at >= at {
+                fail Invalid { word: at, what: "an id is used before its definition" }
+            }
+            d
+        }
+        .None => fail Invalid { word: at, what: "an id is not defined in the module" },
+    }
+}

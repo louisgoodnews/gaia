@@ -1,0 +1,23 @@
+// The systems of the scene with the fields of their manifests, in the order the loop runs them (kick, then motion).
+namespace gaia.scene
+
+/// One system of the scene as its manifest declares it: its ledger id, its name, and the fields of its manifest file.
+pub struct SceneSystem {
+    pub id: u16,
+    pub name: str,
+    pub owns: str,
+    pub reads: str,
+    pub writes: str,
+    pub observed_writes: str,
+    pub budget_us: u32,
+    pub determinism: str,
+}
+
+/// The scene's systems in run order. Each entry copies the fields of the system's manifest file, kick.manifest or
+/// motion.manifest, so a test can check the two agree.
+pub fn scene_systems() -> Vec<SceneSystem> {
+    let out: Vec<SceneSystem> = Vec.with_capacity(2)
+    out.push(SceneSystem { id: KICK_SYSTEM, name: "kick", owns: "Velocity", reads: "Velocity", writes: "Velocity", observed_writes: "Velocity", budget_us: 50, determinism: "strict" })
+    out.push(SceneSystem { id: MOTION_SYSTEM, name: "motion", owns: "Position", reads: "Velocity, Position", writes: "Position", observed_writes: "Position", budget_us: 150, determinism: "strict" })
+    out
+}

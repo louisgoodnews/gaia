@@ -1,0 +1,77 @@
+// The session the protocol holds: one scene run, kept between commands, with its frame ledger, its causal stream, its fault and its refusal log.
+namespace gaia.protocol
+
+/// The scene a session holds: the agent's rights, the world, the input buffer and system order the loop uses, the hash buffer,
+/// the frame ledger, the causal fact stream, the fault written into the run (the clean fault when there is none), and the commands it refused for rights.
+pub struct Session {
+    pub rights: Rights,
+    pub world: gaia.phoebe.World,
+    pub inputs: Vec<gaia.phoebe.Input>,
+    pub order: Vec<u16>,
+    pub buf: std.bytes.Bytes,
+    pub ledger: gaia.ledger.Ledger,
+    pub causal: gaia.ledger.CausalLedger,
+    pub fault: gaia.scene.Fault,
+    pub refusals: Vec<Command>,
+}
+
+/// A session at the start of the scene, with no frame stepped yet, held for an agent with the given rights. Its run has no fault.
+pub fn Session.new(rights: Rights) -> Session fails { gaia.phoebe.WorldError } {
+    Session.new_with_fault(rights, gaia.scene.clean_fault())?
+}
+
+/// A session at the start of the scene, held for an agent with the given rights, whose run has the given fault written in its frame.
+/// The harness sets the fault when it creates the session; no protocol command sets it.
+pub fn Session.new_with_fault(rights: Rights, fault: gaia.scene.Fault) -> Session fails { gaia.phoebe.WorldError } {
+    let world = gaia.scene.start_world()?
+    let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+    let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(world))
+    let refusals: Vec<Command> = Vec.new()
+    Session {
+        rights: rights,
+        world: world,
+        inputs: inputs,
+        order: gaia.scene.frame_order(),
+        buf: buf,
+        ledger: gaia.ledger.new_ledger(),
+        causal: gaia.ledger.new_causal_ledger(),
+        fault: fault,
+        refusals: refusals,
+    }
+}
+
+/// The session with its rights changed to the given ones, for the rest of its run. The harness uses it to hand an agent observer
+/// rights after the run is stepped.
+pub fn Session.restrict(move s: Session, rights: Rights) -> Session {
+    s.rights = rights
+    s
+}
+
+/// The facts one frame leaves in the ledger: the scene's two systems with their write sets, the digests they closed and their
+/// budgets, as the scene's own fault ledger records them. Cost is zero, as the scene does not time its systems here.
+priv fn frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.SystemDigest>) -> gaia.ledger.FrameFact {
+    let kick_digest: u64 = 0
+    let motion_digest: u64 = 0
+    for d in closed {
+        if d.system == gaia.scene.KICK_SYSTEM {
+            kick_digest = d.digest
+        }
+        if d.system == gaia.scene.MOTION_SYSTEM {
+            motion_digest = d.digest
+        }
+    }
+    let fact = gaia.ledger.new_frame(frame, state, gaia.scene.ENTITY_COUNT.to_u32(), 0)
+    let with_kick = gaia.ledger.with_system(move fact, gaia.ledger.SystemFact { system: gaia.scene.KICK_SYSTEM, writes: gaia.scene.VELOCITY_BIT, digest: kick_digest, cost_ns: 0, budget_ns: gaia.scene.KICK_BUDGET_NS })
+    gaia.ledger.with_system(move with_kick, gaia.ledger.SystemFact { system: gaia.scene.MOTION_SYSTEM, writes: gaia.scene.POSITION_BIT, digest: motion_digest, cost_ns: 0, budget_ns: gaia.scene.MOTION_BUDGET_NS })
+}
+
+/// Steps the session's scene by one frame, records the frame in its ledger, and returns the frame's state hash.
+pub fn Session.step_frame(mut s: Session) -> gaia.phoebe.Hash fails { gaia.phoebe.LoopError } {
+    let frame = gaia.phoebe.World.step_count(s.world)
+    gaia.scene.frame_inputs_into(frame, mut s.inputs)
+    let f = s.fault
+    let h = gaia.phoebe.step_into(mut s.world, s.inputs, s.order, { (mut ww: gaia.phoebe.World, inp: Vec<gaia.phoebe.Input>, sys: u16) -> () => gaia.scene.run_system_with_fault(mut ww, inp, sys, f) }, mut s.buf)?
+    let closed = gaia.phoebe.World.take_digests(mut s.world)
+    gaia.ledger.append_frame(mut s.ledger, frame_fact(frame, h.bytes, closed))
+    h
+}

@@ -2,8 +2,8 @@
 id: EPIC-004
 type: epic
 title: "Gaia shader path"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: medium
 milestone: MS-005
 blocked_by: []
@@ -25,4 +25,4 @@ Shaders are written in Gaia's IR and compiled to SPIR-V, with a Gaia validator.
 
 ## Acceptance criteria
 
-- [ ] A fullscreen triangle shader compiles to SPIR-V and passes Gaia's validator.
+- [x] A fullscreen triangle shader compiles to SPIR-V and passes Gaia's validator.

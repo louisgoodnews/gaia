@@ -2,8 +2,8 @@
 id: STORY-021
 type: story
 title: "Explain the 83 and 210 microsecond ledger figures"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 epic: EPIC-009
 milestone: MS-002
@@ -26,6 +26,6 @@ Find out why the ledger cost measured in TASK-028 (83 microseconds a frame) and 
 
 ## Acceptance criteria
 
-- [ ] The cause of the difference is recorded, with interleaved measurements of the hash alone and of the whole ledger.
-- [ ] One ledger cost per frame, with its median and spread, is recorded as the figure the budget decision relies on.
-- [ ] The TASK-028 figure is either reproduced or marked as not reproduced, in docs/engine/LEDGER-FAULT-LOCALISATION.md.
+- [x] The cause of the difference is recorded, with interleaved measurements of the hash alone and of the whole ledger.
+- [x] One ledger cost per frame, with its median and spread, is recorded as the figure the budget decision relies on.
+- [x] The TASK-028 figure is either reproduced or marked as not reproduced, in docs/engine/LEDGER-FAULT-LOCALISATION.md.

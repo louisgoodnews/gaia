@@ -2,8 +2,8 @@
 id: TASK-025
 type: task
 title: "Build-twice reproducibility gate"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: medium
 story: STORY-011
 milestone: MS-004
@@ -12,7 +12,7 @@ blocks: []
 relates_to: []
 duplicate_of: null
 references: [docs/vision/VISION.md, docs/engine/CONTRACT.md]
-commits: []
+commits: [f8d8849]
 pull_requests: []
 labels: []
 created: 2027-01-01
@@ -26,14 +26,14 @@ Build each product twice in clean sandboxes and compare. Inject a timestamp and 
 
 ## Definition of done
 
-- [ ] Code implemented
-- [ ] Unit and integration tests added or updated
-- [ ] `scripts/check.sh` passes
-- [ ] Docs updated if behaviour changed
+- [x] Code implemented
+- [x] Unit and integration tests added or updated
+- [x] `scripts/check.sh` passes
+- [x] Docs updated if behaviour changed
 
 ## Resolution
 
-Not started.
+Delivered: `scripts/repro/gate.py` builds a product twice in clean sandboxes and compares the bytes. An injected `timestamp.txt` fails and the message names it; a clean build passes. A hidden clock fails with `hidden input`. The `repro` step in `scripts/ci/ci.py` runs the unit tests, and `scripts/check.sh --fast` passed.
 
 ## Notes
 

@@ -1,0 +1,55 @@
+// Checks the causal hash chain from frame zero and names the first broken link (TASK-045).
+namespace gaia.ledger
+
+/// True when [start, start + count) lies inside len. A start past len is refused before any subtraction.
+priv fn span_inside(start: u64, count: u64, len: u64) -> bool {
+    if start > len {
+        return false
+    }
+    count <= len - start
+}
+
+/// The first check cf fails, or None when its link, span and covered bytes all match. scratch is reused and cleared by the hash.
+priv fn causal_break(l: CausalLedger, mut scratch: std.bytes.Bytes, cf: CausalFrame, next_frame: u64, prev: [u8; 32]) -> Option<BreakKind> {
+    if cf.frame != next_frame {
+        return Option.Some(BreakKind.Gap)
+    }
+    if !same_hash(cf.prev_hash, prev) {
+        return Option.Some(BreakKind.PrevHash)
+    }
+    if !span_inside(cf.fact_start, cf.fact_count, l.facts.len()) {
+        return Option.Some(BreakKind.RecordHash)
+    }
+    if !span_inside(cf.summary_start, cf.summary_count, l.summaries.len()) {
+        return Option.Some(BreakKind.RecordHash)
+    }
+    let h = causal_frame_hash_into(mut scratch, cf.prev_hash, cf.frame, cf.state_hash, l.facts, cf.fact_start, cf.fact_count, l.summaries, cf.summary_start, cf.summary_count)
+    if !same_hash(h, cf.causal_hash) {
+        return Option.Some(BreakKind.RecordHash)
+    }
+    Option.None
+}
+
+/// Checks every causal frame from frame zero and the genesis hash. Returns Intact, or Broken at the first link that fails.
+/// A fact_start of u64::MAX is a RecordHash break, not an overflow. Lineage queries are not part of this check.
+pub fn verify_causal_chain(l: CausalLedger) -> Verdict {
+    let scratch = std.bytes.Bytes.with_capacity(CAUSAL_SCRATCH_DEFAULT_BYTES)
+    let next_frame: u64 = 0
+    let prev = GENESIS_HASH
+    let i: u64 = 0
+    while i < l.frames.len() {
+        let .Some(cf) = l.frames.get_cloned(i) else {
+            return Verdict.Broken { index: i, first_frame: 0, kind: BreakKind.RecordHash }
+        }
+        let frame_no = cf.frame
+        let stored = cf.causal_hash
+        let kind = causal_break(l, mut scratch, cf, next_frame, prev)
+        if kind is .Some(found) {
+            return Verdict.Broken { index: i, first_frame: frame_no, kind: found }
+        }
+        next_frame = frame_no + 1
+        prev = stored
+        i = i + 1
+    }
+    Verdict.Intact { records: i }
+}

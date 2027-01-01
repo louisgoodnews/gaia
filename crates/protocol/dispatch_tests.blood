@@ -1,0 +1,63 @@
+// Tests for the protocol dispatch: a request at the served version runs, and one at any other version is refused.
+namespace gaia.protocol
+
+test "a banner request at the served version returns the banner" {
+    let s = Session.new(Rights.operator())?
+    let e = Envelope { version: BANNER_VERSION, request: Request.Banner(BannerRequest { }) }
+    match handle(mut s, e)? {
+        Response.Banner(b) => assert b.text == "gaia 0.1.0\n",
+        _ => assert false,
+    }
+}
+
+test "a banner request with an unknown version is refused" {
+    let s = Session.new(Rights.operator())?
+    let e = Envelope { version: BANNER_VERSION + 1, request: Request.Banner(BannerRequest { }) }
+    let refused = try {
+        handle(mut s, e)?
+        false
+    } catch {
+        Refusal.UnknownVersion { asked, speaks } => asked == 2 && speaks == 1,
+        _ => ?,
+    }
+    assert refused
+}
+
+test "a banner request with version zero is refused" {
+    let s = Session.new(Rights.operator())?
+    let e = Envelope { version: 0, request: Request.Banner(BannerRequest { }) }
+    let refused = try {
+        handle(mut s, e)?
+        false
+    } catch {
+        Refusal.UnknownVersion { asked, speaks } => asked == 0,
+        _ => ?,
+    }
+    assert refused
+}
+
+test "a step request with a version the server does not speak is refused" {
+    let s = Session.new(Rights.operator())?
+    let e = Envelope { version: STEP_VERSION + 1, request: Request.Step(StepRequest { frames: 1 }) }
+    let refused = try {
+        handle(mut s, e)?
+        false
+    } catch {
+        Refusal.UnknownVersion { asked, speaks } => asked == 2 && speaks == 1,
+        _ => ?,
+    }
+    assert refused
+}
+
+test "a read_frames request with a version the server does not speak is refused" {
+    let s = Session.new(Rights.operator())?
+    let e = Envelope { version: READ_FRAMES_VERSION + 1, request: Request.ReadFrames(ReadFramesRequest { from: 0, to: 1, index: 0 }) }
+    let refused = try {
+        handle(mut s, e)?
+        false
+    } catch {
+        Refusal.UnknownVersion { asked, speaks } => asked == 2 && speaks == 1,
+        _ => ?,
+    }
+    assert refused
+}

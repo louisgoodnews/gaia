@@ -1,0 +1,10 @@
+// Tests that a reset window moves the generation and an empty window does not, and that both return one time per sample.
+namespace gaia.hotbench
+
+test "a reset window moves the generation and an empty window does not" {
+    let (reset_times, reset_sum) = sample_region(3, MODE_RESET, 1)
+    let (empty_times, empty_sum) = sample_region(3, MODE_EMPTY, 1)
+    assert reset_times.len() == 1
+    assert empty_times.len() == 1
+    assert reset_sum == empty_sum + 1
+}

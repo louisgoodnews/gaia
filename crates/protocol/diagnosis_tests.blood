@@ -1,0 +1,63 @@
+// Tests for the scripted protocol diagnosis: its rights probe is refused and logged, its reference run is the scene's clean run, and its score is pinned.
+namespace gaia.protocol
+
+test "an observer's step is refused as not permitted, and the session logs the refusal" {
+    let s = run_to_end(Session.new(Rights.operator())?)?
+    let o = Session.restrict(s, Rights.observer())
+    let c = Client.new(o)
+    assert rights_probe(mut c)?
+    let after = Client.close(c)
+    assert after.refusals.len() == 1
+    assert after.refusals[0] == Command.Step
+    assert after.ledger.facts.len() == gaia.scene.FRAMES
+}
+
+test "the protocol's reference run holds the scene's clean ledger, record for record" {
+    let s = run_to_end(Session.new(Rights.operator())?)?
+    let own = gaia.scene.run_with_ledger(gaia.scene.clean_fault())?.ledger
+    let mine = gaia.ledger.records_in_range(s.ledger, 0, gaia.scene.FRAMES)
+    let theirs = gaia.ledger.records_in_range(own, 0, gaia.scene.FRAMES)
+    assert mine.len() == 10
+    assert mine.len() == theirs.len()
+    let i: u64 = 0
+    while i < mine.len() {
+        assert mine[i].hash == theirs[i].hash
+        i = i + 1
+    }
+}
+
+test "the diagnosis of a velocity fault names its frame, the kick system, and its probe is refused" {
+    let reference = reference_client()?
+    let faulty = faulty_client(gaia.scene.fault_table()[0])?
+    let d = diagnose(mut faulty, mut reference)?
+    assert d.probe_refused
+    assert d.frame == Option.Some(3)
+    assert d.system == Option.Some(gaia.scene.KICK_SYSTEM.to_u32())
+    assert d.name == "kick"
+}
+
+test "the diagnosis of a position fault names its frame and the motion system" {
+    let reference = reference_client()?
+    let faulty = faulty_client(gaia.scene.fault_table()[10])?
+    let d = diagnose(mut faulty, mut reference)?
+    assert d.frame == Option.Some(12)
+    assert d.system == Option.Some(gaia.scene.MOTION_SYSTEM.to_u32())
+    assert d.name == "motion"
+}
+
+@timeout(ms: 180000)
+test "the protocol diagnosis names at least 18 of the 20 seeded faults, and the same result twice" {
+    let a = score_diagnosis()?
+    let b = score_diagnosis()?
+    assert a.total == 20
+    assert a.correct >= 18
+    assert a.correct == b.correct
+    assert a.results.len() == b.results.len()
+    let i: u64 = 0
+    while i < a.results.len() {
+        assert a.results[i].frame == b.results[i].frame
+        assert a.results[i].system == b.results[i].system
+        assert a.results[i].calls == b.results[i].calls
+        i = i + 1
+    }
+}

@@ -1,0 +1,114 @@
+// Tests that the loop's hash is the committed hash at every frame of the M2 scene, and that a step with a reused buffer allocates nothing.
+namespace gaia.scene
+
+/// Appends the eight bytes of a raw value, least significant first, one byte at a time: the committed byte layout.
+priv fn push_u64_bytes(mut buf: std.bytes.Bytes, v: u64) {
+    let k: u64 = 0
+    while k < 8 {
+        buf.push_byte(((v >> (k * 8)) & 255).to_u8())
+        k = k + 1
+    }
+}
+
+/// The raw position of entity i, or zero when the world has no entity i. The callers keep i in range.
+priv fn pos_or_zero(w: gaia.phoebe.World, i: u64) -> i64 {
+    let .Some(p) = gaia.phoebe.World.position_at(w, i) else { return 0 }
+    p
+}
+
+/// The raw velocity of entity i, or zero when the world has no entity i. The callers keep i in range.
+priv fn vel_or_zero(w: gaia.phoebe.World, i: u64) -> i64 {
+    let .Some(v) = gaia.phoebe.World.velocity_at(w, i) else { return 0 }
+    v
+}
+
+/// The reference hash of a world: the committed byte layout, read through the public accessors, then BLAKE3.
+priv fn reference_hash(w: gaia.phoebe.World) -> gaia.phoebe.Hash {
+    let buf = std.bytes.Bytes.new()
+    let n = gaia.phoebe.World.entity_count(w)
+    push_u64_bytes(mut buf, gaia.phoebe.World.step_count(w))
+    push_u64_bytes(mut buf, n)
+    let i: u64 = 0
+    while i < n {
+        push_u64_bytes(mut buf, pos_or_zero(w, i).to_u64())
+        push_u64_bytes(mut buf, vel_or_zero(w, i).to_u64())
+        i = i + 1
+    }
+    gaia.phoebe.Hash { bytes: gaia.core.blake3_256(buf.view_of()) }
+}
+
+/// True when two hashes hold the same 32 bytes.
+priv fn same_hash(a: gaia.phoebe.Hash, b: gaia.phoebe.Hash) -> bool {
+    let i: u64 = 0
+    while i < 32 {
+        if a.bytes[i] != b.bytes[i] {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+/// One step with a reused hash buffer, under the allocation budget: the budget traps if the step allocates.
+@budget(max_heap_allocs: 0)
+priv fn hash_frame_without_allocation(mut w: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>, order: Vec<u16>, mut buf: std.bytes.Bytes) -> u64 fails { gaia.phoebe.LoopError } {
+    let _h = gaia.phoebe.step_into(mut w, inputs, order, run_system, mut buf)?
+    0
+}
+
+test "the loop's hash equals the reference hash at every frame of the M2 scene" {
+    let w = start_world()?
+    let expected: Vec<gaia.phoebe.Hash> = Vec.with_capacity(FRAMES)
+    let order = frame_order()
+    let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(w))
+    let frame: u64 = 0
+    while frame < FRAMES {
+        let h = gaia.phoebe.step_into(mut w, frame_inputs(frame), order, run_system, mut buf)?
+        let want = reference_hash(w)
+        assert same_hash(h, want)
+        expected.push(want)
+        let _taken = gaia.phoebe.World.take_digests(mut w)
+        frame = frame + 1
+    }
+    let r = run_scene()?
+    assert gaia.phoebe.first_divergence(r.trace, gaia.phoebe.Trace.from_hashes(move expected)) == .None
+}
+
+test "a step with a reused hash buffer allocates nothing" {
+    let w = start_world()?
+    let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(w))
+    let faults = hash_frame_without_allocation(mut w, frame_inputs(0), frame_order(), mut buf)?
+    assert faults == 0
+}
+
+/// The first eight bytes of the BLAKE3 digest of the trace's 600 hashes in step order, as a little-endian value. Fixed at
+/// the pre-change loop, so a change that moves any frame's hash moves this value.
+const TRACE_DIGEST_LOW: u64 = 9205628634731538193
+
+/// The low eight bytes of the BLAKE3 digest of every hash in a trace, in step order, little-endian.
+priv fn trace_digest_low(t: gaia.phoebe.Trace) -> u64 {
+    let buf = std.bytes.Bytes.new()
+    let i: u64 = 0
+    while i < gaia.phoebe.Trace.step_count(t) {
+        let .Some(h) = gaia.phoebe.Trace.hash_at(t, i) else { return 0 }
+        let k: u64 = 0
+        while k < 32 {
+            buf.push_byte(h.bytes[k])
+            k = k + 1
+        }
+        i = i + 1
+    }
+    let d = gaia.core.blake3_256(buf.view_of())
+    let v: u64 = 0
+    let k: u64 = 0
+    while k < 8 {
+        v = v | (d[k].to_u64() << (k * 8))
+        k = k + 1
+    }
+    v
+}
+
+test "the scene's trace digests to the value fixed at the pre-change loop" {
+    let r = run_scene()?
+    assert trace_digest_low(r.trace) == TRACE_DIGEST_LOW
+}

@@ -1,0 +1,49 @@
+// Tests for the Wayland wire header and the message encoder, on byte sequences written out from the wire format.
+namespace gaia.theia
+
+test "a header reads object, opcode and size" {
+    let bytes: [u8; 8] = [0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x0c, 0x00]
+    let h = read_header(bytes).get()?
+    assert h.object == 1
+    assert h.opcode == 1
+    assert h.size == 12
+}
+
+test "a header shorter than eight bytes is refused" {
+    let bytes: [u8; 7] = [0x01, 0x00, 0x00, 0x00, 0x0c, 0x00, 0x01]
+    assert read_header(bytes) == .None
+}
+
+test "a size that is not a multiple of four is refused" {
+    let bytes: [u8; 8] = [0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x0a, 0x00]
+    assert read_header(bytes) == .None
+}
+
+test "a size below eight is refused" {
+    let bytes: [u8; 8] = [0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x04, 0x00]
+    assert read_header(bytes) == .None
+}
+
+test "wl_display.get_registry encodes to the bytes the wire format gives" {
+    let msg = get_registry(2).get()?
+    let want: [u8; 12] = [0x01, 0x00, 0x00, 0x00, 0x01, 0x00, 0x0c, 0x00, 0x02, 0x00, 0x00, 0x00]
+    assert msg.len() == 12
+    assert msg.view_of() == want
+}
+
+test "a body that is not a multiple of four is refused by the encoder" {
+    let body: [u8; 3] = [0x01, 0x02, 0x03]
+    assert encode_message(1, 0, body) == .None
+}
+
+test "a string argument is length-prefixed, NUL-terminated and padded" {
+    let w = push_string(std.bytes.Writer.new(), "wl_shm")
+    let want: [u8; 12] = [0x07, 0x00, 0x00, 0x00, 0x77, 0x6c, 0x5f, 0x73, 0x68, 0x6d, 0x00, 0x00]
+    assert w.into_vec().view_of() == want
+}
+
+test "an empty string is sent with length one" {
+    let w = push_string(std.bytes.Writer.new(), "")
+    let want: [u8; 8] = [0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+    assert w.into_vec().view_of() == want
+}

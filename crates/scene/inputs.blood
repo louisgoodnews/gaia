@@ -17,17 +17,29 @@ pub fn kick_input(kick_index: u64) -> gaia.phoebe.Input {
     gaia.phoebe.Input { target: kick_target(kick_index), kick: pattern_value(kick_index * 3 + 1) * KICK_UNIT_RAW }
 }
 
+/// Fills the caller's buffer with the inputs of one frame: one kick on every KICK_EVERY-th frame, none on the others.
+/// The buffer is cleared first and keeps its capacity, so a run that reuses one buffer allocates nothing per frame.
+pub fn frame_inputs_into(frame: u64, mut inputs: Vec<gaia.phoebe.Input>) {
+    inputs.clear()
+    if frame % KICK_EVERY == 0 {
+        inputs.push(kick_input(frame / KICK_EVERY))
+    }
+}
+
+/// The inputs of one frame in a new buffer. A run should call frame_inputs_into with one buffer instead.
+pub fn frame_inputs(frame: u64) -> Vec<gaia.phoebe.Input> {
+    let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
+    frame_inputs_into(frame, mut inputs)
+    inputs
+}
+
 /// The scripted inputs of the scene: one log of FRAMES steps, where every KICK_EVERY-th step kicks one entity.
 /// Every call builds the same log, so every run of the scene applies the same inputs.
 pub fn scripted_inputs() -> gaia.phoebe.InputLog {
     let log = gaia.phoebe.InputLog.new()
     let frame: u64 = 0
     while frame < FRAMES {
-        let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
-        if frame % KICK_EVERY == 0 {
-            inputs.push(kick_input(frame / KICK_EVERY))
-        }
-        gaia.phoebe.InputLog.push_step(mut log, move inputs)
+        gaia.phoebe.InputLog.push_step(mut log, move frame_inputs(frame))
         frame = frame + 1
     }
     log

@@ -1,0 +1,142 @@
+// The checker: confirms a parsed program is well formed before it is emitted. Each name is defined once, before
+// use. Each operation's operand types match, each literal fits its type, and the stage has the outputs it needs.
+namespace gaia.shader
+
+/// A name in scope and the type of its value.
+pub struct Binding {
+    name: str,
+    ty: Ty,
+}
+
+/// Checks a whole program. Fails with a type error at the line of the first mistake.
+pub fn check(p: Program) fails { ShaderError } {
+    if p.entry != "main" {
+        fail ShaderError.Type { line: 1, what: "the entry point must be named main" }
+    }
+    let env: Vec<Binding> = Vec.new()
+    if p.stage == Stage.Vertex {
+        env.push(Binding { name: "vertex_index", ty: Ty.I32 })
+    }
+    for l in p.lets {
+        if lookup(env, l.name).is_some() {
+            fail ShaderError.Type { line: l.line, what: "the name is already defined" }
+        }
+        let got: Ty = rhs_ty(env, l.rhs, l.line)?
+        if got != l.ty {
+            fail ShaderError.Type { line: l.line, what: "the value does not have the declared type" }
+        }
+        env.push(Binding { name: l.name.clone(), ty: l.ty })
+    }
+    check_outputs(p.stage, env, p.outputs)?
+}
+
+/// The type of the name in env, if one is in scope.
+pub fn lookup(env: [Binding], name: str) -> Option<Ty> {
+    for b in env {
+        if b.name == name {
+            return .Some(b.ty)
+        }
+    }
+    .None
+}
+
+/// The type of an operand. An integer literal is i32 and a float literal is f32; a name must be in scope.
+priv fn atom_ty(env: [Binding], a: Atom, line: u64) -> Ty fails { ShaderError } {
+    match a {
+        Atom.Name(n) => match lookup(env, n) {
+            .Some(t) => t,
+            .None => fail ShaderError.Type { line: line, what: "the name is not defined before this line" },
+        },
+        Atom.Int(n) => {
+            if n > 2147483647 {
+                fail ShaderError.Type { line: line, what: "the integer literal does not fit in i32" }
+            }
+            Ty.I32
+        }
+        Atom.Float(_) => Ty.F32,
+    }
+}
+
+/// The type of a right-hand side, checked against its operands.
+priv fn rhs_ty(env: [Binding], rhs: Rhs, line: u64) -> Ty fails { ShaderError } {
+    match rhs {
+        Rhs.Plain(a) => atom_ty(env, a, line)?,
+        Rhs.Binary { op: o, lhs: l, rhs: r } => binary_ty(o, atom_ty(env, l, line)?, atom_ty(env, r, line)?, line)?,
+        Rhs.Cast { to, arg } => cast_ty(to, atom_ty(env, arg, line)?, line)?,
+        Rhs.Vec4 { a, b, c, d } => {
+            if atom_ty(env, a, line)? != Ty.F32 || atom_ty(env, b, line)? != Ty.F32 {
+                fail ShaderError.Type { line: line, what: "vec4 takes four f32 values" }
+            }
+            if atom_ty(env, c, line)? != Ty.F32 || atom_ty(env, d, line)? != Ty.F32 {
+                fail ShaderError.Type { line: line, what: "vec4 takes four f32 values" }
+            }
+            Ty.Vec4
+        }
+    }
+}
+
+/// The result type of a binary operation. Both operands must have the same type, and the operator must accept it.
+priv fn binary_ty(op: BinOp, lt: Ty, rt: Ty, line: u64) -> Ty fails { ShaderError } {
+    if lt != rt || lt == Ty.Vec4 {
+        fail ShaderError.Type { line: line, what: "both operands need the same number type" }
+    }
+    if (op == BinOp.And || op == BinOp.Shl) && lt != Ty.I32 {
+        fail ShaderError.Type { line: line, what: "& and << take i32 operands" }
+    }
+    lt
+}
+
+/// The result type of a cast: f32 from i32, or i32 from f32. Any other cast is refused.
+priv fn cast_ty(to: Ty, from: Ty, line: u64) -> Ty fails { ShaderError } {
+    if to == Ty.F32 && from == Ty.I32 {
+        return Ty.F32
+    }
+    if to == Ty.I32 && from == Ty.F32 {
+        return Ty.I32
+    }
+    fail ShaderError.Type { line: line, what: "only i32 to f32 and f32 to i32 casts exist" }
+}
+
+/// Checks the outputs: each is a vec4 name in scope. A vertex stage writes position once, and a fragment stage
+/// writes at least one location, each location once.
+priv fn check_outputs(stage: Stage, env: [Binding], outputs: [Output]) fails { ShaderError } {
+    let positions: u64 = 0
+    let locations: u64 = 0
+    let seen: Vec<u64> = Vec.new()
+    for o in outputs {
+        let t: Ty = match lookup(env, o.name) {
+            .Some(t) => t,
+            .None => fail ShaderError.Type { line: o.line, what: "the output names a value that is not defined" },
+        }
+        if t != Ty.Vec4 {
+            fail ShaderError.Type { line: o.line, what: "an output must be a vec4" }
+        }
+        match o.sink {
+            Sink.Position => {
+                if stage != Stage.Vertex {
+                    fail ShaderError.Type { line: o.line, what: "only a vertex stage writes position" }
+                }
+                positions = positions + 1
+            }
+            Sink.Location(n) => {
+                if stage != Stage.Fragment {
+                    fail ShaderError.Type { line: o.line, what: "only a fragment stage writes a location" }
+                }
+                if n > 4294967295 {
+                    fail ShaderError.Type { line: o.line, what: "the location does not fit in 32 bits" }
+                }
+                if seen.contains(n) {
+                    fail ShaderError.Type { line: o.line, what: "this location is already written" }
+                }
+                seen.push(n)
+                locations = locations + 1
+            }
+        }
+    }
+    if stage == Stage.Vertex && positions != 1 {
+        fail ShaderError.Type { line: 1, what: "a vertex stage writes position exactly once" }
+    }
+    if stage == Stage.Fragment && locations == 0 {
+        fail ShaderError.Type { line: 1, what: "a fragment stage writes at least one location" }
+    }
+}

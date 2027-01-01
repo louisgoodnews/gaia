@@ -2,7 +2,7 @@
 namespace gaia.scene
 
 @derive(Copy)
-/// What the procedure names: the first frame where the faulty run differs, the system that wrote Position there, and the
+/// What the procedure names: the first frame where the faulty run differs, the system that wrote the component there, and the
 /// number of query calls it made. Either name is None when the procedure finds no answer.
 pub struct Answer {
     pub frame: Option<u64>,
@@ -10,45 +10,54 @@ pub struct Answer {
     pub calls: u64,
 }
 
-/// The state hash of a frame among copied records, or None when no record holds the frame. Reads the copies in memory.
-priv fn hash_in(recs: Vec<gaia.ledger.Record>, frame: u64) -> Option<[u8; 32]> {
+/// The facts of a frame in the flat store of l, among the records recs, or None when no record holds the frame. Reads the
+/// store's spans in place, so it allocates nothing.
+priv fn fact_in(l: gaia.ledger.Ledger, recs: Vec<gaia.ledger.Record>, frame: u64) -> Option<gaia.ledger.FrameFact> {
     for r in recs {
-        for f in r.frames {
-            if f.frame == frame {
-                return Option.Some(f.state_hash)
+        let k: u64 = r.first
+        while k < r.first + r.count {
+            if l.facts[k].frame == frame {
+                return Option.Some(l.facts[k].clone())
             }
+            k = k + 1
         }
     }
     Option.None
 }
 
-/// The first frame, in frame order, whose state hash differs between the faulty copy and the reference copy. A frame the
-/// reference does not hold counts as a difference. Returns None when the two agree on every frame of the faulty copy.
-priv fn first_difference(faulty: Vec<gaia.ledger.Record>, reference: Vec<gaia.ledger.Record>) -> Option<u64> {
-    for r in faulty {
-        for f in r.frames {
-            let same = match hash_in(reference, f.frame) {
-                Option.Some(h) => h == f.state_hash,
+/// The first frame, in frame order, whose state hash differs between the faulty run and the reference run, over the faulty
+/// records. A frame the reference does not hold counts as a difference. Returns None when the two agree on every faulty frame.
+priv fn first_difference(faulty: gaia.ledger.Ledger, reference: gaia.ledger.Ledger, faulty_recs: Vec<gaia.ledger.Record>, reference_recs: Vec<gaia.ledger.Record>) -> Option<u64> {
+    for r in faulty_recs {
+        let k: u64 = r.first
+        while k < r.first + r.count {
+            let f = faulty.facts[k].clone()
+            let same = match fact_in(reference, reference_recs, f.frame) {
+                Option.Some(rf) => rf.state_hash == f.state_hash,
                 Option.None => false,
             }
             if !same {
                 return Option.Some(f.frame)
             }
+            k = k + 1
         }
     }
     Option.None
 }
 
-/// The one system that wrote Position in a frame, from the frame's declared write sets. Returns None when no system or
-/// more than one system declares a Position write.
-priv fn position_writer(f: gaia.ledger.FrameFact) -> Option<u16> {
+/// The one system that declares a write to the component in the bit, from the frame's declared write sets. Returns None when
+/// no system or more than one system declares it.
+priv fn writer_of(f: gaia.ledger.FrameFact, bit: u64) -> Option<u16> {
     let found: Option<u16> = Option.None
     let count: u64 = 0
-    for s in f.systems {
-        if (s.writes & POSITION_BIT) != 0 {
+    let i: u64 = 0
+    while i < f.system_count {
+        let s = gaia.ledger.system_at(f, i)
+        if (s.writes & bit) != 0 {
             found = Option.Some(s.system)
             count = count + 1
         }
+        i = i + 1
     }
     if count == 1 {
         return found
@@ -56,17 +65,73 @@ priv fn position_writer(f: gaia.ledger.FrameFact) -> Option<u16> {
     Option.None
 }
 
-/// Localises a fault from the faulty run's ledger and the clean run's ledger. It makes three query calls through the ledger's
-/// query interface: two range reads and one frame read. The state hash covers Position only, so the answer is the system that
-/// writes Position in the first differing frame. Never fails; an answer with no frame means the two ledgers agree.
+/// The digest a frame records for one system, or None when it records none for that system.
+priv fn digest_in(f: gaia.ledger.FrameFact, system: u16) -> Option<u64> {
+    let i: u64 = 0
+    while i < f.system_count {
+        let s = gaia.ledger.system_at(f, i)
+        if s.system == system {
+            return Option.Some(s.digest)
+        }
+        i = i + 1
+    }
+    Option.None
+}
+
+/// The system named when the reference frame is missing: the first system the faulty frame lists, or None when it lists none.
+priv fn first_listed(f: gaia.ledger.FrameFact) -> Option<u16> {
+    if f.system_count > 0 {
+        return Option.Some(gaia.ledger.system_at(f, 0).system)
+    }
+    Option.None
+}
+
+/// The first system, in the order the faulty frame lists them, whose digest differs from its digest in the reference frame. A
+/// system the reference frame does not record counts as differing. None when no listed system differs.
+priv fn changed_system(f: gaia.ledger.FrameFact, r: Option<gaia.ledger.FrameFact>) -> Option<u16> {
+    let .Some(rf) = r else { return first_listed(f) }
+    let i: u64 = 0
+    while i < f.system_count {
+        let s = gaia.ledger.system_at(f, i)
+        let same = match digest_in(rf, s.system) {
+            Option.Some(d) => d == s.digest,
+            Option.None => false,
+        }
+        if !same {
+            return Option.Some(s.system)
+        }
+        i = i + 1
+    }
+    Option.None
+}
+
+/// Localises a fault from the faulty run's ledger and the reference ledger, using only the query interface and the digests.
+/// The first differing frame comes from the state hash. In that frame the first system, in the order the frame lists them,
+/// whose own digest differs from the reference is named; when none differs, no system is named. Three query calls: two range
+/// reads over the whole ledger and one frame read. Never fails; an answer with no frame means the two ledgers agree.
 pub fn localise(faulty: gaia.ledger.Ledger, reference: gaia.ledger.Ledger) -> Answer {
-    let from_faulty = gaia.ledger.records_in_range(faulty, 0, FRAMES)
-    let from_reference = gaia.ledger.records_in_range(reference, 0, FRAMES)
-    let .Some(frame) = first_difference(from_faulty, from_reference) else {
+    let from_faulty = gaia.ledger.records_in_range(faulty, 0, std.u64.MAX)
+    let from_reference = gaia.ledger.records_in_range(reference, 0, std.u64.MAX)
+    let .Some(frame) = first_difference(faulty, reference, from_faulty, from_reference) else {
         return Answer { frame: Option.None, system: Option.None, calls: 2 }
     }
     let system: Option<u16> = match gaia.ledger.read_frame(faulty, frame) {
-        Option.Some(f) => position_writer(f),
+        Option.Some(f) => changed_system(f, fact_in(reference, from_reference, frame)),
+        Option.None => Option.None,
+    }
+    Answer { frame: Option.Some(frame), system: system, calls: 3 }
+}
+
+/// The TASK-023 procedure, kept for comparison: the system that writes Position in the first differing frame. It reads the
+/// state hash and the declared write sets only, and makes three query calls. It scores 10 of 20 on the scene.
+pub fn localise_by_state(faulty: gaia.ledger.Ledger, reference: gaia.ledger.Ledger) -> Answer {
+    let from_faulty = gaia.ledger.records_in_range(faulty, 0, FRAMES)
+    let from_reference = gaia.ledger.records_in_range(reference, 0, FRAMES)
+    let .Some(frame) = first_difference(faulty, reference, from_faulty, from_reference) else {
+        return Answer { frame: Option.None, system: Option.None, calls: 2 }
+    }
+    let system: Option<u16> = match gaia.ledger.read_frame(faulty, frame) {
+        Option.Some(f) => writer_of(f, POSITION_BIT),
         Option.None => Option.None,
     }
     Answer { frame: Option.Some(frame), system: system, calls: 3 }

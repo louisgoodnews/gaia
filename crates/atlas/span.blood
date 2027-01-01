@@ -1,0 +1,120 @@
+// Byte helpers for a pack: checked sizes, copies, and lowercase hex. None of them touch the host.
+namespace gaia.atlas
+
+/// Returns a + b. Fails with BadLayout when the sum would wrap.
+priv fn add_layout(a: u64, b: u64) -> u64 fails { ReadError } {
+    if b > std.u64.MAX - a {
+        fail .BadLayout
+    }
+    a + b
+}
+
+/// Returns a * b. Fails with BadLayout when the product would wrap. A zero factor returns zero.
+priv fn mul_layout(a: u64, b: u64) -> u64 fails { ReadError } {
+    if a != 0 && b > std.u64.MAX / a {
+        fail .BadLayout
+    }
+    a * b
+}
+
+/// The next multiple of align at or after cursor. align is not zero. Fails with BadLayout when that multiple would wrap.
+priv fn aligned(cursor: u64, align: u64) -> u64 fails { ReadError } {
+    let rem = cursor % align
+    if rem == 0 {
+        return cursor
+    }
+    add_layout(cursor, align - rem)?
+}
+
+/// True when every byte in file from from up to to is zero. The caller keeps to at or before the file length.
+priv fn zeros(file: [u8], from: u64, to: u64) -> bool {
+    let i = from
+    while i < to {
+        if file[i] != 0 {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+/// The 32 bytes at at. The caller keeps at + 32 inside the file, so the reads do not trap.
+priv fn hash_at(file: [u8], at: u64) -> [u8; 32] {
+    [file[at + 0], file[at + 1], file[at + 2], file[at + 3], file[at + 4], file[at + 5], file[at + 6], file[at + 7], file[at + 8], file[at + 9], file[at + 10], file[at + 11], file[at + 12], file[at + 13], file[at + 14], file[at + 15], file[at + 16], file[at + 17], file[at + 18], file[at + 19], file[at + 20], file[at + 21], file[at + 22], file[at + 23], file[at + 24], file[at + 25], file[at + 26], file[at + 27], file[at + 28], file[at + 29], file[at + 30], file[at + 31]]
+}
+
+/// A new vector holding the same bytes as src. Allocates that vector.
+priv fn copy_bytes(src: [u8]) -> Vec<u8> {
+    let b = std.bytes.Bytes.new()
+    b.push_bytes(src)
+    std.bytes.Bytes.into_vec(move b)
+}
+
+/// An owned copy of text. Fails with BadAsset only if the copy is not UTF-8, which a str's bytes are not.
+priv fn copy_str(text: str) -> str fails { ReadError } {
+    let b = std.bytes.Bytes.new()
+    b.push_str(text)
+    b.to_str() catch { std.Malformed { .. } => fail .BadAsset }
+}
+
+/// True when name is non-empty and contains neither U+002F nor U+0000. The check is on the bytes, which is the same as the scalars for those two values.
+priv fn chars_ok(name: str) -> bool {
+    if name.len() == 0 {
+        return false
+    }
+    let i: u64 = 0
+    while i < name.len() {
+        if name.byte(i) == 0 || name.byte(i) == '/' {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+/// The ASCII byte of a nibble. n is below 16. Digits are 0 to 9 and then a to f.
+priv fn nibble_byte(n: u8) -> u8 {
+    if n < 10 {
+        return '0' + n
+    }
+    'a' + (n - 10)
+}
+
+/// Appends the 64 lowercase hex digits of hash to b.
+priv fn push_hex_bytes(mut b: std.bytes.Bytes, hash: [u8; 32]) {
+    let i: u64 = 0
+    while i < 32 {
+        b.push_byte(nibble_byte(hash[i] >> 4))
+        b.push_byte(nibble_byte(hash[i] & 15))
+        i = i + 1
+    }
+}
+
+/// The letter a to f for a nibble of at least 10. A smaller nibble is not passed here.
+priv fn hex_letter(n: u8) -> str {
+    if n == 10 { return "a" }
+    if n == 11 { return "b" }
+    if n == 12 { return "c" }
+    if n == 13 { return "d" }
+    if n == 14 { return "e" }
+    "f"
+}
+
+/// Appends one hex digit of n to s. n is below 16.
+priv fn push_nibble(mut s: str, n: u8) {
+    if n < 10 {
+        std.text.push_u64(mut s, n.to_u64())
+        return
+    }
+    s.push(hex_letter(n))
+}
+
+/// Appends the 64 lowercase hex digits of hash to s.
+priv fn push_hex_str(mut s: str, hash: [u8; 32]) {
+    let i: u64 = 0
+    while i < 32 {
+        push_nibble(mut s, hash[i] >> 4)
+        push_nibble(mut s, hash[i] & 15)
+        i = i + 1
+    }
+}

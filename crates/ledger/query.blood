@@ -1,4 +1,4 @@
-// Queries over the ledger: one frame's facts by frame number, and the records that cover a frame range (TASK-022).
+// Queries over the ledger: one frame's facts by frame number, the records that cover a frame range, and a record's frames (TASK-022).
 namespace gaia.ledger
 
 /// The index of the first record that ends after frame, found by binary search. Returns the record count when no record does.
@@ -25,20 +25,36 @@ pub fn record_index_of(l: Ledger, frame: u64) -> Option<u64> {
     Option.None
 }
 
-/// A copy of one frame's facts, from the record that holds it. Returns None when no record holds the frame.
+/// A copy of one frame's facts, read from the flat store through the record that holds it. Returns None when no record holds it.
 pub fn read_frame(l: Ledger, frame: u64) -> Option<FrameFact> {
     let .Some(i) = record_index_of(l, frame) else { return Option.None }
-    for f in l.records[i].frames {
-        if f.frame == frame {
-            return Option.Some(f.clone())
+    let k: u64 = l.records[i].first
+    while k < l.records[i].first + l.records[i].count {
+        if l.facts[k].frame == frame {
+            return Option.Some(l.facts[k].clone())
         }
+        k = k + 1
     }
     Option.None
 }
 
-/// Copies of the records that overlap the frames from up to, not including, to. They are in frame order.
+/// Copies of one record's frames, read from the flat store, in frame order. Allocates the list it returns, and nothing else.
+pub fn frames_of(l: Ledger, r: Record) -> Vec<FrameFact> {
+    let out: Vec<FrameFact> = Vec.with_capacity(r.count)
+    let k: u64 = r.first
+    while k < r.first + r.count {
+        out.push(l.facts[k].clone())
+        k = k + 1
+    }
+    out
+}
+
+/// Copies of records overlapping [from, to), in frame order. Empty or reversed ranges return no records.
 pub fn records_in_range(l: Ledger, from: u64, to: u64) -> Vec<Record> {
     let out: Vec<Record> = Vec.new()
+    if from >= to {
+        return out
+    }
     let i = first_ending_after(l, from)
     while i < l.records.len() && l.records[i].first_frame < to {
         out.push(l.records[i].clone())

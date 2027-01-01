@@ -1,0 +1,8 @@
+# The gaia command's actions. Each action is an engine call the command makes, written as a qualified path such as
+# gaia.core.banner. The gate (scripts/protocol/check_parity.py) derives the calls from app/*.blood and checks that each
+# one is listed here with the protocol command that has the same effect. Add an action here and its command in
+# crates/protocol, or the gate fails.
+
+[[action]]
+call = "gaia.core.banner"
+protocol = "banner"

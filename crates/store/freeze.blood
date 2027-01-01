@@ -1,0 +1,28 @@
+// The freeze of a read-only phase: a shared borrow of the store that the phase's readers hold, and that forbids any write while it is used.
+namespace gaia.store
+
+@derive(Copy)
+/// A store frozen for a read-only phase. It holds a shared borrow of the slot table, so a write to the store is refused
+/// from the freeze until the last use of the Frozen. Reads through it take no lock: the borrow is the guarantee.
+pub struct Frozen {
+    store: view Store,
+}
+
+/// Freezes a store for a read-only phase. The Frozen borrows the store, so the store cannot be written until the
+/// phase's last use of it.
+pub fn freeze(s: view Store) -> Frozen {
+    Frozen { store: s }
+}
+
+/// True when the handle names a live entity, read through the frozen borrow. Takes no lock.
+pub fn Frozen.is_live(f: Frozen, h: Handle) -> bool {
+    Store.is_live(f.store, h)
+}
+
+/// The slot of a handle read through the frozen borrow, or None when the handle is stale or unknown. Takes no lock.
+pub fn Frozen.slot_of(f: Frozen, h: Handle) -> Option<u64> {
+    if Store.is_live(f.store, h) {
+        return .Some(h.index)
+    }
+    .None
+}

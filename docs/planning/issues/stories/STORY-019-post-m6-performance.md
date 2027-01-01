@@ -7,7 +7,7 @@ resolution: null
 priority: medium
 epic: EPIC-019
 milestone: MS-007
-blocked_by: []
+blocked_by: [EPIC-030]
 blocks: []
 relates_to: [TASK-033]
 duplicate_of: null

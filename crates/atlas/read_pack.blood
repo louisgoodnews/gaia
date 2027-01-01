@@ -1,0 +1,78 @@
+// The reader: a checked header and index, then the manifest's assets joined to their buffer bytes.
+namespace gaia.atlas
+
+/// The index of the one type-2 section with hash. Fails with BadAsset when there is not one.
+priv fn find_buffer(sections: Vec<Section>, hash: [u8; 32]) -> u64 fails { ReadError } {
+    let i: u64 = 0
+    while i < sections.len() {
+        if buffer_hit(sections[i], hash) {
+            return i
+        }
+        i = i + 1
+    }
+    fail .BadAsset
+}
+
+/// True when section is a buffer and its hash is hash.
+priv fn buffer_hit(section: Section, hash: [u8; 32]) -> bool {
+    section.section_type == 2 && section.hash == hash
+}
+
+/// The stored bytes of a section. A zero length copies nothing, so an offset at the end of the file is safe.
+priv fn range_bytes(file: [u8], offset: u64, length: u64) -> Vec<u8> fails { ReadError } {
+    if length == 0 {
+        let empty: Vec<u8> = []
+        return empty
+    }
+    let end = add_layout(offset, length)?
+    copy_bytes(file[offset..end])
+}
+
+/// The bytes of the buffer named by item. Fails with BadAsset when no buffer has that hash, or when those bytes hash to something else.
+priv fn link_one(file: [u8], sections: Vec<Section>, item: Named) -> Blob fails { ReadError } {
+    let hash = item.hash
+    let name = item.name.clone()
+    let index = find_buffer(sections, hash)?
+    let section = sections[index]
+    let bytes = range_bytes(file, section.offset, section.length)?
+    if gaia.core.blake3_256(bytes) != hash {
+        fail .BadAsset
+    }
+    Blob { name: name, bytes: bytes }
+}
+
+/// One blob per manifest asset, in order. Fails with BadAsset when a hash names no buffer or the payload does not match.
+priv fn link_assets(file: [u8], sections: Vec<Section>, named: Vec<Named>) -> Vec<Blob> fails { ReadError } {
+    let blobs: Vec<Blob> = []
+    let i: u64 = 0
+    while i < named.len() {
+        let .Some(item) = named.get_view(i) else { fail .BadAsset }
+        let hash = item.hash
+        let name = copy_str(item.name)?
+        blobs.push(link_one(file, sections, Named { name: name, hash: hash })?)
+        i = i + 1
+    }
+    blobs
+}
+
+/// The manifest payload of entry 0. Fails with BadManifest when the pack has no manifest section.
+priv fn manifest_named(file: [u8], sections: Vec<Section>) -> Vec<Named> fails { ReadError } {
+    if sections.len() == 0 || sections[0].section_type != 1 {
+        fail .BadManifest
+    }
+    let section = sections[0]
+    let end = add_layout(section.offset, section.length)?
+    if end > file.len() {
+        fail .BadLayout
+    }
+    parse_manifest(file[section.offset..end])?
+}
+
+/// Reads file as a version-0 pack. Returns the pack. Fails with the first error the spec names.
+priv fn read_pack(file: [u8]) -> Pack fails { ReadError } {
+    let header = parse_header(file)?
+    let sections = read_sections(file, header.section_count, header.payload_offset)?
+    let named = manifest_named(file, sections)?
+    let blobs = link_assets(file, sections, named)?
+    Pack { version: header.version, sections: sections, blobs: blobs }
+}

@@ -1,0 +1,63 @@
+// Tests for the evdev decoder, on input_event records written out in the 64-bit Linux layout.
+namespace gaia.theia
+
+test "one input_event decodes its time, type, code and value" {
+    let bytes: [u8; 24] = [
+        0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x90, 0xd0, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x01, 0x00,
+        0x30, 0x01,
+        0x01, 0x00, 0x00, 0x00,
+    ]
+    let e = decode_event(bytes).get()?
+    assert e.time_us == 5250000
+    assert e.kind == EV_KEY
+    assert e.code == BTN_SOUTH
+    assert e.value == 1
+}
+
+test "an input_event of fewer than 24 bytes is refused" {
+    let bytes: [u8; 23] = [0; 23]
+    assert decode_event(bytes) == .None
+}
+
+test "a buffer of two records decodes to two events in order" {
+    let bytes: [u8; 48] = [
+        0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x90, 0xd0, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x01, 0x00, 0x30, 0x01, 0x01, 0x00, 0x00, 0x00,
+        0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x90, 0xd0, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x01, 0x00, 0x30, 0x01, 0x00, 0x00, 0x00, 0x00,
+    ]
+    let events = decode_events(bytes).get()?
+    assert events.len() == 2
+    assert key_state(events[0].value).get()? == KeyState.Press
+    assert key_state(events[1].value).get()? == KeyState.Release
+    assert is_sync(events[0]) == false
+}
+
+test "a buffer that is not a whole number of records is refused" {
+    let bytes: [u8; 30] = [0; 30]
+    assert decode_events(bytes) == .None
+}
+
+test "key values name release, press and repeat, and nothing else" {
+    assert key_state(0) == .Some(KeyState.Release)
+    assert key_state(2) == .Some(KeyState.Repeat)
+    assert key_state(3) == .None
+}
+
+test "a gamepad is recognised by the BTN_SOUTH bit in its key bitmap" {
+    let bits = Vec.filled<u8>(96, 0)
+    assert is_gamepad(bits.view_of()) == false
+    bits[38] = 1
+    assert is_gamepad(bits.view_of()) == true
+}
+
+test "a keyboard with only letter keys is not a gamepad" {
+    let bits = Vec.filled<u8>(96, 0)
+    bits[3] = 0x10
+    assert is_gamepad(bits.view_of()) == false
+    assert has_key_bit(bits.view_of(), 28) == true
+}

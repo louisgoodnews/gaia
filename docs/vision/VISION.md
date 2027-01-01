@@ -65,8 +65,9 @@ code-generation claim), `blood guide`, and the compiler's own behaviour on probe
 - **Refinement types.** Not confirmed. Blood has no refinement types in its type system. The nearest feature is
   `requires` and `ensures` contracts on functions, checked with `requires_violation` and `ensures_violation`. Gaia uses
   contracts for bounds and units, and does not rely on refinement types.
-- **Compile-time code generation.** Confirmed. `@derive` generates code at compile time, as the Chinese README says
-  ("编译期代码生成"), and `blood guide` shows `@derive(Copy)`, `@derive(Eq, Show)` and `@derive(std.Json)`.
+- **Compile-time code generation.** Confirmed for `@derive` only: the built-in derives (`Copy`, `Eq`, `Show`), and the
+  package derives the guide shows (`std.Json`, `sql.Row`, `http.Api`). General user code generation is not confirmed. The
+  Chinese README's "编译期代码生成" refers to these derives (GAP-028).
 - **Incremental checking and testing.** Confirmed. The README says `blood check` reuses earlier results and `blood test`
   skips tests whose results cannot have changed. Test output reports cached results.
 - **Native and WebAssembly targets.** Confirmed by the README, and by `blood build --target wasm32-wasip1` in the guide.
@@ -500,6 +501,47 @@ its sandbox.
 
 **Success test.** The same M3 frame graph runs on both backends. The GPU backend must be at least 1.2 times faster on a variable-dispatch scene, and its output must match the reference within a stated tolerance.
 
+### 6.14 Reversible, interval-certified simulation and counterfactual forking
+
+**Novelty:** *Proposed combination.* Full analysis, risks, and success tests are in [REPORT-001-reversible-exact-simulation.md](REPORT-001-reversible-exact-simulation.md).
+
+**Idea.** Building on Gaia's Q32.32 fixed-point math (`gaia.core`), declared-access systems (`gaia.phoebe`), frame ledger (`gaia.ledger`), phase-frozen storage (`gaia.store`), and bounded-reset arenas (`gaia.region`), this proposal adds three capabilities:
+
+- **Fossil-logged reversible simulation:** Reversibility classes in system manifests (`bijective`, `quasi_reversible`, `irreversible`) let frames run backward by inverting Q32.32 updates and popping only the erased bits from a per-frame fossil stream, self-verified against the historical ledger hash.
+- **Q32.32 interval-filtered exact geometric predicates:** Two-tier Shewchuk-style collision predicates (fast `std.u64.mul_wide` interval filter escalating to stack-allocated exact fixed-width integer arithmetic only inside the uncertainty band), with zero heap allocations.
+- **Counterfactual forking:** Lightweight branch cursors over a phase-frozen base state allow AI agents (`gaia.protocol`) and rollback netcode to test multiple futures without copying the whole world. Prerequisite: store identity on handles (`GAP-031`).
+
+### 6.15 Equality-saturated, proof-carrying shaders and hybrid sparse geometry
+
+**Novelty:** *Recombination and proposed application.* Full analysis, risks, and success tests are in [REPORT-002-eqsat-proof-carrying-shaders.md](REPORT-002-eqsat-proof-carrying-shaders.md).
+
+**Idea.** Because Gaia owns its shader IR to SPIR-V compiler (ADR 0006) and Vulkan bindings (`gaia.prometheus`), it can extend them with:
+
+- **Deterministic e-graph shader optimization:** A bounded equality saturation pass with canonical hash-based tie-breaking inside Gaia's shader IR optimizer to eliminate phase-ordering losses while preserving reproducible BLAKE3 content hashes (6.4).
+- **Proof-carrying SPIR-V shaders:** Compact safety certificates (loop trip-count bounds, descriptor/memory bounds, uniform control-flow barriers, instruction budgets) checked by Gaia's own loader before `vkCreateShaderModule`, safely sandboxing mod and agent-authored shaders.
+- **Dual-representation sparse voxel and neural irradiance assets:** Explicit neural-free adaptive sparse voxels (SVRaster-style) as the deterministic reference asset paired with optional Neural Irradiance Volumes (NIV) / NeCGS latent accelerations in `.gpak`.
+- **CPU-referenced execution graphs:** Modeling GPU-driven work graphs as pure data in `gaia.hyperion`, with a Vulkan 1.3 / CPU dry-run reference path and an optional `VK_AMDX_shader_enqueue` backend (extending 6.13).
+
+### 6.16 Causal-delta multiplayer, reciprocal wave acoustics and self-verifying worlds
+
+**Novelty:** *Proposed architectural synthesis.* Full analysis, risks, and success tests are in [REPORT-003-causal-mesh-wave-acoustics.md](REPORT-003-causal-mesh-wave-acoustics.md).
+
+**Idea.** Extending Gaia's determinism, reference-oracle, and agent-control principles to networking, audio, and gameplay verification:
+
+- **Stratified multiplayer:** Partitioning state via `gaia.themis` manifests into *Island strata* (total-order Q32.32 lockstep + Merkle rollback) and *World strata* (causal δ-CRDT join-semilattices with epoch-compressed causal summaries), connected by typed promotion and demotion events.
+- **Reciprocal wave-field acoustics:** Extending 6.6's reference-oracle rule to `gaia.selene`, pairing a deterministic FDTD wave-solver reference with optional Reciprocal Latent Fields (RLF) or Convolutional Neural Operator (CNO) surrogates strictly on the presentation side.
+- **Declarative, self-verifying agent worlds:** Adding a compact declarative invariant language and a `check_invariants` command to `gaia.protocol` (`MS-008`) so agents verify spatial, numeric, and causal properties over forked ledger traces without modifying engine source code.
+
+### 6.17 Causal event streams (evolving `Dispatcher` for Gaia)
+
+**Novelty:** *Recombination and proposed unification.* Evaluates the author's Python [Dispatcher](https://github.com/louisgoodnews/Dispatcher) architecture against Gaia. Full analysis, risks, and success tests are in [REPORT-004-causal-event-streams.md](REPORT-004-causal-event-streams.md).
+
+**Idea.** Rather than placing a dynamic, callback-driven pub/sub dispatcher at Gaia's simulation core (which clashes with declared access, phase freezing, zero-allocation loops, and determinism), keep `Dispatcher`'s strongest ideas — immutable events, namespaces, priority order, typed errors, and structured outcome notifications — and transform them into:
+
+- **Phase-delimited, declared-access event streams:** Typed, plain-data buffers in `gaia.region` declared in `gaia.themis` manifests (`reads`/`writes`), with deterministic topological tie-breaking and zero heap allocations.
+- **Causal fact stream unified with `gaia.ledger`:** Every emitted event carries a `causal_parent` ID, and the ledger records `DispatcherEventNotification`-style outcomes (errors, counts, non-hashed `cost_ns`), giving agents full causal-lineage queries over `gaia.protocol`.
+- **Edge-only dynamic dispatch:** Classic `subscribe`/`dispatch` stays strictly at cold, non-simulation boundaries (`gaia.theia` hotplug, `.gpak` hot-reload, `gaia.protocol` routing).
+
 ## 7. Risks
 
 | Risk | Why it matters | Mitigation |
@@ -575,6 +617,12 @@ are grouped by the approach they support.
 - Agent replay: [arXiv 2607.16200](https://arxiv.org/abs/2607.16200). Its identifier does not match its stated date, and this was not resolved.
 - Work graphs: [Microsoft](https://devblogs.microsoft.com/directx/d3d12-work-graphs/), [NVIDIA case study](https://developer.nvidia.com/blog/work-graphs-in-direct3d-12-a-case-study-of-deferred-shading)
 - Neural texture training cost: [NVIDIA](https://research.nvidia.com/labs/rtr/neural_texture_compression/)
+
+**Extended vision reports (6.14 to 6.17).**
+- [REPORT-001-reversible-exact-simulation.md](REPORT-001-reversible-exact-simulation.md): reversible simulation, Q32.32 interval-filtered exact predicates, and counterfactual forking.
+- [REPORT-002-eqsat-proof-carrying-shaders.md](REPORT-002-eqsat-proof-carrying-shaders.md): e-graph equality saturation, proof-carrying SPIR-V shaders, SVRaster/NIV dual assets, and `VK_AMDX_shader_enqueue`.
+- [REPORT-003-causal-mesh-wave-acoustics.md](REPORT-003-causal-mesh-wave-acoustics.md): hybrid rollback + δ-CRDT multiplayer, FDTD/RLF/CNO wave acoustics, and declarative invariant verification.
+- [REPORT-004-causal-event-streams.md](REPORT-004-causal-event-streams.md): evaluation of [louisgoodnews/Dispatcher](https://github.com/louisgoodnews/Dispatcher), phase-delimited causal event streams unified with `gaia.ledger`, and reactive rules.
 
 **What the search did not settle.** It did not confirm the features of Blood that the vision would most like to use beyond
 ownership, refinement types, code generation and incremental builds. It did not find a dedicated study of capability contexts

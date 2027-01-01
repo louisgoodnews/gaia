@@ -18,7 +18,7 @@ priv fn offset_position(mut w: gaia.phoebe.World, entity: u64, amount: i64) {
     let _ = gaia.phoebe.World.set_position(mut w, entity, p + amount)
 }
 
-/// One kick step with its fault: the real kick system runs, then a velocity fault of this frame is written over it.
+/// The kick system with its fault: the real kick system runs, then a velocity fault of this frame is written over it.
 pub fn kick_with_fault(mut w: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>, fault: Fault) {
     apply_kicks(kick_context(), mut w, inputs)
     if fault.kind == FaultKind.KickVelocityOffset && frame_of(w) == fault.frame {
@@ -26,13 +26,18 @@ pub fn kick_with_fault(mut w: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>,
     }
 }
 
-/// One frame with its fault: the kick step, then the motion step, as the scene's advance does. Used as the loop's system.
-pub fn advance_with_fault(mut w: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>, fault: Fault) {
-    kick_with_fault(mut w, inputs, fault)
-    motion_with_fault(mut w, fault)
+/// One system of a faulted frame, by ledger id: the real system runs, then its fault of this frame is written over it. The
+/// loop opens and closes the system's digest around this call, so a fault is counted in the digest of the system that wrote it.
+pub fn run_system_with_fault(mut w: gaia.phoebe.World, inputs: Vec<gaia.phoebe.Input>, system: u16, fault: Fault) {
+    if system == KICK_SYSTEM {
+        kick_with_fault(mut w, inputs, fault)
+    }
+    if system == MOTION_SYSTEM {
+        motion_with_fault(mut w, fault)
+    }
 }
 
-/// One motion step with its fault: the real motion system runs, then a position fault of this frame is written over it.
+/// The motion system with its fault: the real motion system runs, then a position fault of this frame is written over it.
 /// A stuck fault restores the entity's position from before the step, so the entity does not move this frame.
 pub fn motion_with_fault(mut w: gaia.phoebe.World, fault: Fault) {
     let before = gaia.phoebe.World.position_at(w, fault.entity) ?? 0

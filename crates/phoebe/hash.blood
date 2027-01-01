@@ -7,25 +7,22 @@ pub struct Hash {
     pub bytes: [u8; 32],
 }
 
-/// Appends the eight bytes of a raw value to the buffer, least significant byte first.
-priv fn push_u64(mut buf: std.bytes.Bytes, v: u64) {
-    let k: u64 = 0
-    while k < 8 {
-        buf.push_byte(((v >> (k * 8)) & 255).to_u8())
-        k = k + 1
-    }
+/// The buffer capacity a world's hash needs: two header values, then two values per entity, eight bytes each.
+pub fn hash_buffer_capacity(w: World) -> u64 {
+    16 + 16 * w.pos.len()
 }
 
 /// The BLAKE3-256 hash of a world: its step count, its entity count, then each entity's position and velocity.
-/// Two worlds hash the same when their state is the same, so a hash compares runs step by step.
-pub fn hash_world(w: World) -> Hash {
-    let buf = std.bytes.Bytes.new()
-    push_u64(mut buf, w.tick)
-    push_u64(mut buf, w.pos.len())
+/// The bytes are written into buf, which the caller owns and may reuse. buf is cleared first and keeps its capacity,
+/// so a loop that reuses one buffer allocates nothing per step. Two worlds hash the same when their state is the same.
+pub fn hash_world_into(mut buf: std.bytes.Bytes, w: World) -> Hash {
+    buf.clear()
+    buf.push_u64_le(w.tick)
+    buf.push_u64_le(w.pos.len())
     let i: u64 = 0
     while i < w.pos.len() {
-        push_u64(mut buf, w.pos[i].to_u64())
-        push_u64(mut buf, w.vel[i].to_u64())
+        buf.push_u64_le(w.pos[i].to_u64())
+        buf.push_u64_le(w.vel[i].to_u64())
         i = i + 1
     }
     Hash { bytes: gaia.core.blake3_256(buf.view_of()) }

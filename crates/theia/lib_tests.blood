@@ -1,0 +1,6 @@
+// Tests for the Theia package summary. They do not open a display.
+namespace gaia.theia
+
+test "the bindings name the spec releases they were generated from" {
+    assert spec_releases() == "1.26.0 1.50"
+}

@@ -145,6 +145,11 @@ median of run medians, ns per call, spread in brackets; one hash call is one ste
 - Separately, the BLAKE3 gather reads one byte at a time through `byte_or_zero`. It is the larger cost (see GAP-010
   and GAP-020) and is a separate task.
 
+**Update (TASK-029, second pass).** The per-frame input vectors are gone: `run_scene` builds one input buffer and one
+hash buffer and runs the frames through `run_frames`, so a full run makes 7 heap allocations (was 614 at `main`; 5 before STORY-023 added the digest list and frame order), all in
+setup, and the 600-frame loop under `@budget(max_heap_allocs: 0)` passes. The fault-code step callers reuse one hash
+buffer. The trace digest of the 600 frames is pinned (`hash_tests.blood`).
+
 ---
 
 ## GAP-010: the ledger's frame-time share is not measured

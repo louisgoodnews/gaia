@@ -1,0 +1,52 @@
+// Tests for the step command: stepping through the protocol gives the direct run's hash at each frame, and zero frames are refused.
+namespace gaia.protocol
+
+/// The hex of the direct run's hash at a frame, as the protocol renders it. A frame the trace lacks gives zeros, which no run matches.
+priv fn hex_at(t: gaia.phoebe.Trace, i: u64) -> str fails { std.Malformed } {
+    let h = gaia.phoebe.Trace.hash_at(t, i) ?? gaia.phoebe.Hash { bytes: [0; 32] }
+    gaia.protocol.hex_of(h.bytes)?
+}
+
+/// Asks the session through the protocol to step it by a number of frames, at the served version.
+priv fn step_by(mut s: Session, frames: u32) -> StepResponse fails { Refusal } {
+    let e = Envelope { version: STEP_VERSION, request: Request.Step(StepRequest { frames: frames }) }
+    match handle(mut s, e)? {
+        Response.Step(r) => r,
+        _ => fail Refusal.Failed,
+    }
+}
+
+test "stepping one frame at a time through the protocol gives the direct run's hash at every frame" {
+    let direct = gaia.scene.run_scene()?
+    let s = Session.new(Rights.operator())?
+    let i: u64 = 0
+    while i < gaia.scene.FRAMES {
+        let r = step_by(mut s, 1)?
+        assert r.frame == i
+        let want = hex_at(direct.trace, i)?
+        assert r.state_hash == want
+        i = i + 1
+    }
+}
+
+test "stepping the whole scene in one request gives the direct run's last hash" {
+    let direct = gaia.scene.run_scene()?
+    let s = Session.new(Rights.operator())?
+    let r = step_by(mut s, gaia.scene.FRAMES.to_u32())?
+    assert r.frame == gaia.scene.FRAMES - 1
+    let want = hex_at(direct.trace, gaia.scene.FRAMES - 1)?
+    assert r.state_hash == want
+}
+
+test "a step of zero frames is refused" {
+    let s = Session.new(Rights.operator())?
+    let e = Envelope { version: STEP_VERSION, request: Request.Step(StepRequest { frames: 0 }) }
+    let refused = try {
+        handle(mut s, e)?
+        false
+    } catch {
+        Refusal.NoFrames => true,
+        _ => ?,
+    }
+    assert refused
+}

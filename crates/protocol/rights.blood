@@ -1,0 +1,36 @@
+// The rights an agent holds over the protocol: the commands it may call. A session holds one agent's rights, and the protocol reads
+// them before any command runs, so a session with no rights refuses every command.
+namespace gaia.protocol
+
+@derive(Copy, Eq)
+/// A protocol command, named for the request that calls it.
+pub enum Command { Banner, ListSystems, Step, ReadFrames }
+
+@derive(Copy)
+/// An agent's rights: one flag per command, true when the agent may call it. A command whose flag is false is refused.
+pub struct Rights { banner: bool, list_systems: bool, step: bool, read_frames: bool }
+
+/// The rights of an agent that may call no command: every command is refused.
+pub fn Rights.none() -> Rights {
+    Rights { banner: false, list_systems: false, step: false, read_frames: false }
+}
+
+/// The rights of an observer: it may read the scene, listing systems, reading frames and the banner, but not step the scene.
+pub fn Rights.observer() -> Rights {
+    Rights { banner: true, list_systems: true, step: false, read_frames: true }
+}
+
+/// The rights of an operator: it may call every command.
+pub fn Rights.operator() -> Rights {
+    Rights { banner: true, list_systems: true, step: true, read_frames: true }
+}
+
+/// Whether the rights allow a command.
+pub fn Rights.permits(r: Rights, c: Command) -> bool {
+    match c {
+        Command.Banner => r.banner,
+        Command.ListSystems => r.list_systems,
+        Command.Step => r.step,
+        Command.ReadFrames => r.read_frames,
+    }
+}

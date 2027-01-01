@@ -2,8 +2,8 @@
 id: EPIC-009
 type: epic
 title: "Frame ledger and system contracts"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 milestone: MS-002
 blocked_by: []

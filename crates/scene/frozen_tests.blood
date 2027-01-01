@@ -1,0 +1,81 @@
+// Tests that the M2 scene's positions read through a frozen phase in parallel match a serial run, at the frames checked.
+namespace gaia.scene
+
+/// Every entity index of the scene, in order: 0 up to ENTITY_COUNT.
+priv fn all_indices() -> Vec<u64> {
+    let idx: Vec<u64> = Vec.with_capacity(ENTITY_COUNT)
+    let i: u64 = 0
+    while i < ENTITY_COUNT {
+        idx.push(i)
+        i = i + 1
+    }
+    idx
+}
+
+/// The number of entities whose position is not zero, read directly from the world. Zero would mean nothing has moved.
+priv fn moved_count(w: view gaia.phoebe.World, n: u64) -> u64 {
+    let moved: u64 = 0
+    let i: u64 = 0
+    while i < n {
+        match gaia.phoebe.World.position_at(w, i) {
+            .Some(p) => {
+                if p != 0 {
+                    moved = moved + 1
+                }
+            }
+            .None => {}
+        }
+        i = i + 1
+    }
+    moved
+}
+
+/// The number of indices at which the parallel read and the serial read differ. Zero is a match.
+priv fn mismatches(w: view gaia.phoebe.World, idx: [u64]) -> u64 needs { std.tasks.Tasks } {
+    let par = read_positions_parallel(w, idx)
+    let ser = read_positions_serial(w, idx)
+    let bad: u64 = 0
+    let i: u64 = 0
+    while i < par.len() {
+        if par[i] != ser[i] {
+            bad = bad + 1
+        }
+        i = i + 1
+    }
+    bad
+}
+
+test "the frozen serial read of the start world matches a direct read of every position" {
+    let w = start_world()?
+    let idx = all_indices()
+    let ser = read_positions_serial(w, idx)
+    assert ser.len() == ENTITY_COUNT
+    let i: u64 = 0
+    while i < ENTITY_COUNT {
+        assert ser[i] == gaia.phoebe.World.position_at(w, i)
+        i = i + 1
+    }
+}
+
+test "the parallel and serial frozen reads of the M2 scene's positions match at frames 1, 300 and 600" {
+    provide { std.tasks.PoolTasks } {
+        let w = start_world()?
+        let idx = all_indices()
+        let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(w))
+        let order = frame_order()
+        let checked: u64 = 0
+        let frame: u64 = 0
+        while frame < FRAMES {
+            let _h = gaia.phoebe.step_into(mut w, frame_inputs(frame), order, run_system, mut buf)?
+            gaia.phoebe.World.clear_digests(mut w)
+            frame = frame + 1
+            if frame == 1 || frame == 300 || frame == 600 {
+                assert mismatches(w, idx) == 0
+                assert moved_count(w, ENTITY_COUNT) > 0
+                checked = checked + 1
+            }
+        }
+        assert checked == 3
+        assert gaia.phoebe.World.step_count(w) == FRAMES
+    }
+}

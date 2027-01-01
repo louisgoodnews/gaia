@@ -1,0 +1,140 @@
+// Tests that kernel uevents and libudev monitor messages parse. No socket is opened (TASK-009).
+namespace gaia.theia
+
+priv fn push_field(mut b: std.bytes.Bytes, field: str) {
+    b.push_str(field)
+    b.push_byte(0)
+}
+
+priv fn kernel_pad() -> std.bytes.Bytes {
+    let b = std.bytes.Bytes.new()
+    push_field(mut b, "add@/devices/pad")
+    push_field(mut b, "ACTION=add")
+    push_field(mut b, "DEVPATH=/devices/pad")
+    push_field(mut b, "SUBSYSTEM=input")
+    push_field(mut b, "DEVNAME=input/event3")
+    push_field(mut b, "NAME=\"Pad\"")
+    push_field(mut b, "ID_INPUT_JOYSTICK=1")
+    b
+}
+
+priv fn key_pad() -> std.bytes.Bytes {
+    let b = std.bytes.Bytes.new()
+    push_field(mut b, "add@/devices/key")
+    push_field(mut b, "ACTION=add")
+    push_field(mut b, "DEVPATH=/devices/key")
+    push_field(mut b, "SUBSYSTEM=input")
+    push_field(mut b, "DEVNAME=/dev/input/event4")
+    push_field(mut b, "KEY=1000000000000 0 0 0 0")
+    b
+}
+
+priv fn mouse() -> std.bytes.Bytes {
+    let b = std.bytes.Bytes.new()
+    push_field(mut b, "add@/devices/mouse")
+    push_field(mut b, "ACTION=add")
+    push_field(mut b, "DEVPATH=/devices/mouse")
+    push_field(mut b, "SUBSYSTEM=input")
+    push_field(mut b, "DEVNAME=input/event5")
+    push_field(mut b, "KEY=10000 0 0 0 0")
+    b
+}
+
+priv fn udev_pad(props: std.bytes.Bytes) -> std.bytes.Bytes {
+    let b = std.bytes.Bytes.new()
+    b.push_str("libudev")
+    b.push_byte(0)
+    b.push_u32_le(UDEV_MONITOR_MAGIC)
+    b.push_u32_le(UDEV_HEADER_BYTES.to_u32())
+    b.push_u32_le(UDEV_HEADER_BYTES.to_u32())
+    b.push_u32_le(props.len().to_u32())
+    b.push_u32_le(0)
+    b.push_u32_le(0)
+    b.push_u32_le(0)
+    b.push_u32_le(0)
+    b.push_bytes(props.view_of())
+    b
+}
+
+test "a kernel add with ID_INPUT_JOYSTICK names a pad" {
+    let ev = parse_uevent(kernel_pad().view_of())?
+    assert ev.action == "add"
+    assert ev.devpath == "/devices/pad"
+    assert ev.subsystem == "input"
+    assert ev.devname == "input/event3"
+    assert ev.name == "Pad"
+    assert ev.joystick
+}
+
+test "a KEY bitmap with BTN_GAMEPAD names a pad, and a mouse bitmap does not" {
+    let pad = parse_uevent(key_pad().view_of())?
+    assert pad.joystick
+    assert pad.devname == "/dev/input/event4"
+    assert pad.name == ""
+    let other = parse_uevent(mouse().view_of())?
+    assert !other.joystick
+}
+
+test "a libudev monitor message carries the same fields" {
+    let props = std.bytes.Bytes.new()
+    push_field(mut props, "ACTION=change")
+    push_field(mut props, "DEVPATH=/devices/pad")
+    push_field(mut props, "SUBSYSTEM=input")
+    push_field(mut props, "DEVNAME=input/event3")
+    push_field(mut props, "ID_INPUT_JOYSTICK=1")
+    let ev = parse_uevent(udev_pad(props).view_of())?
+    assert ev.action == "change"
+    assert ev.devpath == "/devices/pad"
+    assert ev.joystick
+}
+
+priv fn parse_code(bytes: [u8]) -> u64 {
+    let ev = parse_uevent(bytes) catch {
+        UeventError.BadMagic => return 1,
+        UeventError.NotUtf8 => return 2,
+        UeventError.Empty => return 3,
+        UeventError.TooBig { asked } => return asked,
+        UeventError.Truncated { have, need } => return have + need + 10,
+    }
+    if ev.joystick { 0 } else { 4 }
+}
+
+priv fn end_code(bytes: [u8]) -> u64 {
+    let end = message_end(bytes, 0) catch {
+        UeventError.BadMagic => return 1,
+        UeventError.NotUtf8 => return 2,
+        UeventError.Empty => return 3,
+        UeventError.TooBig { asked } => return asked,
+        UeventError.Truncated { have, need } => return have + need + 10,
+    }
+    end
+}
+
+test "a bad libudev magic is refused" {
+    let b = std.bytes.Bytes.new()
+    b.push_str("libudev")
+    b.push_byte(0)
+    let i: u64 = 0
+    while i < 32 {
+        b.push_byte(0)
+        i = i + 1
+    }
+    assert parse_code(b.view_of()) == 1
+}
+
+test "a non-utf8 field and an empty message are refused" {
+    let bad = std.bytes.Bytes.new()
+    bad.push_str("add@/devices/x")
+    bad.push_byte(0)
+    bad.push_byte(255)
+    bad.push_byte(0)
+    assert parse_code(bad.view_of()) == 2
+    let empty = std.bytes.Bytes.new()
+    assert parse_code(empty.view_of()) == 3
+}
+
+test "a length past the uevent buffer is refused" {
+    let b = std.bytes.Bytes.new()
+    b.push_u32_le((MAX_UEVENT_BYTES + 1).to_u32())
+    assert end_code(b.view_of()) == MAX_UEVENT_BYTES + 1
+}
