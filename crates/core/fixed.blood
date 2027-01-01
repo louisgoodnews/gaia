@@ -12,6 +12,7 @@ pub struct Fixed {
 pub enum FixedError {
     Overflow,
     DivByZero,
+    NegativeRoot,
 }
 
 /// The largest raw value, 2^63 - 1.

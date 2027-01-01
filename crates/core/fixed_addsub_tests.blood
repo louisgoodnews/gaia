@@ -4,13 +4,13 @@ namespace gaia.core
 /// True when a + b fails.
 priv fn add_fails(a: i64, b: i64) -> bool {
     try { let _ = add(from_raw(a), from_raw(b))?
-        false } catch { FixedError.Overflow | FixedError.DivByZero => true }
+        false } catch { FixedError.Overflow | FixedError.DivByZero | FixedError.NegativeRoot => true }
 }
 
 /// True when a - b fails.
 priv fn sub_fails(a: i64, b: i64) -> bool {
     try { let _ = sub(from_raw(a), from_raw(b))?
-        false } catch { FixedError.Overflow | FixedError.DivByZero => true }
+        false } catch { FixedError.Overflow | FixedError.DivByZero | FixedError.NegativeRoot => true }
 }
 
 test "add 9223372036854775807 9223372036854775807 fails" { assert add_fails(9223372036854775807, 9223372036854775807) }

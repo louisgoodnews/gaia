@@ -1,0 +1,33 @@
+// Square roots of Q32.32 numbers, by an exact integer search (ADR 0009, TASK-002).
+namespace gaia.core
+
+/// Returns the square root of x, rounded toward zero. It fails with NegativeRoot when x is negative.
+pub fn sqrt(x: Fixed) -> Fixed fails { FixedError } {
+    let raw = to_raw(x)
+    if raw < 0 {
+        fail .NegativeRoot
+    }
+    // sqrt(x) in raw units is floor(sqrt(raw * 2^32)), and raw * 2^32 is a 96-bit number.
+    let n = std.u64.Wide { hi: raw.to_u64() >> 32, lo: raw.to_u64() << 32 }
+    from_raw(isqrt_wide(n).to_i64())
+}
+
+/// Returns floor(sqrt(n)) for a 128-bit n. The root is below 2^48, so 48 bit steps find it exactly.
+priv fn isqrt_wide(n: std.u64.Wide) -> u64 {
+    let res: u64 = 0
+    let k: i64 = 47
+    while k >= 0 {
+        let cand = res + (1 << k.to_u64())
+        if fits_under(cand, n) {
+            res = cand
+        }
+        k = k - 1
+    }
+    res
+}
+
+/// True when cand squared is at most n, compared as 128-bit values.
+priv fn fits_under(cand: u64, n: std.u64.Wide) -> bool {
+    let sq = std.u64.mul_wide(cand, cand)
+    sq.hi < n.hi || (sq.hi == n.hi && sq.lo <= n.lo)
+}

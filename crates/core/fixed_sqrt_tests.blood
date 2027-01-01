@@ -1,0 +1,70 @@
+// Tests for the square root: exact values from a Python reference model, and the negative failures.
+namespace gaia.core
+
+/// True when sqrt fails for this raw value.
+priv fn sqrt_fails(raw: i64) -> bool {
+    try { let _ = sqrt(from_raw(raw))?
+        false } catch { FixedError.Overflow | FixedError.DivByZero | FixedError.NegativeRoot => true }
+}
+
+test "sqrt raw 0" { assert to_raw(sqrt(from_raw(0))?) == 0 }
+test "sqrt raw 1" { assert to_raw(sqrt(from_raw(1))?) == 65536 }
+test "sqrt raw 2" { assert to_raw(sqrt(from_raw(2))?) == 92681 }
+test "sqrt raw 4294967296" { assert to_raw(sqrt(from_raw(4294967296))?) == 4294967296 }
+test "sqrt raw 17179869184" { assert to_raw(sqrt(from_raw(17179869184))?) == 8589934592 }
+test "sqrt raw 8589934592" { assert to_raw(sqrt(from_raw(8589934592))?) == 6074000999 }
+test "sqrt raw 9223372036854775807" { assert to_raw(sqrt(from_raw(9223372036854775807))?) == 199032864766430 }
+test "sqrt raw 4294967297" { assert to_raw(sqrt(from_raw(4294967297))?) == 4294967296 }
+test "sqrt raw 2147483648" { assert to_raw(sqrt(from_raw(2147483648))?) == 3037000499 }
+test "sqrt raw 12884901888" { assert to_raw(sqrt(from_raw(12884901888))?) == 7439101573 }
+test "sqrt raw 1000000000000000000" { assert to_raw(sqrt(from_raw(1000000000000000000))?) == 65536000000000 }
+test "sqrt raw 7283207964119141687" { assert to_raw(sqrt(from_raw(7283207964119141687))?) == 176864750631261 }
+test "sqrt raw 890727360438182992" { assert to_raw(sqrt(from_raw(890727360438182992))?) == 61851797732437 }
+test "sqrt raw 1736392818365009963" { assert to_raw(sqrt(from_raw(1736392818365009963))?) == 86358267513232 }
+test "sqrt raw 3960482443532127989" { assert to_raw(sqrt(from_raw(3960482443532127989))?) == 130422937290005 }
+test "sqrt raw 1585446675937841368" { assert to_raw(sqrt(from_raw(1585446675937841368))?) == 82519340900815 }
+test "sqrt raw 7713914763314685786" { assert to_raw(sqrt(from_raw(7713914763314685786))?) == 182019261707568 }
+test "sqrt raw 4439448776366754703" { assert to_raw(sqrt(from_raw(4439448776366754703))?) == 138084348522062 }
+test "sqrt raw 1090396360377453094" { assert to_raw(sqrt(from_raw(1090396360377453094))?) == 68434031793389 }
+test "sqrt raw 1141153371300629929" { assert to_raw(sqrt(from_raw(1141153371300629929))?) == 70008688099809 }
+test "sqrt raw 914761360679426580" { assert to_raw(sqrt(from_raw(914761360679426580))?) == 62680699802751 }
+test "sqrt raw 4078239883182463692" { assert to_raw(sqrt(from_raw(4078239883182463692))?) == 132347674416710 }
+test "sqrt raw 2456641775679608523" { assert to_raw(sqrt(from_raw(2456641775679608523))?) == 102719015204251 }
+test "sqrt raw 7731750658069747094" { assert to_raw(sqrt(from_raw(7731750658069747094))?) == 182229570095624 }
+test "sqrt raw 1901042282212365707" { assert to_raw(sqrt(from_raw(1901042282212365707))?) == 90359916060249 }
+test "sqrt raw 3465608723044488519" { assert to_raw(sqrt(from_raw(3465608723044488519))?) == 122002770977582 }
+test "sqrt raw 1797276903956378115" { assert to_raw(sqrt(from_raw(1797276903956378115))?) == 87859236989338 }
+test "sqrt raw 9157231070389319135" { assert to_raw(sqrt(from_raw(9157231070389319135))?) == 198317946664534 }
+test "sqrt raw 8588838448975835887" { assert to_raw(sqrt(from_raw(8588838448975835887))?) == 192064521057322 }
+test "sqrt raw 6670017245504332848" { assert to_raw(sqrt(from_raw(6670017245504332848))?) == 169255741211922 }
+test "sqrt raw 4582661622865954733" { assert to_raw(sqrt(from_raw(4582661622865954733))?) == 140293912194519 }
+test "sqrt raw 3316111241534796839" { assert to_raw(sqrt(from_raw(3316111241534796839))?) == 119342319955202 }
+test "sqrt raw 1509958490544479227" { assert to_raw(sqrt(from_raw(1509958490544479227))?) == 80530878147491 }
+test "sqrt raw 5538618668647018159" { assert to_raw(sqrt(from_raw(5538618668647018159))?) == 154234192210592 }
+test "sqrt raw 9133284679170082593" { assert to_raw(sqrt(from_raw(9133284679170082593))?) == 198058473694243 }
+test "sqrt raw 6336008107541988039" { assert to_raw(sqrt(from_raw(6336008107541988039))?) == 164963473560311 }
+test "sqrt raw 8279529517580348704" { assert to_raw(sqrt(from_raw(8279529517580348704))?) == 188574411053764 }
+test "sqrt raw 1350317716114554168" { assert to_raw(sqrt(from_raw(1350317716114554168))?) == 76154910740683 }
+test "sqrt raw 3043013691408259304" { assert to_raw(sqrt(from_raw(3043013691408259304))?) == 114322544958895 }
+test "sqrt raw 6309815957650144511" { assert to_raw(sqrt(from_raw(6309815957650144511))?) == 164622152767743 }
+test "sqrt raw 7778961656703135618" { assert to_raw(sqrt(from_raw(7778961656703135618))?) == 182785081208445 }
+test "sqrt raw 170373689808" { assert to_raw(sqrt(from_raw(170373689808))?) == 27050867376 }
+test "sqrt raw 748671844812" { assert to_raw(sqrt(from_raw(748671844812))?) == 56705564884 }
+test "sqrt raw 771785416847" { assert to_raw(sqrt(from_raw(771785416847))?) == 57574240115 }
+test "sqrt raw 1093474492365" { assert to_raw(sqrt(from_raw(1093474492365))?) == 68530556569 }
+test "sqrt raw 152283242346" { assert to_raw(sqrt(from_raw(152283242346))?) == 25574431481 }
+test "sqrt raw 205471097086" { assert to_raw(sqrt(from_raw(205471097086))?) == 29706760884 }
+test "sqrt raw 596762861270" { assert to_raw(sqrt(from_raw(596762861270))?) == 50626840436 }
+test "sqrt raw 144586432794" { assert to_raw(sqrt(from_raw(144586432794))?) == 24919751208 }
+test "sqrt raw 681617718070" { assert to_raw(sqrt(from_raw(681617718070))?) == 54106615191 }
+test "sqrt raw 982782683557" { assert to_raw(sqrt(from_raw(982782683557))?) == 64969373438 }
+test "sqrt raw 763081052958" { assert to_raw(sqrt(from_raw(763081052958))?) == 57248652094 }
+test "sqrt raw 779372046738" { assert to_raw(sqrt(from_raw(779372046738))?) == 57856524715 }
+test "sqrt raw 1082834681208" { assert to_raw(sqrt(from_raw(1082834681208))?) == 68196330859 }
+test "sqrt raw 476994577152" { assert to_raw(sqrt(from_raw(476994577152))?) == 45262303401 }
+test "sqrt raw 634659728065" { assert to_raw(sqrt(from_raw(634659728065))?) == 52209604251 }
+test "sqrt raw -1 fails" { assert sqrt_fails((-1)) }
+test "sqrt raw -4294967296 fails" { assert sqrt_fails((-4294967296)) }
+test "sqrt raw -9223372036854775808 fails" { assert sqrt_fails((-9223372036854775808)) }
+test "sqrt raw -9223372036854775807 fails" { assert sqrt_fails((-9223372036854775807)) }
+test "sqrt raw -12345 fails" { assert sqrt_fails((-12345)) }

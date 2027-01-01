@@ -4,7 +4,7 @@ namespace gaia.core
 /// True when a * b fails.
 priv fn mul_fails(a: i64, b: i64) -> bool {
     try { let _ = mul(from_raw(a), from_raw(b))?
-        false } catch { FixedError.Overflow | FixedError.DivByZero => true }
+        false } catch { FixedError.Overflow | FixedError.DivByZero | FixedError.NegativeRoot => true }
 }
 
 test "mul -9223372036854775808 -9223372036854775808 fails" { assert mul_fails((-9223372036854775808), (-9223372036854775808)) }

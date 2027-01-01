@@ -4,7 +4,7 @@ namespace gaia.core
 /// True when a / b fails.
 priv fn div_fails(a: i64, b: i64) -> bool {
     try { let _ = div(from_raw(a), from_raw(b))?
-        false } catch { FixedError.Overflow | FixedError.DivByZero => true }
+        false } catch { FixedError.Overflow | FixedError.DivByZero | FixedError.NegativeRoot => true }
 }
 
 test "div -9223372036854775808 4294967296" { assert to_raw(div(from_raw((-9223372036854775808)), from_raw(4294967296))?) == (-9223372036854775808) }
