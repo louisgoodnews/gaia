@@ -22,7 +22,7 @@ updated: 2027-01-01
 
 ## Description
 
-Build a probe that links libvulkan.so.1 through extern service and Link entries, and a second probe that uses dlopen through std. Record which works for the loader, and update ADR 0004.
+Build a probe that links libvulkan.so.1 through extern service and Link entries, and a second probe that uses dlopen through std. Record which works for the loader, and update ADR 0010.
 
 ## Definition of done
 
@@ -33,7 +33,7 @@ Build a probe that links libvulkan.so.1 through extern service and Link entries,
 
 ## Resolution
 
-Linking `libvulkan` by name fails in this sandbox. Runtime loading works: `dlopen`/`dlsym` from libc, then an `@indirect` call inside `std.Unsafe` returned VK_SUCCESS and API 1.3. ADR 0004 now uses the runtime route. Probe in the scratchpad, not committed.
+Linking `libvulkan` by name fails in this sandbox. Runtime loading works: `dlopen`/`dlsym` from libc, then an `@indirect` call inside `std.Unsafe` returned VK_SUCCESS and API 1.3. ADR 0010 now uses the runtime route. Probe in the scratchpad, not committed.
 
 ## Notes
 

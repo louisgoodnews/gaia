@@ -22,7 +22,7 @@ updated: 2027-01-01
 
 ## Description
 
-Write a probe package that multiplies two 64-bit values into a 128-bit result. If Blood has no i128, write the 64×64→128 routine from 32-bit halves and test it. Record the result in ADR 0003 and in the contract section 14.
+Write a probe package that multiplies two 64-bit values into a 128-bit result. If Blood has no i128, write the 64×64→128 routine from 32-bit halves and test it. Record the result in ADR 0009 and in the contract section 14.
 
 ## Definition of done
 
@@ -33,7 +33,7 @@ Write a probe package that multiplies two 64-bit values into a 128-bit result. I
 
 ## Resolution
 
-Blood 0.0.24 has no `i128` or `u128`. `std.u64.mul_wide` gives a correct 64×64→128 product, checked on 2^32 × 2^32. ADR 0003 now wraps it. Probe in the scratchpad, not committed.
+Blood 0.0.24 has no `i128` or `u128`. `std.u64.mul_wide` gives a correct 64×64→128 product, checked on 2^32 × 2^32. ADR 0009 now wraps it. Probe in the scratchpad, not committed.
 
 ## Notes
 

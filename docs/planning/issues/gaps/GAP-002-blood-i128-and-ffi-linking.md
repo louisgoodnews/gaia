@@ -25,7 +25,7 @@ updated: 2027-01-01
 
 ## Current state
 
-ADR 0003 assumed Blood may lack `i128`, and ADR 0004 assumed the Vulkan loader links by name. Probes on Blood 0.0.24 found:
+ADR 0009, since replaced by ADR 0009, assumed Blood may lack `i128`. ADR 0010, whose loader decision ADR 0010 replaces, assumed the Vulkan loader links by name. Probes on Blood 0.0.24 found:
 - No `i128` or `u128` type. `std.u64.mul_wide` gives a tested 64×64→128 product (2^32 × 2^32 gives hi=1, lo=0).
 - Linking `libvulkan` by name fails here: only `libvulkan.so.1` is installed, and `libs` and `ld_flags` refuse `-l:` and versioned names.
 - `dlopen` and `dlsym` from libc work with no link flags, and resolve `vkEnumerateInstanceVersion`.
@@ -33,7 +33,7 @@ ADR 0003 assumed Blood may lack `i128`, and ADR 0004 assumed the Vulkan loader l
 
 ## Desired state
 
-A confirmed integer route (Gaia wraps `std.u64.mul_wide`), and a confirmed loader route, recorded in ADRs 0003 and 0004 and the contract section 14. The Vulkan bindings must then load through the route that works on Arch.
+A confirmed integer route (Gaia wraps `std.u64.mul_wide`), and a confirmed loader route, recorded in ADRs 0009 and 0010 and the contract section 14. The Vulkan bindings must then load through the route that works on Arch.
 
 ## Notes
 
