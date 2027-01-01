@@ -2,13 +2,13 @@
 
 # Board
 
-50 work items. Closed items stay in the Closed column so their resolution is visible.
+51 work items. Closed items stay in the Closed column so their resolution is visible.
 
 ## Backlog (0)
 
 _None._
 
-## Ready (29)
+## Ready (27)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
@@ -22,8 +22,6 @@ _None._
 - [STORY-007](issues/stories/STORY-007-baseline-measurement.md) Baseline measurement · story · high
 - [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) Default and replay contexts · story · high
 - [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) Ledger and manifests · story · high
-- [TASK-020](issues/tasks/TASK-020-matching-hash-test-across-two-contexts.md) Matching-hash test across two contexts · task · high · blocked by TASK-018, TASK-019
-- [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) Fault injection and agent query test · task · high · blocked by TASK-022
 - [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · epic · medium
 - [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · epic · medium
 - [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · epic · medium
@@ -40,12 +38,15 @@ _None._
 - [TASK-012](issues/tasks/TASK-012-write-the-gpak-v0-specification.md) Write the gpak v0 specification · task · medium
 - [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) Build-twice reproducibility gate · task · medium
 
-## In Progress (1)
+## In Progress (2)
 
 - [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
+- [TASK-027](issues/tasks/TASK-027-build-the-m1-scene.md) Build the M1 scene · task · high
 
-## Blocked (2)
+## Blocked (4)
 
+- [TASK-020](issues/tasks/TASK-020-matching-hash-test-across-two-contexts.md) Matching-hash test across two contexts · task · high · blocked by TASK-018, TASK-019, TASK-027
+- [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) Fault injection and agent query test · task · high · blocked by TASK-022, TASK-027
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 

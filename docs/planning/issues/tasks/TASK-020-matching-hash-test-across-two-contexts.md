@@ -2,12 +2,12 @@
 id: TASK-020
 type: task
 title: "Matching-hash test across two contexts"
-status: ready
+status: blocked
 resolution: null
 priority: high
 story: STORY-008
 milestone: MS-002
-blocked_by: [TASK-018, TASK-019]
+blocked_by: [TASK-018, TASK-019, TASK-027]
 blocks: []
 relates_to: []
 duplicate_of: null
