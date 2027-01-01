@@ -50,12 +50,11 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 42 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
 | 43 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
 | 44 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |
-| 45 | [TASK-035](issues/tasks/TASK-035-test-the-no-system-path-of-the-fault-query.md) | Test the no-system path of the fault query | task | medium | - | ready | - |
-| 46 | [TASK-036](issues/tasks/TASK-036-correct-the-documents-that-still-describe-the-position-write.md) | Correct the documents that still describe the position-writer fallback | task | medium | - | ready | - |
-| 47 | [TASK-042](issues/tasks/TASK-042-specify-the-event-stream-contract-and-adr.md) | Specify the event stream contract and ADR | task | medium | - | ready | - |
-| 48 | [TASK-043](issues/tasks/TASK-043-implement-region-backed-event-streams.md) | Implement region-backed event streams | task | medium | - | backlog | TASK-042 |
-| 49 | [TASK-044](issues/tasks/TASK-044-enforce-event-stream-access-in-manifests.md) | Enforce event stream access in manifests | task | medium | - | backlog | TASK-043 |
-| 50 | [TASK-045](issues/tasks/TASK-045-add-causal-parent-facts-and-notification-summaries-to-ledger.md) | Add causal parent facts and notification summaries to ledger | task | medium | - | backlog | TASK-043 |
-| 51 | [TASK-046](issues/tasks/TASK-046-expose-causal-lineage-query-over-protocol.md) | Expose causal lineage query over the protocol | task | medium | - | backlog | TASK-045 |
-| 52 | [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) | Prototype dirty-chunk reactive rules in gaia.scene | task | medium | - | backlog | TASK-044, TASK-045 |
-| 53 | [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) | Verify event stream determinism and zero-alloc budget | task | medium | - | backlog | TASK-042 |
+| 45 | [TASK-036](issues/tasks/TASK-036-correct-the-documents-that-still-describe-the-position-write.md) | Correct the documents that still describe the position-writer fallback | task | medium | - | ready | - |
+| 46 | [TASK-042](issues/tasks/TASK-042-specify-the-event-stream-contract-and-adr.md) | Specify the event stream contract and ADR | task | medium | - | ready | - |
+| 47 | [TASK-043](issues/tasks/TASK-043-implement-region-backed-event-streams.md) | Implement region-backed event streams | task | medium | - | backlog | TASK-042 |
+| 48 | [TASK-044](issues/tasks/TASK-044-enforce-event-stream-access-in-manifests.md) | Enforce event stream access in manifests | task | medium | - | backlog | TASK-043 |
+| 49 | [TASK-045](issues/tasks/TASK-045-add-causal-parent-facts-and-notification-summaries-to-ledger.md) | Add causal parent facts and notification summaries to ledger | task | medium | - | backlog | TASK-043 |
+| 50 | [TASK-046](issues/tasks/TASK-046-expose-causal-lineage-query-over-protocol.md) | Expose causal lineage query over the protocol | task | medium | - | backlog | TASK-045 |
+| 51 | [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) | Prototype dirty-chunk reactive rules in gaia.scene | task | medium | - | backlog | TASK-044, TASK-045 |
+| 52 | [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) | Verify event stream determinism and zero-alloc budget | task | medium | - | backlog | TASK-042 |
