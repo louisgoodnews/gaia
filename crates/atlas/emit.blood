@@ -1,0 +1,98 @@
+// The file bytes: a header, an index, then each chunk at the offset the plan stored.
+namespace gaia.atlas
+
+/// Writes the 64-byte header for count sections whose payload starts at payload.
+priv fn push_header(mut b: std.bytes.Bytes, count: u64, payload: u64) {
+    b.push_byte('G')
+    b.push_byte('P')
+    b.push_byte('A')
+    b.push_byte('K')
+    b.push_u16_le(0)
+    b.push_u16_le(64)
+    b.push_u16_le(0)
+    b.push_u16_le(0)
+    b.push_u32_le(count.to_u32())
+    b.push_u64_le(64)
+    b.push_u32_le(64)
+    b.push_u32_le(0)
+    b.push_u64_le(payload)
+    push_zeros(mut b, 24)
+}
+
+/// The absolute offset of chunk i. A missing index is zero, which a planned chunk does not use.
+priv fn planned_offset(chunks: Vec<Planned>, i: u64) -> u64 {
+    let .Some(c) = chunks.get_view(i) else { return 0 }
+    c.offset
+}
+
+/// Writes index entry i. The codec is raw, so stored_length equals the payload length, and reserved is zero.
+priv fn push_entry(mut b: std.bytes.Bytes, chunks: Vec<Planned>, i: u64) {
+    let .Some(c) = chunks.get_view(i) else { return }
+    let len = c.bytes.len()
+    let hash = c.hash
+    let offset = c.offset
+    let kind = c.section_type
+    let align = c.align
+    b.push_bytes(hash)
+    b.push_u64_le(offset)
+    b.push_u64_le(len)
+    b.push_u64_le(len)
+    b.push_u16_le(0)
+    b.push_u16_le(kind)
+    b.push_u16_le(align)
+    b.push_u16_le(0)
+}
+
+/// Writes the index in chunk order.
+priv fn push_index(mut b: std.bytes.Bytes, chunks: Vec<Planned>) {
+    let i: u64 = 0
+    while i < chunks.len() {
+        push_entry(mut b, chunks, i)
+        i = i + 1
+    }
+}
+
+/// Writes chunk i at its offset, padding with zeros from cursor, and returns the cursor after it.
+priv fn write_chunk(mut b: std.bytes.Bytes, chunks: Vec<Planned>, i: u64, cursor: u64) -> u64 {
+    let offset = planned_offset(chunks, i)
+    let bytes = planned_bytes(chunks, i)
+    if offset > cursor {
+        push_zeros(mut b, offset - cursor)
+    }
+    let next = offset + bytes.len()
+    b.push_bytes(bytes)
+    next
+}
+
+/// Writes the payload, with zero padding so each chunk starts at its offset. The file ends on the last payload byte.
+priv fn push_payload(mut b: std.bytes.Bytes, chunks: Vec<Planned>, payload: u64) {
+    let cursor = payload
+    let i: u64 = 0
+    while i < chunks.len() {
+        cursor = write_chunk(mut b, chunks, i, cursor)
+        i = i + 1
+    }
+}
+
+/// Builds the file. count is the number of chunks. payload is the payload offset the header records. Returns the bytes.
+priv fn emit(count: u64, payload: u64, chunks: Vec<Planned>) -> Vec<u8> {
+    let b = std.bytes.Bytes.new()
+    push_header(mut b, count, payload)
+    push_index(mut b, chunks)
+    push_payload(mut b, chunks, payload)
+    std.bytes.Bytes.into_vec(move b)
+}
+
+/// Writes a pack for assets. Returns the file bytes. Fails with BadAsset for a bad name, or BadLayout if a size does not fit.
+priv fn write_pack(assets: Vec<Blob>) -> Vec<u8> fails { ReadError } {
+    check_names(assets)?
+    let buffers = plan_buffers(assets)
+    let manifest = manifest_bytes(assets)
+    let count = add_layout(1, buffers.len())?
+    if count > 4294967295 {
+        fail .BadLayout
+    }
+    let payload = payload_at(count)?
+    let chunks = place_all(move manifest, buffers, payload)?
+    emit(count, payload, chunks)
+}

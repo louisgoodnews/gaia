@@ -8,7 +8,7 @@ priority: medium
 story: STORY-005
 milestone: MS-001
 blocked_by: []
-blocks: [TASK-014]
+blocks: []
 relates_to: []
 duplicate_of: null
 references: [docs/adr/0007-gpak-content-addressed-container.md, docs/engine/CONTRACT.md, docs/engine/gpak-v0.md]
