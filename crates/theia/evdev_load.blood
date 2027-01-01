@@ -1,0 +1,32 @@
+// Little-endian loads for evdev records and uevent headers. The caller has checked the range (TASK-009).
+namespace gaia.theia
+
+/// The u16 at byte index `at`, little-endian. Traps when `at + 2` is past the end of `bytes`.
+priv fn u16_le_at(bytes: [u8], at: u64) -> u16 {
+    bytes[at].to_u16() | (bytes[at + 1].to_u16() << 8)
+}
+
+/// The u32 at byte index `at`, little-endian. Traps when `at + 4` is past the end of `bytes`.
+priv fn u32_le_at(bytes: [u8], at: u64) -> u32 {
+    let b0 = bytes[at].to_u32()
+    let b1 = bytes[at + 1].to_u32()
+    let b2 = bytes[at + 2].to_u32()
+    let b3 = bytes[at + 3].to_u32()
+    b0 | (b1 << 8) | (b2 << 16) | (b3 << 24)
+}
+
+/// The u64 at byte index `at`, little-endian. Traps when `at + 8` is past the end of `bytes`.
+priv fn u64_le_at(bytes: [u8], at: u64) -> u64 {
+    let n: u64 = 0
+    let i: u64 = 0
+    while i < 8 {
+        n = n | (bytes[at + i].to_u64() << (i * 8))
+        i = i + 1
+    }
+    n
+}
+
+/// The i32 at byte index `at`, little-endian two's complement. Traps when `at + 4` is past the end.
+priv fn i32_le_at(bytes: [u8], at: u64) -> i32 {
+    std.u32.to_i32(u32_le_at(bytes, at))
+}

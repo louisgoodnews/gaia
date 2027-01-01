@@ -1,0 +1,98 @@
+// NUL-separated uevent fields: the kernel's ACTION@DEVPATH header, then KEY=VALUE pairs (TASK-009).
+namespace gaia.theia
+
+@derive(Copy, Eq)
+/// Where the first field of a kernel message may be ACTION@DEVPATH instead of a KEY=VALUE pair.
+priv enum FieldPlace {
+    Header,
+    Property,
+}
+
+/// An event with empty strings and joystick clear.
+priv fn blank_uevent() -> Uevent {
+    Uevent { action: "", devpath: "", subsystem: "", devname: "", name: "", joystick: false }
+}
+
+/// Drops one pair of surrounding double quotes, which is how the kernel prints NAME=.
+priv fn unquote(text: str) -> str {
+    if text.len() >= 2 && text.byte(0) == '"' && text.byte(text.len() - 1) == '"' {
+        return text[1..text.len() - 1].clone()
+    }
+    text
+}
+
+/// Stores one KEY=VALUE pair. A KEY bitmap or ID_INPUT_JOYSTICK=1 marks the device as a pad.
+priv fn store_pair(key: str, value: str, mut e: Uevent) {
+    if key == "ACTION" {
+        e.action = value
+    } else if key == "DEVPATH" {
+        e.devpath = value
+    } else if key == "SUBSYSTEM" {
+        e.subsystem = value
+    } else if key == "DEVNAME" {
+        e.devname = value
+    } else if key == "NAME" {
+        e.name = unquote(value)
+    } else if key == "ID_INPUT_JOYSTICK" && value == "1" {
+        e.joystick = true
+    } else if key == "KEY" && key_is_gamepad(value) {
+        e.joystick = true
+    }
+}
+
+/// Reads ACTION@DEVPATH, the first field of a kernel kobject uevent.
+priv fn store_header(text: str, mut e: Uevent) {
+    let at = text.find("@") catch { std.NotFound => return }
+    e.action = text[0..at].clone()
+    e.devpath = text[at + 1..text.len()].clone()
+}
+
+/// Reads one field. The first kernel field may be the ACTION@DEVPATH header. Later fields are KEY=VALUE.
+priv fn store_field(text: str, mut e: Uevent, place: FieldPlace) {
+    if place is FieldPlace.Header && !text.contains("=") {
+        store_header(text, mut e)
+        return
+    }
+    let at = text.find("=") catch { std.NotFound => return }
+    let key = text[0..at].clone()
+    if key.is_empty() {
+        return
+    }
+    store_pair(key, text[at + 1..text.len()].clone(), mut e)
+}
+
+/// The index of the next 0 in `bytes[at..to]`, or `to` when the field runs to the end.
+priv fn field_end(bytes: [u8], at: u64, to: u64) -> u64 {
+    let i = at
+    while i < to && bytes[i] != 0 {
+        i = i + 1
+    }
+    i
+}
+
+/// UTF-8 text for one field. Fails when the bytes are not UTF-8.
+priv fn field_text(bytes: [u8], from: u64, to: u64) -> str fails { UeventError } {
+    std.bytes.to_str(bytes[from..to]) catch { std.Malformed { .. } => fail UeventError.NotUtf8 }
+}
+
+/// Reads NUL-separated fields in `bytes[from..to]` into one event. Fails when no action was set, or a field is not UTF-8.
+priv fn parse_fields(bytes: [u8], from: u64, to: u64) -> Uevent fails { UeventError } {
+    let e = blank_uevent()
+    let at = from
+    let place = FieldPlace.Header
+    while at < to {
+        let end = field_end(bytes, at, to)
+        if at < end {
+            store_field(field_text(bytes, at, end)?, mut e, place)
+            place = FieldPlace.Property
+        }
+        at = end
+        if at < to {
+            at = at + 1
+        }
+    }
+    if e.action.is_empty() {
+        fail UeventError.Empty
+    }
+    e
+}

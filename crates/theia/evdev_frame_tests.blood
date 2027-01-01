@@ -1,0 +1,78 @@
+// Tests that evdev events fold into latched gamepad frames. No device is opened (TASK-009).
+namespace gaia.theia
+
+priv fn ev(kind: u16, code: u16, value: i32) -> EvdevEvent {
+    EvdevEvent { sec: 0, usec: 0, kind: kind, code: code, value: value }
+}
+
+priv fn push_ev(mut b: std.bytes.Bytes, kind: u16, code: u16, value: i32) {
+    b.push_u64_le(0)
+    b.push_u64_le(0)
+    b.push_u16_le(kind)
+    b.push_u16_le(code)
+    b.push_u32_le(std.i32.to_u32(value))
+}
+
+test "a press latches across a second report" {
+    let events: Vec<EvdevEvent> = []
+    events.push(ev(EV_KEY, BTN_SOUTH, 1))
+    events.push(ev(EV_SYN, SYN_REPORT, 0))
+    events.push(ev(EV_SYN, SYN_REPORT, 0))
+    let frames = frames_of(events.view_of())
+    assert frames.len() == 2
+    assert frames[0].buttons == 1
+    assert frames[1].buttons == 1
+    assert !frames[0].dropped
+    assert !frames[1].dropped
+}
+
+test "a release clears the button and the axis sticks" {
+    let events: Vec<EvdevEvent> = []
+    events.push(ev(EV_KEY, BTN_SOUTH, 1))
+    events.push(ev(EV_ABS, ABS_X, -1000))
+    events.push(ev(EV_ABS, ABS_HAT0Y, 1))
+    events.push(ev(EV_KEY, BTN_DPAD_UP, 1))
+    events.push(ev(EV_SYN, SYN_REPORT, 0))
+    events.push(ev(EV_KEY, BTN_SOUTH, 0))
+    events.push(ev(EV_SYN, SYN_REPORT, 0))
+    let frames = frames_of(events.view_of())
+    let south: u64 = 1
+    let dpad: u64 = 1 << 16
+    assert frames.len() == 2
+    assert frames[0].buttons == south + dpad
+    assert frames[0].axes.x == -1000
+    assert frames[0].axes.hat_y == 1
+    assert frames[1].buttons == dpad
+    assert frames[1].axes.x == -1000
+}
+
+test "a dropped mark covers only the following report" {
+    let events: Vec<EvdevEvent> = []
+    events.push(ev(EV_SYN, SYN_DROPPED, 0))
+    events.push(ev(EV_KEY, BTN_SOUTH, 2))
+    events.push(ev(EV_SYN, SYN_REPORT, 0))
+    events.push(ev(EV_SYN, SYN_REPORT, 0))
+    let frames = frames_of(events.view_of())
+    assert frames.len() == 2
+    assert frames[0].dropped
+    assert frames[0].buttons == 1
+    assert !frames[1].dropped
+    assert frames[1].buttons == 1
+}
+
+test "events with no report are not a frame" {
+    let events: Vec<EvdevEvent> = []
+    events.push(ev(EV_KEY, BTN_SOUTH, 1))
+    assert frames_of(events.view_of()).len() == 0
+}
+
+test "parsed event bytes fold into one frame" {
+    let b = std.bytes.Bytes.new()
+    push_ev(mut b, EV_KEY, BTN_SOUTH, 1)
+    push_ev(mut b, EV_ABS, ABS_RZ, 40)
+    push_ev(mut b, EV_SYN, SYN_REPORT, 0)
+    let frames = frames_of(read_events(b.view_of())?)
+    assert frames.len() == 1
+    assert frames[0].buttons == 1
+    assert frames[0].axes.rz == 40
+}

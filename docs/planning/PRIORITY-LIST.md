@@ -37,7 +37,7 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 29 | [STORY-034](issues/stories/STORY-034-rollback-and-merkle-desync.md) | Rollback and Merkle desync | story | medium | - | backlog | - |
 | 30 | [STORY-035](issues/stories/STORY-035-one-measured-explore-prototype.md) | One measured explore prototype | story | medium | - | backlog | EPIC-030 |
 | 31 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | in-progress | - |
-| 32 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | ready | - |
+| 32 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | in-progress | - |
 | 33 | [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) | Specify the shader IR subset | task | medium | - | in-progress | - |
 | 34 | [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) | Emit and validate SPIR-V | task | medium | - | blocked | TASK-010 |
 | 35 | [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) | gpak reader, writer and gaia inspect | task | medium | - | blocked | TASK-012, TASK-013 |

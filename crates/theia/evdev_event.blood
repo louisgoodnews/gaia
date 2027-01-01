@@ -1,0 +1,52 @@
+// One Linux evdev input_event, and a reader for a whole number of them (TASK-009, ADR 0005).
+namespace gaia.theia
+
+/// Why a byte slice is not a whole number of evdev events.
+pub enum EvdevError {
+    /// The slice length is not a multiple of EVDEV_EVENT_BYTES. leftover is the extra tail, or the short read.
+    Short { leftover: u64 },
+}
+
+@derive(Copy, Eq, Show)
+/// One Linux input_event. sec and usec are the kernel timestamp, not simulation time.
+pub struct EvdevEvent {
+    /// Seconds of the kernel timestamp.
+    pub sec: u64,
+    /// Microseconds of the kernel timestamp.
+    pub usec: u64,
+    /// EV_SYN, EV_KEY, EV_ABS, or some other Linux event type.
+    pub kind: u16,
+    /// The code inside kind: a button, an axis, or a sync code.
+    pub code: u16,
+    /// Pressed, released, or an axis position. Negative axis values are in range.
+    pub value: i32,
+}
+
+/// Reads the event that starts at byte index `at`. Fails when fewer than EVDEV_EVENT_BYTES bytes remain.
+pub fn read_event(bytes: [u8], at: u64) -> EvdevEvent fails { EvdevError } {
+    if at > bytes.len() || bytes.len() - at < EVDEV_EVENT_BYTES {
+        let left = if at >= bytes.len() { 0 } else { bytes.len() - at }
+        fail EvdevError.Short { leftover: left }
+    }
+    EvdevEvent {
+        sec: u64_le_at(bytes, at),
+        usec: u64_le_at(bytes, at + 8),
+        kind: u16_le_at(bytes, at + 16),
+        code: u16_le_at(bytes, at + 18),
+        value: i32_le_at(bytes, at + 20),
+    }
+}
+
+/// Reads every event in `bytes`. An empty slice is zero events. Fails when the length is not a multiple of 24.
+pub fn read_events(bytes: [u8]) -> Vec<EvdevEvent> fails { EvdevError } {
+    if bytes.len() % EVDEV_EVENT_BYTES != 0 {
+        fail EvdevError.Short { leftover: bytes.len() % EVDEV_EVENT_BYTES }
+    }
+    let out: Vec<EvdevEvent> = []
+    let at: u64 = 0
+    while at < bytes.len() {
+        out.push(read_event(bytes, at)?)
+        at = at + EVDEV_EVENT_BYTES
+    }
+    out
+}

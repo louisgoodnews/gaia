@@ -2,7 +2,7 @@
 id: TASK-009
 type: task
 title: "Gamepad input with hot-plug"
-status: ready
+status: in-progress
 resolution: null
 priority: medium
 story: STORY-003
@@ -26,15 +26,19 @@ Read gamepads from evdev and handle hot-plug through udev or netlink, without re
 
 ## Definition of done
 
-- [ ] Code implemented
-- [ ] Unit and integration tests added or updated
+- [x] Code implemented
+- [x] Unit and integration tests added or updated
 - [ ] `scripts/check.sh` passes
-- [ ] Docs updated if behaviour changed
+- [x] Docs updated if behaviour changed
 
 ## Resolution
 
-Not started.
+Not closed. `crates/theia` parses Linux x86-64 evdev `input_event` bytes into gamepad frames, and parses a kernel kobject uevent or a libudev monitor message into a slot table that adds and removes pads without restarting. Tests feed those bytes. The gate has not been run.
+
+The package does not open `/dev/input` or a netlink socket. `gaia.theia` has `caps: []`. `std.sys.Fs` cannot issue evdev ioctls, and Blood has no host service for `AF_NETLINK` (`std.sys.Net` is IP). A new host service is required before a real pad can be read. That gap is recorded on the forum.
 
 ## Notes
 
 Follows from the approved recommendations in the engine contract ([docs/engine/CONTRACT.md](../../engine/CONTRACT.md)).
+
+`read_events` and `frames_of` are the evdev half. `parse_uevent` and `PadTable.apply_sequence` are the hot-plug half. A pad is an input event node (`input/eventN` or `/dev/input/eventN`) with `ID_INPUT_JOYSTICK=1` or with bit `BTN_GAMEPAD` set in the kernel `KEY=` bitmap. Joydev `input/jsN` nodes are ignored. Keymap parsing stays out of scope (TASK-008). No Wayland display is opened, and the generated bindings are unchanged.

@@ -1,0 +1,85 @@
+// One kernel kobject uevent, or one libudev monitor message, as the fields a gamepad hot-plug needs (TASK-009).
+namespace gaia.theia
+
+/// Magic in a libudev netlink monitor header, so a kernel uevent is not read as one.
+pub const UDEV_MONITOR_MAGIC: u32 = 0xfeedcafe
+
+/// Bytes in the libudev monitor header this parser understands, through the tag bloom fields.
+pub const UDEV_HEADER_BYTES: u64 = 40
+
+/// The largest uevent body apply_sequence accepts. This is the kernel uevent buffer size.
+pub const MAX_UEVENT_BYTES: u64 = 8192
+
+/// Why a uevent or a length-prefixed sequence could not be read.
+pub enum UeventError {
+    /// The slice ended before a header or a body of the stated size.
+    Truncated { have: u64, need: u64 },
+    /// The bytes started with "libudev" but the magic was not UDEV_MONITOR_MAGIC.
+    BadMagic,
+    /// A field was not UTF-8. Kernel and udev text is UTF-8.
+    NotUtf8,
+    /// The message named no action.
+    Empty,
+    /// A length prefix was above MAX_UEVENT_BYTES.
+    TooBig { asked: u64 },
+}
+
+/// The fields the hot-plug table reads. Unknown keys are dropped. joystick is ID_INPUT_JOYSTICK=1 or a KEY bitmap with BTN_GAMEPAD.
+pub struct Uevent {
+    pub action: str,
+    pub devpath: str,
+    pub subsystem: str,
+    pub devname: str,
+    pub name: str,
+    pub joystick: bool,
+}
+
+/// True when the slice begins with the 8-byte libudev monitor prefix.
+priv fn is_udev_prefix(bytes: [u8]) -> bool {
+    bytes.len() >= 8 && std.bytes.starts_with(bytes, b"libudev\x00")
+}
+
+/// Reads a libudev monitor message: a 40-byte header, then the property buffer at the header's offset.
+priv fn parse_udev(bytes: [u8]) -> Uevent fails { UeventError } {
+    if bytes.len() < UDEV_HEADER_BYTES {
+        fail UeventError.Truncated { have: bytes.len(), need: UDEV_HEADER_BYTES }
+    }
+    if u32_le_at(bytes, 8) != UDEV_MONITOR_MAGIC {
+        fail UeventError.BadMagic
+    }
+    let off = u32_le_at(bytes, 16).to_u64()
+    let len = u32_le_at(bytes, 20).to_u64()
+    if off < UDEV_HEADER_BYTES || off > bytes.len() {
+        fail UeventError.Truncated { have: bytes.len(), need: UDEV_HEADER_BYTES }
+    }
+    if len > bytes.len() - off {
+        fail UeventError.Truncated { have: bytes.len() - off, need: len }
+    }
+    parse_fields(bytes, off, off + len)
+}
+
+/// Reads one kernel kobject uevent, or one libudev monitor message when the slice starts with "libudev".
+/// Returns the fields the hot-plug table needs. Fails on a short header, a bad magic, non-UTF-8 text, or a missing action.
+pub fn parse_uevent(bytes: [u8]) -> Uevent fails { UeventError } {
+    if is_udev_prefix(bytes) {
+        return parse_udev(bytes)
+    }
+    parse_fields(bytes, 0, bytes.len())
+}
+
+/// The end offset of the length-prefixed message that starts at `at`. Four little-endian bytes give the body length.
+/// Fails when the header or the body is cut off, or when the length is above MAX_UEVENT_BYTES.
+pub fn message_end(bytes: [u8], at: u64) -> u64 fails { UeventError } {
+    if at > bytes.len() || bytes.len() - at < 4 {
+        let have = if at >= bytes.len() { 0 } else { bytes.len() - at }
+        fail UeventError.Truncated { have: have, need: 4 }
+    }
+    let n = u32_le_at(bytes, at).to_u64()
+    if n > MAX_UEVENT_BYTES {
+        fail UeventError.TooBig { asked: n }
+    }
+    if bytes.len() - at - 4 < n {
+        fail UeventError.Truncated { have: bytes.len() - at - 4, need: n }
+    }
+    at + 4 + n
+}

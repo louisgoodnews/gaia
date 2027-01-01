@@ -1,0 +1,110 @@
+// Tests that a fake uevent sequence adds and removes pads on one table. No socket is opened (TASK-009).
+namespace gaia.theia
+
+priv fn push_field(mut b: std.bytes.Bytes, field: str) {
+    b.push_str(field)
+    b.push_byte(0)
+}
+
+priv fn kernel(action: str, path: str, devname: str, name: str, joystick: bool) -> std.bytes.Bytes {
+    let b = std.bytes.Bytes.new()
+    push_field(mut b, "${action}@${path}")
+    push_field(mut b, "ACTION=${action}")
+    push_field(mut b, "DEVPATH=${path}")
+    push_field(mut b, "SUBSYSTEM=input")
+    push_field(mut b, "DEVNAME=${devname}")
+    push_field(mut b, "NAME=${name}")
+    if joystick {
+        push_field(mut b, "ID_INPUT_JOYSTICK=1")
+    }
+    b
+}
+
+priv fn push_msg(mut out: std.bytes.Bytes, payload: std.bytes.Bytes) {
+    out.push_u32_le(payload.len().to_u32())
+    out.push_bytes(payload.view_of())
+}
+
+priv fn seq_code(mut t: PadTable, bytes: [u8]) -> u64 {
+    let effects = t.apply_sequence(bytes) catch {
+        UeventError.Truncated { have, need } => return have + need,
+        UeventError.TooBig { asked } => return asked,
+        UeventError.BadMagic => return 1,
+        UeventError.NotUtf8 => return 2,
+        UeventError.Empty => return 3,
+    }
+    effects.len()
+}
+
+test "pads come and go on one table, and a joydev node is ignored" {
+    let seq = std.bytes.Bytes.new()
+    push_msg(mut seq, kernel("add", "/devices/a", "input/event3", "Pad", true))
+    push_msg(mut seq, kernel("add", "/devices/m", "input/event5", "Mouse", false))
+    push_msg(mut seq, kernel("change", "/devices/a", "input/event3", "Pad2", true))
+    push_msg(mut seq, kernel("remove", "/devices/a", "input/event3", "Pad2", true))
+    push_msg(mut seq, kernel("remove", "/devices/a", "input/event3", "Pad2", true))
+    push_msg(mut seq, kernel("add", "/devices/a", "input/event3", "Pad", true))
+    push_msg(mut seq, kernel("add", "/devices/b", "input/event4", "PadB", true))
+    push_msg(mut seq, kernel("remove", "/devices/b", "input/event4", "PadB", true))
+    push_msg(mut seq, kernel("add", "/devices/c", "/dev/input/event6", "PadC", true))
+    push_msg(mut seq, kernel("remove", "/devices/z", "input/event9", "No", true))
+    push_msg(mut seq, kernel("add", "/devices/a", "input/event3", "Pad", true))
+    push_msg(mut seq, kernel("add", "/devices/j", "input/js0", "Js", true))
+    push_msg(mut seq, kernel("bind", "/devices/a", "input/event3", "Pad", true))
+    let table = PadTable.new()
+    let effects = table.apply_sequence(seq.view_of())?
+    assert effects.len() == 13
+    assert effects[0] == Hotplug.Added { index: 0 }
+    assert effects[1] == Hotplug.Ignored
+    assert effects[2] == Hotplug.Updated { index: 0 }
+    assert effects[3] == Hotplug.Removed { index: 0 }
+    assert effects[4] == Hotplug.Ignored
+    assert effects[5] == Hotplug.Added { index: 0 }
+    assert effects[6] == Hotplug.Added { index: 1 }
+    assert effects[7] == Hotplug.Removed { index: 1 }
+    assert effects[8] == Hotplug.Added { index: 1 }
+    assert effects[9] == Hotplug.Ignored
+    assert effects[10] == Hotplug.Updated { index: 0 }
+    assert effects[11] == Hotplug.Ignored
+    assert effects[12] == Hotplug.Ignored
+    assert table.len() == 2
+    let a = table.slot(0).get()?
+    assert a.index == 0
+    assert a.present
+    assert a.devpath == "/devices/a"
+    assert a.devname == "input/event3"
+    assert a.name == "Pad"
+    let c = table.slot(1).get()?
+    assert c.index == 1
+    assert c.present
+    assert c.devpath == "/devices/c"
+    assert c.devname == "/dev/input/event6"
+    assert c.name == "PadC"
+}
+
+test "a kernel KEY bitmap adds a pad without the udev joystick flag" {
+    let seq = std.bytes.Bytes.new()
+    let body = std.bytes.Bytes.new()
+    push_field(mut body, "add@/devices/key")
+    push_field(mut body, "ACTION=add")
+    push_field(mut body, "DEVPATH=/devices/key")
+    push_field(mut body, "SUBSYSTEM=input")
+    push_field(mut body, "DEVNAME=input/event8")
+    push_field(mut body, "KEY=1000000000000 0 0 0 0")
+    push_msg(mut seq, body)
+    let table = PadTable.new()
+    let effects = table.apply_sequence(seq.view_of())?
+    assert effects.len() == 1
+    assert effects[0] == Hotplug.Added { index: 0 }
+    let slot = table.slot(0).get()?
+    assert slot.present
+    assert slot.name == ""
+}
+
+test "a cut-off sequence is refused and does not add a pad" {
+    let b = std.bytes.Bytes.new()
+    b.push_u32_le(5)
+    let table = PadTable.new()
+    assert seq_code(mut table, b.view_of()) == 5
+    assert table.len() == 0
+}
