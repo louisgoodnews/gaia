@@ -1,0 +1,124 @@
+// Tests for causal lineage: a parent chain, a missing fact, a cycle, frame order, and hash divergence (TASK-046).
+namespace gaia.ledger
+
+priv fn lineage_fact(id: u64, has_parent: bool, parent: u64, frame: u64, seq: u32, stage: u8, value: i64) -> CausalFact {
+    CausalFact {
+        fact_id: id, has_parent: has_parent, causal_parent: parent, frame: frame, namespace_id: 1, system_id: 1,
+        stream_id: 1, sequence: seq, stage_tag: stage, entity: id, value_a: value, value_b: 0,
+    }
+}
+
+priv fn lineage_tag(tag: u8) -> [u8; 32] {
+    let h: [u8; 32] = [0; 32]
+    h[0] = tag
+    h
+}
+
+priv fn lineage_summary(frame: u64, cost: u32) -> DispatchSummary {
+    DispatchSummary {
+        frame: frame, phase_id: 1, stream_id: 1, event_count: 1, consumer_count: 0, consumers: [0, 0, 0, 0],
+        outcome: DispatchOutcome.Ok, error_count: 0, cost_ns: cost, budget_ns: 1000,
+    }
+}
+
+priv fn two_frame_chain(changed: i64, cost: u32) -> CausalLedger {
+    let l = new_causal_ledger()
+    let fs0 = begin_causal_frame(l)
+    let ss0 = begin_causal_summaries(l)
+    push_causal_fact(mut l, lineage_fact(1, false, 0, 0, 0, STAGE_INPUT, 1))
+    push_dispatch_summary(mut l, lineage_summary(0, cost))
+    let _h = seal_causal_frame(mut l, 0, lineage_tag(1), fs0, ss0)
+    let fs1 = begin_causal_frame(l)
+    let ss1 = begin_causal_summaries(l)
+    push_causal_fact(mut l, lineage_fact(2, true, 1, 1, 0, STAGE_FACT, changed))
+    push_dispatch_summary(mut l, lineage_summary(1, cost))
+    let _h = seal_causal_frame(mut l, 1, lineage_tag(2), fs1, ss1)
+    l
+}
+
+test "lineage_of returns Input then System then Fact, and find_fact ignores cost_ns" {
+    let l = new_causal_ledger()
+    push_causal_fact(mut l, lineage_fact(2, true, 1, 0, 1, STAGE_SYSTEM, 4))
+    push_causal_fact(mut l, lineage_fact(3, true, 2, 0, 2, STAGE_FACT, 5))
+    push_causal_fact(mut l, lineage_fact(1, false, 77, 0, 0, STAGE_INPUT, 3))
+    push_dispatch_summary(mut l, lineage_summary(0, 50))
+    let chain = lineage_of(l, 3)?
+    assert chain.len() == 3
+    assert chain[0].fact_id == 1 && chain[0].stage_tag == STAGE_INPUT && !chain[0].has_parent && chain[0].causal_parent == 77
+    assert chain[1].fact_id == 2 && chain[1].stage_tag == STAGE_SYSTEM && chain[1].causal_parent == 1
+    assert chain[2].fact_id == 3 && chain[2].stage_tag == STAGE_FACT && chain[2].causal_parent == 2
+    l.summaries[0].cost_ns = 999999
+    l.summaries[0].budget_ns = 1
+    let .Some(found) = find_fact(l, 3) else { fail LineageError.Missing { fact_id: 3 } }
+    assert found.fact_id == 3 && found.value_a == 5 && found.stage_tag == STAGE_FACT
+}
+
+test "find_fact and lineage_of report a fact that is not stored" {
+    let l = new_causal_ledger()
+    push_causal_fact(mut l, lineage_fact(1, false, 0, 0, 0, STAGE_INPUT, 1))
+    assert find_fact(l, 4).is_none()
+    let missing = try {
+        lineage_of(l, 4)?
+        false
+    } catch {
+        LineageError.Missing { fact_id } => fact_id == 4,
+        _ => ?,
+    }
+    assert missing
+}
+
+test "lineage_of stops when a parent id repeats" {
+    let l = new_causal_ledger()
+    push_causal_fact(mut l, lineage_fact(1, true, 2, 0, 0, STAGE_INPUT, 1))
+    push_causal_fact(mut l, lineage_fact(2, true, 1, 0, 1, STAGE_SYSTEM, 1))
+    let cycled = try {
+        lineage_of(l, 1)?
+        false
+    } catch {
+        LineageError.Cycle { fact_id } => fact_id == 1,
+        _ => ?,
+    }
+    assert cycled
+}
+
+test "lineage_of reports a parent that is not stored" {
+    let l = new_causal_ledger()
+    push_causal_fact(mut l, lineage_fact(5, true, 9, 0, 0, STAGE_FACT, 1))
+    let missing = try {
+        lineage_of(l, 5)?
+        false
+    } catch {
+        LineageError.MissingParent { fact_id, parent } => fact_id == 5 && parent == 9,
+        _ => ?,
+    }
+    assert missing
+}
+
+test "frame_lineage returns sealed facts in stored order" {
+    let l = new_causal_ledger()
+    let fs = begin_causal_frame(l)
+    let ss = begin_causal_summaries(l)
+    push_causal_fact(mut l, lineage_fact(10, false, 0, 3, 2, STAGE_FACT, 1))
+    push_causal_fact(mut l, lineage_fact(11, false, 0, 3, 0, STAGE_INPUT, 1))
+    push_causal_fact(mut l, lineage_fact(12, false, 0, 3, 1, STAGE_SYSTEM, 1))
+    let _h = seal_causal_frame(mut l, 3, lineage_tag(3), fs, ss)
+    let rows = frame_lineage(l, 3)
+    assert rows.len() == 3
+    assert rows[0].fact_id == 11 && rows[0].sequence == 0
+    assert rows[1].fact_id == 12 && rows[1].sequence == 1
+    assert rows[2].fact_id == 10 && rows[2].sequence == 2
+    assert frame_lineage(l, 4).len() == 0
+}
+
+test "first_causal_divergence names the frame of one changed fact and ignores cost_ns" {
+    let same = two_frame_chain(5, 10)
+    let cost_only = two_frame_chain(5, 999)
+    assert first_causal_divergence(same, cost_only) == Option.None
+    let changed = two_frame_chain(6, 10)
+    assert first_causal_divergence(same, changed) == Option.Some(1)
+    let flipped = two_frame_chain(5, 10)
+    flipped.frames[1].causal_hash[0] = if flipped.frames[1].causal_hash[0] == 0 { 1 } else { 0 }
+    assert first_causal_divergence(same, flipped) == Option.Some(1)
+    let again = two_frame_chain(5, 10)
+    assert first_causal_divergence(same, again) == Option.None
+}

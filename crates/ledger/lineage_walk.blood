@@ -1,0 +1,58 @@
+// Parent walk for lineage_of. A repeated fact_id stops the walk with LineageError.Cycle (TASK-046).
+namespace gaia.ledger
+
+/// The stored fact for id. The first step reports Missing. A later step reports MissingParent of the child just left.
+priv fn next_lineage_fact(l: CausalLedger, id: u64, child: u64, started: bool) -> CausalFact fails { LineageError } {
+    let .Some(f) = find_fact(l, id) else {
+        if started {
+            fail LineageError.MissingParent { fact_id: child, parent: id }
+        }
+        fail LineageError.Missing { fact_id: id }
+    }
+    f
+}
+
+/// Facts from fact_id back to the root, the start fact first. has_parent false ends the walk.
+priv fn walk_lineage(l: CausalLedger, fact_id: u64) -> Vec<CausalFact> fails { LineageError } {
+    let seen: Vec<u64> = Vec.new()
+    let out: Vec<CausalFact> = Vec.new()
+    let id = fact_id
+    let child: u64 = fact_id
+    let started = false
+    let steps: u64 = 0
+    let guard = l.facts.len() + 1
+    while steps < guard {
+        if seen.contains(id) {
+            fail LineageError.Cycle { fact_id: id }
+        }
+        let f = next_lineage_fact(l, id, child, started)?
+        seen.push(id)
+        let parent = f.causal_parent
+        let linked = f.has_parent
+        out.push(f)
+        if !linked {
+            return out
+        }
+        child = id
+        id = parent
+        started = true
+        steps = steps + 1
+    }
+    fail LineageError.Cycle { fact_id: id }
+}
+
+/// Reverses a child-first walk so the root is index zero.
+priv fn reverse_lineage(move rows: Vec<CausalFact>) -> Vec<CausalFact> {
+    let n = rows.len()
+    if n < 2 {
+        return rows
+    }
+    let i: u64 = 0
+    let j = n - 1
+    while i < j {
+        rows.swap(i, j)
+        i = i + 1
+        j = j - 1
+    }
+    rows
+}

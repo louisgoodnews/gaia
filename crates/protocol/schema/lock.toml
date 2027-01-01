@@ -9,6 +9,10 @@ digest = "sha256:28a84170b5aa18e6e722b3b9d49b1987948330aa76b0986bb6a1ecd1d16b84e
 version = 1
 digest = "sha256:a1676df00aeb2952e809815d789736856cc19c2f89adfe1426a6f85de230d31d"
 
+[query_lineage]
+version = 1
+digest = "sha256:0f5520ace46721f3592b4139d09c0ef5513709d39d787041306bdc5e06c4268f"
+
 [read_frame]
 version = 1
 digest = "sha256:ad29ed82e96a596f44d84c7ef28ac70f38d65133d12336b823f29d6aade3c26a"
