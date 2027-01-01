@@ -2,7 +2,7 @@
 id: TASK-047
 type: task
 title: "Prototype dirty-chunk reactive rules in gaia.scene"
-status: backlog
+status: in-progress
 resolution: null
 priority: medium
 story: STORY-033
