@@ -57,7 +57,7 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 
 1. Windows, focus, keyboard and pointer use Wayland protocols, whose XML is checked in with its version.
 2. Pointer lock and raw relative motion use `wp_pointer_constraints` and `wp_relative_pointer`.
-3. Keymap parsing is undecided. Until TASK-008 records a decision, keyboard text input MUST NOT be implemented. *(review)*
+3. Keymaps are parsed by Gaia's own parser for compiled XKB v1 text (ADR 0008). libxkbcommon is a dev-time test oracle only, and MUST NOT ship. *(review)*
 4. Gamepad hotplug MUST be handled without restarting the engine. *(review)*
 
 ## 7. Shaders (ADR 0006)
@@ -116,15 +116,13 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 | Vulkan through owned bindings                 | 0004 | DEC-004 |
 | Wayland and evdev input                       | 0005 | DEC-005 |
 | Gaia shader IR to SPIR-V                      | 0006 | DEC-006 |
+| Integer product and loader routes (with conditions) | 0003, 0004 | DEC-008 |
+| Owned XKB v1 keymap parser                    | 0008 | DEC-009 |
 | `.gpak` content-addressed container           | 0007 | DEC-007 |
 
 ## 14. Open decisions
 
-These are not decided. An agent MUST NOT assume an answer.
-
-| Question                                          | Planning item | Options                                                    |
-|---------------------------------------------------|---------------|------------------------------------------------------------|
-| Keyboard keymap parsing                           | TASK-008      | Gaia-owned XKB subset, or a `libxkbcommon` binding as an approved system interface |
+None. Every question the contract raised in M0 has a recorded decision.
 
 ## 15. Novel approaches
 

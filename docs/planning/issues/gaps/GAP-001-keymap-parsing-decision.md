@@ -2,8 +2,8 @@
 id: GAP-001
 type: gap
 title: "Decide keyboard keymap parsing (XKB)"
-status: open
-resolution: null
+status: resolved
+resolution: delivered
 priority: high
 area: docs
 epic: null
@@ -13,7 +13,7 @@ blocked_by: []
 blocks: []
 relates_to: [TASK-008]
 duplicate_of: null
-references: [docs/adr/0005-wayland-and-evdev-input.md, docs/engine/CONTRACT.md]
+references: [docs/adr/0008-owned-xkb-v1-keymap-parser.md, docs/decisions/DEC-009-owned-xkb-v1-keymap-parser.md, docs/adr/0005-wayland-and-evdev-input.md, docs/engine/CONTRACT.md]
 commits: []
 pull_requests: []
 labels: []
