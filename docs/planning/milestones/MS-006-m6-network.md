@@ -2,11 +2,11 @@
 id: MS-006
 type: milestone
 title: "M6: Network"
-status: planned
+status: done
 target_date: null
 references: [docs/vision/VISION.md, docs/engine/CONTRACT.md]
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 # MS-006: M6: Network
 
@@ -16,8 +16,8 @@ Rollback runs over the M2 scene, with desync detection through the Merkle roots.
 
 ## Exit criteria
 
-- [ ] Rollback runs over the M2 scene.
-- [ ] Desyncs are detected through the Merkle roots.
+- [x] Rollback runs over the M2 scene.
+- [x] Desyncs are detected through the Merkle roots.
 
 ## Out of scope
 

@@ -54,11 +54,11 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 
 ## [MS-006](milestones/MS-006-m6-network.md) M6: Network
 
-- Status: planned
+- Status: done
 - Target: not set
 
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · backlog · 0/1 stories closed
-- [EPIC-030](issues/epics/EPIC-030-rollback-and-merkle-desync.md) Rollback and Merkle desync · backlog · 0/1 stories closed
+- [EPIC-030](issues/epics/EPIC-030-rollback-and-merkle-desync.md) Rollback and Merkle desync · done · 1/1 stories closed
 
 ## [MS-007](milestones/MS-007-m7-explore.md) M7: Explore
 
