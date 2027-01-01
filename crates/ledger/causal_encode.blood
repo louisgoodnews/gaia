@@ -1,0 +1,118 @@
+// Covered bytes of one causal frame. cost_ns and budget_ns are not written into the buffer (TASK-045).
+namespace gaia.ledger
+
+/// Stable code for a dispatch outcome. The same variant always hashes and sorts as the same code.
+pub fn outcome_code(o: DispatchOutcome) -> u16 {
+    match o {
+        .Ok => 0,
+        .Overflow => 1,
+        .AccessDenied => 2,
+        .InvalidParent => 3,
+        .StaleStream => 4,
+    }
+}
+
+/// The stored two's complement of v. A negative value has no u64 conversion, and the hash must still cover its bits.
+priv fn causal_i64_bits(v: i64) -> u64 {
+    if v < 0 {
+        return std.u64.MAX - (-(v + 1)).to_u64()
+    }
+    v.to_u64()
+}
+
+/// Writes a bool as one byte, 1 or 0, so the fact layout stays fixed-width.
+priv fn push_flag(mut b: std.bytes.Bytes, on: bool) {
+    if on {
+        b.push_byte(1)
+        return
+    }
+    b.push_byte(0)
+}
+
+/// Appends one fact's 60 little-endian bytes. The parent word is written as stored.
+priv fn put_causal_fact(mut b: std.bytes.Bytes, f: view CausalFact) {
+    b.push_u64_le(f.fact_id)
+    push_flag(mut b, f.has_parent)
+    b.push_u64_le(f.causal_parent)
+    b.push_u64_le(f.frame)
+    b.push_u16_le(f.namespace_id)
+    b.push_u16_le(f.system_id)
+    b.push_u16_le(f.stream_id)
+    b.push_u32_le(f.sequence)
+    b.push_byte(f.stage_tag)
+    b.push_u64_le(f.entity)
+    b.push_u64_le(causal_i64_bits(f.value_a))
+    b.push_u64_le(causal_i64_bits(f.value_b))
+}
+
+/// Appends one summary's hashed bytes. cost_ns and budget_ns are skipped on purpose: they are not part of the state.
+priv fn put_dispatch_summary(mut b: std.bytes.Bytes, s: view DispatchSummary) {
+    b.push_u64_le(s.frame)
+    b.push_u16_le(s.phase_id)
+    b.push_u16_le(s.stream_id)
+    b.push_u32_le(s.event_count)
+    b.push_u16_le(s.consumer_count)
+    b.push_u16_le(s.consumers[0])
+    b.push_u16_le(s.consumers[1])
+    b.push_u16_le(s.consumers[2])
+    b.push_u16_le(s.consumers[3])
+    b.push_u16_le(outcome_code(s.outcome))
+    b.push_u16_le(s.error_count)
+}
+
+/// The smaller of count and available, so a span never asks for bytes past the store.
+priv fn capped_span(count: u64, available: u64) -> u64 {
+    if count < available { count } else { available }
+}
+
+/// Appends the fact at i when it is present. A missing slot writes nothing.
+priv fn put_fact_at(mut b: std.bytes.Bytes, facts: Vec<CausalFact>, i: u64) {
+    let .Some(f) = facts.get_view(i) else { return }
+    put_causal_fact(mut b, f)
+}
+
+/// Appends count facts from start, stopping at the end of the store.
+priv fn put_fact_span(mut b: std.bytes.Bytes, facts: Vec<CausalFact>, start: u64, count: u64) {
+    if start > facts.len() {
+        return
+    }
+    let n = capped_span(count, facts.len() - start)
+    let i: u64 = 0
+    while i < n {
+        put_fact_at(mut b, facts, start + i)
+        i = i + 1
+    }
+}
+
+/// Appends the summary at i when it is present. A missing slot writes nothing.
+priv fn put_summary_at(mut b: std.bytes.Bytes, rows: Vec<DispatchSummary>, i: u64) {
+    let .Some(s) = rows.get_view(i) else { return }
+    put_dispatch_summary(mut b, s)
+}
+
+/// Appends count summaries from start, stopping at the end of the store. Timing fields are still not written.
+priv fn put_summary_span(mut b: std.bytes.Bytes, rows: Vec<DispatchSummary>, start: u64, count: u64) {
+    if start > rows.len() {
+        return
+    }
+    let n = capped_span(count, rows.len() - start)
+    let i: u64 = 0
+    while i < n {
+        put_summary_at(mut b, rows, start + i)
+        i = i + 1
+    }
+}
+
+/// Clears b, writes one causal frame's covered bytes, and returns their BLAKE3-256. cost_ns and budget_ns are not written.
+pub fn causal_frame_hash_into(mut b: std.bytes.Bytes, prev_hash: [u8; 32], frame: u64, state_hash: [u8; 32], facts: Vec<CausalFact>, fact_start: u64, fact_count: u64, summaries: Vec<DispatchSummary>, summary_start: u64, summary_count: u64) -> [u8; 32] {
+    b.clear()
+    b.push_u32_le(CAUSAL_FORMAT_VERSION)
+    b.push_u64_le(frame)
+    b.push_bytes(prev_hash)
+    b.push_bytes(state_hash)
+    b.push_u64_le(fact_count)
+    b.push_u64_le(summary_count)
+    put_fact_span(mut b, facts, fact_start, fact_count)
+    put_summary_span(mut b, summaries, summary_start, summary_count)
+    gaia.core.blake3_256(b.view_of())
+}

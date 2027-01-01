@@ -4,7 +4,7 @@
 
 148 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (27)
+## Backlog (26)
 
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
@@ -29,9 +29,8 @@
 - [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) Post-M5 performance optimisation · task · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
 - [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) Post-M7 performance optimisation · task · medium
-- [TASK-045](issues/tasks/TASK-045-add-causal-parent-facts-and-notification-summaries-to-ledger.md) Add causal parent facts and notification summaries to ledger · task · medium · blocked by TASK-043
-- [TASK-046](issues/tasks/TASK-046-expose-causal-lineage-query-over-protocol.md) Expose causal lineage query over the protocol · task · medium · blocked by TASK-045
-- [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) Prototype dirty-chunk reactive rules in gaia.scene · task · medium · blocked by TASK-044, TASK-045
+- [TASK-046](issues/tasks/TASK-046-expose-causal-lineage-query-over-protocol.md) Expose causal lineage query over the protocol · task · medium
+- [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) Prototype dirty-chunk reactive rules in gaia.scene · task · medium
 - [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) Verify event stream determinism and zero-alloc budget · task · medium · blocked by TASK-042
 
 ## Ready (8)
@@ -57,7 +56,7 @@
 
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 
-## Closed (107)
+## Closed (108)
 
 - [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
@@ -165,5 +164,6 @@
 - [TASK-042](issues/tasks/TASK-042-specify-the-event-stream-contract-and-adr.md) Specify the event stream contract and ADR · task · medium
 - [TASK-043](issues/tasks/TASK-043-implement-region-backed-event-streams.md) Implement region-backed event streams · task · medium
 - [TASK-044](issues/tasks/TASK-044-enforce-event-stream-access-in-manifests.md) Enforce event stream access in manifests · task · medium
+- [TASK-045](issues/tasks/TASK-045-add-causal-parent-facts-and-notification-summaries-to-ledger.md) Add causal parent facts and notification summaries to ledger · task · medium
 - [TASK-041](issues/tasks/TASK-041-store-ledger-records-in-run-owned-storage.md) Store ledger records in run-owned storage · task · low
 

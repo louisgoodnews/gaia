@@ -1,0 +1,100 @@
+// Causal fact stream types beside the format-3 batch ledger. Record sizes of format 3 are not changed (TASK-045).
+namespace gaia.ledger
+
+/// Format version at the start of every causal frame's covered bytes. A reader checks it before trusting the hash.
+pub const CAUSAL_FORMAT_VERSION: u32 = 1
+
+/// Consumer system ids stored on one dispatch summary. Only these slots are sorted and hashed.
+pub const MAX_SUMMARY_CONSUMERS: u64 = 4
+
+/// Bytes of one causal fact in the hash input. causal_encode.blood writes this layout.
+pub const CAUSAL_FACT_BYTES: u64 = 60
+
+/// Bytes of one dispatch summary in the hash input. cost_ns and budget_ns are not included.
+pub const CAUSAL_SUMMARY_BYTES: u64 = 30
+
+/// Bytes before the facts: version, frame, previous hash, state hash, fact count and summary count.
+pub const CAUSAL_HEADER_BYTES: u64 = 92
+
+/// Scratch used when a ledger is not reserved for a run. new_causal_ledger_for sizes the scratch from the run.
+pub const CAUSAL_SCRATCH_DEFAULT_BYTES: u64 = 4096
+
+/// stage_tag of an input fact.
+pub const STAGE_INPUT: u8 = 0
+
+/// stage_tag of a system fact.
+pub const STAGE_SYSTEM: u8 = 1
+
+/// stage_tag of a fact emitted by a system.
+pub const STAGE_FACT: u8 = 2
+
+/// stage_tag of a fact emitted by a reactive rule.
+pub const STAGE_REACTIVE: u8 = 3
+
+/// stage_tag of the frame's state-hash fact.
+pub const STAGE_STATE_HASH: u8 = 4
+
+@derive(Copy, Eq)
+/// Outcome of one phase dispatch. The numeric code is hashed. Timing is not an outcome.
+pub enum DispatchOutcome {
+    Ok,
+    Overflow,
+    AccessDenied,
+    InvalidParent,
+    StaleStream,
+}
+
+@derive(Copy, Eq)
+/// One emitted fact. fact_id is the non-zero id gaia.region.derive_fact_id already computed. This ledger does not
+/// derive a second id. causal_parent is zero when has_parent is false; seal_causal_frame enforces that.
+pub struct CausalFact {
+    pub fact_id: u64,
+    pub has_parent: bool,
+    pub causal_parent: u64,
+    pub frame: u64,
+    pub namespace_id: u16,
+    pub system_id: u16,
+    pub stream_id: u16,
+    pub sequence: u32,
+    pub stage_tag: u8,
+    pub entity: u64,
+    pub value_a: i64,
+    pub value_b: i64,
+}
+
+@derive(Copy, Eq)
+/// One phase's dispatch summary. cost_ns and budget_ns are stored for the caller and are never hashed.
+pub struct DispatchSummary {
+    pub frame: u64,
+    pub phase_id: u16,
+    pub stream_id: u16,
+    pub event_count: u32,
+    pub consumer_count: u16,
+    pub consumers: [u16; 4],
+    pub outcome: DispatchOutcome,
+    pub error_count: u16,
+    pub cost_ns: u32,
+    pub budget_ns: u32,
+}
+
+@derive(Copy, Eq)
+/// One sealed causal frame: a span of the flat fact and summary stores, chained by causal_hash.
+pub struct CausalFrame {
+    pub frame: u64,
+    pub prev_hash: [u8; 32],
+    pub state_hash: [u8; 32],
+    pub causal_hash: [u8; 32],
+    pub fact_start: u64,
+    pub fact_count: u64,
+    pub summary_start: u64,
+    pub summary_count: u64,
+}
+
+/// Flat store of causal facts and dispatch summaries. scratch holds one frame's covered bytes while it is hashed.
+pub struct CausalLedger {
+    pub frames: Vec<CausalFrame>,
+    pub facts: Vec<CausalFact>,
+    pub summaries: Vec<DispatchSummary>,
+    pub scratch: std.bytes.Bytes,
+    pub tip_hash: [u8; 32],
+}

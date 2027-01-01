@@ -1,0 +1,148 @@
+// Tests for the causal fact stream: layout, parent links, hash invariance, the chain, and a zero-alloc seal (TASK-045).
+namespace gaia.ledger
+
+priv fn causal_tag(tag: u8) -> [u8; 32] {
+    let h: [u8; 32] = [0; 32]
+    h[0] = tag
+    h
+}
+
+priv fn make_causal_fact(id: u64, has_parent: bool, parent: u64, frame: u64, sys: u16, stream: u16, seq: u32, stage: u8) -> CausalFact {
+    CausalFact {
+        fact_id: id, has_parent: has_parent, causal_parent: parent, frame: frame, namespace_id: 1, system_id: sys,
+        stream_id: stream, sequence: seq, stage_tag: stage, entity: id, value_a: 10, value_b: 20,
+    }
+}
+
+priv fn make_summary(frame: u64, phase: u16, stream: u16, count: u32, c0: u16, c1: u16, nconsumers: u16, outcome: DispatchOutcome, errors: u16, cost: u32, budget: u32) -> DispatchSummary {
+    DispatchSummary {
+        frame: frame, phase_id: phase, stream_id: stream, event_count: count, consumer_count: nconsumers,
+        consumers: [c0, c1, 0, 0], outcome: outcome, error_count: errors, cost_ns: cost, budget_ns: budget,
+    }
+}
+
+priv fn copied_causal(l: CausalLedger) -> CausalLedger {
+    let out = new_causal_ledger()
+    out.frames = l.frames.clone()
+    out.facts = l.facts.clone()
+    out.summaries = l.summaries.clone()
+    out.tip_hash = l.tip_hash
+    out
+}
+
+test "format 3 record sizes stay put, and the causal stream is a separate version" {
+    assert FORMAT_VERSION == 3 && CAUSAL_FORMAT_VERSION == 1
+    assert MAX_FRAME_BYTES == 50 + 26 * MAX_FRAME_SYSTEMS
+    assert MAX_RECORD_BYTES == 48 + BATCH_FRAMES * MAX_FRAME_BYTES
+    let b = std.bytes.Bytes.new()
+    let fact = new_frame(1, [0; 32], 1, 0)
+    let fact = with_system(move fact, SystemFact { system: 1, writes: 1, digest: 2, cost_ns: 3, budget_ns: 4 })
+    put_frame(mut b, fact)
+    assert b.len() == 76
+}
+
+test "a causal fact is 60 bytes and a hashed summary is 30, with a negative value kept as bits" {
+    let rows: Vec<CausalFact> = Vec.new()
+    let one = make_causal_fact(1, false, 0, 0, 1, 1, 0, STAGE_INPUT)
+    let neg: i64 = 0 - 1
+    one.value_a = neg
+    rows.push(move one)
+    let b = std.bytes.Bytes.new()
+    put_fact_span(mut b, rows, 0, 1)
+    assert b.len() == CAUSAL_FACT_BYTES && b.view_of()[44] == 255 && b.view_of()[51] == 255
+    b.clear()
+    let sums: Vec<DispatchSummary> = Vec.new()
+    sums.push(make_summary(0, 1, 1, 1, 4, 0, 1, DispatchOutcome.Ok, 0, 50, 100))
+    put_summary_span(mut b, sums, 0, 1)
+    assert b.len() == CAUSAL_SUMMARY_BYTES
+}
+
+test "sealing stores fact_id, clears an absent parent, and sorts by the canonical fact key" {
+    let l = new_causal_ledger()
+    let fs = begin_causal_frame(l)
+    let ss = begin_causal_summaries(l)
+    push_causal_fact(mut l, make_causal_fact(2, true, 1, 0, 2, 1, 1, STAGE_FACT))
+    push_causal_fact(mut l, make_causal_fact(1, false, 99, 0, 1, 1, 0, STAGE_SYSTEM))
+    push_dispatch_summary(mut l, make_summary(0, 1, 1, 2, 8, 3, 2, DispatchOutcome.Ok, 0, 10, 100))
+    let _h = seal_causal_frame(mut l, 0, causal_tag(1), fs, ss)
+    assert l.facts[0].fact_id == 1 && l.facts[0].sequence == 0 && l.facts[0].causal_parent == 0 && !l.facts[0].has_parent
+    assert l.facts[1].fact_id == 2 && l.facts[1].has_parent && l.facts[1].causal_parent == 1
+    assert l.summaries[0].consumers[0] == 3 && l.summaries[0].consumers[1] == 8
+}
+
+test "permuted facts and cost or budget changes keep one causal hash; an error count does not" {
+    let a = new_causal_ledger()
+    let fa = begin_causal_frame(a)
+    let sa = begin_causal_summaries(a)
+    push_causal_fact(mut a, make_causal_fact(11, false, 0, 0, 1, 1, 1, STAGE_SYSTEM))
+    push_causal_fact(mut a, make_causal_fact(10, false, 0, 0, 1, 1, 0, STAGE_INPUT))
+    push_dispatch_summary(mut a, make_summary(0, 1, 1, 2, 30, 10, 2, DispatchOutcome.Ok, 0, 120, 1000))
+    push_dispatch_summary(mut a, make_summary(0, 2, 2, 1, 40, 0, 1, DispatchOutcome.Overflow, 1, 240, 2000))
+    let ha = seal_causal_frame(mut a, 0, causal_tag(3), fa, sa)
+    let b = new_causal_ledger()
+    let fb = begin_causal_frame(b)
+    let sb = begin_causal_summaries(b)
+    push_causal_fact(mut b, make_causal_fact(10, false, 0, 0, 1, 1, 0, STAGE_INPUT))
+    push_causal_fact(mut b, make_causal_fact(11, false, 0, 0, 1, 1, 1, STAGE_SYSTEM))
+    push_dispatch_summary(mut b, make_summary(0, 2, 2, 1, 40, 0, 1, DispatchOutcome.Overflow, 1, 999999, 9))
+    push_dispatch_summary(mut b, make_summary(0, 1, 1, 2, 10, 30, 2, DispatchOutcome.Ok, 0, 1, 8))
+    let hb = seal_causal_frame(mut b, 0, causal_tag(3), fb, sb)
+    assert ha == hb
+    let changed = copied_causal(a)
+    changed.summaries[0].error_count = 7
+    assert verify_causal_chain(changed) == Verdict.Broken { index: 0, first_frame: 0, kind: BreakKind.RecordHash }
+}
+
+test "verify_causal_chain accepts a chain and names a hash, link, or gap break" {
+    assert verify_causal_chain(new_causal_ledger()) == Verdict.Intact { records: 0 }
+    let l = new_causal_ledger()
+    let f: u64 = 0
+    while f < 2 {
+        let fs = begin_causal_frame(l)
+        let ss = begin_causal_summaries(l)
+        push_causal_fact(mut l, make_causal_fact(f + 1, false, 0, f, 1, 1, 0, STAGE_FACT))
+        push_dispatch_summary(mut l, make_summary(f, 1, 1, 1, 1, 0, 1, DispatchOutcome.Ok, 0, 10, 1000))
+        let _h = seal_causal_frame(mut l, f, causal_tag((f + 1).to_u8()), fs, ss)
+        f = f + 1
+    }
+    assert verify_causal_chain(l) == Verdict.Intact { records: 2 }
+    let bad_hash = copied_causal(l)
+    bad_hash.facts[1].value_a = 999
+    assert verify_causal_chain(bad_hash) == Verdict.Broken { index: 1, first_frame: 1, kind: BreakKind.RecordHash }
+    let timed = copied_causal(l)
+    let neg: i64 = 0 - 5
+    timed.facts[0].value_b = neg
+    assert verify_causal_chain(timed) == Verdict.Broken { index: 0, first_frame: 0, kind: BreakKind.RecordHash }
+    let same_time = copied_causal(l)
+    same_time.summaries[0].cost_ns = 999999
+    same_time.summaries[0].budget_ns = 1
+    assert verify_causal_chain(same_time) == Verdict.Intact { records: 2 }
+    let bad_prev = copied_causal(l)
+    bad_prev.frames[1].prev_hash[0] = if bad_prev.frames[1].prev_hash[0] == 0 { 1 } else { 0 }
+    assert verify_causal_chain(bad_prev) == Verdict.Broken { index: 1, first_frame: 1, kind: BreakKind.PrevHash }
+    let bad_gap = copied_causal(l)
+    bad_gap.frames[1].frame = 5
+    assert verify_causal_chain(bad_gap) == Verdict.Broken { index: 1, first_frame: 5, kind: BreakKind.Gap }
+}
+
+@budget(max_heap_allocs: 0)
+priv fn seal_causal_without_alloc(mut l: CausalLedger, frame: u64, sh: [u8; 32], f_start: u64, s_start: u64) -> [u8; 32] {
+    seal_causal_frame(mut l, frame, sh, f_start, s_start)
+}
+
+test "seal_causal_frame allocates nothing on a ledger reserved for the run" {
+    let l = new_causal_ledger_for(4, 8, 4)
+    let f: u64 = 0
+    while f < 4 {
+        let fs = begin_causal_frame(l)
+        let ss = begin_causal_summaries(l)
+        push_causal_fact(mut l, make_causal_fact(f + 1, false, 0, f, 1, 1, 0, STAGE_SYSTEM))
+        push_dispatch_summary(mut l, make_summary(f, 1, 1, 1, 1, 0, 1, DispatchOutcome.Ok, 0, 50, 100))
+        let before = std.perf.heap_allocs()
+        let _h = seal_causal_without_alloc(mut l, f, causal_tag(1), fs, ss)
+        let after = std.perf.heap_allocs()
+        assert after - before == 0
+        f = f + 1
+    }
+    assert verify_causal_chain(l) == Verdict.Intact { records: 4 }
+}

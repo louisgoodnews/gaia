@@ -1,0 +1,150 @@
+// In-place canonical order for one causal frame's facts and dispatch summaries. Allocation-free (TASK-045).
+namespace gaia.ledger
+
+/// How many stored consumer slots take part in the sort. A count above the array still sorts only the four slots.
+priv fn consumer_limit(count: u16) -> u64 {
+    let n = count.to_u64()
+    if n < MAX_SUMMARY_CONSUMERS { n } else { MAX_SUMMARY_CONSUMERS }
+}
+/// Orders consumers i and j when both lie in the live prefix. j past that prefix is left alone.
+priv fn order_consumer_at(mut rows: Vec<DispatchSummary>, index: u64, i: u64, j: u64, n: u64) {
+    if j >= n {
+        return
+    }
+    if rows[index].consumers[j] >= rows[index].consumers[i] {
+        return
+    }
+    let tmp = rows[index].consumers[i]
+    rows[index].consumers[i] = rows[index].consumers[j]
+    rows[index].consumers[j] = tmp
+}
+
+/// Sorts the live consumer prefix of one summary ascending. Four slots need six pair swaps, so there is no nested loop.
+priv fn sort_consumers_at(mut rows: Vec<DispatchSummary>, index: u64) {
+    let n = consumer_limit(rows[index].consumer_count)
+    order_consumer_at(mut rows, index, 0, 1, n)
+    order_consumer_at(mut rows, index, 1, 2, n)
+    order_consumer_at(mut rows, index, 2, 3, n)
+    order_consumer_at(mut rows, index, 0, 1, n)
+    order_consumer_at(mut rows, index, 1, 2, n)
+    order_consumer_at(mut rows, index, 0, 1, n)
+}
+
+/// Sorts each open summary's consumers before the summaries themselves are ordered. The summary key reads those slots.
+priv fn sort_open_consumers(mut rows: Vec<DispatchSummary>, start: u64) {
+    let i = start
+    while i < rows.len() {
+        sort_consumers_at(mut rows, i)
+        i = i + 1
+    }
+}
+
+/// Clears causal_parent when the fact has none, so a caller-supplied leftover id cannot enter the hash.
+priv fn zero_parent_at(mut facts: Vec<CausalFact>, i: u64) {
+    if facts[i].has_parent {
+        return
+    }
+    facts[i].causal_parent = 0
+}
+
+/// Applies the absent-parent rule to every open fact. Facts already sealed sit before start and are left as they were.
+priv fn normalize_open_facts(mut facts: Vec<CausalFact>, start: u64) {
+    let i = start
+    while i < facts.len() {
+        zero_parent_at(mut facts, i)
+        i = i + 1
+    }
+}
+
+/// True when a sorts before b. The key is frame, stream, namespace, system, sequence. Registration order is not a key.
+priv fn fact_before(a: view CausalFact, b: view CausalFact) -> bool {
+    if a.frame != b.frame { return a.frame < b.frame }
+    if a.stream_id != b.stream_id { return a.stream_id < b.stream_id }
+    if a.namespace_id != b.namespace_id { return a.namespace_id < b.namespace_id }
+    if a.system_id != b.system_id { return a.system_id < b.system_id }
+    a.sequence < b.sequence
+}
+
+/// True when the fact at j belongs before the fact at j - 1. j is at least 1.
+priv fn fact_inverted(facts: Vec<CausalFact>, j: u64) -> bool {
+    let prev = facts.get_view(j - 1)
+    let curr = facts.get_view(j)
+    let .Some(a) = prev else { return false }
+    let .Some(b) = curr else { return false }
+    fact_before(b, a)
+}
+
+/// Slides the fact at from leftward until the open span is ordered up to it.
+priv fn sift_fact(mut facts: Vec<CausalFact>, start: u64, from: u64) {
+    let j = from
+    while j > start {
+        if !fact_inverted(facts, j) {
+            return
+        }
+        facts.swap(j - 1, j)
+        j = j - 1
+    }
+}
+
+/// Sorts facts[start..] by the canonical fact key. A start past the end sorts nothing.
+priv fn sort_causal_facts(mut facts: Vec<CausalFact>, start: u64) {
+    if start >= facts.len() {
+        return
+    }
+    let n = facts.len()
+    let i = start + 1
+    while i < n {
+        sift_fact(mut facts, start, i)
+        i = i + 1
+    }
+}
+
+/// True when a sorts before b. budget_ns breaks remaining ties in the stored slice. cost_ns is not a key.
+priv fn summary_before(a: view DispatchSummary, b: view DispatchSummary) -> bool {
+    if a.phase_id != b.phase_id { return a.phase_id < b.phase_id }
+    if a.stream_id != b.stream_id { return a.stream_id < b.stream_id }
+    if outcome_code(a.outcome) != outcome_code(b.outcome) { return outcome_code(a.outcome) < outcome_code(b.outcome) }
+    if a.event_count != b.event_count { return a.event_count < b.event_count }
+    if a.consumer_count != b.consumer_count { return a.consumer_count < b.consumer_count }
+    let k: u64 = 0
+    while k < MAX_SUMMARY_CONSUMERS {
+        if a.consumers[k] != b.consumers[k] { return a.consumers[k] < b.consumers[k] }
+        k = k + 1
+    }
+    if a.error_count != b.error_count { return a.error_count < b.error_count }
+    a.budget_ns < b.budget_ns
+}
+
+/// True when the summary at j belongs before the summary at j - 1. j is at least 1.
+priv fn summary_inverted(rows: Vec<DispatchSummary>, j: u64) -> bool {
+    let prev = rows.get_view(j - 1)
+    let curr = rows.get_view(j)
+    let .Some(a) = prev else { return false }
+    let .Some(b) = curr else { return false }
+    summary_before(b, a)
+}
+
+/// Slides the summary at from leftward until the open span is ordered up to it.
+priv fn sift_summary(mut rows: Vec<DispatchSummary>, start: u64, from: u64) {
+    let j = from
+    while j > start {
+        if !summary_inverted(rows, j) {
+            return
+        }
+        rows.swap(j - 1, j)
+        j = j - 1
+    }
+}
+
+/// Sorts summaries[start..] by the canonical summary key. A start past the end sorts nothing.
+priv fn sort_dispatch_summaries(mut rows: Vec<DispatchSummary>, start: u64) {
+    if start >= rows.len() {
+        return
+    }
+    let n = rows.len()
+    let i = start + 1
+    while i < n {
+        sift_summary(mut rows, start, i)
+        i = i + 1
+    }
+}
