@@ -5,7 +5,7 @@ title: "Post-M3 performance"
 status: backlog
 resolution: null
 priority: medium
-epic: null
+epic: EPIC-017
 milestone: MS-005
 blocked_by: [EPIC-005, EPIC-011]
 blocks: []

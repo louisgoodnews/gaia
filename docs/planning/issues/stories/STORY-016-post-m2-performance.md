@@ -5,7 +5,7 @@ title: "Post-M2 performance"
 status: backlog
 resolution: null
 priority: medium
-epic: null
+epic: EPIC-016
 milestone: MS-004
 blocked_by: [EPIC-014]
 blocks: []

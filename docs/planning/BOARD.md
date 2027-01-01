@@ -2,14 +2,20 @@
 
 # Board
 
-71 work items. Closed items stay in the Closed column so their resolution is visible.
+77 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (19)
+## Backlog (25)
 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
 - [GAP-003](issues/gaps/GAP-003-ledger-cannot-localise-kick-vs-motion-faults.md) The frame ledger cannot tell a kick fault from a motion fault · gap · high
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · epic · medium
+- [EPIC-015](issues/epics/EPIC-015-post-m1-performance.md) Post-M1 performance · epic · medium · blocked by TASK-023
+- [EPIC-016](issues/epics/EPIC-016-post-m2-performance.md) Post-M2 performance · epic · medium · blocked by EPIC-014
+- [EPIC-017](issues/epics/EPIC-017-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-005, EPIC-011
+- [EPIC-018](issues/epics/EPIC-018-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
+- [EPIC-019](issues/epics/EPIC-019-post-m5-performance.md) Post-M5 performance · epic · medium
+- [EPIC-020](issues/epics/EPIC-020-post-m6-performance.md) Post-M6 performance · epic · medium
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium
 - [STORY-014](issues/stories/STORY-014-frame-regions.md) Frame regions · story · medium

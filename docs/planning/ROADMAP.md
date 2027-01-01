@@ -30,6 +30,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · backlog · 0/1 stories closed
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · backlog · 0/1 stories closed
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · backlog · 0/1 stories closed
+- [EPIC-015](issues/epics/EPIC-015-post-m1-performance.md) Post-M1 performance · backlog · 0/1 stories closed
 
 ## [MS-004](milestones/MS-004-m3-build.md) M3: Build
 
@@ -38,6 +39,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 
 - [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · ready · 0/1 stories closed
 - [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · ready · 0/1 stories closed
+- [EPIC-016](issues/epics/EPIC-016-post-m2-performance.md) Post-M2 performance · backlog · 0/1 stories closed
 
 ## [MS-005](milestones/MS-005-m4-render.md) M4: Render
 
@@ -47,22 +49,22 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · ready · 0/1 stories closed
 - [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · ready · 0/1 stories closed
 - [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · ready · 0/1 stories closed
+- [EPIC-017](issues/epics/EPIC-017-post-m3-performance.md) Post-M3 performance · backlog · 0/1 stories closed
 
 ## [MS-006](milestones/MS-006-m5-network.md) M5: Network
 
 - Status: planned
 - Target: not set
 
-_No epics assigned._
-
+- [EPIC-018](issues/epics/EPIC-018-post-m4-performance.md) Post-M4 performance · backlog · 0/1 stories closed
 
 ## [MS-007](milestones/MS-007-m6-explore.md) M6: Explore
 
 - Status: planned
 - Target: not set
 
-_No epics assigned._
-
+- [EPIC-019](issues/epics/EPIC-019-post-m5-performance.md) Post-M5 performance · backlog · 0/1 stories closed
+- [EPIC-020](issues/epics/EPIC-020-post-m6-performance.md) Post-M6 performance · backlog · 0/1 stories closed
 
 ## Unscheduled epics
 

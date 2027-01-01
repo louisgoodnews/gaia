@@ -5,7 +5,7 @@ title: "Post-M6 performance"
 status: backlog
 resolution: null
 priority: medium
-epic: null
+epic: EPIC-020
 milestone: MS-007
 blocked_by: []
 blocks: []
