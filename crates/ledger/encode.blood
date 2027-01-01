@@ -1,5 +1,11 @@
-// The byte layout of a record: the bytes its hash covers, in a fixed little-endian order (TASK-022).
+// The byte layout of a record: the bytes its hash covers, in a fixed little-endian order (TASK-022). Frames are read from flat storage.
 namespace gaia.ledger
+
+/// The most bytes one frame encodes to: 50 fixed bytes and 26 for each of MAX_FRAME_SYSTEMS systems. Sizes a record's scratch buffer.
+pub const MAX_FRAME_BYTES: u64 = 50 + 26 * MAX_FRAME_SYSTEMS
+
+/// The most bytes a record's covered bytes take: its 48 header bytes and BATCH_FRAMES frames of the most systems.
+pub const MAX_RECORD_BYTES: u64 = 48 + BATCH_FRAMES * MAX_FRAME_BYTES
 
 /// Appends one frame's facts to b in field order: frame, state hash, entity and fault counts, then the system count and each
 /// system with its id, write set, digest, cost and budget.
@@ -21,21 +27,37 @@ pub fn put_frame(mut b: std.bytes.Bytes, f: FrameFact) {
     }
 }
 
-/// The bytes a record's hash covers: the format version, the first frame, the frame count, the previous hash, then every frame. Returns the byte buffer.
-pub fn record_bytes(first_frame: u64, prev_hash: [u8; 32], frames: Vec<FrameFact>) -> std.bytes.Bytes {
-    let b = std.bytes.Bytes.new()
+/// Writes a record's covered bytes into b, which the caller owns: the format version, the first frame, the frame count, the
+/// previous hash, then the frames first to first + count - 1 of the flat storage facts. Appends to b, so clear it first.
+pub fn record_bytes_into(mut b: std.bytes.Bytes, first_frame: u64, prev_hash: [u8; 32], facts: Vec<FrameFact>, first: u64, count: u64) {
     b.push_u32_le(FORMAT_VERSION)
     b.push_u64_le(first_frame)
-    b.push_u32_le(frames.len().to_u32())
+    b.push_u32_le(count.to_u32())
     b.push_bytes(prev_hash)
-    for f in frames {
-        put_frame(mut b, f)
+    let k: u64 = first
+    while k < first + count {
+        put_frame(mut b, facts[k])
+        k = k + 1
     }
+}
+
+/// The bytes a record's hash covers, in a new buffer. Returns the byte buffer. Allocates the buffer, so sealing uses record_hash_into.
+pub fn record_bytes(first_frame: u64, prev_hash: [u8; 32], facts: Vec<FrameFact>, first: u64, count: u64) -> std.bytes.Bytes {
+    let b = std.bytes.Bytes.new()
+    record_bytes_into(mut b, first_frame, prev_hash, facts, first, count)
     b
 }
 
-/// BLAKE3-256 of a record's covered bytes. The next record chains from this hash.
-pub fn record_hash(first_frame: u64, prev_hash: [u8; 32], frames: Vec<FrameFact>) -> [u8; 32] {
-    let b = record_bytes(first_frame, prev_hash, frames)
+/// BLAKE3-256 of a record's covered bytes, computed in b, which the caller owns and reuses. b is cleared first, so a buffer of
+/// MAX_RECORD_BYTES makes the hash allocate nothing.
+pub fn record_hash_into(mut b: std.bytes.Bytes, first_frame: u64, prev_hash: [u8; 32], facts: Vec<FrameFact>, first: u64, count: u64) -> [u8; 32] {
+    b.clear()
+    record_bytes_into(mut b, first_frame, prev_hash, facts, first, count)
     gaia.core.blake3_256(b.view_of())
+}
+
+/// BLAKE3-256 of a record's covered bytes, in a buffer of its own. The next record chains from this hash.
+pub fn record_hash(first_frame: u64, prev_hash: [u8; 32], facts: Vec<FrameFact>, first: u64, count: u64) -> [u8; 32] {
+    let b = std.bytes.Bytes.new()
+    record_hash_into(mut b, first_frame, prev_hash, facts, first, count)
 }

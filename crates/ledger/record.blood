@@ -54,15 +54,18 @@ pub fn system_at(f: FrameFact, i: u64) -> SystemFact {
     f.systems[i]
 }
 
-/// One batch of frames, with the hash of the record before it and its own hash over everything above.
+/// One batch of frames, as a span of its ledger's flat frame storage: its first frame, the index of its first frame in that
+/// storage and how many frames it holds, with the hash of the record before it and its own hash over everything above. It holds
+/// no frames itself, so sealing a record allocates nothing.
 pub struct Record {
     pub first_frame: u64,
     pub prev_hash: [u8; 32],
-    pub frames: Vec<FrameFact>,
+    pub first: u64,
+    pub count: u64,
     pub hash: [u8; 32],
 }
 
 /// The frame after the last frame a record holds. A record with no frames ends where it starts.
 pub fn end_frame(r: Record) -> u64 {
-    r.first_frame + r.frames.len()
+    r.first_frame + r.count
 }

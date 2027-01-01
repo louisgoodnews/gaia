@@ -21,15 +21,16 @@ priv fn same_hash(a: [u8; 32], b: [u8; 32]) -> bool {
     a == b
 }
 
-/// The first check record r fails, given the frame it must start at and the hash it must chain from. Returns None when it passes.
-priv fn check_record(r: Record, next_frame: u64, prev: [u8; 32]) -> Option<BreakKind> {
+/// The first check record r fails, given the flat store its frames are in, the frame it must start at and the hash it must chain
+/// from. Returns None when it passes.
+priv fn check_record(facts: Vec<FrameFact>, r: Record, next_frame: u64, prev: [u8; 32]) -> Option<BreakKind> {
     if r.first_frame != next_frame {
         return Option.Some(BreakKind.Gap)
     }
     if !same_hash(r.prev_hash, prev) {
         return Option.Some(BreakKind.PrevHash)
     }
-    if !same_hash(record_hash(r.first_frame, r.prev_hash, r.frames), r.hash) {
+    if !same_hash(record_hash(r.first_frame, r.prev_hash, facts, r.first, r.count), r.hash) {
         return Option.Some(BreakKind.RecordHash)
     }
     Option.None
@@ -41,11 +42,14 @@ priv fn check_record(r: Record, next_frame: u64, prev: [u8; 32]) -> Option<Break
 pub fn first_state_mismatch(l: Ledger, expected: Vec<[u8; 32]>) -> Option<u64> {
     let n: u64 = 0
     for r in l.records {
-        for f in r.frames {
-            if f.frame >= expected.len() || !same_hash(f.state_hash, expected[f.frame]) {
-                return Option.Some(f.frame)
+        let k: u64 = r.first
+        while k < r.first + r.count {
+            let frame = l.facts[k].frame
+            if frame >= expected.len() || !same_hash(l.facts[k].state_hash, expected[frame]) {
+                return Option.Some(frame)
             }
             n = n + 1
+            k = k + 1
         }
     }
     if n < expected.len() {
@@ -60,7 +64,7 @@ pub fn verify_chain(l: Ledger) -> Verdict {
     let prev = GENESIS_HASH
     let i: u64 = 0
     while i < l.records.len() {
-        if check_record(l.records[i], next_frame, prev) is .Some(kind) {
+        if check_record(l.facts, l.records[i], next_frame, prev) is .Some(kind) {
             return Verdict.Broken { index: i, first_frame: l.records[i].first_frame, kind: kind }
         }
         next_frame = end_frame(l.records[i])

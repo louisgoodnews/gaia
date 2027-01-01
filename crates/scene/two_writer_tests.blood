@@ -27,11 +27,16 @@ test "a fault by the second writer is named at the second writer, not the first"
     assert a.system == .Some(TW_SECOND)
 }
 
+/// Frame 20 of a two-writer ledger. The frame is in the ledger, so the fallback is not used by the tests that read it.
+priv fn frame_20(l: gaia.ledger.Ledger) -> gaia.ledger.FrameFact {
+    gaia.ledger.read_frame(l, 20) ?? gaia.ledger.new_frame(20, [0; 32], 0, 0)
+}
+
 test "a fault by the second writer leaves the first writer's digest unchanged" {
     let clean = tw_run(no_fault())?
     let faulty = tw_run(TwoWriterFault { writer: TW_SECOND, frame: 20, entity: 3, amount: 268435456 })?
-    let c = clean.records[0].frames[20]
-    let f = faulty.records[0].frames[20]
+    let c = frame_20(clean)
+    let f = frame_20(faulty)
     assert f.systems[0].digest == c.systems[0].digest
     assert f.systems[1].digest != c.systems[1].digest
 }
@@ -39,8 +44,8 @@ test "a fault by the second writer leaves the first writer's digest unchanged" {
 test "a fault by the first writer changes only the first writer's digest, when the second writer wrote nothing there" {
     let clean = tw_run(no_fault())?
     let faulty = tw_run(TwoWriterFault { writer: TW_FIRST, frame: 20, entity: 3, amount: 268435456 })?
-    let c = clean.records[0].frames[20]
-    let f = faulty.records[0].frames[20]
+    let c = frame_20(clean)
+    let f = frame_20(faulty)
     assert f.systems[0].digest != c.systems[0].digest
     assert f.systems[1].digest == c.systems[1].digest
 }

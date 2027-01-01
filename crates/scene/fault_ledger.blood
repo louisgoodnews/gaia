@@ -50,18 +50,24 @@ priv fn frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.SystemDi
     gaia.ledger.with_system(move with_kick, gaia.ledger.SystemFact { system: MOTION_SYSTEM, writes: POSITION_BIT, digest: motion_digest, cost_ns: 0, budget_ns: MOTION_BUDGET_NS })
 }
 
-/// Runs the scene's frames from the start world, with the given fault written in its frame, and returns the ledger and trace.
+/// Runs the scene's FRAMES frames from the start world, with the given fault written in its frame, and returns the ledger and trace.
 /// Fails when the start world cannot be built, or a step is refused; the fixed script causes neither.
 pub fn run_with_ledger(fault: Fault) -> LedgerRun fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
+    run_frames_with_ledger(fault, FRAMES)?
+}
+
+/// Runs the given number of frames from the start world, with the fault written in its frame, and returns the ledger and trace.
+/// The allocation tests call it with 600 and 1200 frames, to show the count does not grow with records.
+pub fn run_frames_with_ledger(fault: Fault, frames: u64) -> LedgerRun fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
     let w = start_world()?
-    let l = gaia.ledger.new_ledger()
-    let hashes: Vec<gaia.phoebe.Hash> = Vec.with_capacity(FRAMES)
+    let l = gaia.ledger.new_ledger_for(frames)
+    let hashes: Vec<gaia.phoebe.Hash> = Vec.with_capacity(frames)
     let inputs: Vec<gaia.phoebe.Input> = Vec.with_capacity(1)
     let order = frame_order()
     let buf = std.bytes.Bytes.with_capacity(gaia.phoebe.hash_buffer_capacity(w))
     let closed: Vec<gaia.phoebe.SystemDigest> = Vec.with_capacity(gaia.phoebe.DIGEST_CAPACITY)
     let frame: u64 = 0
-    while frame < FRAMES {
+    while frame < frames {
         frame_inputs_into(frame, mut inputs)
         let h = gaia.phoebe.step_into(mut w, inputs, order, { (mut ww: gaia.phoebe.World, inp: Vec<gaia.phoebe.Input>, sys: u16) -> () => run_system_with_fault(mut ww, inp, sys, fault) }, mut buf)?
         gaia.phoebe.World.take_digests_into(mut w, mut closed)
