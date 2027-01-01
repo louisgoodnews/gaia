@@ -10,49 +10,22 @@ pub enum VkgenError {
     Mismatch
 }
 
-/// The Vulkan commands the generator emits, in the order they are written.
-pub fn subset_commands() -> Vec<str> {
-    let v: Vec<str> = Vec.new()
-    v.push("vkEnumerateInstanceVersion")
-    v.push("vkCreateInstance")
-    v.push("vkDestroyInstance")
-    v.push("vkEnumeratePhysicalDevices")
-    v.push("vkGetPhysicalDeviceQueueFamilyProperties")
-    v
-}
-
-/// The Vulkan structs the generator emits, with their members laid out as C does.
-pub fn subset_structs() -> Vec<str> {
-    let v: Vec<str> = Vec.new()
-    v.push("VkExtent3D")
-    v.push("VkQueueFamilyProperties")
-    v.push("VkInstanceCreateInfo")
-    v
-}
-
-/// The structure-type values the generator emits as constants.
-pub fn subset_struct_values() -> Vec<str> {
-    let v: Vec<str> = Vec.new()
-    v.push("VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO")
-    v
-}
-
-/// True when the list holds the name.
-pub fn listed(list: Vec<str>, name: str) -> bool {
-    let i: u64 = 0
-    while i < list.len() {
-        if list[i] == name {
-            return true
-        }
-        i = i + 1
-    }
-    false
-}
-
 /// The Blood type for a C scalar name, or the empty text when the name is not a known scalar.
 pub fn scalar_or_empty(c: str) -> str {
     if c == "uint32_t" || c == "VkBool32" || c == "VkFlags" || c == "VkInstanceCreateFlags" || c == "VkQueueFlags" || c == "VkStructureType" {
         return "u32"
+    }
+    if c == "VkDeviceCreateFlags" || c == "VkDeviceQueueCreateFlags" || c == "VkPhysicalDeviceType" || c == "VkSampleCountFlags" {
+        return "u32"
+    }
+    if c == "float" {
+        return "f32"
+    }
+    if c == "char" || c == "uint8_t" {
+        return "u8"
+    }
+    if c == "VkQueue" || c == "VkDevice" {
+        return "u64"
     }
     if c == "int32_t" || c == "VkResult" {
         return "i32"
@@ -81,7 +54,29 @@ pub fn scalar_size(c: str) -> u64 fails { VkgenError } {
     if t == "u64" {
         return 8
     }
+    if t == "u8" {
+        return 1
+    }
     4
+}
+
+/// The number of elements of a fixed-size array: a decimal literal, or an API constant from vk.xml.
+pub fn array_count(xml: str, raw: str) -> u64 fails { std.NotFound, std.Malformed, std.Overflow, VkgenError } {
+    if raw.len() == 0 {
+        fail VkgenError.Missing {}
+    }
+    if raw.byte(0) >= 48u8 && raw.byte(0) <= 57u8 {
+        return std.num.parse_u64(raw)?
+    }
+    let values: Vec<EnumValue> = enum_values(xml, "API Constants")?
+    let i: u64 = 0
+    while i < values.len() {
+        if values[i].name == raw {
+            return std.num.parse_u64(values[i].value.clone())?
+        }
+        i = i + 1
+    }
+    fail VkgenError.Missing {}
 }
 
 /// The Blood name of a Vulkan struct: its `Vk` prefix removed.
@@ -99,7 +94,7 @@ pub fn snake(name: str) -> str fails { std.Malformed } {
     while i < name.len() {
         let b: u8 = name.byte(i)
         if b >= 65u8 && b <= 90u8 {
-            if i > 0 {
+            if i > 0 && name.byte(i - 1) >= 97u8 && name.byte(i - 1) <= 122u8 {
                 out.push_byte(95u8)
             }
             out.push_byte(b + 32u8)

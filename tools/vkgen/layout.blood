@@ -13,23 +13,26 @@ pub fn round_up(n: u64, align: u64) -> u64 {
     (n + align - 1) / align * align
 }
 
-/// The size and alignment of one member, as C lays it out on x86-64.
-pub fn member_layout(xml: str, d: Decl) -> Layout fails { std.NotFound, VkgenError } {
+/// The size and alignment of one member, as C lays it out on x86-64: a fixed-size array is its element, repeated.
+pub fn member_layout(xml: str, d: Decl) -> Layout fails { std.NotFound, std.Malformed, std.Overflow, VkgenError } {
+    let elem: Layout = Layout { size: 8, align: 8 }
+    if d.ptr == 0 {
+        if listed(subset_structs(), d.ty) {
+            elem = struct_layout(xml, d.ty)?
+        } else {
+            let s: u64 = scalar_size(d.ty)?
+            elem = Layout { size: s, align: s }
+        }
+    }
     if d.is_array {
-        fail VkgenError.UnsupportedArray {}
+        let n: u64 = array_count(xml, d.array_len)?
+        return Layout { size: elem.size * n, align: elem.align }
     }
-    if d.ptr > 0 {
-        return Layout { size: 8, align: 8 }
-    }
-    if listed(subset_structs(), d.ty) {
-        return struct_layout(xml, d.ty)?
-    }
-    let s: u64 = scalar_size(d.ty)?
-    Layout { size: s, align: s }
+    elem
 }
 
 /// The layout of a subset struct: members in order, each aligned to its own alignment, and the total rounded up.
-pub fn struct_layout(xml: str, name: str) -> Layout fails { std.NotFound, VkgenError } {
+pub fn struct_layout(xml: str, name: str) -> Layout fails { std.NotFound, std.Malformed, std.Overflow, VkgenError } {
     let members: Vec<Decl> = struct_members(xml, name)?
     let offset: u64 = 0
     let align: u64 = 1

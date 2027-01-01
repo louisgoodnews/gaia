@@ -18,7 +18,7 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 10 | [STORY-007](issues/stories/STORY-007-baseline-measurement.md) | Baseline measurement | story | high | - | ready | - |
 | 11 | [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) | Default and replay contexts | story | high | - | ready | - |
 | 12 | [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) | Ledger and manifests | story | high | - | ready | - |
-| 13 | [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) | Vulkan smoke test with validation in CI | task | high | - | ready | TASK-005 |
+| 13 | [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) | Vulkan smoke test with validation in CI | task | high | - | in-progress | TASK-005 |
 | 14 | [TASK-018](issues/tasks/TASK-018-capability-context-in-gaia-themis.md) | Capability context in gaia.themis | task | high | - | ready | - |
 | 15 | [TASK-019](issues/tasks/TASK-019-fixed-step-loop-in-gaia-phoebe.md) | Fixed-step loop in gaia.phoebe | task | high | - | ready | - |
 | 16 | [TASK-020](issues/tasks/TASK-020-matching-hash-test-across-two-contexts.md) | Matching-hash test across two contexts | task | high | - | blocked | TASK-018, TASK-019 |

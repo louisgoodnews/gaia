@@ -8,6 +8,10 @@ pub shareable extern service VkIndirect {
     @indirect fn raw_vk_destroy_instance(fp: u64, instance: u64, p_allocator: u64)
     @indirect fn raw_vk_enumerate_physical_devices(fp: u64, instance: u64, mut p_physical_device_count: u32, @ptr mut p_physical_devices: Option<[u64]>) -> i32
     @indirect fn raw_vk_get_physical_device_queue_family_properties(fp: u64, physical_device: u64, mut p_queue_family_property_count: u32, @ptr mut p_queue_family_properties: Option<[QueueFamilyProperties]>)
+    @indirect fn raw_vk_create_device(fp: u64, physical_device: u64, p_create_info: DeviceCreateInfo, p_allocator: u64, mut p_device: u64) -> i32
+    @indirect fn raw_vk_destroy_device(fp: u64, device: u64, p_allocator: u64)
+    @indirect fn raw_vk_get_device_queue(fp: u64, device: u64, queue_family_index: u32, queue_index: u32, mut p_queue: u64)
+    @indirect fn raw_vk_get_physical_device_properties(fp: u64, physical_device: u64, mut p_properties: PhysicalDeviceProperties)
 }
 
 /// Vulkan vkEnumerateInstanceVersion, called through the address the loader gave. Fails when that address is 0.
@@ -50,5 +54,37 @@ pub fn vk_get_physical_device_queue_family_properties(fp: u64, physical_device: 
     }
     if p_queue_family_properties is .Some(items) { if p_queue_family_property_count.to_u64() > items.len() { fail VkError.CapacityTooSmall {} } }
     VkIndirect.raw_vk_get_physical_device_queue_family_properties(fp, physical_device, mut p_queue_family_property_count, mut p_queue_family_properties)
+}
+
+/// Vulkan vkCreateDevice, called through the address the loader gave. Fails when that address is 0.
+pub fn vk_create_device(fp: u64, physical_device: u64, p_create_info: DeviceCreateInfo, p_allocator: u64, mut p_device: u64) -> i32 needs { VkIndirect } fails { VkError } {
+    if fp == 0 {
+        fail VkError.MissingSymbol {}
+    }
+    VkIndirect.raw_vk_create_device(fp, physical_device, p_create_info, p_allocator, mut p_device)
+}
+
+/// Vulkan vkDestroyDevice, called through the address the loader gave. Fails when that address is 0.
+pub fn vk_destroy_device(fp: u64, device: u64, p_allocator: u64) needs { VkIndirect } fails { VkError } {
+    if fp == 0 {
+        fail VkError.MissingSymbol {}
+    }
+    VkIndirect.raw_vk_destroy_device(fp, device, p_allocator)
+}
+
+/// Vulkan vkGetDeviceQueue, called through the address the loader gave. Fails when that address is 0.
+pub fn vk_get_device_queue(fp: u64, device: u64, queue_family_index: u32, queue_index: u32, mut p_queue: u64) needs { VkIndirect } fails { VkError } {
+    if fp == 0 {
+        fail VkError.MissingSymbol {}
+    }
+    VkIndirect.raw_vk_get_device_queue(fp, device, queue_family_index, queue_index, mut p_queue)
+}
+
+/// Vulkan vkGetPhysicalDeviceProperties, called through the address the loader gave. Fails when that address is 0.
+pub fn vk_get_physical_device_properties(fp: u64, physical_device: u64, mut p_properties: PhysicalDeviceProperties) needs { VkIndirect } fails { VkError } {
+    if fp == 0 {
+        fail VkError.MissingSymbol {}
+    }
+    VkIndirect.raw_vk_get_physical_device_properties(fp, physical_device, mut p_properties)
 }
 

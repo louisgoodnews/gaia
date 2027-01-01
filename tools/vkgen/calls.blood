@@ -39,6 +39,10 @@ pub fn arg_for(d: Decl) -> Arg fails { VkgenError, std.Malformed } {
         let s: str = short(d.ty)
         return Arg { raw: "${name}: ${s}", wrap: "${name}: ${s}", call: name.clone(), check: "" }
     }
+    if d.ptr > 0 && !d.is_const && listed(subset_structs(), d.ty) {
+        let s: str = short(d.ty)
+        return Arg { raw: "mut ${name}: ${s}", wrap: "mut ${name}: ${s}", call: "mut ${name}", check: "" }
+    }
     if d.ptr > 0 && !d.is_const && scalar_or_empty(d.ty).len() > 0 {
         let t: str = scalar(d.ty)?
         return Arg { raw: "mut ${name}: ${t}", wrap: "mut ${name}: ${t}", call: "mut ${name}", check: "" }
@@ -114,4 +118,31 @@ pub fn command_wrapper(xml: str, name: str) -> Vec<str> fails { std.NotFound, st
     out.push("    VkIndirect.raw_${fname}(${joined_calls})")
     out.push("}")
     out
+}
+
+/// Lines of the call file: the raw service with one declaration per command, then each typed wrapper.
+pub fn call_lines(xml: str) -> Vec<str> fails { std.NotFound, std.Malformed, VkgenError } {
+    let calls: Vec<str> = Vec.new()
+    calls.push("/// Vulkan entry points called through addresses the loader gives at run time (ADR 0010).")
+    calls.push("pub shareable extern service VkIndirect {")
+    let cmds: Vec<str> = subset_commands()
+    let c: u64 = 0
+    while c < cmds.len() {
+        calls.push(command_raw(xml, cmds[c].clone())?)
+        c = c + 1
+    }
+    calls.push("}")
+    calls.push("")
+    let w: u64 = 0
+    while w < cmds.len() {
+        let block: Vec<str> = command_wrapper(xml, cmds[w].clone())?
+        let b: u64 = 0
+        while b < block.len() {
+            calls.push(block[b].clone())
+            b = b + 1
+        }
+        calls.push("")
+        w = w + 1
+    }
+    calls
 }

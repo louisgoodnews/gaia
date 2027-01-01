@@ -8,7 +8,7 @@
 
 _None._
 
-## Ready (33)
+## Ready (32)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
@@ -22,7 +22,6 @@ _None._
 - [STORY-007](issues/stories/STORY-007-baseline-measurement.md) Baseline measurement · story · high
 - [STORY-008](issues/stories/STORY-008-default-and-replay-contexts.md) Default and replay contexts · story · high
 - [STORY-009](issues/stories/STORY-009-ledger-and-manifests.md) Ledger and manifests · story · high
-- [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
 - [TASK-018](issues/tasks/TASK-018-capability-context-in-gaia-themis.md) Capability context in gaia.themis · task · high
 - [TASK-019](issues/tasks/TASK-019-fixed-step-loop-in-gaia-phoebe.md) Fixed-step loop in gaia.phoebe · task · high
 - [TASK-021](issues/tasks/TASK-021-system-manifests-checked-in-ci.md) System manifests checked in CI · task · high
@@ -44,9 +43,9 @@ _None._
 - [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium
 - [TASK-025](issues/tasks/TASK-025-build-twice-reproducibility-gate.md) Build-twice reproducibility gate · task · medium
 
-## In Progress (0)
+## In Progress (1)
 
-_None._
+- [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
 
 ## Blocked (4)
 

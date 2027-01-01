@@ -11,7 +11,19 @@ pub extern service DynLoader {
 /// Calls vkGetInstanceProcAddr through the address the loader gave. The only entry point the loader calls directly.
 pub shareable extern service LoaderIndirect {
     @indirect fn get_proc(fp: u64, instance: u64, name: std.ffi.CStr) -> u64
+    @indirect fn get_device_proc(fp: u64, device: u64, name: std.ffi.CStr) -> u64
 }
+
+/// Returns the address of a Blood array without copying it: memmove with zero bytes returns its destination.
+/// The addresses are what C code needs for pointer members. The array must stay alive while C reads it (see keep).
+pub extern service Libc {
+    fn addr_of_u64(@ptr mut dst: [u64], @ptr src: [u64], n: u64) -> u64 = "memmove";
+    fn addr_of_f32(@ptr mut dst: [f32], @ptr src: [f32], n: u64) -> u64 = "memmove";
+    fn addr_of_queue_info(@ptr mut dst: [DeviceQueueCreateInfo], @ptr src: [DeviceQueueCreateInfo], n: u64) -> u64 = "memmove";
+}
+
+/// Keeps a value alive to the end of the block, so its address stays valid for the C call that reads it.
+pub fn keep<T>(_v: T) {}
 
 @derive(Copy)
 /// Errors from opening the loader and from calling a Vulkan entry point.
@@ -35,6 +47,16 @@ pub struct Instance {
     destroy_instance: u64
     enumerate_physical_devices: u64
     get_queue_family_properties: u64
+    get_physical_device_properties: u64
+    create_device: u64
+    get_device_proc_addr: u64
+}
+
+@derive(Copy)
+/// The device entry points, resolved once a device exists. A zero address is a missing entry point.
+pub struct Device {
+    destroy_device: u64
+    get_device_queue: u64
 }
 
 /// Opens libvulkan.so.1, resolves vkGetInstanceProcAddr with dlsym, and drains dlerror on a miss (ADR 0010).
@@ -61,5 +83,16 @@ pub fn resolve_instance(gipa: u64, instance: u64) -> Instance needs { LoaderIndi
         destroy_instance: LoaderIndirect.get_proc(gipa, instance, c"vkDestroyInstance"),
         enumerate_physical_devices: LoaderIndirect.get_proc(gipa, instance, c"vkEnumeratePhysicalDevices"),
         get_queue_family_properties: LoaderIndirect.get_proc(gipa, instance, c"vkGetPhysicalDeviceQueueFamilyProperties"),
+        get_physical_device_properties: LoaderIndirect.get_proc(gipa, instance, c"vkGetPhysicalDeviceProperties"),
+        create_device: LoaderIndirect.get_proc(gipa, instance, c"vkCreateDevice"),
+        get_device_proc_addr: LoaderIndirect.get_proc(gipa, instance, c"vkGetDeviceProcAddr"),
+    }
+}
+
+/// Resolves the device entry points through vkGetDeviceProcAddr, which takes a device handle (ADR 0010).
+pub fn resolve_device(gdpa: u64, device: u64) -> Device needs { LoaderIndirect } {
+    Device {
+        destroy_device: LoaderIndirect.get_device_proc(gdpa, device, c"vkDestroyDevice"),
+        get_device_queue: LoaderIndirect.get_device_proc(gdpa, device, c"vkGetDeviceQueue"),
     }
 }

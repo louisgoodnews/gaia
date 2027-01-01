@@ -76,7 +76,7 @@ pub fn attr_name_is(piece: str, name: str) -> bool {
 }
 
 /// The named values of an enum, skipping aliases, which have no value of their own.
-pub fn enum_values(xml: str, name: str) -> Vec<EnumValue> fails { std.NotFound } {
+pub fn enum_values(xml: str, name: str) -> Vec<EnumValue> fails { std.NotFound, std.Malformed, std.Overflow } {
     let pieces: Vec<str> = xml.split("<enums name=\"")
     let i: u64 = 1
     while i < pieces.len() {
@@ -93,6 +93,10 @@ pub fn enum_values(xml: str, name: str) -> Vec<EnumValue> fails { std.NotFound }
                 if value.len() > 0 {
                     values.push(EnumValue { name: attr(part, "name").clone(), value: value.clone() })
                 }
+                let bit: str = attr(part, "bitpos")
+                if bit.len() > 0 {
+                    values.push(EnumValue { name: attr(part, "name").clone(), value: bit_value(bit)? })
+                }
                 j = j + 1
             }
             return values
@@ -100,4 +104,16 @@ pub fn enum_values(xml: str, name: str) -> Vec<EnumValue> fails { std.NotFound }
         i = i + 1
     }
     fail std.NotFound {}
+}
+
+/// The decimal value of a bit position: 1 shifted left by the position, as text.
+pub fn bit_value(bit: str) -> str fails { std.Malformed, std.Overflow } {
+    let n: u64 = std.num.parse_u64(bit)?
+    let v: u64 = 1
+    let i: u64 = 0
+    while i < n {
+        v = v * 2
+        i = i + 1
+    }
+    "${v}"
 }

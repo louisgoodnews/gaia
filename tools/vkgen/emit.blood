@@ -7,7 +7,7 @@ pub fn header(version: str) -> str {
 }
 
 /// Lines of enum constants from the VkResult enum, and the structure-type values the subset uses.
-pub fn enum_lines(xml: str) -> Vec<str> fails { std.NotFound } {
+pub fn enum_lines(xml: str) -> Vec<str> fails { std.NotFound, std.Malformed, std.Overflow } {
     let lines: Vec<str> = Vec.new()
     let values: Vec<EnumValue> = enum_values(xml, "VkResult")?
     let i: u64 = 0
@@ -15,6 +15,15 @@ pub fn enum_lines(xml: str) -> Vec<str> fails { std.NotFound } {
         lines.push("/// Vulkan ${values[i].name}.")
         lines.push("pub const ${values[i].name}: i32 = ${values[i].value}")
         i = i + 1
+    }
+    let flags: Vec<EnumValue> = enum_values(xml, "VkQueueFlagBits")?
+    let f: u64 = 0
+    while f < flags.len() {
+        if listed(subset_flag_values(), flags[f].name.clone()) {
+            lines.push("/// Vulkan ${flags[f].name}.")
+            lines.push("pub const ${flags[f].name}: u32 = ${flags[f].value}")
+        }
+        f = f + 1
     }
     let st: Vec<EnumValue> = enum_values(xml, "VkStructureType")?
     let j: u64 = 0
@@ -29,16 +38,19 @@ pub fn enum_lines(xml: str) -> Vec<str> fails { std.NotFound } {
 }
 
 /// Lines of one struct: its C layout and its members in order.
-pub fn struct_lines(xml: str, name: str) -> Vec<str> fails { std.NotFound, std.Malformed, VkgenError } {
+pub fn struct_lines(xml: str, name: str) -> Vec<str> fails { std.NotFound, std.Malformed, std.Overflow, VkgenError } {
     let lines: Vec<str> = Vec.new()
     let members: Vec<Decl> = struct_members(xml, name)?
+    let size: Layout = struct_layout(xml, name)?
     lines.push("@repr(C)")
-    lines.push("@derive(Copy)")
+    if size.size <= 64 {
+        lines.push("@derive(Copy)")
+    }
     lines.push("/// Vulkan ${name}, laid out as C does on x86-64.")
     lines.push("pub struct ${short(name)} {")
     let i: u64 = 0
     while i < members.len() {
-        let t: str = member_type(members[i].clone())?
+        let t: str = member_type(xml, members[i].clone())?
         let field: str = snake(members[i].name.clone())?
         lines.push("    ${field}: ${t}")
         i = i + 1
@@ -51,16 +63,81 @@ pub fn struct_lines(xml: str, name: str) -> Vec<str> fails { std.NotFound, std.M
     lines
 }
 
-/// The Blood type of a struct member: a 64-bit address for any pointer, a struct by name, or a scalar.
-pub fn member_type(d: Decl) -> str fails { VkgenError } {
-    if d.is_array {
-        fail VkgenError.UnsupportedArray {}
-    }
+/// The Blood type of a struct member: a 64-bit address for any pointer, a struct or scalar, or a fixed-size array of one.
+pub fn member_type(xml: str, d: Decl) -> str fails { std.NotFound, std.Malformed, std.Overflow, VkgenError } {
     if d.ptr > 0 {
         return "u64"
     }
+    let t: str = ""
     if listed(subset_structs(), d.ty) {
-        return short(d.ty)
+        t = short(d.ty)
+    } else {
+        t = scalar(d.ty)?
     }
-    scalar(d.ty)?
+    if d.is_array {
+        let n: u64 = array_count(xml, d.array_len)?
+        return "[${t}; ${n}]"
+    }
+    t
+}
+
+/// The file name of a struct's definition: `VkPhysicalDeviceLimits` is `vk_physical_device_limits.blood`.
+pub fn struct_file(name: str) -> str fails { std.Malformed } {
+    let base: str = snake(short(name))?
+    "vk_${base}.blood"
+}
+
+/// The file name of a struct's zero constructor, which sits in its own file to keep each file short.
+pub fn zero_file(name: str) -> str fails { std.Malformed } {
+    let base: str = snake(short(name))?
+    "vk_zero_${base}.blood"
+}
+
+/// The expression that gives a member its zero value: 0, 0.0, a zeroed array, or a zeroed nested struct.
+pub fn zero_expr(xml: str, d: Decl) -> str fails { std.NotFound, std.Malformed, std.Overflow, VkgenError } {
+    if d.ptr > 0 {
+        return "0"
+    }
+    let nested: bool = listed(subset_structs(), d.ty)
+    if d.is_array {
+        if nested {
+            fail VkgenError.UnsupportedArray {}
+        }
+        let n: u64 = array_count(xml, d.array_len)?
+        let t: str = scalar(d.ty)?
+        if t == "f32" {
+            return "[0.0; ${n}]"
+        }
+        return "[0${t}; ${n}]"
+    }
+    if nested {
+        let inner: str = snake(short(d.ty))?
+        return "zero_${inner}()"
+    }
+    let t: str = scalar(d.ty)?
+    if t == "f32" {
+        return "0.0"
+    }
+    "0${t}"
+}
+
+/// Lines of a zero constructor: every field set to its zero value, one field to a line.
+pub fn zero_lines(xml: str, name: str) -> Vec<str> fails { std.NotFound, std.Malformed, std.Overflow, VkgenError } {
+    let lines: Vec<str> = Vec.new()
+    let members: Vec<Decl> = struct_members(xml, name)?
+    let base: str = snake(short(name))?
+    let type_name: str = short(name)
+    lines.push("/// A zeroed ${type_name}: every field is zero, and nested structs are zeroed too.")
+    lines.push("pub fn zero_${base}() -> ${type_name} {")
+    lines.push("    ${type_name} {")
+    let i: u64 = 0
+    while i < members.len() {
+        let field: str = snake(members[i].name.clone())?
+        let value: str = zero_expr(xml, members[i].clone())?
+        lines.push("        ${field}: ${value},")
+        i = i + 1
+    }
+    lines.push("    }")
+    lines.push("}")
+    lines
 }

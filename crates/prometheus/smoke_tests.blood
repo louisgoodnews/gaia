@@ -1,0 +1,125 @@
+// Smoke test for TASK-006: a validated instance, a device, and a graphics queue, on the installed driver.
+namespace gaia.prometheus
+
+/// Reads the NUL-terminated device name from the fixed array the driver filled in.
+priv fn device_name(name: [u8; 256]) -> str fails { std.Malformed } {
+    let b = std.bytes.Bytes.new()
+    let i: u64 = 0
+    while i < 256 && name[i] != 0u8 {
+        b.push_byte(name[i])
+        i = i + 1
+    }
+    b.to_str()?
+}
+
+test "a validated instance, a device and a graphics queue are created, and everything is destroyed" {
+    provide { std.Unsafe } {
+    provide { DynLoader } {
+    provide { LoaderIndirect } {
+    provide { VkIndirect } {
+    provide { Libc } {
+        let g: Global = open()?
+
+        // The Khronos validation layer must be present: creation fails with VK_ERROR_LAYER_NOT_PRESENT otherwise.
+        let layer_names: [u64; 1] = [c"VK_LAYER_KHRONOS_validation".as_ptr()]
+        let layer_unused: [u64; 1] = [0]
+        let layers_addr: u64 = Libc.addr_of_u64(mut layer_names, layer_unused, 0)
+        defer keep(layer_names)
+        defer keep(layer_unused)
+
+        let info = InstanceCreateInfo {
+            s_type: VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
+            p_next: 0,
+            flags: 0,
+            p_application_info: 0,
+            enabled_layer_count: 1,
+            pp_enabled_layer_names: layers_addr,
+            enabled_extension_count: 0,
+            pp_enabled_extension_names: 0,
+        }
+        let inst: u64 = 0
+        let rc: i32 = vk_create_instance(g.create_instance, info, 0, mut inst)?
+        assert rc == VK_SUCCESS
+        assert inst != 0
+        let ins: Instance = resolve_instance(g.get_instance_proc_addr, inst)
+
+        // Enumerate the devices into a buffer with room for eight; the driver reports how many it found.
+        let devices: Vec<u64> = Vec.filled(8, 0)
+        let count: u32 = 8
+        let rc2: i32 = vk_enumerate_physical_devices(ins.enumerate_physical_devices, inst, mut count, mut .Some(devices.items.slice_mut(0, 8)))?
+        assert rc2 == VK_SUCCESS
+        assert count >= 1
+        let phys: u64 = devices[0]
+
+        let props: PhysicalDeviceProperties = zero_physical_device_properties()
+        vk_get_physical_device_properties(ins.get_physical_device_properties, phys, mut props)?
+        dbg(device_name(props.device_name)?)
+        dbg(props.api_version)
+        dbg(props.driver_version)
+        dbg(props.vendor_id)
+        dbg(props.device_id)
+
+        // Find a family with graphics support.
+        let families: Vec<QueueFamilyProperties> = Vec.filled(16, zero_queue_family_properties())
+        let fcount: u32 = 16
+        vk_get_physical_device_queue_family_properties(ins.get_queue_family_properties, phys, mut fcount, mut .Some(families.items.slice_mut(0, 16)))?
+        let family: u32 = 0
+        let found: bool = false
+        let f: u64 = 0
+        while f < fcount.to_u64() && !found {
+            if families[f].queue_flags & VK_QUEUE_GRAPHICS_BIT != 0 {
+                family = f.to_u32()
+                found = true
+            }
+            f = f + 1
+        }
+        assert found
+
+        // Create a device with one queue from that family, at priority 1.0.
+        let priorities: [f32; 1] = [1.0]
+        let priorities_unused: [f32; 1] = [0.0]
+        let priorities_addr: u64 = Libc.addr_of_f32(mut priorities, priorities_unused, 0)
+        defer keep(priorities)
+        defer keep(priorities_unused)
+        let queue_info: [DeviceQueueCreateInfo; 1] = [DeviceQueueCreateInfo {
+            s_type: VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
+            p_next: 0,
+            flags: 0,
+            queue_family_index: family,
+            queue_count: 1,
+            p_queue_priorities: priorities_addr,
+        }]
+        let queue_info_unused: [DeviceQueueCreateInfo; 1] = [zero_device_queue_create_info()]
+        let queue_info_addr: u64 = Libc.addr_of_queue_info(mut queue_info, queue_info_unused, 0)
+        defer keep(queue_info)
+        defer keep(queue_info_unused)
+        let device_info = DeviceCreateInfo {
+            s_type: VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
+            p_next: 0,
+            flags: 0,
+            queue_create_info_count: 1,
+            p_queue_create_infos: queue_info_addr,
+            enabled_layer_count: 0,
+            pp_enabled_layer_names: 0,
+            enabled_extension_count: 0,
+            pp_enabled_extension_names: 0,
+            p_enabled_features: 0,
+        }
+        let device: u64 = 0
+        let rc4: i32 = vk_create_device(ins.create_device, phys, device_info, 0, mut device)?
+        assert rc4 == VK_SUCCESS
+        assert device != 0
+        let dev: Device = resolve_device(ins.get_device_proc_addr, device)
+
+        let queue: u64 = 0
+        vk_get_device_queue(dev.get_device_queue, device, family, 0, mut queue)?
+        assert queue != 0
+
+        vk_destroy_device(dev.destroy_device, device, 0)?
+        vk_destroy_instance(ins.destroy_instance, inst, 0)?
+    }
+    }
+    }
+    }
+    }
+}

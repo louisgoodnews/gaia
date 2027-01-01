@@ -14,6 +14,7 @@ pub fn parse_decl(header: str, body: str) -> Decl fails { std.NotFound } {
         name: name.clone(),
         len: attr(header, "len"),
         is_array: body.contains("["),
+        array_len: array_text(body),
     }
 }
 
@@ -27,4 +28,13 @@ pub fn split_element(part: str, close: str) -> Vec<str> fails { std.NotFound } {
     out.push(header.clone())
     out.push(body.clone())
     out
+}
+
+/// The text between the brackets of a fixed-size array member, with its enum tags removed, or the empty text.
+pub fn array_text(body: str) -> str {
+    if !body.contains("[") {
+        return ""
+    }
+    let inner: str = between(body, "[", "]") ?? ""
+    inner.replace("<enum>", "").replace("</enum>", "")
 }

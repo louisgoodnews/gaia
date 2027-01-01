@@ -9,6 +9,7 @@ pub struct Decl {
     name: str
     len: str
     is_array: bool
+    array_len: str
 }
 
 /// One value of an enum in vk.xml, as written in the registry.

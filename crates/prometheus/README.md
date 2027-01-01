@@ -16,6 +16,14 @@ Gaia's graphics bindings for Vulkan (ADR 0004), loaded at run time (ADR 0010). N
 
 The generated files say so in their first line. Do not edit them. Change `tools/vkgen` and regenerate.
 
+## Smoke test
+
+`smoke_tests.blood` creates a validated instance, a device and a graphics queue on the installed driver, then destroys them. Run it with `blood test crates/prometheus --show-output` to see the driver identity. It needs a Vulkan driver on the machine; without one, the gate's test step fails.
+
+## Addresses of Blood arrays
+
+C code needs an address for pointer members, such as a list of layer names. `loader.blood` takes that address with libc's `memmove`, called with zero bytes: it copies nothing and returns its destination. The array must stay alive until the C call returns; `keep` holds it to the end of the block. This uses `memmove` in addition to the `dlopen`/`dlsym` route ADR 0010 names.
+
 ## Regenerate
 
     blood run tools/vkgen -- crates/prometheus/spec/vk.xml crates/prometheus

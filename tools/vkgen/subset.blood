@@ -1,0 +1,59 @@
+// The subset of Vulkan the generator emits: its commands, structs and constants (TASK-005, TASK-006).
+namespace gaia.vkgen
+
+/// The Vulkan commands the generator emits, in the order they are written.
+pub fn subset_commands() -> Vec<str> {
+    let v: Vec<str> = Vec.new()
+    v.push("vkEnumerateInstanceVersion")
+    v.push("vkCreateInstance")
+    v.push("vkDestroyInstance")
+    v.push("vkEnumeratePhysicalDevices")
+    v.push("vkGetPhysicalDeviceQueueFamilyProperties")
+    v.push("vkCreateDevice")
+    v.push("vkDestroyDevice")
+    v.push("vkGetDeviceQueue")
+    v.push("vkGetPhysicalDeviceProperties")
+    v
+}
+
+/// The Vulkan structs the generator emits, with their members laid out as C does.
+pub fn subset_structs() -> Vec<str> {
+    let v: Vec<str> = Vec.new()
+    v.push("VkExtent3D")
+    v.push("VkQueueFamilyProperties")
+    v.push("VkInstanceCreateInfo")
+    v.push("VkDeviceCreateInfo")
+    v.push("VkDeviceQueueCreateInfo")
+    v.push("VkPhysicalDeviceLimits")
+    v.push("VkPhysicalDeviceSparseProperties")
+    v.push("VkPhysicalDeviceProperties")
+    v
+}
+
+/// The queue-flag bits the generator emits as constants.
+pub fn subset_flag_values() -> Vec<str> {
+    let v: Vec<str> = Vec.new()
+    v.push("VK_QUEUE_GRAPHICS_BIT")
+    v
+}
+
+/// The structure-type values the generator emits as constants.
+pub fn subset_struct_values() -> Vec<str> {
+    let v: Vec<str> = Vec.new()
+    v.push("VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO")
+    v.push("VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO")
+    v.push("VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO")
+    v
+}
+
+/// True when the list holds the name.
+pub fn listed(list: Vec<str>, name: str) -> bool {
+    let i: u64 = 0
+    while i < list.len() {
+        if list[i] == name {
+            return true
+        }
+        i = i + 1
+    }
+    false
+}

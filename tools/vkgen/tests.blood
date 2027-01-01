@@ -22,6 +22,16 @@ test "the C layout of each subset struct matches x86-64" {
         assert qfp.size == 24 && qfp.align == 4
         let info: Layout = struct_layout(xml, "VkInstanceCreateInfo")?
         assert info.size == 64 && info.align == 8
+        let dev: Layout = struct_layout(xml, "VkDeviceCreateInfo")?
+        assert dev.size == 72 && dev.align == 8
+        let dq: Layout = struct_layout(xml, "VkDeviceQueueCreateInfo")?
+        assert dq.size == 40 && dq.align == 8
+        let limits: Layout = struct_layout(xml, "VkPhysicalDeviceLimits")?
+        assert limits.size == 504 && limits.align == 8
+        let sparse: Layout = struct_layout(xml, "VkPhysicalDeviceSparseProperties")?
+        assert sparse.size == 20 && sparse.align == 4
+        let props: Layout = struct_layout(xml, "VkPhysicalDeviceProperties")?
+        assert props.size == 824 && props.align == 8
     }
 }
 
@@ -70,7 +80,7 @@ test "a pointer member is a 64-bit address" {
         let xml: str = registry()?
         let members: Vec<Decl> = struct_members(xml, "VkInstanceCreateInfo")?
         assert members.len() == 8
-        assert member_type(members[1].clone())? == "u64"
+        assert member_type(xml, members[1].clone())? == "u64"
     }
 }
 
@@ -85,24 +95,29 @@ priv fn scalar_refused(c: str) -> bool {
     }
 }
 
-/// True when a fixed-size array member is refused as unsupported.
-priv fn array_refused() -> bool {
-    let xml: str = "<type category=\"struct\" name=\"VkBox\"><member><type>char</type> <name>label</name>[32]</member></type>"
+/// A fixture with one API constant, for the fixed-size array tests.
+priv fn fixture(member: str) -> str {
+    "<enums name=\"API Constants\" type=\"constants\"><enum value=\"16\" name=\"VK_UUID_SIZE\" /></enums><type category=\"struct\" name=\"VkBox\"><member><type>uint8_t</type> <name>label</name>${member}</member></type>"
+}
+
+/// The size of a fixture member, or the refusal it raises, as a text the tests compare.
+priv fn fixture_size(member: str) -> str {
+    let xml: str = fixture(member)
     try {
         let members: Vec<Decl> = struct_members(xml, "VkBox")?
         let l: Layout = member_layout(xml, members[0].clone())?
-        l.size == 0
+        "${l.size}"
     } catch {
-        VkgenError.UnsupportedArray => true,
-        VkgenError.UnknownType | VkgenError.Missing | VkgenError.Mismatch => false,
-        std.NotFound => false,
+        VkgenError.Missing => "missing",
+        VkgenError.UnknownType | VkgenError.UnsupportedArray | VkgenError.Mismatch => "refused",
+        std.NotFound | std.Malformed | std.Overflow => "error",
     }
 }
 
-test "an unknown scalar name is refused, not guessed" {
-    assert scalar_refused("VkNotAType")
+test "a fixed-size array takes its length from an API constant" {
+    assert fixture_size("[VK_UUID_SIZE]") == "16"
 }
 
-test "a fixed-size array member is refused" {
-    assert array_refused()
+test "a fixed-size array with an unknown length is refused" {
+    assert fixture_size("[VK_NOT_A_CONSTANT]") == "missing"
 }

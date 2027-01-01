@@ -3,6 +3,6 @@ Package {
     version: "0.1.0",
     caps: [],
     ffi: Ffi {
-        symbols: ["dlopen", "dlsym", "dlerror", "@indirect"],
+        symbols: ["dlopen", "dlsym", "dlerror", "memmove", "@indirect"],
     },
 }
