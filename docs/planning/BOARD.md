@@ -36,7 +36,7 @@
 - [TASK-047](issues/tasks/TASK-047-prototype-dirty-chunk-reactive-rules-in-gaia-scene.md) Prototype dirty-chunk reactive rules in gaia.scene · task · medium · blocked by TASK-044, TASK-045
 - [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) Verify event stream determinism and zero-alloc budget · task · medium · blocked by TASK-042
 
-## Ready (9)
+## Ready (8)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
@@ -44,13 +44,13 @@
 - [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · epic · medium
 - [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · epic · medium
 - [EPIC-027](issues/epics/EPIC-027-phase-delimited-event-streams.md) Phase-delimited event streams · epic · medium
-- [STORY-003](issues/stories/STORY-003-window-and-input.md) Window and input · story · medium
 - [STORY-005](issues/stories/STORY-005-gpak-format.md) gpak format · story · medium
 - [STORY-031](issues/stories/STORY-031-declared-access-event-streams.md) Declared-access event streams · story · medium
 
-## In Progress (4)
+## In Progress (5)
 
 - [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
+- [STORY-003](issues/stories/STORY-003-window-and-input.md) Window and input · story · medium
 - [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) Generate Wayland bindings · task · medium
 - [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) Gamepad input with hot-plug · task · medium
 - [TASK-010](issues/tasks/TASK-010-specify-the-shader-ir-subset.md) Specify the shader IR subset · task · medium

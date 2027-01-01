@@ -24,7 +24,7 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 16 | [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) | The NVIDIA Vulkan run on Arch has not been done | gap | medium | - | open | - |
 | 17 | [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) | The two-machine determinism check has not been run | gap | medium | - | open | - |
 | 18 | [GAP-032](issues/gaps/GAP-032-gamepad-reads-need-a-host-service.md) | Gamepad reads need a host service for evdev and uevent | gap | medium | - | open | - |
-| 19 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | ready | - |
+| 19 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | in-progress | - |
 | 20 | [STORY-005](issues/stories/STORY-005-gpak-format.md) | gpak format | story | medium | - | ready | - |
 | 21 | [STORY-017](issues/stories/STORY-017-post-m4-performance.md) | Post-M4 performance | story | medium | - | backlog | EPIC-005, EPIC-011 |
 | 22 | [STORY-018](issues/stories/STORY-018-post-m5-performance.md) | Post-M5 performance | story | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
