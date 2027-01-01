@@ -1,0 +1,71 @@
+// An off-path chunked Merkle root of a world, beside hash_world_into. It is not the step hash and it is not stored.
+namespace gaia.phoebe
+
+/// Entities in one Merkle leaf. The last leaf of a world holds the leftover entities and is not zero-padded.
+pub const MERKLE_CHUNK_ENTITIES: u64 = 64
+
+@derive(Copy, Eq)
+/// Where two worlds differ, or Same when every raw position and every raw velocity matches. Same is not an entity.
+pub enum MerkleDiff {
+    Same,
+    Position { entity: u64 },
+    Velocity { entity: u64 },
+}
+
+/// Caller-owned scratch for one world: the leaf buffer and one flat tree for each side of a comparison.
+pub struct MerkleScratch {
+    priv buf: std.bytes.Bytes,
+    priv left: Vec<Hash>,
+    priv right: Vec<Hash>,
+}
+
+/// Scratch sized for w. A later root or diff of a world no larger than w allocates nothing from this scratch.
+pub fn MerkleScratch.for_world(w: World) -> MerkleScratch {
+    let slots = merkle_tree_slots(merkle_chunk_count(w.pos.len()))
+    MerkleScratch {
+        buf: std.bytes.Bytes.with_capacity(MERKLE_LEAF_BYTES),
+        left: Vec.with_capacity(slots),
+        right: Vec.with_capacity(slots),
+    }
+}
+
+/// The world root: the node of the position root, then the velocity root. The tick is not an input. The caller keeps scratch.
+pub fn merkle_root_into(mut scratch: MerkleScratch, w: World) -> Hash {
+    let pos = merkle_component_root(mut scratch.buf, mut scratch.left, w.pos, DIGEST_POSITION)
+    let vel = merkle_component_root(mut scratch.buf, mut scratch.left, w.vel, DIGEST_VELOCITY)
+    merkle_node(mut scratch.buf, pos, vel)
+}
+
+/// The differing component of two trees of equal length, or None when those roots match. A different length is scanned.
+priv fn merkle_locate(mut scratch: MerkleScratch, a: Vec<i64>, b: Vec<i64>, tag: u64) -> Option<u64> {
+    if a.len() != b.len() {
+        return merkle_scan_values(a, b)
+    }
+    if a.len() == 0 {
+        return .None
+    }
+    merkle_build(mut scratch.buf, mut scratch.left, a, tag)
+    merkle_build(mut scratch.buf, mut scratch.right, b, tag)
+    let last = scratch.left.len() - 1
+    let left_root = scratch.left[last]
+    let right_root = scratch.right[last]
+    if same_hash(left_root, right_root) {
+        return .None
+    }
+    let leaves = merkle_chunk_count(a.len())
+    let chunk = merkle_find_chunk(scratch.left, scratch.right, leaves)
+    .Some(merkle_first_entity(a, b, chunk))
+}
+
+/// The first difference: the position tree, then the velocity tree, then the lowest entity in that chunk. Same when nothing differs.
+pub fn merkle_diff(mut scratch: MerkleScratch, a: World, b: World) -> MerkleDiff {
+    let pos = merkle_locate(mut scratch, a.pos, b.pos, DIGEST_POSITION)
+    if pos is .Some(entity) {
+        return .Position { entity: entity }
+    }
+    let vel = merkle_locate(mut scratch, a.vel, b.vel, DIGEST_VELOCITY)
+    if vel is .Some(entity) {
+        return .Velocity { entity: entity }
+    }
+    .Same
+}

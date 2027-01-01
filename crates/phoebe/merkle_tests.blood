@@ -1,0 +1,142 @@
+// Tests for the off-path Merkle root: odd-child promotion, shared roots, and the entity a one-pass bisection names.
+namespace gaia.phoebe
+
+/// A world of n entities. Position i is i + 1. Velocity i is the negation of that, so a short chunk is not all zeros.
+priv fn merkle_entities(n: u64) -> World fails { WorldError } {
+    let pos: Vec<i64> = Vec.with_capacity(n)
+    let vel: Vec<i64> = Vec.with_capacity(n)
+    let i: u64 = 0
+    while i < n {
+        pos.push((i + 1).to_i64())
+        vel.push(0 - (i + 1).to_i64())
+        i = i + 1
+    }
+    World.from_parts(move pos, move vel)?
+}
+
+/// A world of n entities at rest at the origin, so a step changes the tick and not the raw values.
+priv fn merkle_rest(n: u64) -> World fails { WorldError } {
+    let pos: Vec<i64> = Vec.with_capacity(n)
+    let vel: Vec<i64> = Vec.with_capacity(n)
+    let i: u64 = 0
+    while i < n {
+        pos.push(0)
+        vel.push(0)
+        i = i + 1
+    }
+    World.from_parts(move pos, move vel)?
+}
+
+/// One reference value. Past the end, a padded leaf writes zero and an unpadded leaf writes nothing.
+priv fn merkle_ref_one(mut buf: std.bytes.Bytes, values: Vec<i64>, i: u64, pad: bool) {
+    if i < values.len() {
+        buf.push_u64_le(values[i].to_u64())
+        return
+    }
+    if pad {
+        buf.push_u64_le(0)
+    }
+}
+
+/// The reference bytes of one chunk, optionally zero-padded out to MERKLE_CHUNK_ENTITIES.
+priv fn merkle_ref_leaf(values: Vec<i64>, tag: u64, chunk: u64, pad: bool) -> Hash {
+    let buf = std.bytes.Bytes.new()
+    buf.push_byte(MERKLE_LEAF_PREFIX)
+    buf.push_u64_le(tag)
+    buf.push_u64_le(chunk)
+    let i = chunk * MERKLE_CHUNK_ENTITIES
+    let end = i + MERKLE_CHUNK_ENTITIES
+    while i < end {
+        merkle_ref_one(mut buf, values, i, pad)
+        i = i + 1
+    }
+    Hash { bytes: gaia.core.blake3_256(buf.view_of()) }
+}
+
+/// A reference parent: prefix 1, left hash, right hash.
+priv fn merkle_ref_node(left: Hash, right: Hash) -> Hash {
+    let buf = std.bytes.Bytes.new()
+    buf.push_byte(MERKLE_NODE_PREFIX)
+    buf.push_bytes(left.bytes)
+    buf.push_bytes(right.bytes)
+    Hash { bytes: gaia.core.blake3_256(buf.view_of()) }
+}
+
+/// The reference root of three chunks. promote keeps the odd leaf. Otherwise that leaf is rehashed as a parent of itself.
+priv fn merkle_ref_component(values: Vec<i64>, tag: u64, promote: bool, pad: bool) -> Hash {
+    let a = merkle_ref_leaf(values, tag, 0, pad)
+    let b = merkle_ref_leaf(values, tag, 1, pad)
+    let c = merkle_ref_leaf(values, tag, 2, pad)
+    let paired = merkle_ref_node(a, b)
+    if promote {
+        return merkle_ref_node(paired, c)
+    }
+    merkle_ref_node(paired, merkle_ref_node(c, c))
+}
+
+/// The reference world root for 129 entities: position, then velocity.
+priv fn merkle_ref_world(w: World, promote: bool, pad: bool) -> Hash {
+    let pos = merkle_ref_component(w.pos, DIGEST_POSITION, promote, pad)
+    let vel = merkle_ref_component(w.vel, DIGEST_VELOCITY, promote, pad)
+    merkle_ref_node(pos, vel)
+}
+
+test "a non-power-of-two entity count promotes an odd child unchanged" {
+    let w = merkle_entities(129)?
+    let scratch = MerkleScratch.for_world(w)
+    let root = merkle_root_into(mut scratch, w)
+    assert same_hash(root, merkle_ref_world(w, true, false))
+    assert !same_hash(root, merkle_ref_world(w, false, false))
+    assert !same_hash(root, merkle_ref_world(w, true, true))
+}
+
+test "two identical worlds share a merkle root" {
+    let a = merkle_entities(129)?
+    let b = merkle_entities(129)?
+    let scratch = MerkleScratch.for_world(a)
+    let ra = merkle_root_into(mut scratch, a)
+    let rb = merkle_root_into(mut scratch, b)
+    assert same_hash(ra, rb)
+    assert merkle_diff(mut scratch, a, b) == .Same
+}
+
+test "changing one raw value changes the merkle root" {
+    let a = merkle_entities(129)?
+    let b = merkle_entities(129)?
+    assert World.set_position(mut b, 128, 50) == true
+    let scratch = MerkleScratch.for_world(a)
+    let ra = merkle_root_into(mut scratch, a)
+    let rb = merkle_root_into(mut scratch, b)
+    assert !same_hash(ra, rb)
+    assert merkle_diff(mut scratch, a, b) == .Position { entity: 128 }
+}
+
+test "bisection names the lowest entity when one chunk differs in several places" {
+    let a = merkle_entities(129)?
+    let b = merkle_entities(129)?
+    assert World.set_position(mut b, 70, 9) == true
+    assert World.set_position(mut b, 66, 8) == true
+    assert World.set_velocity(mut b, 10, 4) == true
+    let scratch = MerkleScratch.for_world(a)
+    assert merkle_diff(mut scratch, a, b) == .Position { entity: 66 }
+}
+
+test "bisection names a velocity once the positions match" {
+    let a = merkle_entities(129)?
+    let b = merkle_entities(129)?
+    assert World.set_velocity(mut b, 5, 4) == true
+    let scratch = MerkleScratch.for_world(a)
+    assert merkle_diff(mut scratch, a, b) == .Velocity { entity: 5 }
+}
+
+test "the merkle root does not include the tick" {
+    let w = merkle_rest(4)?
+    let buf = std.bytes.Bytes.with_capacity(hash_buffer_capacity(w))
+    let scratch = MerkleScratch.for_world(w)
+    let before = hash_world_into(mut buf, w)
+    let root = merkle_root_into(mut scratch, w)
+    let inputs: Vec<Input> = Vec.with_capacity(0)
+    let after = step_into(mut w, inputs, fixture_order(), fixture_system, mut buf)?
+    assert same_hash(root, merkle_root_into(mut scratch, w))
+    assert !same_hash(before, after)
+}

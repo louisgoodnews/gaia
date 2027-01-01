@@ -33,7 +33,7 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 | 25 | [STORY-031](issues/stories/STORY-031-declared-access-event-streams.md) | Declared-access event streams | story | medium | - | ready | - |
 | 26 | [STORY-032](issues/stories/STORY-032-causal-lineage-in-the-frame-ledger.md) | Causal lineage in the frame ledger | story | medium | - | backlog | STORY-031 |
 | 27 | [STORY-033](issues/stories/STORY-033-reactive-rules-and-determinism-verification.md) | Reactive rules and determinism verification | story | medium | - | backlog | STORY-031, STORY-032 |
-| 28 | [STORY-034](issues/stories/STORY-034-rollback-and-merkle-desync.md) | Rollback and Merkle desync | story | medium | - | backlog | - |
+| 28 | [STORY-034](issues/stories/STORY-034-rollback-and-merkle-desync.md) | Rollback and Merkle desync | story | medium | - | in-progress | - |
 | 29 | [STORY-035](issues/stories/STORY-035-one-measured-explore-prototype.md) | One measured explore prototype | story | medium | - | backlog | EPIC-030 |
 | 30 | [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) | Generate Wayland bindings | task | medium | - | in-progress | - |
 | 31 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | in-progress | - |
