@@ -60,3 +60,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
   `src/`, `tests/`, `benches/`, `examples/`, the `cli`, `logging` and `debugging` crates, and the
   per-item pages under `docs/src/`.
 - `docs/rules/rust.md`, the standard-crates prompt, the new-project guide and the item-page template.
+
+### Fixed
+
+- The fault-localisation notes no longer describe a Position-writer fallback. When a frame differs and no system digest does, the query returns that frame and names no system (GAP-026, TASK-036).
