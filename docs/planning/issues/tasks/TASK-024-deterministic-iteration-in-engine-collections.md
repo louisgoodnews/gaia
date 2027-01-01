@@ -2,8 +2,8 @@
 id: TASK-024
 type: task
 title: "Deterministic iteration in engine collections"
-status: in-progress
-resolution: null
+status: done
+resolution: completed
 priority: medium
 story: STORY-010
 milestone: MS-002
@@ -33,7 +33,7 @@ Define and implement the iteration order for engine collections. Check the per-s
 
 ## Resolution
 
-Not started.
+Delivered: the order is ascending u64 key for every engine collection iterated in simulation, recorded in `docs/engine/COLLECTIONS.md`. Code is in `gaia.core` (`ordered_map`, `ordered_hash`, `ordered_chunks`), not a Titan package (CONTRACT 11.1 needs a naming decision). The chunking test shows one merged hash for 1 to 4 chunks on one machine. The two-machine check is NOT done and needs a second machine.
 
 ## Notes
 

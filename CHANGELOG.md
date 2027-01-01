@@ -4,16 +4,9 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ## [Unreleased]
 
-### Changed
-
-- M0 (Decide) is done (MS-001). ADR 0005 (Wayland and evdev input) and ADR 0006 (gaia shader path) are rescheduled
-  to M4, Render. ADR 0007 (gpak container) is rescheduled to M3, Build.
-- The planning tool accepts `done` as a milestone status.
-- The fixed-point scene step checks its range once, when the scene is built, and runs an unchecked loop when every
-  value is in range. It is about 35 percent faster on this container (TASK-026). Other scenes keep the checked path.
-
 ### Added
 
+- M1 (Replay), first wave: the capability context `gaia.themis` (TASK-018), the fixed-step loop and input log `gaia.phoebe` (TASK-019), the frame ledger `gaia.ledger` with its format doc (TASK-022), the system manifest format and checker with a `manifests` gate step (TASK-021), and deterministic ordering for collections in `gaia.core` (TASK-024).
 - `docs/vision/VISION.md`: the proposed vision for Gaia, a 3D game engine written in Blood, with its
   architecture sketch, proposed approaches, risks, research basis and milestones.
 - The Blood workspace: the `gaia` app (`app/`) and the `gaia.core` library (`crates/core/`), with tests.
@@ -38,6 +31,11 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Changed
 
+- M0 (Decide) is done (MS-001). ADR 0005 (Wayland and evdev input) and ADR 0006 (gaia shader path) are rescheduled
+  to M4, Render. ADR 0007 (gpak container) is rescheduled to M3, Build.
+- The planning tool accepts `done` as a milestone status.
+- The fixed-point scene step checks its range once, when the scene is built, and runs an unchecked loop when every
+  value is in range. It is about 35 percent faster on this container (TASK-026). Other scenes keep the checked path.
 - `docs/vision/VISION.md`: Arch Linux is the first platform. Policies added for dependency sovereignty, agentic-first
   development and Titan naming. Proposed approaches 6.9 to 6.13 added, with the novelty labels corrected for 6.1 and 6.3.
 - The local gate runs `blood lint`, `blood check`, `blood test` (debug and release) and a debug

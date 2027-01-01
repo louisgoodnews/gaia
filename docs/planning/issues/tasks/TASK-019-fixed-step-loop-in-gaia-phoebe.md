@@ -2,8 +2,8 @@
 id: TASK-019
 type: task
 title: "Fixed-step loop in gaia.phoebe"
-status: in-progress
-resolution: null
+status: done
+resolution: completed
 priority: high
 story: STORY-008
 milestone: MS-002
@@ -33,7 +33,7 @@ Implement the fixed-step loop, the input log and a hash after each step.
 
 ## Resolution
 
-Not started.
+Delivered in `crates/phoebe` (gaia.phoebe): `World` (Q32.32 integer state), `Input`/`InputLog`, and a generic `step`/`run`/`replay` loop over a system function. The per-step hash is BLAKE3 over the whole world (not yet the incremental Merkle root of vision 6.3). `first_divergence` reports the first differing step. Tests cover determinism, replay from the recorded log, and divergence at step k.
 
 ## Notes
 

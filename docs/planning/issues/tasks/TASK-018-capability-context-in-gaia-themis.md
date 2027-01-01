@@ -2,8 +2,8 @@
 id: TASK-018
 type: task
 title: "Capability context in gaia.themis"
-status: in-progress
-resolution: null
+status: done
+resolution: completed
 priority: high
 story: STORY-008
 milestone: MS-002
@@ -33,7 +33,7 @@ Implement the capability context type, so that a system's declared access is enf
 
 ## Resolution
 
-Not started.
+Delivered in `crates/themis` (gaia.themis): a zero-size context `Ctx<R, W>` with `Reads<C>`/`Writes<C>` declarations; columns keep rows private, so only the context reaches them. Limits, recorded in the crate header: one read and one write component per context (Blood coherence), the public `Ctx.open` is not restricted (package-wide `priv`), and write exclusivity between systems is not enforced. An undeclared read is refused by `blood check`, with generic type-mismatch messages. Replay versus default hashes belong to TASK-020.
 
 ## Notes
 

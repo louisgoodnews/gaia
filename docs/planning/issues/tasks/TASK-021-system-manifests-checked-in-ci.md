@@ -2,8 +2,8 @@
 id: TASK-021
 type: task
 title: "System manifests checked in CI"
-status: in-progress
-resolution: null
+status: done
+resolution: completed
 priority: high
 story: STORY-009
 milestone: MS-002
@@ -33,7 +33,7 @@ Give each system a manifest with its reads, writes, budget and determinism class
 
 ## Resolution
 
-Not started.
+Delivered: per-system `.manifest` files (format in `docs/engine/SYSTEM-MANIFEST.md`), the `tools/manifest` checker (gaia.manifest), and the `manifests` gate step. Five seeded violations are caught and five clean systems raise no alarm, tested against fixtures under `tools/manifest/fixtures`. Limits: `observed_writes` is written by hand, reads are not checked, budgets are not yet measured, and the gate currently has no repository manifests to check.
 
 ## Notes
 
