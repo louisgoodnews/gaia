@@ -1,4 +1,4 @@
-// The scripted input log of the M1 scene: fixed kicks at fixed frames, the same in every run.
+// The scripted input log of the M2 scene: fixed kicks at fixed frames, the same in every run.
 namespace gaia.scene
 
 /// A kick lands every this many frames, so the script kicks thirty times in the scene.

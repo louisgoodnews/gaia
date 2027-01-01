@@ -1,15 +1,14 @@
 ---
-id: STORY-019
-type: story
-title: "Post-M5 performance"
+id: EPIC-019
+type: epic
+title: "Post-M6 performance"
 status: backlog
 resolution: null
 priority: medium
-epic: EPIC-019
 milestone: MS-007
 blocked_by: []
 blocks: []
-relates_to: [TASK-033]
+relates_to: [STORY-019]
 duplicate_of: null
 references: [docs/vision/VISION.md]
 commits: []
@@ -18,11 +17,11 @@ labels: [performance]
 created: 2027-01-01
 updated: 2027-01-01
 ---
-# STORY-019: Post-M5 performance
+# EPIC-019: Post-M6 performance
 
 ## Summary
 
-After M5, measure and reduce the cost of rollback: the re-simulation per step, the incremental Merkle root (vision 6.3), and desync detection through the Merkle roots.
+The performance pass that follows M6: measure the costs M6 left in place, and reduce them without breaking the milestone's success tests. Delivered by STORY-019.
 
 ## Acceptance criteria
 

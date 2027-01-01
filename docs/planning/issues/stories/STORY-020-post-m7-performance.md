@@ -1,7 +1,7 @@
 ---
 id: STORY-020
 type: story
-title: "Post-M6 performance"
+title: "Post-M7 performance"
 status: backlog
 resolution: null
 priority: medium
@@ -18,11 +18,11 @@ labels: [performance]
 created: 2027-01-01
 updated: 2027-01-01
 ---
-# STORY-020: Post-M6 performance
+# STORY-020: Post-M7 performance
 
 ## Summary
 
-After M6, measure and reduce the cost of the prototype chosen in M6 (one of vision 6.5, 6.7 or 6.8).
+After M7, measure and reduce the cost of the prototype chosen in M7 (one of vision 6.5, 6.7 or 6.8).
 
 ## Acceptance criteria
 

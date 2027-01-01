@@ -1,7 +1,7 @@
 ---
 id: TASK-027
 type: task
-title: "Build the M1 scene"
+title: "Build the M2 scene"
 status: done
 resolution: completed
 priority: high
@@ -18,11 +18,11 @@ labels: []
 created: 2027-01-01
 updated: 2027-01-01
 ---
-# TASK-027: Build the M1 scene
+# TASK-027: Build the M2 scene
 
 ## Description
 
-The milestone's scene does not exist yet, and TASK-020 and TASK-023 both run on it. Build the scripted M1 scene in a
+The milestone's scene does not exist yet, and TASK-020 and TASK-023 both run on it. Build the scripted M2 scene in a
 package `gaia.scene` (crates/scene/): a fixed set of entities in a `gaia.phoebe` world, a scripted input log that
 kicks entities at fixed frames, and the systems that advance the world, each with a system manifest (TASK-021).
 The scene must be deterministic and entirely integer or fixed-point.

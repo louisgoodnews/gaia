@@ -1,14 +1,15 @@
 ---
-id: EPIC-015
-type: epic
-title: "Post-M1 performance"
+id: STORY-015
+type: story
+title: "Post-M2 performance"
 status: backlog
 resolution: null
 priority: medium
+epic: EPIC-015
 milestone: MS-003
 blocked_by: [TASK-023]
 blocks: []
-relates_to: [STORY-015]
+relates_to: [TASK-029, TASK-026]
 duplicate_of: null
 references: [docs/vision/VISION.md]
 commits: []
@@ -17,11 +18,11 @@ labels: [performance]
 created: 2027-01-01
 updated: 2027-01-01
 ---
-# EPIC-015: Post-M1 performance
+# STORY-015: Post-M2 performance
 
 ## Summary
 
-The performance pass that follows M1: measure the costs M1 left in place, and reduce them without breaking the milestone's success tests. Delivered by STORY-015.
+Remove the costs M2 left in place, and measure the frame-time budgets it could not yet judge (TASK-029).
 
 ## Acceptance criteria
 

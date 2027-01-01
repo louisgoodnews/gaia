@@ -1,6 +1,6 @@
 # gaia.scene
 
-The scripted M1 scene of [vision 11](../../docs/vision/VISION.md#11-milestones): 4096 entities in a `gaia.phoebe`
+The scripted M2 scene of [vision 11](../../docs/vision/VISION.md#11-milestones): 4096 entities in a `gaia.phoebe`
 world, advanced for 600 frames (ten seconds at 60 fps) by a fixed input script. Every run uses the same start state
 and the same inputs, so two runs give the same hash at every frame. All state is Q32.32 raw `i64`.
 

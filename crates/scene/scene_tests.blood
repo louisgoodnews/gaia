@@ -1,4 +1,4 @@
-// Tests for the M1 scene: the start state, the scripted inputs, the determinism of the run, and the allocation of a frame.
+// Tests for the M2 scene: the start state, the scripted inputs, the determinism of the run, and the allocation of a frame.
 namespace gaia.scene
 
 /// A world of one entity at the given raw position and velocity.

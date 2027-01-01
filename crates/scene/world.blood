@@ -1,4 +1,4 @@
-// The start state of the M1 scene: 4096 entities built from the fixed pattern of the TASK-017 baseline, so runs compare.
+// The start state of the M2 scene: 4096 entities built from the fixed pattern of the TASK-017 baseline, so runs compare.
 namespace gaia.scene
 
 /// Entities in the scene, the same count as the baseline measurement (TASK-017).

@@ -1,7 +1,7 @@
 ---
 id: EPIC-020
 type: epic
-title: "Post-M6 performance"
+title: "Post-M7 performance"
 status: backlog
 resolution: null
 priority: medium
@@ -17,11 +17,11 @@ labels: [performance]
 created: 2027-01-01
 updated: 2027-01-01
 ---
-# EPIC-020: Post-M6 performance
+# EPIC-020: Post-M7 performance
 
 ## Summary
 
-The performance pass that follows M6: measure the costs M6 left in place, and reduce them without breaking the milestone's success tests. Delivered by STORY-020.
+The performance pass that follows M7: measure the costs M7 left in place, and reduce them without breaking the milestone's success tests. Delivered by STORY-020.
 
 ## Acceptance criteria
 

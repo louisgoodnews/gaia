@@ -1,4 +1,4 @@
-// The package of the scripted M1 scene: a gaia.phoebe world advanced by a fixed input script.
+// The package of the scripted M2 scene: a gaia.phoebe world advanced by a fixed input script.
 Package {
     name: "gaia.scene"
     version: "0.1.0"

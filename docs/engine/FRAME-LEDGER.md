@@ -67,7 +67,7 @@ Sixty halves the volume of a single-frame record and is one hash and one chain l
 
 ## Volume measurement
 
-Measured by `crates/ledger/volume_tests.blood`, which runs the M1 scene (4096 entities, the size in
+Measured by `crates/ledger/volume_tests.blood`, which runs the M2 scene (4096 entities, the size in
 `crates/core/scene_bench.blood`) for one batch of 60 frames with `step_scene_fast`. It appends one system fact per
 frame, and computes the state hash with `positions_hash`. The test asserts the covered bytes of the record are
 `48 + 60 × 68 = 4128`. With the stored hash the record is 4160 bytes.

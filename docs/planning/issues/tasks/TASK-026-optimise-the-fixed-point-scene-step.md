@@ -1,7 +1,7 @@
 ---
 id: TASK-026
 type: task
-title: "Optimise the fixed-point scene step against the M0 baseline"
+title: "Optimise the fixed-point scene step against the M1 baseline"
 status: done
 priority: medium
 resolution: completed
@@ -18,11 +18,11 @@ labels: [performance]
 created: 2027-01-01
 updated: 2027-01-01
 ---
-# TASK-026: Optimise the fixed-point scene step against the M0 baseline
+# TASK-026: Optimise the fixed-point scene step against the M1 baseline
 
 ## Description
 
-The M0 baseline (TASK-017) measured the fixed-point scene step at about 7 700 ns a frame, against about 4 000 ns for the raw `i64` variant and about 4 800 ns for the Rust `i128` rival, on this container. Find where the fixed-point step spends its extra time, likely the per-entity `try`/`catch` and the checked arithmetic, and reduce it without changing the results or the overflow behaviour.
+The M1 baseline (TASK-017) measured the fixed-point scene step at about 7 700 ns a frame, against about 4 000 ns for the raw `i64` variant and about 4 800 ns for the Rust `i128` rival, on this container. Find where the fixed-point step spends its extra time, likely the per-entity `try`/`catch` and the checked arithmetic, and reduce it without changing the results or the overflow behaviour.
 
 ## Definition of done
 

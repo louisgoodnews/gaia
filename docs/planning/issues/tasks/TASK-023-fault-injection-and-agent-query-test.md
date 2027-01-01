@@ -22,7 +22,7 @@ updated: 2027-01-01
 
 ## Description
 
-Inject 20 known faults into the M1 scene. Measure whether an agent with only the ledger names the correct system and frame in at least 18, using at most 5 tool calls each.
+Inject 20 known faults into the M2 scene. Measure whether an agent with only the ledger names the correct system and frame in at least 18, using at most 5 tool calls each.
 
 ## Definition of done
 

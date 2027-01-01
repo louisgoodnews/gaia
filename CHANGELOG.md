@@ -6,7 +6,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
-- M1 (Replay), first wave: the capability context `gaia.themis` (TASK-018), the fixed-step loop and input log `gaia.phoebe` (TASK-019), the frame ledger `gaia.ledger` with its format doc (TASK-022), the system manifest format and checker with a `manifests` gate step (TASK-021), and deterministic ordering for collections in `gaia.core` (TASK-024).
+- M2 (Replay), first wave: the capability context `gaia.themis` (TASK-018), the fixed-step loop and input log `gaia.phoebe` (TASK-019), the frame ledger `gaia.ledger` with its format doc (TASK-022), the system manifest format and checker with a `manifests` gate step (TASK-021), and deterministic ordering for collections in `gaia.core` (TASK-024).
 - `docs/vision/VISION.md`: the proposed vision for Gaia, a 3D game engine written in Blood, with its
   architecture sketch, proposed approaches, risks, research basis and milestones.
 - The Blood workspace: the `gaia` app (`app/`) and the `gaia.core` library (`crates/core/`), with tests.
@@ -26,13 +26,13 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
   platform, dependencies, numerics, graphics, input, shaders, assets, determinism and naming.
 - ADRs 0002 to 0007 and DEC-002 to DEC-007: every dependency is Gaia code; Q32.32 fixed-point simulation; Vulkan
   through owned bindings; Wayland and evdev input; a Gaia shader IR compiled to SPIR-V; the `.gpak` container.
-- Planning items for the engine: milestones MS-001 to MS-007, epics, stories and tasks, starting with M0 (MS-001)
-  and M1 (MS-002).
+- Planning items for the engine: milestones MS-001 to MS-007, epics, stories and tasks, starting with M1 (MS-001)
+  and M2 (MS-002).
 
 ### Changed
 
-- M0 (Decide) is done (MS-001). ADR 0005 (Wayland and evdev input) and ADR 0006 (gaia shader path) are rescheduled
-  to M4, Render. ADR 0007 (gpak container) is rescheduled to M3, Build.
+- M1 (Decide) is done (MS-001). ADR 0005 (Wayland and evdev input) and ADR 0006 (gaia shader path) are rescheduled
+  to M5, Render. ADR 0007 (gpak container) is rescheduled to M4, Build.
 - The planning tool accepts `done` as a milestone status.
 - The fixed-point scene step checks its range once, when the scene is built, and runs an unchecked loop when every
   value is in range. It is about 35 percent faster on this container (TASK-026). Other scenes keep the checked path.

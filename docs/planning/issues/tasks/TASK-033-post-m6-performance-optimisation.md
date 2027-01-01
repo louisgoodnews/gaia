@@ -1,7 +1,7 @@
 ---
 id: TASK-033
 type: task
-title: "Post-M5 performance optimisation"
+title: "Post-M6 performance optimisation"
 status: backlog
 resolution: null
 priority: medium
@@ -18,11 +18,11 @@ labels: [performance]
 created: 2027-01-01
 updated: 2027-01-01
 ---
-# TASK-033: Post-M5 performance optimisation
+# TASK-033: Post-M6 performance optimisation
 
 ## Description
 
-After M5, measure and reduce the cost of rollback: the re-simulation per step, the incremental Merkle root (vision 6.3), and desync detection through the Merkle roots. M5 has no epics in the planning yet, so this task has no epic block to wait on.
+After M6, measure and reduce the cost of rollback: the re-simulation per step, the incremental Merkle root (vision 6.3), and desync detection through the Merkle roots. M6 has no epics in the planning yet, so this task has no epic block to wait on.
 
 ## Definition of done
 
@@ -34,4 +34,4 @@ After M5, measure and reduce the cost of rollback: the re-simulation per step, t
 
 ## Notes
 
-Follows M5 (Network). Measurements on this container are noisy; compare variants from the same run, and record the machine in any figure.
+Follows M6 (Network). Measurements on this container are noisy; compare variants from the same run, and record the machine in any figure.

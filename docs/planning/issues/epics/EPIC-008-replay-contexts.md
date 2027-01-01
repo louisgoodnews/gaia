@@ -25,4 +25,4 @@ One scripted scene runs under the default and replay contexts with matching hash
 
 ## Acceptance criteria
 
-- [x] Default and replay runs of the M1 scene produce identical per-step hashes.
+- [x] Default and replay runs of the M2 scene produce identical per-step hashes.

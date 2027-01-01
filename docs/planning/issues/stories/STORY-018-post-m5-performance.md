@@ -1,14 +1,15 @@
 ---
-id: EPIC-018
-type: epic
-title: "Post-M4 performance"
+id: STORY-018
+type: story
+title: "Post-M5 performance"
 status: backlog
 resolution: null
 priority: medium
+epic: EPIC-018
 milestone: MS-006
 blocked_by: [EPIC-002, EPIC-003, EPIC-004]
 blocks: []
-relates_to: [STORY-018]
+relates_to: [TASK-032]
 duplicate_of: null
 references: [docs/vision/VISION.md]
 commits: []
@@ -17,11 +18,11 @@ labels: [performance]
 created: 2027-01-01
 updated: 2027-01-01
 ---
-# EPIC-018: Post-M4 performance
+# STORY-018: Post-M5 performance
 
 ## Summary
 
-The performance pass that follows M4: measure the costs M4 left in place, and reduce them without breaking the milestone's success tests. Delivered by STORY-018.
+After M5, measure and reduce the frame cost of the reference rasteriser and of the neural pass, against their frame-time budget.
 
 ## Acceptance criteria
 

@@ -1,14 +1,14 @@
 ---
 id: MS-004
 type: milestone
-title: "M3: Build"
+title: "M4: Build"
 status: planned
 target_date: null
 references: [docs/vision/VISION.md, docs/engine/CONTRACT.md]
 created: 2027-01-01
 updated: 2027-01-01
 ---
-# MS-004: M3: Build
+# MS-004: M4: Build
 
 ## Goal
 

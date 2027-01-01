@@ -1,14 +1,14 @@
 ---
 id: MS-002
 type: milestone
-title: "M1: Replay"
+title: "M2: Replay"
 status: active
 target_date: null
 references: [docs/vision/VISION.md, docs/engine/CONTRACT.md]
 created: 2027-01-01
 updated: 2027-01-01
 ---
-# MS-002: M1: Replay
+# MS-002: M2: Replay
 
 ## Goal
 
@@ -16,7 +16,7 @@ A scripted scene runs under the default and replay contexts with matching hashes
 
 ## Exit criteria
 
-- [x] Default and replay contexts produce matching per-step hashes on the M1 scene.
+- [x] Default and replay contexts produce matching per-step hashes on the M2 scene.
 - [x] Five seeded manifest violations are caught; five clean systems raise no alarm.
 - [ ] An agent names the correct system and frame in at least 18 of 20 injected faults.
 

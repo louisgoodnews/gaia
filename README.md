@@ -9,11 +9,11 @@ process are in [WELCOME.md](WELCOME.md).
 
 ## Status
 
-M0 (Decide) is done. Blood is pinned, the language features the vision relies on are checked, the open
+M1 (Decide) is done. Blood is pinned, the language features the vision relies on are checked, the open
 decisions are closed, and the baseline speed of one small scene is measured. The milestone is recorded in
-[docs/planning/milestones/MS-001-m0-decide.md](docs/planning/milestones/MS-001-m0-decide.md).
+[docs/planning/milestones/MS-001-m1-decide.md](docs/planning/milestones/MS-001-m1-decide.md).
 
-The next milestone is M1, Replay. The open work is in [docs/planning/ROADMAP.md](docs/planning/ROADMAP.md).
+The next milestone is M2, Replay. The open work is in [docs/planning/ROADMAP.md](docs/planning/ROADMAP.md).
 
 Known limits:
 

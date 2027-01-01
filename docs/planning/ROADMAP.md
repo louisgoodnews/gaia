@@ -4,7 +4,7 @@
 
 Milestones in target-date order, with their epics. Story progress counts closed stories (done or dropped).
 
-## [MS-001](milestones/MS-001-m0-decide.md) M0: Decide
+## [MS-001](milestones/MS-001-m1-decide.md) M1: Decide
 
 - Status: done
 - Target: not set
@@ -13,7 +13,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · done · 1/1 stories closed
 - [EPIC-007](issues/epics/EPIC-007-blood-baseline.md) Blood baseline · done · 1/1 stories closed
 
-## [MS-002](milestones/MS-002-m1-replay.md) M1: Replay
+## [MS-002](milestones/MS-002-m2-replay.md) M2: Replay
 
 - Status: active
 - Target: not set
@@ -22,7 +22,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - [EPIC-009](issues/epics/EPIC-009-frame-ledger-and-system-contracts.md) Frame ledger and system contracts · ready · 0/1 stories closed
 - [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · ready · 1/1 stories closed
 
-## [MS-003](milestones/MS-003-m2-store.md) M2: Store
+## [MS-003](milestones/MS-003-m3-store.md) M3: Store
 
 - Status: planned
 - Target: not set
@@ -30,18 +30,18 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · backlog · 0/1 stories closed
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · backlog · 0/1 stories closed
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · backlog · 0/1 stories closed
-- [EPIC-015](issues/epics/EPIC-015-post-m1-performance.md) Post-M1 performance · backlog · 0/1 stories closed
+- [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · backlog · 0/1 stories closed
 
-## [MS-004](milestones/MS-004-m3-build.md) M3: Build
+## [MS-004](milestones/MS-004-m4-build.md) M4: Build
 
 - Status: planned
 - Target: not set
 
 - [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · ready · 0/1 stories closed
 - [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · ready · 0/1 stories closed
-- [EPIC-016](issues/epics/EPIC-016-post-m2-performance.md) Post-M2 performance · backlog · 0/1 stories closed
+- [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · backlog · 0/1 stories closed
 
-## [MS-005](milestones/MS-005-m4-render.md) M4: Render
+## [MS-005](milestones/MS-005-m5-render.md) M5: Render
 
 - Status: planned
 - Target: not set
@@ -49,22 +49,22 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · ready · 0/1 stories closed
 - [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · ready · 0/1 stories closed
 - [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · ready · 0/1 stories closed
-- [EPIC-017](issues/epics/EPIC-017-post-m3-performance.md) Post-M3 performance · backlog · 0/1 stories closed
+- [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · backlog · 0/1 stories closed
 
-## [MS-006](milestones/MS-006-m5-network.md) M5: Network
-
-- Status: planned
-- Target: not set
-
-- [EPIC-018](issues/epics/EPIC-018-post-m4-performance.md) Post-M4 performance · backlog · 0/1 stories closed
-
-## [MS-007](milestones/MS-007-m6-explore.md) M6: Explore
+## [MS-006](milestones/MS-006-m6-network.md) M6: Network
 
 - Status: planned
 - Target: not set
 
-- [EPIC-019](issues/epics/EPIC-019-post-m5-performance.md) Post-M5 performance · backlog · 0/1 stories closed
-- [EPIC-020](issues/epics/EPIC-020-post-m6-performance.md) Post-M6 performance · backlog · 0/1 stories closed
+- [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · backlog · 0/1 stories closed
+
+## [MS-007](milestones/MS-007-m7-explore.md) M7: Explore
+
+- Status: planned
+- Target: not set
+
+- [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · backlog · 0/1 stories closed
+- [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) Post-M7 performance · backlog · 0/1 stories closed
 
 ## [MS-008](milestones/MS-008-m8-agent-control.md) M8: Agent control
 

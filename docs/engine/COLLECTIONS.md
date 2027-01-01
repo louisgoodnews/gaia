@@ -67,7 +67,7 @@ can fail.
 
 ## What is not covered
 
-- The two-machine check (vision 6.12 success test: the M1 scene on two machines with different core counts) is not
+- The two-machine check (vision 6.12 success test: the M2 scene on two machines with different core counts) is not
   done. It needs two machines. The chunk test shows the merge rule is independent of worker count on one machine.
 - The chunk test runs sequentially. It does not use Blood's `std.tasks` workers, so it does not test thread
   scheduling directly. The run order is recorded and varied, which is the property being checked.

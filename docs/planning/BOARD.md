@@ -10,27 +10,27 @@
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
 - [GAP-003](issues/gaps/GAP-003-ledger-cannot-localise-kick-vs-motion-faults.md) The frame ledger cannot tell a kick fault from a motion fault · gap · high
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · epic · medium
-- [EPIC-015](issues/epics/EPIC-015-post-m1-performance.md) Post-M1 performance · epic · medium · blocked by TASK-023
-- [EPIC-016](issues/epics/EPIC-016-post-m2-performance.md) Post-M2 performance · epic · medium · blocked by EPIC-014
-- [EPIC-017](issues/epics/EPIC-017-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-005, EPIC-011
-- [EPIC-018](issues/epics/EPIC-018-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
-- [EPIC-019](issues/epics/EPIC-019-post-m5-performance.md) Post-M5 performance · epic · medium
-- [EPIC-020](issues/epics/EPIC-020-post-m6-performance.md) Post-M6 performance · epic · medium
+- [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · epic · medium · blocked by TASK-023
+- [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
+- [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium · blocked by EPIC-005, EPIC-011
+- [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
+- [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · epic · medium
+- [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) Post-M7 performance · epic · medium
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium
 - [STORY-014](issues/stories/STORY-014-frame-regions.md) Frame regions · story · medium
-- [STORY-015](issues/stories/STORY-015-post-m1-performance.md) Post-M1 performance · story · medium · blocked by TASK-023
-- [STORY-016](issues/stories/STORY-016-post-m2-performance.md) Post-M2 performance · story · medium · blocked by EPIC-014
-- [STORY-017](issues/stories/STORY-017-post-m3-performance.md) Post-M3 performance · story · medium · blocked by EPIC-005, EPIC-011
-- [STORY-018](issues/stories/STORY-018-post-m4-performance.md) Post-M4 performance · story · medium · blocked by EPIC-002, EPIC-003, EPIC-004
-- [STORY-019](issues/stories/STORY-019-post-m5-performance.md) Post-M5 performance · story · medium
-- [STORY-020](issues/stories/STORY-020-post-m6-performance.md) Post-M6 performance · story · medium
-- [TASK-029](issues/tasks/TASK-029-post-m1-performance-optimisation.md) Post-M1 performance optimisation · task · medium · blocked by TASK-023
-- [TASK-030](issues/tasks/TASK-030-post-m2-performance-optimisation.md) Post-M2 performance optimisation · task · medium · blocked by EPIC-014
-- [TASK-031](issues/tasks/TASK-031-post-m3-performance-optimisation.md) Post-M3 performance optimisation · task · medium · blocked by EPIC-005, EPIC-011
-- [TASK-032](issues/tasks/TASK-032-post-m4-performance-optimisation.md) Post-M4 performance optimisation · task · medium · blocked by EPIC-002, EPIC-003, EPIC-004
-- [TASK-033](issues/tasks/TASK-033-post-m5-performance-optimisation.md) Post-M5 performance optimisation · task · medium
-- [TASK-034](issues/tasks/TASK-034-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
+- [STORY-015](issues/stories/STORY-015-post-m2-performance.md) Post-M2 performance · story · medium · blocked by TASK-023
+- [STORY-016](issues/stories/STORY-016-post-m3-performance.md) Post-M3 performance · story · medium · blocked by EPIC-014
+- [STORY-017](issues/stories/STORY-017-post-m4-performance.md) Post-M4 performance · story · medium · blocked by EPIC-005, EPIC-011
+- [STORY-018](issues/stories/STORY-018-post-m5-performance.md) Post-M5 performance · story · medium · blocked by EPIC-002, EPIC-003, EPIC-004
+- [STORY-019](issues/stories/STORY-019-post-m6-performance.md) Post-M6 performance · story · medium
+- [STORY-020](issues/stories/STORY-020-post-m7-performance.md) Post-M7 performance · story · medium
+- [TASK-029](issues/tasks/TASK-029-post-m2-performance-optimisation.md) Post-M2 performance optimisation · task · medium · blocked by TASK-023
+- [TASK-030](issues/tasks/TASK-030-post-m3-performance-optimisation.md) Post-M3 performance optimisation · task · medium · blocked by EPIC-014
+- [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) Post-M4 performance optimisation · task · medium · blocked by EPIC-005, EPIC-011
+- [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) Post-M5 performance optimisation · task · medium · blocked by EPIC-002, EPIC-003, EPIC-004
+- [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
+- [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) Post-M7 performance optimisation · task · medium
 
 ## Ready (18)
 
@@ -90,9 +90,9 @@
 - [TASK-020](issues/tasks/TASK-020-matching-hash-test-across-two-contexts.md) Matching-hash test across two contexts · task · high · blocked by TASK-018, TASK-019, TASK-027
 - [TASK-021](issues/tasks/TASK-021-system-manifests-checked-in-ci.md) System manifests checked in CI · task · high
 - [TASK-022](issues/tasks/TASK-022-frame-ledger-format.md) Frame ledger format · task · high
-- [TASK-027](issues/tasks/TASK-027-build-the-m1-scene.md) Build the M1 scene · task · high
+- [TASK-027](issues/tasks/TASK-027-build-the-m2-scene.md) Build the M2 scene · task · high
 - [STORY-010](issues/stories/STORY-010-ordered-collections.md) Ordered collections · story · medium
 - [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) Generate trigonometry tables · task · medium
 - [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium
-- [TASK-026](issues/tasks/TASK-026-optimise-the-fixed-point-scene-step.md) Optimise the fixed-point scene step against the M0 baseline · task · medium
+- [TASK-026](issues/tasks/TASK-026-optimise-the-fixed-point-scene-step.md) Optimise the fixed-point scene step against the M1 baseline · task · medium
 

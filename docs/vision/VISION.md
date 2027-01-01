@@ -259,7 +259,7 @@ was found, not that nothing similar exists.
 **Novelty:** *Recombination.* Bevy already derives each system's access from its parameter types and uses it to parallelise and detect conflicts ([Bevy docs](https://docs.rs/bevy/latest/bevy/prelude/trait.System.html)). The proposed addition is the swappable context: one system body runs unchanged under scheduling, replay, rollback and test. Bevy's conflicts surface as ambiguity warnings, and Gaia must measure that cost too.
 
 **Idea.** A system is an ordinary function. It takes a capability context and declares, in its signature, the
-access it needs. The context is the only route to the world. The signature below is illustrative; its final form is decided at M1:
+access it needs. The context is the only route to the world. The signature below is illustrative; its final form is decided at M2:
 
 ```
 system integrate_motion(ctx: Ctx<Read<Velocity>, Write<Position>>, dt: Seconds)
@@ -472,7 +472,7 @@ its sandbox.
 
 **Risk.** Ledger volume. Recording every access can become the bottleneck, so the ledger is sampled or batched, and its overhead is a measured budget.
 
-**Success test.** Inject 20 known faults into the M1 scene. An agent with only the ledger and its query tool names the correct system and frame in at least 18 of 20 cases, in at most 5 tool calls each. Ledger overhead stays under 5% of frame time when it is on.
+**Success test.** Inject 20 known faults into the M2 scene. An agent with only the ledger and its query tool names the correct system and frame in at least 18 of 20 cases, in at most 5 tool calls each. Ledger overhead stays under 5% of frame time when it is on.
 
 ### 6.10 Machine-checkable system contracts
 
@@ -492,13 +492,13 @@ its sandbox.
 
 **Novelty:** *Known practice, written into the vision because §6.3 depends on it.* Hash-table iteration and parallel sort order make output machine-dependent. All engine-internal collections have a defined order, and the reference executor checks it. Fortress Rollback's determinism model requires deterministic iteration and fixed-width serialisation before checksumming ([spec](https://wallstop.github.io/fortress-rollback/specs/determinism-model)).
 
-**Success test.** The M1 scene runs on two machines with different core counts, and the per-step hashes match.
+**Success test.** The M2 scene runs on two machines with different core counts, and the per-step hashes match.
 
 ### 6.13 GPU work graphs with a CPU reference
 
 **Novelty:** *Known technique; the reference-oracle pairing is the proposal.* The frame graph is data. A CPU reference executor defines correct output, and a GPU backend runs the same graph with GPU-side scheduling. Work graphs let variable-shape work run without worst-case allocation ([Microsoft](https://devblogs.microsoft.com/directx/d3d12-work-graphs/)), but NVIDIA's deferred-shading case study found that overhead can cancel the gain ([NVIDIA](https://developer.nvidia.com/blog/work-graphs-in-direct3d-12-a-case-study-of-deferred-shading)). The API is D3D12-specific, so Linux support is a separate question that has not been checked.
 
-**Success test.** The same M2 frame graph runs on both backends. The GPU backend must be at least 1.2 times faster on a variable-dispatch scene, and its output must match the reference within a stated tolerance.
+**Success test.** The same M3 frame graph runs on both backends. The GPU backend must be at least 1.2 times faster on a variable-dispatch scene, and its output must match the reference within a stated tolerance.
 
 ## 7. Risks
 
@@ -506,7 +506,7 @@ its sandbox.
 |------|----------------|------------|
 | Blood is pre-alpha and its features may change or break | Every approach depends on it | Pin a Blood version per release; record each feature used in a decision; report gaps upstream; keep a fallback for each |
 | Ownership checker incomplete | 6.1, 6.2 and 6.8 rely on its guarantees | Test each guarantee with a compile-fail test; record any unsound case as a planning gap |
-| "Stupidly fast" is unmeasured | Context passing and generated code must stay cheap | Measure in M0 against a Rust or C baseline on the same scene; publish the numbers |
+| "Stupidly fast" is unmeasured | Context passing and generated code must stay cheap | Measure in M1 against a Rust or C baseline on the same scene; publish the numbers |
 | Bit-exact determinism across machines is hard | 6.3 and rollback depend on it | Fixed-step, fixed-point or integer math in simulation; floats only in presentation; test on at least two machine types |
 | Neural passes are not reproducible | They conflict with determinism | Exclude them from simulation (6.6); measure against the reference |
 | Cryptography and TLS are unaudited | Networking depends on them | Do not ship networking that depends on them until audited, or use an audited external implementation through a module boundary |
@@ -584,7 +584,7 @@ proposals or conditional.
 
 ## 10. Open questions
 
-1. **Language version.** Which Blood release does M0 pin, and which features in section 3.1 are present in it? Read the
+1. **Language version.** Which Blood release does M1 pin, and which features in section 3.1 are present in it? Read the
    repository's releases and docs to confirm the summary used here.
 2. **Language migration.** Resolved by [ADR 0001](../adr/0001-replace-rust-with-blood.md) and DEC-001: Gaia replaced the
    Rust scaffold, and the Blood rules are in [docs/rules/blood.md](../rules/blood.md).
@@ -600,22 +600,22 @@ proposals or conditional.
 
 ## 11. Milestones
 
-The milestones are tracked as planning items: MS-001 (M0) to MS-007 (M6), in `docs/planning/milestones/`. The
-technical decisions that M0 resolves are recorded in [docs/engine/CONTRACT.md](../engine/CONTRACT.md).
+The milestones are tracked as planning items: MS-001 (M1) to MS-007 (M7), in `docs/planning/milestones/`. The
+technical decisions that M1 resolves are recorded in [docs/engine/CONTRACT.md](../engine/CONTRACT.md).
 
 These are stages of proof, not dates. Each ends with a measurement that either supports the vision or changes it.
 
-- **M0, Decide (done).** Pin the Blood version and confirm the features in section 3.1. Resolve open questions 1 to 3. Write the ADRs for the
+- **M1, Decide (done).** Pin the Blood version and confirm the features in section 3.1. Resolve open questions 1 to 3. Write the ADRs for the
   language, the rules and the numerics. Measure the baseline speed of Blood on one small scene.
   Outcome: the Blood version is pinned, the section 3.1 features are checked, the open questions are closed (contract section 14),
-  and the baseline is measured (TASK-017, with the fixed-point path made faster in TASK-026). ADRs 0005 and 0006 move to M4, and
-  ADR 0007 to M3, as planned items (MS-001).
-- **M1, Replay.** A scripted scene runs under the default and replay contexts with matching hashes (6.1, 6.3).
-- **M2, Store.** The entity store with phase freezing passes the success tests in 6.2.
-- **M3, Build.** Content-addressed builds produce identical hashes on two machines, and hot reload works for one asset type (6.4).
-- **M4, Render.** The reference rasteriser draws the M1 scene. One neural pass is added behind its reference (6.6).
-- **M5, Network.** Rollback over the M1 scene, with desync detection through the Merkle roots (6.3).
-- **M6, Explore.** One of 6.5, 6.7 or 6.8 is chosen for a measured prototype, based on M1 to M5.
+  and the baseline is measured (TASK-017, with the fixed-point path made faster in TASK-026). ADRs 0005 and 0006 move to M5, and
+  ADR 0007 to M4, as planned items (MS-001).
+- **M2, Replay.** A scripted scene runs under the default and replay contexts with matching hashes (6.1, 6.3).
+- **M3, Store.** The entity store with phase freezing passes the success tests in 6.2.
+- **M4, Build.** Content-addressed builds produce identical hashes on two machines, and hot reload works for one asset type (6.4).
+- **M5, Render.** The reference rasteriser draws the M2 scene. One neural pass is added behind its reference (6.6).
+- **M6, Network.** Rollback over the M2 scene, with desync detection through the Merkle roots (6.3).
+- **M7, Explore.** One of 6.5, 6.7 or 6.8 is chosen for a measured prototype, based on M2 to M6.
 - **M8, Agent control.** An AI agent can observe, control and check a running scene through a versioned control protocol,
   without direct access to the engine's internals. Its exit criteria are in MS-008; the protocol is not yet specified in section 6.
 

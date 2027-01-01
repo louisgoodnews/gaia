@@ -1,4 +1,4 @@
-// The fault model of the M1 scene: the 20 injected faults, their ground truth, and the system ids the ledger records.
+// The fault model of the M2 scene: the 20 injected faults, their ground truth, and the system ids the ledger records.
 namespace gaia.scene
 
 /// The ledger id of the kick system. The ledger stores ids, and the query procedure maps them back to systems.

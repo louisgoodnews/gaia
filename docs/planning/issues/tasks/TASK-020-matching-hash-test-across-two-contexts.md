@@ -22,7 +22,7 @@ updated: 2027-01-01
 
 ## Description
 
-Run the scripted M1 scene under the default and replay contexts, and fail if any per-step hash differs.
+Run the scripted M2 scene under the default and replay contexts, and fail if any per-step hash differs.
 
 ## Definition of done
 

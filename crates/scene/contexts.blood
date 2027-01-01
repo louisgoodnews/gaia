@@ -1,4 +1,4 @@
-// The capability contexts of the M1 scene: the components each system declares, and the gates its world accesses pass through.
+// The capability contexts of the M2 scene: the components each system declares, and the gates its world accesses pass through.
 namespace gaia.scene
 
 @derive(Copy)

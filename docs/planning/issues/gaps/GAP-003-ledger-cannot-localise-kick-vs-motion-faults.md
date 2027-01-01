@@ -25,7 +25,7 @@ updated: 2027-01-01
 
 ## Current state
 
-TASK-023 injected 20 faults into the M1 scene and scored a scripted query that uses only the ledger: 10 of 20, against a target of 18. The ten velocity faults, written by the kick system, are named as motion faults. Two causes:
+TASK-023 injected 20 faults into the M2 scene and scored a scripted query that uses only the ledger: 10 of 20, against a target of 18. The ten velocity faults, written by the kick system, are named as motion faults. Two causes:
 - The ledger's state hash covers positions only (`positions_hash`). A velocity error shows up first in the position it moves.
 - The ledger's system facts are declared write sets, identical in clean and faulty runs, so the kick and motion systems cannot be told apart.
 

@@ -1,7 +1,7 @@
 ---
 id: STORY-016
 type: story
-title: "Post-M2 performance"
+title: "Post-M3 performance"
 status: backlog
 resolution: null
 priority: medium
@@ -18,11 +18,11 @@ labels: [performance]
 created: 2027-01-01
 updated: 2027-01-01
 ---
-# STORY-016: Post-M2 performance
+# STORY-016: Post-M3 performance
 
 ## Summary
 
-After M2, measure and reduce the cost of the entity store: stale-handle checks on the hot path, the cost of the phase freeze, and the frame-region reset.
+After M3, measure and reduce the cost of the entity store: stale-handle checks on the hot path, the cost of the phase freeze, and the frame-region reset.
 
 ## Acceptance criteria
 

@@ -1,14 +1,14 @@
 ---
 id: MS-003
 type: milestone
-title: "M2: Store"
+title: "M3: Store"
 status: planned
 target_date: null
 references: [docs/vision/VISION.md, docs/engine/CONTRACT.md]
 created: 2027-01-01
 updated: 2027-01-01
 ---
-# MS-003: M2: Store
+# MS-003: M3: Store
 
 ## Goal
 

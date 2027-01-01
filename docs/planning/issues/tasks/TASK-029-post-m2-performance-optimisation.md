@@ -1,7 +1,7 @@
 ---
 id: TASK-029
 type: task
-title: "Post-M1 performance optimisation"
+title: "Post-M2 performance optimisation"
 status: backlog
 resolution: null
 priority: medium
@@ -18,16 +18,16 @@ labels: [performance]
 created: 2027-01-01
 updated: 2027-01-01
 ---
-# TASK-029: Post-M1 performance optimisation
+# TASK-029: Post-M2 performance optimisation
 
 ## Description
 
-Once M1 is done, remove the costs that M1 left in place, and measure the budgets that M1 could not yet judge. Three
+Once M2 is done, remove the costs that M2 left in place, and measure the budgets that M2 could not yet judge. Three
 items are known:
 - `gaia.phoebe`'s `hash_world` allocates a byte buffer on every step, so a full scene run is not allocation-free.
   Remove the allocation, so the zero-allocation budget holds for the whole run.
 - The frame ledger's cost is measured in bytes only. Measure its time against the 5 percent frame-time budget
-  (vision 6.9 and FRAME-LEDGER.md), on the M1 scene, and record the result.
+  (vision 6.9 and FRAME-LEDGER.md), on the M2 scene, and record the result.
 - The fixed-point scene step still costs about 1.4 times the raw path after TASK-026 (vision 3.1). Find what is left,
   and decide whether it is worth more work.
 
@@ -44,5 +44,5 @@ items are known:
 
 ## Notes
 
-Blocked on TASK-023 so that M1 closes first. Measurements on this container are noisy; compare variants from the same
+Blocked on TASK-023 so that M2 closes first. Measurements on this container are noisy; compare variants from the same
 run, and note the machine in any recorded figure.

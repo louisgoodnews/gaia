@@ -1,4 +1,4 @@
-// Measures the ledger's bytes for the M1 scene (4096 entities, one batch of frames) and checks the state hash.
+// Measures the ledger's bytes for the M2 scene (4096 entities, one batch of frames) and checks the state hash.
 namespace gaia.ledger
 
 /// Entities in the measured scene, the same size as crates/core/scene_bench.blood.
@@ -33,7 +33,7 @@ priv fn start_velocities(n: u64) -> Vec<gaia.core.Fixed> {
     v
 }
 
-test "the M1 scene's batch record is 48 header bytes and 68 bytes per frame" {
+test "the M2 scene's batch record is 48 header bytes and 68 bytes per frame" {
     let pos = start_positions(SCENE_ENTITIES)
     let vel = start_velocities(SCENE_ENTITIES)
     let l = new_ledger()

@@ -92,7 +92,7 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 2. Every tool command MUST offer machine-readable output. *(review)*
 3. Files and functions are short and single-purpose, as `docs/rules/blood.md` requires. *(script)*
 4. Every public item has a `///` comment. *(script)*
-5. Every system has a manifest with its access, budget and determinism class, from M1. *(script, once TASK-021 lands)*
+5. Every system has a manifest with its access, budget and determinism class, from M2. *(script, once TASK-021 lands)*
 
 ## 11. Naming (vision 3.7)
 
@@ -124,7 +124,7 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 
 ## 14. Open decisions
 
-None. Every question the contract raised in M0 has a recorded decision.
+None. Every question the contract raised in M1 has a recorded decision.
 
 ## 15. Novel approaches
 
