@@ -4,14 +4,11 @@
 
 99 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (38)
+## Backlog (34)
 
 - [EPIC-012](issues/epics/EPIC-012-stale-safe-entity-handles.md) Stale-safe entity handles · epic · high
 - [EPIC-013](issues/epics/EPIC-013-phase-freezing-with-lock-free-reads.md) Phase freezing with lock-free reads · epic · high · blocked by EPIC-012
 - [GAP-003](issues/gaps/GAP-003-ledger-cannot-localise-kick-vs-motion-faults.md) The frame ledger cannot tell a kick fault from a motion fault · gap · high
-- [GAP-022](issues/gaps/GAP-022-which-base-does-the-5-percent-frame-time-budget-use.md) Which base does the 5 percent frame-time budget use? · gap · high
-- [GAP-024](issues/gaps/GAP-024-the-83-microsecond-ledger-cost-in-task-028-did-not-reproduce.md) The 83 microsecond ledger cost in TASK-028 did not reproduce · gap · high
-- [GAP-025](issues/gaps/GAP-025-per-component-digests-are-untested-with-two-writers-on-one-c.md) Per-component digests are untested with two writers on one component · gap · high
 - [EPIC-014](issues/epics/EPIC-014-frame-regions-with-bounded-reset.md) Frame regions with bounded reset · epic · medium
 - [EPIC-015](issues/epics/EPIC-015-post-m2-performance.md) Post-M2 performance · epic · medium · blocked by TASK-023
 - [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · epic · medium · blocked by EPIC-014
@@ -28,7 +25,6 @@
 - [GAP-015](issues/gaps/GAP-015-what-does-the-declared-access-context-cost-in-a-release-buil.md) What does the declared-access context cost in a release build? · gap · medium
 - [GAP-019](issues/gaps/GAP-019-three-milestones-have-no-epics.md) Three milestones have no epics · gap · medium
 - [GAP-020](issues/gaps/GAP-020-is-the-remaining-fixed-point-gap-worth-more-work.md) Is the remaining fixed-point gap worth more work? · gap · medium
-- [GAP-023](issues/gaps/GAP-023-the-m1-and-m2-labels-refer-to-the-same-scene-inconsistently.md) The M1 and M2 labels refer to the same scene inconsistently · gap · medium
 - [STORY-012](issues/stories/STORY-012-stale-safe-handles.md) Stale-safe handles · story · medium
 - [STORY-013](issues/stories/STORY-013-phase-freezing.md) Phase freezing · story · medium
 - [STORY-014](issues/stories/STORY-014-frame-regions.md) Frame regions · story · medium
@@ -77,7 +73,7 @@
 - [TASK-011](issues/tasks/TASK-011-emit-and-validate-spir-v.md) Emit and validate SPIR-V · task · medium · blocked by TASK-010
 - [TASK-014](issues/tasks/TASK-014-gpak-reader-writer-and-gaia-inspect.md) gpak reader, writer and gaia inspect · task · medium · blocked by TASK-012, TASK-013
 
-## Closed (38)
+## Closed (42)
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
@@ -86,6 +82,9 @@
 - [GAP-001](issues/gaps/GAP-001-keymap-parsing-decision.md) Decide keyboard keymap parsing (XKB) · gap · high
 - [GAP-002](issues/gaps/GAP-002-blood-i128-and-ffi-linking.md) Confirm Blood integer width and FFI loading route · gap · high
 - [GAP-021](issues/gaps/GAP-021-ledger-format-and-frame-budget-decision.md) Choose the ledger fault-localisation format and the frame budget · gap · high
+- [GAP-022](issues/gaps/GAP-022-which-base-does-the-5-percent-frame-time-budget-use.md) Which base does the 5 percent frame-time budget use? · gap · high
+- [GAP-024](issues/gaps/GAP-024-the-83-microsecond-ledger-cost-in-task-028-did-not-reproduce.md) The 83 microsecond ledger cost in TASK-028 did not reproduce · gap · high
+- [GAP-025](issues/gaps/GAP-025-per-component-digests-are-untested-with-two-writers-on-one-c.md) Per-component digests are untested with two writers on one component · gap · high
 - [STORY-001](issues/stories/STORY-001-integer-math.md) Integer math · story · high
 - [STORY-006](issues/stories/STORY-006-dependency-check.md) Dependency check · story · high
 - [STORY-007](issues/stories/STORY-007-baseline-measurement.md) Baseline measurement · story · high
@@ -113,6 +112,7 @@
 - [GAP-016](issues/gaps/GAP-016-how-does-blood-dispatch-for-the-interaction-rules.md) How does Blood dispatch for the interaction rules? · gap · medium
 - [GAP-017](issues/gaps/GAP-017-does-the-dual-licence-still-apply-and-who-is-the-copyright-h.md) Does the dual licence still apply, and who is the copyright holder? · gap · medium
 - [GAP-018](issues/gaps/GAP-018-the-agent-control-milestone-has-draft-criteria-and-no-protoc.md) The agent-control milestone has draft criteria and no protocol · gap · medium
+- [GAP-023](issues/gaps/GAP-023-the-m1-and-m2-labels-refer-to-the-same-scene-inconsistently.md) The M1 and M2 labels refer to the same scene inconsistently · gap · medium
 - [STORY-010](issues/stories/STORY-010-ordered-collections.md) Ordered collections · story · medium
 - [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) Generate trigonometry tables · task · medium
 - [TASK-024](issues/tasks/TASK-024-deterministic-iteration-in-engine-collections.md) Deterministic iteration in engine collections · task · medium
