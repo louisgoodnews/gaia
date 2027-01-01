@@ -6,7 +6,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 
 ## [MS-001](milestones/MS-001-m0-decide.md) M0: Decide
 
-- Status: released
+- Status: done
 - Target: not set
 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · ready · 0/1 stories closed

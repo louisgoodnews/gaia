@@ -31,8 +31,8 @@ WORK_RESOLUTIONS = ["completed", "duplicate", "obsolete", "wont-do"]
 # resolutions=None means the type does not track a resolution.
 SCHEMA = {
     "milestone": dict(prefix="MS", folder=MILESTONES,
-                      statuses=["planned", "active", "released", "cancelled"],
-                      terminal=["released", "cancelled"], resolutions=None),
+                      statuses=["planned", "active", "done", "released", "cancelled"],
+                      terminal=["done", "released", "cancelled"], resolutions=None),
     "epic": dict(prefix="EPIC", folder=ISSUES / "epics",
                  statuses=WORK_STATUSES, terminal=["done", "dropped"],
                  resolutions=WORK_RESOLUTIONS),
