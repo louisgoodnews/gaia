@@ -2,8 +2,8 @@
 id: STORY-007
 type: story
 title: "Baseline measurement"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 epic: EPIC-007
 milestone: MS-001
@@ -26,4 +26,4 @@ Confirm features and measure speed.
 
 ## Acceptance criteria
 
-- [ ] The epic's acceptance criteria for this part are met.
+- [x] The epic's acceptance criteria for this part are met.

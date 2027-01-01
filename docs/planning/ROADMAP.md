@@ -9,10 +9,10 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - Status: done
 - Target: not set
 
-- [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · ready · 0/1 stories closed
+- [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · done · 1/1 stories closed
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · ready · 0/1 stories closed
-- [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · ready · 0/1 stories closed
-- [EPIC-007](issues/epics/EPIC-007-blood-baseline.md) Blood baseline · ready · 0/1 stories closed
+- [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · done · 1/1 stories closed
+- [EPIC-007](issues/epics/EPIC-007-blood-baseline.md) Blood baseline · done · 1/1 stories closed
 
 ## [MS-002](milestones/MS-002-m1-replay.md) M1: Replay
 

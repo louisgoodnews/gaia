@@ -2,8 +2,8 @@
 id: STORY-006
 type: story
 title: "Dependency check"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 epic: EPIC-006
 milestone: MS-001
@@ -26,4 +26,4 @@ Gate check for dependencies.
 
 ## Acceptance criteria
 
-- [ ] The epic's acceptance criteria for this part are met.
+- [x] The epic's acceptance criteria for this part are met.

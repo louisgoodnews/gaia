@@ -2,8 +2,8 @@
 id: EPIC-006
 type: epic
 title: "Dependency sovereignty gate"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 milestone: MS-001
 blocked_by: []
@@ -25,4 +25,4 @@ The gate rejects any workspace dependency that is not Gaia code or Blood's std.
 
 ## Acceptance criteria
 
-- [ ] The gate fails on a seeded third-party dependency and passes on the current workspace.
+- [x] The gate fails on a seeded third-party dependency and passes on the current workspace.

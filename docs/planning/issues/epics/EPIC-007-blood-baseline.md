@@ -2,8 +2,8 @@
 id: EPIC-007
 type: epic
 title: "Blood baseline"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 milestone: MS-001
 blocked_by: []
@@ -25,4 +25,4 @@ Blood's confirmed features and its speed on one small scene are recorded.
 
 ## Acceptance criteria
 
-- [ ] The vision's section 3.1 features are confirmed, and the baseline is recorded in the vision.
+- [x] The vision's section 3.1 features are confirmed, and the baseline is recorded in the vision.

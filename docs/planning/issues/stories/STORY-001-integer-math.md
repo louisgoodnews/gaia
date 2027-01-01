@@ -2,8 +2,8 @@
 id: STORY-001
 type: story
 title: "Integer math"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 epic: EPIC-001
 milestone: MS-001
@@ -26,4 +26,4 @@ Q32.32 arithmetic and trig tables.
 
 ## Acceptance criteria
 
-- [ ] The epic's acceptance criteria for this part are met.
+- [x] The epic's acceptance criteria for this part are met.

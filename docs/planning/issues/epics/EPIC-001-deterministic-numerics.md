@@ -2,8 +2,8 @@
 id: EPIC-001
 type: epic
 title: "Deterministic numerics"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 milestone: MS-001
 blocked_by: []
@@ -25,4 +25,4 @@ Simulation state uses Q32.32 fixed-point in gaia.core, with tested multiplicatio
 
 ## Acceptance criteria
 
-- [ ] Integer math in gaia.core passes property tests against a reference model, and trig tables are generated and hashed.
+- [x] Integer math in gaia.core passes property tests against a reference model, and trig tables are generated and hashed.
