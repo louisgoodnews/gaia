@@ -78,6 +78,15 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - [EPIC-025](issues/epics/EPIC-025-cli-parity-with-the-protocol.md) CLI parity with the protocol · done · 1/1 stories closed
 - [EPIC-026](issues/epics/EPIC-026-scripted-fault-diagnosis-through-the-protocol.md) Scripted fault diagnosis through the protocol · done · 1/1 stories closed
 
+## [MS-009](milestones/MS-009-m9-causal-events.md) M9: Causal event streams
+
+- Status: planned
+- Target: not set
+
+- [EPIC-027](issues/epics/EPIC-027-phase-delimited-event-streams.md) Phase-delimited event streams · ready · 0/1 stories closed
+- [EPIC-028](issues/epics/EPIC-028-causal-fact-stream-in-the-ledger.md) Causal fact stream in the ledger · backlog · 0/1 stories closed
+- [EPIC-029](issues/epics/EPIC-029-reactive-rules-and-verification-suite.md) Reactive rules and verification suite · backlog · 0/1 stories closed
+
 ## Unscheduled epics
 
 _None._
