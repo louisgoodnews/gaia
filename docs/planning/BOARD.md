@@ -31,10 +31,9 @@
 - [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) Post-M7 performance optimisation · task · medium
 - [TASK-048](issues/tasks/TASK-048-verify-event-stream-determinism-and-zero-alloc-budget.md) Verify event stream determinism and zero-alloc budget · task · medium · blocked by TASK-042
 
-## Ready (8)
+## Ready (7)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
-- [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
 - [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · epic · medium
 - [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · epic · medium
 - [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · epic · medium
@@ -42,8 +41,9 @@
 - [STORY-005](issues/stories/STORY-005-gpak-format.md) gpak format · story · medium
 - [STORY-031](issues/stories/STORY-031-declared-access-event-streams.md) Declared-access event streams · story · medium
 
-## In Progress (5)
+## In Progress (6)
 
+- [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) Vulkan bindings and device · story · high
 - [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) Vulkan smoke test with validation in CI · task · high · blocked by TASK-005
 - [STORY-003](issues/stories/STORY-003-window-and-input.md) Window and input · story · medium
 - [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) Generate Wayland bindings · task · medium
