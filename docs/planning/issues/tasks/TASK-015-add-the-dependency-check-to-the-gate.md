@@ -2,8 +2,8 @@
 id: TASK-015
 type: task
 title: "Add the dependency check to the gate"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: high
 story: STORY-006
 milestone: MS-001
@@ -33,7 +33,7 @@ Fail the gate on any workspace dependency that is not a Gaia package or Blood's 
 
 ## Resolution
 
-Not started.
+Delivered: `scripts/deps/check_deps.py` fails the gate's new `deps` step when a package depends on anything that is not a Gaia package in the workspace. That covers Blood's pkg/ packages and third-party code. Blood's std needs no manifest entry. Six unit tests cover it. The real workspace passes. A seeded `uint` dependency in a scratch copy fails both the check and the gate.
 
 ## Notes
 

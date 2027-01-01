@@ -15,6 +15,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 - `crates/core/trig.blood` and the generated `trig_table.blood`: sine and cosine of a turn in 4096 integer steps, from an
   exact table that `scripts/trig/gen_trig.py` generates and the gate checks (TASK-003).
 - `crates/core` BLAKE3-256: the compression function, the chunk, tree and root logic, and the official test vectors (TASK-013).
+- The gate's `deps` step: every package dependency must be a Gaia package in the workspace (ADR 0002, TASK-015).
 - `docs/engine/CONTRACT.md`, the engine contract that binds agents to the approved technical decisions:
   platform, dependencies, numerics, graphics, input, shaders, assets, determinism and naming.
 - ADRs 0002 to 0007 and DEC-002 to DEC-007: every dependency is Gaia code; Q32.32 fixed-point simulation; Vulkan

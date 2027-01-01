@@ -106,6 +106,14 @@ def build_steps(python: str) -> List[Step]:
             ),
         ),
         Step(
+            "deps",
+            "every package dependency is a Gaia package in the workspace, and the check's unit tests",
+            (
+                (python, "scripts/deps/check_deps.py"),
+                (python, "-m", "unittest", "discover", "-s", "scripts/deps", "-p", "test_*.py"),
+            ),
+        ),
+        Step(
             "template",
             "template version agrees with its changelog, and the unit tests",
             (

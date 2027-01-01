@@ -26,7 +26,7 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 
 ## 3. Dependencies (ADR 0002)
 
-1. Every package in the workspace is Gaia code, or Blood's `std`. *(script, once TASK-015 lands)*
+1. Every package in the workspace is Gaia code, or Blood's `std`. *(script)*
 2. No package may depend on a third-party library. A `pkg/` package from Blood needs its own ADR before use. *(review)*
 3. Bindings to system interfaces are generated from the public specification, checked in, and named in the package's
    `README.md` with the version they were generated from. *(review)*
