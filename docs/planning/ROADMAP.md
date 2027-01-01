@@ -80,7 +80,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 
 ## [MS-009](milestones/MS-009-m9-causal-events.md) M9: Causal event streams
 
-- Status: planned
+- Status: active
 - Target: not set
 
 - [EPIC-027](issues/epics/EPIC-027-phase-delimited-event-streams.md) Phase-delimited event streams · ready · 0/1 stories closed

@@ -2,7 +2,7 @@
 id: MS-009
 type: milestone
 title: "M9: Causal event streams"
-status: planned
+status: active
 target_date: null
 references: [docs/vision/VISION.md, docs/vision/REPORT-004-causal-event-streams.md, docs/engine/CONTRACT.md, docs/engine/FRAME-LEDGER.md, docs/engine/SYSTEM-MANIFEST.md]
 created: 2027-01-01
