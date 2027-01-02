@@ -42,3 +42,11 @@ Add a hosted verification path for the same gate, without making local checks op
 ## Resolution
 
 Open. Approval to bootstrap is not proof of a passing run.
+
+## Candidate
+
+Draft PR [#109](https://github.com/louisgoodnews/gaia/pull/109) publishes the workflow and proposes
+the hosted verification/merge rules. Local YAML and shell syntax checks and the expanded merge
+unit tests pass. No acceptance criterion is claimed delivered solely from those checks.
+Keep this gap open until a successful exact-tip Actions run, strict app-bound branch protection
+read-back, and verified merge procedure are demonstrated.

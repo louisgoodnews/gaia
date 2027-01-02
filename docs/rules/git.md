@@ -9,7 +9,10 @@
 
 ## Commits
 
-- Commits MUST pass the full workspace check, `scripts/check.sh`, before they are committed. The full check is run only at this point, not during work. *(script)*
+- In the local workflow, commits MUST pass the full workspace check, `scripts/check.sh`, before publication; keep the local pre-push hook. The owner-approved hosted verification alternative (#107,
+  GAP-034) permits creating and publishing an unverified candidate only on a separate PR branch to
+  trigger the hosted gate. Never publish directly to main or merge that candidate until the exact
+  tip has passed every check. This does not disable or remove the local hook. *(review)*
 - Subject lines MUST be imperative, 72 characters or fewer, and say what changed: `Add resolution field to issue templates`. *(review)*
 - Bodies SHOULD say why the change was made when the reason is not obvious from the diff. *(review)*
 - Generated planning views MUST be committed with the item change that caused them. *(script)*
@@ -17,8 +20,11 @@
 
 ## Pull requests
 
-- A PR MUST pass the local gate, `scripts/check.sh`, on its tip commit before it is merged. Run it
-  locally and record the result in the PR. There is no GitHub CI. *(script)*
+- A PR MUST pass the unchanged full gate, `scripts/check.sh`, on its exact tip before it is
+  merged. The local workflow continues; the hosted full gate is mandatory for merges and may
+  substitute for the local record via `merge_gate.py merge --hosted`. Require the actual successful
+  GitHub Actions check and strict up-to-date main, and preserve protected-path review and branch
+  protection. See [MERGE.md](../agents/MERGE.md). *(script)*
 - A PR SHOULD be small enough to review in one sitting. Split large work into several PRs, one per task or subtask.
 - A PR that delivers a planning item MUST update that item's `status`, `resolution`, `commits` and `pull_requests`. *(review)*
 - PRs are merged with squash merge, so the PR title becomes the commit on `main`. *(review)*

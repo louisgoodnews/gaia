@@ -8,7 +8,7 @@ when they all pass, squash-merges it, pinned to that commit. No approval is need
 Usage:
     python3 scripts/merge/merge_gate.py record [--full]
     python3 scripts/merge/merge_gate.py status [SHA]
-    python3 scripts/merge/merge_gate.py merge PR --as agent|owner [--dry-run]
+    python3 scripts/merge/merge_gate.py merge PR --as agent|owner [--hosted] [--dry-run]
 
 `merge` needs `gh`, signed in to GitHub. Standard library only.
 """
@@ -25,10 +25,11 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "agents"))
 import forum  # noqa: E402  (scripts/agents, for reading the forum)
+import hosted_gate  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PROTECTED_PREFIXES = (
-    "scripts/", ".githooks/", "tools/manifest/", "tools/vkgen/",
+    "scripts/", ".githooks/", ".github/workflows/", ".github/actions/", "tools/manifest/", "tools/vkgen/",
     "docs/rules/", "docs/agents/", "docs/engine/CONTRACT.md", "docs/adr/", "docs/decisions/",
     "WORKFLOW.md", "WELCOME.md", "CONTRIBUTING.md", "project.toml", "TEMPLATE_VERSION",
     "TEMPLATE_CHANGELOG.md", "workspace.blood",
@@ -67,7 +68,8 @@ def is_confirmed(forum_text: str, pr_number: int, sha: str) -> bool:
                for header, body in forum.entries(forum_text))
 
 
-def decide(pr: dict, files: list, record: dict | None, role: str, confirmed: bool) -> list:
+def decide(pr: dict, files: list, record: dict | None, role: str, confirmed: bool,
+           use_hosted: bool = False, hosted_reasons: list | None = None) -> list:
     """Why the merge is refused. An empty list means the rules in MERGE.md allow it."""
     reasons = []
     if pr["state"] != "open":
@@ -78,10 +80,15 @@ def decide(pr: dict, files: list, record: dict | None, role: str, confirmed: boo
         reasons.append("the PR is a draft; mark it ready for review first")
     if pr["mergeable_state"] != "clean":
         reasons.append(f"GitHub reports the merge state as {pr['mergeable_state']!r}")
-    if record is None or record.get("sha") != pr["head_sha"]:
-        reasons.append("no local gate record for the head commit; run `record` on it")
-    elif record.get("status") != "pass":
-        reasons.append("the local gate failed on the head commit")
+    if hosted_reasons is None:
+        reasons.append("no verified hosted full-gate result")
+    else:
+        reasons.extend(hosted_reasons)
+    if not use_hosted:
+        if record is None or record.get("sha") != pr["head_sha"]:
+            reasons.append("no local gate record for the head commit; run `record` on it or use `--hosted`")
+        elif record.get("status") != "pass":
+            reasons.append("the local gate failed on the head commit")
 
     protected = sorted({f for f in files if is_protected(f)})
     if role == "agent":
@@ -166,6 +173,8 @@ def cmd_merge(argv: list) -> int:
     parser = argparse.ArgumentParser(prog="merge_gate.py merge")
     parser.add_argument("pr", type=int)
     parser.add_argument("--as", dest="role", required=True, choices=["agent", "owner"])
+    parser.add_argument("--hosted", action="store_true",
+                        help="use the verified hosted full gate instead of a local record")
     parser.add_argument("--dry-run", action="store_true", help="print the decision, merge nothing")
     args = parser.parse_args(argv)
 
@@ -176,15 +185,20 @@ def cmd_merge(argv: list) -> int:
         "number": args.pr, "state": data["state"], "draft": data["draft"], "mergeable_state": data["mergeable_state"],
         "head_sha": data["head"]["sha"], "author": data["user"]["login"], "base": data["base"]["ref"],
         "body": data.get("body") or "", "title": data["title"],
+        "base_sha": data["base"]["sha"], "repository": data["base"]["repo"]["full_name"],
+        "head_repository": (data["head"].get("repo") or {}).get("full_name"),
     }
     files = changed_paths(gh_paged(f"{base}/files"))
     confirmed = is_confirmed(forum.read_forum(forum.repo_root()), args.pr, pr["head_sha"])
-    reasons = decide(pr, files, read_record(pr["head_sha"]), args.role, confirmed)
+    hosted_reasons, run_id = hosted_gate.verify(gh_api, f"{owner}/{repo}", pr)
+    record = None if args.hosted else read_record(pr["head_sha"])
+    reasons = decide(pr, files, record, args.role, confirmed, args.hosted, hosted_reasons)
     if reasons:
         print(f"Merge refused for PR {args.pr} at {pr['head_sha'][:10]}:")
         for reason in reasons:
             print(f"  - {reason}")
         return 1
+    print(f"Verified full hosted gate: run {run_id} at {pr['head_sha']}.")
     if args.dry_run:
         print(f"Merge allowed for PR {args.pr} at {pr['head_sha'][:10]} (dry run, nothing merged).")
         return 0
