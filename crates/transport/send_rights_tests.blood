@@ -1,0 +1,15 @@
+// The SCM_RIGHTS header for descriptor 7. This test does not open a socket and does not call sendmsg.
+namespace gaia.transport
+
+test "descriptor 7 is a 24-byte SCM_RIGHTS header" {
+    let ctrl = rights_bytes(7)
+    assert ctrl.len() == 24
+    assert std.bytes.load_u64_le(ctrl, 0) == 20
+    assert std.bytes.load_u32_le(ctrl, 8) == 1
+    assert std.bytes.load_u32_le(ctrl, 12) == 1
+    assert std.bytes.load_i32_le(ctrl, 16) == 7
+    assert ctrl[20] == 0
+    assert ctrl[21] == 0
+    assert ctrl[22] == 0
+    assert ctrl[23] == 0
+}

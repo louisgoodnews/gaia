@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- `gaia.transport` can send one SCM_RIGHTS descriptor on a display socket (ADR 0012). The live round trip is not in this change.
 - `gaia.transport` maps a shared-memory pool it creates and a read-only keymap of a caller-owned descriptor (ADR 0012). The bytes are not parsed.
 - `gaia.transport` connects a Unix stream to a caller-supplied display path, reads and writes that socket, and closes ancillary descriptors (ADR 0012, ADR 0013). Mapping is not in this change. GAP-033 stays open.
 - ADR 0013 and DEC-020 add `memmove` to the `gaia.transport` grant, and only as a zero-length call that returns a caller buffer's address. ADR 0012's other symbols and its ban on `dlopen` are unchanged. No socket code lands in this change.
