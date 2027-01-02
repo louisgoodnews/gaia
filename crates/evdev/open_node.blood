@@ -2,19 +2,20 @@
 namespace gaia.evdev
 
 @derive(Copy, Eq)
-/// Why open_node failed. BadPath: path_refused is true.
+/// Why open_node failed. BadPath: the path is refused, or it is not the one missing path this slice opens.
 /// Host: the kernel refused open, and code is errno.
 pub enum OpenError {
     BadPath,
     Host { code: i32 },
 }
 
-/// Fails BadPath before any libc call when path_refused is true.
-/// Otherwise it calls open with std.os.O_RDONLY only.
+/// Fails BadPath before any libc call when path_refused is true, or when path is not the one
+/// missing path this slice can open. cstr_static accepts only a string literal, so a device path
+/// cannot be passed through. Otherwise it calls open with std.os.O_RDONLY only.
 /// A missing path fails Host with ENOENT and returns no descriptor. The caller cannot pass flags.
 pub fn open_node(path: str) -> i32 needs { Libc } fails { OpenError } {
-    if path_refused(path) { fail OpenError.BadPath }
-    // cstr_static accepts only a string literal. This slice opens this missing path.
+    if path_refused(path) || path != "/no/such/gaia/device" { fail OpenError.BadPath }
+    // The literal matches the path check above. This slice opens no other path.
     let c = std.ffi.cstr_static("/no/such/gaia/device")
     try {
         Libc.open(c, std.os.O_RDONLY)?

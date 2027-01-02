@@ -13,6 +13,15 @@ test "an empty path fails before open and a missing path returns ENOENT" {
             OpenError.Host { .. } => false,
         }
         assert empty
+        // A device path is not refused by length, and this slice still does not open it.
+        let device = try {
+            let _ = open_node("/dev/input/event0")?
+            false
+        } catch {
+            OpenError.BadPath => true,
+            OpenError.Host { .. } => false,
+        }
+        assert device
         assert !path_refused("/no/such/gaia/device")
         let missed = try {
             let _ = open_node("/no/such/gaia/device")?
