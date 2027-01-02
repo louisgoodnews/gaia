@@ -11,8 +11,7 @@ test "the loader opens and reports a Vulkan 1.3 or later API version" {
                 let v: u32 = 0
                 let rc: i32 = vk_enumerate_instance_version(g.enumerate_instance_version, mut v)?
                 assert rc == VK_SUCCESS
-                assert v >> 22 >= 1
-                assert (v >> 22) * 1000 + ((v >> 12) & 0x3ff) >= 1003
+                assert supports_vulkan_1_3(v)
             }
         }
     }
@@ -49,4 +48,16 @@ test "an instance is created, its devices are counted, and it is destroyed" {
         }
     }
     }
+}
+
+
+test "the Vulkan minimum accepts standard 1.3 and newer but rejects old or nonstandard versions" {
+    assert !supports_vulkan_1_3(0)
+    assert !supports_vulkan_1_3(1 << 22)
+    assert !supports_vulkan_1_3(VK_API_VERSION_1_3 - 1)
+    assert supports_vulkan_1_3(VK_API_VERSION_1_3)
+    assert supports_vulkan_1_3(VK_API_VERSION_1_3 + 1)
+    assert supports_vulkan_1_3(VK_API_VERSION_1_3 + (1 << 12))
+    assert supports_vulkan_1_3(2 << 22)
+    assert !supports_vulkan_1_3(VK_API_VERSION_1_3 + (1 << 29))
 }

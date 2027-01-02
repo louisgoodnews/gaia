@@ -100,7 +100,11 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Fixed
 
+<<<<<<< HEAD
+- Require Vulkan 1.3 in the validated smoke test, including the loader and physical-device versions (BUG-005).
+=======
 - Reject out-of-range public World component writes without mutating state (BUG-006).
+>>>>>>> origin/main
 
 ### Changed
 
