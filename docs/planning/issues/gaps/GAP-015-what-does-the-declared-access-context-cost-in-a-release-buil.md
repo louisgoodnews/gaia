@@ -2,8 +2,8 @@
 id: GAP-015
 type: gap
 title: "What does the declared-access context cost in a release build?"
-status: accepted
-resolution: accepted
+status: resolved
+resolution: delivered
 priority: medium
 area: engine
 epic: null
@@ -38,3 +38,7 @@ Can be measured with the scene bench.
 ## Decision
 
 Accepted by the project owner, without review, on the measurement recommendation in [docs/engine/RECOMMENDATIONS-MEASURE.md](../../../engine/RECOMMENDATIONS-MEASURE.md): Keep the context design. The context overhead is inside noise (4,025 ns against 4,061 ns per frame).
+
+## Resolution
+
+Delivered by the recorded context-overhead measurement (decision: keep the context design).

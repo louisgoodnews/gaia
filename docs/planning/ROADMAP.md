@@ -12,6 +12,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · done · 1/1 stories closed
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · done · 1/1 stories closed
 - [EPIC-007](issues/epics/EPIC-007-blood-baseline.md) Blood baseline · done · 1/1 stories closed
+- [EPIC-032](issues/epics/EPIC-032-post-m1-performance.md) Post-M1 performance · backlog · 0/1 stories closed
 
 ## [MS-002](milestones/MS-002-m2-replay.md) M2: Replay
 
@@ -79,6 +80,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - [EPIC-024](issues/epics/EPIC-024-rights-model-for-agent-commands.md) Rights model for agent commands · done · 1/1 stories closed
 - [EPIC-025](issues/epics/EPIC-025-cli-parity-with-the-protocol.md) CLI parity with the protocol · done · 1/1 stories closed
 - [EPIC-026](issues/epics/EPIC-026-scripted-fault-diagnosis-through-the-protocol.md) Scripted fault diagnosis through the protocol · done · 1/1 stories closed
+- [EPIC-033](issues/epics/EPIC-033-post-m8-performance.md) Post-M8 performance · backlog · 0/1 stories closed
 
 ## [MS-009](milestones/MS-009-m9-causal-events.md) M9: Causal event streams
 
