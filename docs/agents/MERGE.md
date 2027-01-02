@@ -27,8 +27,9 @@ The script refuses a merge unless every rule holds for the pull request's head c
    a new push needs a new record. A record from `record --full`, which the pre-push hook writes, also counts.
 3. For an agent: the PR names its planning item in a line such as `Item: TASK-004`.
 4. For an agent, a PR that changes a protected path needs the orchestrator's confirmation first. Protected
-   paths are listed in `PROTECTED_PREFIXES` in the script: the gate and its scripts, the contract and the
-   rules, `WORKFLOW.md`, `WELCOME.md`, `CONTRIBUTING.md`, and the project and template files. The
+   paths are listed in `PROTECTED_PREFIXES` in the script: all scripts, Git hooks, gate tools, the
+   engine and agent contracts, ADRs, decision records, rules, workflow, workspace and project/template files.
+   Both old and new names of renamed files are checked. The
    orchestrator confirms by posting a `COORD` `DECISION` entry in the forum, with a line that names the
    PR and the head commit:
 

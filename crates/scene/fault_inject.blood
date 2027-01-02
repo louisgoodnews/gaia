@@ -1,6 +1,11 @@
 // The fault injection: runs the scene's real systems, then writes one fault after the system it belongs to. Test-only model.
 namespace gaia.scene
 
+/// Grants only the explicit synthetic past-bound fault within this fixture driver.
+layer AllowPastBoundFault: gaia.phoebe.FaultInjection {
+    fn authorise() -> bool { true }
+}
+
 /// The frame a world is in during a step. The loop advances the step count before the systems run, so the frame is one less.
 priv fn frame_of(w: gaia.phoebe.World) -> u64 {
     gaia.phoebe.World.step_count(w) - 1
@@ -49,7 +54,9 @@ pub fn motion_with_fault(mut w: gaia.phoebe.World, fault: Fault) {
         offset_position(mut w, fault.entity, fault.amount)
     }
     if fault.kind == FaultKind.MotionPositionPastBound {
-        let _ = gaia.phoebe.World.set_position(mut w, fault.entity, gaia.phoebe.BOUND_RAW + fault.amount)
+        provide { AllowPastBoundFault } {
+            let _ = gaia.phoebe.World.inject_past_bound_for_test(mut w, fault.entity, fault.amount)
+        }
     }
     if fault.kind == FaultKind.MotionPositionStuck {
         let _ = gaia.phoebe.World.set_position(mut w, fault.entity, before)

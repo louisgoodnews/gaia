@@ -16,3 +16,7 @@ with BLAKE3-256 from `gaia.core`. All state is Q32.32 raw `i64`; no floating-poi
 
 A system is any function of type `(mut World, Vec<Input>) -> ()`; the loop calls it once per step. A run that names a
 missing entity, or kicks past `KICK_LIMIT_RAW`, fails at that step before any system runs.
+
+The public setters refuse both an invalid entity index and a value outside the respective position or velocity bound;
+a refused write leaves the world unchanged. TASK-023's synthetic past-bound fault uses a separate explicitly authorised FaultInjection
+fixture seam, accepting only a positive excess of at most one fixed-point unit; it is not an ordinary component write.

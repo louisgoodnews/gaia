@@ -42,7 +42,7 @@ test "the M2 scene's batch record is 48 header bytes and 76 bytes per frame" {
         let faults = gaia.core.step_scene_fast(mut pos, vel)
         let state = positions_hash(pos)
         let fact = new_frame(frame, state, SCENE_ENTITIES.to_u32(), faults.to_u32())
-        append_frame(mut l, with_system(move fact, SystemFact { system: 1, writes: 1, digest: 0, cost_ns: 0, budget_ns: 16000000 }))
+        append_frame(mut l, with_system(move fact, SystemFact { system: 1, writes: 1, digest: 0, cost_ns: 0, budget_ns: 16000000 }))?
         frame = frame + 1
     }
     assert verify_chain(l) == Verdict.Intact { records: 1 }

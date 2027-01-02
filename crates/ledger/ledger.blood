@@ -48,8 +48,22 @@ priv fn seal(mut l: Ledger, count: u64) {
     l.records.push(Record { first_frame: first_frame, prev_hash: prev, first: first, count: count, hash: hash })
 }
 
-/// Adds one frame to the open batch, and seals the batch into a record once it holds BATCH_FRAMES frames.
-pub fn append_frame(mut l: Ledger, move f: FrameFact) {
+@derive(Copy, Eq)
+/// An incoming frame is not next in sequence or has more system facts than the format permits.
+pub enum AppendError {
+    FrameSequence,
+    InvalidFrame,
+}
+
+/// Adds the next consecutive frame, sealing a full batch. A rejected frame leaves the ledger unchanged.
+pub fn append_frame(mut l: Ledger, move f: FrameFact) fails { AppendError } {
+    let next = l.facts.len()
+    if f.frame != next || f.frame == std.u64.MAX {
+        fail .FrameSequence
+    }
+    if f.system_count > MAX_FRAME_SYSTEMS {
+        fail .InvalidFrame
+    }
     l.facts.push(f)
     let open = l.facts.len() - sealed_end(l)
     if open == BATCH_FRAMES {

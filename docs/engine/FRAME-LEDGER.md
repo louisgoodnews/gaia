@@ -83,9 +83,14 @@ The record's own hash is BLAKE3-256 of the covered bytes, stored after them. It 
 - The first record chains from `GENESIS_HASH`, which is 32 zero bytes. Each later record's previous hash is the
   hash of the record before it.
 - `verify_chain` checks every record in order from frame zero, and returns `Intact` or the first broken link:
-  - `Gap`: the record does not start at the frame after the last one. A dropped record shows up here.
+  - `Gap`: the record does not start at the frame after the last one, contains a missing or repeated frame,
+    has an invalid batch length or span, invalid system count, or an unrepresentable exclusive end.
   - `PrevHash`: the record does not chain from its predecessor.
   - `RecordHash`: the covered bytes do not match the stored hash. A changed byte shows up here.
+
+`append_frame` fails with `AppendError.FrameSequence` without modifying the ledger when the incoming frame
+would break the sequence, and with `InvalidFrame` for an invalid system count. `Intact` describes the sealed prefix only: it is not proof of run completeness or
+authorship.
 
 ## Query interface
 

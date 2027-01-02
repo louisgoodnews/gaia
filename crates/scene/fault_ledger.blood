@@ -52,13 +52,13 @@ priv fn frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.SystemDi
 
 /// Runs the scene's FRAMES frames from the start world, with the given fault written in its frame, and returns the ledger and trace.
 /// Fails when the start world cannot be built, or a step is refused; the fixed script causes neither.
-pub fn run_with_ledger(fault: Fault) -> LedgerRun fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
+pub fn run_with_ledger(fault: Fault) -> LedgerRun fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError, gaia.ledger.AppendError } {
     run_frames_with_ledger(fault, FRAMES)?
 }
 
 /// Runs the given number of frames from the start world, with the fault written in its frame, and returns the ledger and trace.
 /// The allocation tests call it with 600 and 1200 frames, to show the count does not grow with records.
-pub fn run_frames_with_ledger(fault: Fault, frames: u64) -> LedgerRun fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
+pub fn run_frames_with_ledger(fault: Fault, frames: u64) -> LedgerRun fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError, gaia.ledger.AppendError } {
     let w = start_world()?
     let l = gaia.ledger.new_ledger_for(frames)
     let hashes: Vec<gaia.phoebe.Hash> = Vec.with_capacity(frames)
@@ -71,7 +71,7 @@ pub fn run_frames_with_ledger(fault: Fault, frames: u64) -> LedgerRun fails { ga
         frame_inputs_into(frame, mut inputs)
         let h = gaia.phoebe.step_into(mut w, inputs, order, { (mut ww: gaia.phoebe.World, inp: Vec<gaia.phoebe.Input>, sys: u16) -> () => run_system_with_fault(mut ww, inp, sys, fault) }, mut buf)?
         gaia.phoebe.World.take_digests_into(mut w, mut closed)
-        gaia.ledger.append_frame(mut l, frame_fact(frame, h.bytes, closed))
+        gaia.ledger.append_frame(mut l, frame_fact(frame, h.bytes, closed))?
         hashes.push(h)
         frame = frame + 1
     }

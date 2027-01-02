@@ -10,18 +10,18 @@ priv fn frame_for_query(f: u64) -> FrameFact {
 }
 
 /// A ledger with three complete records, frames zero to 179.
-priv fn three_records() -> Ledger {
+priv fn three_records() -> Ledger fails { AppendError } {
     let l = new_ledger()
     let f: u64 = 0
     while f < 3 * BATCH_FRAMES {
-        append_frame(mut l, frame_for_query(f))
+        append_frame(mut l, frame_for_query(f))?
         f = f + 1
     }
     l
 }
 
 test "a frame is read by its number from the record that holds it" {
-    let l = three_records()
+    let l = three_records()?
     assert (record_index_of(l, 95) ?? 99) == 1
     let f = read_frame(l, 95) ?? frame_for_query(0)
     assert f.frame == 95
@@ -29,13 +29,13 @@ test "a frame is read by its number from the record that holds it" {
 }
 
 test "a frame past the last record is not found" {
-    let l = three_records()
+    let l = three_records()?
     assert read_frame(l, 200).is_none()
     assert record_index_of(l, 200).is_none()
 }
 
 test "a range query returns its records in frame order" {
-    let l = three_records()
+    let l = three_records()?
     let rs = records_in_range(l, 50, 130)
     assert rs.len() == 3
     assert rs[0].first_frame == 0
@@ -44,14 +44,14 @@ test "a range query returns its records in frame order" {
 }
 
 test "a range inside one record returns that record alone" {
-    let l = three_records()
+    let l = three_records()?
     let rs = records_in_range(l, 60, 120)
     assert rs.len() == 1
     assert rs[0].first_frame == 60
 }
 
 test "empty and reversed ledger ranges return no records" {
-    let l = three_records()
+    let l = three_records()?
     assert records_in_range(l, 25, 25).len() == 0
     assert records_in_range(l, 25, 20).len() == 0
     assert records_in_range(l, 60, 60).len() == 0

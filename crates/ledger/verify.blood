@@ -21,10 +21,29 @@ priv fn same_hash(a: [u8; 32], b: [u8; 32]) -> bool {
     a == b
 }
 
+/// A record covers a nonempty bounded span, with consecutive frame numbers and valid inline system counts.
+priv fn valid_span(facts: Vec<FrameFact>, r: Record, next_frame: u64) -> bool {
+    if r.first_frame != next_frame || r.first != next_frame || r.count == 0 || r.count > BATCH_FRAMES {
+        return false
+    }
+    if r.first > facts.len() || r.count > facts.len() - r.first || r.first_frame > std.u64.MAX - r.count {
+        return false
+    }
+    let i: u64 = 0
+    while i < r.count {
+        let k = r.first + i
+        if facts[k].frame != r.first_frame + i || facts[k].system_count > MAX_FRAME_SYSTEMS {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
 /// The first check record r fails, given the flat store its frames are in, the frame it must start at and the hash it must chain
 /// from. Returns None when it passes.
 priv fn check_record(facts: Vec<FrameFact>, r: Record, next_frame: u64, prev: [u8; 32]) -> Option<BreakKind> {
-    if r.first_frame != next_frame {
+    if !valid_span(facts, r, next_frame) {
         return Option.Some(BreakKind.Gap)
     }
     if !same_hash(r.prev_hash, prev) {
@@ -58,7 +77,7 @@ pub fn first_state_mismatch(l: Ledger, expected: Vec<[u8; 32]>) -> Option<u64> {
     Option.None
 }
 
-/// Checks every record in order, from frame zero and the genesis hash. Returns Intact when every link holds, or Broken at the first link that fails.
+/// Checks the sealed prefix from frame zero and the genesis hash, not the unsealed frames or run completeness.
 pub fn verify_chain(l: Ledger) -> Verdict {
     let next_frame: u64 = 0
     let prev = GENESIS_HASH

@@ -6,12 +6,14 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Fixed
 
+- Ledger appends reject nonconsecutive frames and verification rejects malformed sealed batches.
 - Cover equal-write-count value replacement in the two-writer ledger fault fixture (STORY-022).
 - Return no records for empty or reversed half-open ledger ranges.
 - Keep unmerged worktree commits by checking exact PR head and ancestry; isolate worktree Git invocations and test fixtures from inherited hook variables.
 
 ### Added
 
+- `gaia.evdev` calls `open` on `"/no/such/gaia/device"` with `O_RDONLY` and expects `ENOENT` (DEC-042). The test does not open `/dev/input`.
 - DEC-042 chooses the next `gaia.evdev` slice: call `open` on `"/no/such/gaia/device"` with `O_RDONLY` and expect `ENOENT`. This record adds no Blood code and does not open `/dev/input`.
 - `gaia.evdev` declares `open`, `read`, `close`, `socket`, and `bind` and calls none of them (DEC-041). No device is opened.
 - DEC-041 chooses the next `gaia.evdev` slice: declare `open`, `read`, `close`, `socket`, and `bind`, and call none of them. This record adds no Blood code and opens no device.
@@ -98,7 +100,11 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Fixed
 
+<<<<<<< HEAD
 - Require Vulkan 1.3 in the validated smoke test, including the loader and physical-device versions (BUG-005).
+=======
+- Reject out-of-range public World component writes without mutating state (BUG-006).
+>>>>>>> origin/main
 
 ### Changed
 
@@ -116,6 +122,10 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
   and a `///` comment on each top-level item outside tests.
 - The project name check reads the `package.blood` files.
 - The rules, README, contributing guide, welcome page and agent build notes describe Blood.
+
+### Fixed
+
+- Protected engine contracts, gate tooling, hooks and renamed paths in the merge gate.
 
 ### Removed
 
