@@ -2,11 +2,11 @@
 id: EPIC-028
 type: epic
 title: "Causal fact stream in the ledger"
-status: backlog
-resolution: null
+status: done
+resolution: completed
 priority: medium
 milestone: MS-009
-blocked_by: [EPIC-027]
+blocked_by: []
 blocks: [EPIC-029]
 relates_to: []
 duplicate_of: null
@@ -15,7 +15,7 @@ commits: []
 pull_requests: []
 labels: [events, ledger, agents]
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # EPIC-028: Causal fact stream in the ledger
@@ -26,13 +26,13 @@ Unify event dispatch outcome notifications (inspired by `DispatcherEventNotifica
 
 ## Acceptance criteria
 
-- [ ] Every emitted fact in a simulation step carries a deterministic `fact_id` and optional `causal_parent`.
-- [ ] `gaia.ledger` records outcome summaries (counts, typed errors, non-hashed `cost_ns`) without leaking wall-clock timestamps into state hashes.
-- [ ] `gaia.protocol` exposes a causal-lineage query that traces `Input -> System -> Fact -> StateHash` in one lookup.
+- [x] Every emitted fact in a simulation step carries a deterministic `fact_id` and optional `causal_parent`. (`TASK-045`)
+- [x] `gaia.ledger` records outcome summaries (counts, typed errors, non-hashed `cost_ns`) without leaking wall-clock timestamps into state hashes. (`TASK-045`)
+- [x] `gaia.protocol` exposes a causal-lineage query that traces `Input -> System -> Fact -> StateHash` in one lookup. (`TASK-046`)
 
 ## Resolution
 
-When closed: what was delivered. When dropped: why the work is no longer wanted.
+Completed on `main` (`STORY-032`, `TASK-045`, `TASK-046`).
 
 ## Notes
 

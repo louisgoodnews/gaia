@@ -2,12 +2,12 @@
 id: STORY-033
 type: story
 title: "Reactive rules and determinism verification"
-status: backlog
-resolution: null
+status: done
+resolution: completed
 priority: medium
 epic: EPIC-029
 milestone: MS-009
-blocked_by: [STORY-031, STORY-032]
+blocked_by: []
 blocks: []
 relates_to: []
 duplicate_of: null
@@ -16,7 +16,7 @@ commits: []
 pull_requests: []
 labels: [events, testing, reactive]
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # STORY-033: Reactive rules and determinism verification
@@ -27,12 +27,12 @@ As an engine developer, I want declarative reactive rules evaluated on dirty chu
 
 ## Acceptance criteria
 
-- [ ] Given a dirty-chunk reactive rule in `gaia.scene`, when source components or event facts change, then the rule emits derived facts carrying the parent `fact_id` without callbacks.
-- [ ] Given 1 000 frames with permuted registration orders, when the determinism test runs, then all frame hashes match and zero heap allocations occur.
+- [x] Given a dirty-chunk reactive rule in `gaia.scene`, when source components or event facts change, then the rule emits derived facts carrying the parent `fact_id` without callbacks. (`TASK-047`)
+- [x] Given 1 000 frames with permuted registration orders, when the determinism test runs, then all frame hashes match and zero heap allocations occur. (`TASK-048`)
 
 ## Resolution
 
-When closed: what was delivered. When dropped: why the story is no longer wanted.
+Completed on `main` by `TASK-047` (dirty-chunk reactive rules prototype in `gaia.scene`) and `TASK-048` (event-stream determinism and zero-allocation budget verification).
 
 ## Notes
 

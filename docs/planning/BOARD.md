@@ -4,14 +4,12 @@
 
 157 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (25)
+## Backlog (21)
 
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · epic · medium
 - [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) Post-M7 performance · epic · medium · blocked by EPIC-031
-- [EPIC-028](issues/epics/EPIC-028-causal-fact-stream-in-the-ledger.md) Causal fact stream in the ledger · epic · medium · blocked by EPIC-027
-- [EPIC-029](issues/epics/EPIC-029-reactive-rules-and-verification-suite.md) Reactive rules and verification suite · epic · medium · blocked by EPIC-027, EPIC-028
 - [EPIC-031](issues/epics/EPIC-031-one-measured-explore-prototype.md) One measured explore prototype · epic · medium
 - [EPIC-032](issues/epics/EPIC-032-post-m1-performance.md) Post-M1 performance · epic · medium
 - [EPIC-033](issues/epics/EPIC-033-post-m8-performance.md) Post-M8 performance · epic · medium
@@ -22,8 +20,6 @@
 - [STORY-018](issues/stories/STORY-018-post-m5-performance.md) Post-M5 performance · story · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [STORY-019](issues/stories/STORY-019-post-m6-performance.md) Post-M6 performance · story · medium
 - [STORY-020](issues/stories/STORY-020-post-m7-performance.md) Post-M7 performance · story · medium · blocked by EPIC-031
-- [STORY-032](issues/stories/STORY-032-causal-lineage-in-the-frame-ledger.md) Causal lineage in the frame ledger · story · medium · blocked by STORY-031
-- [STORY-033](issues/stories/STORY-033-reactive-rules-and-determinism-verification.md) Reactive rules and determinism verification · story · medium · blocked by STORY-031, STORY-032
 - [STORY-035](issues/stories/STORY-035-one-measured-explore-prototype.md) One measured explore prototype · story · medium
 - [STORY-036](issues/stories/STORY-036-post-m1-performance.md) Post-M1 performance · story · medium
 - [STORY-037](issues/stories/STORY-037-post-m8-performance.md) Post-M8 performance · story · medium
@@ -32,13 +28,11 @@
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
 - [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) Post-M7 performance optimisation · task · medium
 
-## Ready (5)
+## Ready (3)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
 - [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · epic · medium
 - [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · epic · medium
-- [EPIC-027](issues/epics/EPIC-027-phase-delimited-event-streams.md) Phase-delimited event streams · epic · medium
-- [STORY-031](issues/stories/STORY-031-declared-access-event-streams.md) Declared-access event streams · story · medium
 
 ## In Progress (4)
 
@@ -51,7 +45,7 @@
 
 _None._
 
-## Closed (123)
+## Closed (129)
 
 - [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
 - [BUG-001](issues/bugs/BUG-001-protect-engine-contract-and-verification.md) Protect engine contract and verification · bug · high
@@ -110,6 +104,9 @@ _None._
 - [EPIC-024](issues/epics/EPIC-024-rights-model-for-agent-commands.md) Rights model for agent commands · epic · medium · blocked by EPIC-022
 - [EPIC-025](issues/epics/EPIC-025-cli-parity-with-the-protocol.md) CLI parity with the protocol · epic · medium · blocked by EPIC-022
 - [EPIC-026](issues/epics/EPIC-026-scripted-fault-diagnosis-through-the-protocol.md) Scripted fault diagnosis through the protocol · epic · medium · blocked by EPIC-023, EPIC-024
+- [EPIC-027](issues/epics/EPIC-027-phase-delimited-event-streams.md) Phase-delimited event streams · epic · medium
+- [EPIC-028](issues/epics/EPIC-028-causal-fact-stream-in-the-ledger.md) Causal fact stream in the ledger · epic · medium
+- [EPIC-029](issues/epics/EPIC-029-reactive-rules-and-verification-suite.md) Reactive rules and verification suite · epic · medium
 - [EPIC-030](issues/epics/EPIC-030-rollback-and-merkle-desync.md) Rollback and Merkle desync · epic · medium
 - [GAP-006](issues/gaps/GAP-006-which-name-should-the-ordered-collection-package-have.md) Which name should the ordered-collection package have? · gap · medium
 - [GAP-007](issues/gaps/GAP-007-gaias-capability-context-has-four-limits-that-need-a-decisio.md) Gaia's capability context has four limits that need a decision · gap · medium
@@ -150,6 +147,9 @@ _None._
 - [STORY-028](issues/stories/STORY-028-rights-model-for-agent-commands.md) Rights model for agent commands · story · medium · blocked by EPIC-022
 - [STORY-029](issues/stories/STORY-029-cli-parity-with-the-protocol.md) CLI parity with the protocol · story · medium · blocked by EPIC-022
 - [STORY-030](issues/stories/STORY-030-scripted-fault-diagnosis-through-the-protocol.md) Scripted fault diagnosis through the protocol · story · medium · blocked by EPIC-023, EPIC-024
+- [STORY-031](issues/stories/STORY-031-declared-access-event-streams.md) Declared-access event streams · story · medium
+- [STORY-032](issues/stories/STORY-032-causal-lineage-in-the-frame-ledger.md) Causal lineage in the frame ledger · story · medium
+- [STORY-033](issues/stories/STORY-033-reactive-rules-and-determinism-verification.md) Reactive rules and determinism verification · story · medium
 - [STORY-034](issues/stories/STORY-034-rollback-and-merkle-desync.md) Rollback and Merkle desync · story · medium
 - [TASK-003](issues/tasks/TASK-003-generate-trigonometry-tables.md) Generate trigonometry tables · task · medium
 - [TASK-007](issues/tasks/TASK-007-generate-wayland-bindings.md) Generate Wayland bindings · task · medium

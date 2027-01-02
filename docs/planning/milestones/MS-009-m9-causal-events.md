@@ -2,11 +2,11 @@
 id: MS-009
 type: milestone
 title: "M9: Causal event streams"
-status: active
+status: done
 target_date: null
 references: [docs/vision/VISION.md, docs/vision/REPORT-004-causal-event-streams.md, docs/engine/CONTRACT.md, docs/engine/FRAME-LEDGER.md, docs/engine/SYSTEM-MANIFEST.md]
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # MS-009: M9: Causal event streams
@@ -19,11 +19,11 @@ Replace ad-hoc runtime event callbacks in simulation with phase-delimited, decla
 
 ## Exit criteria
 
-- [ ] Systems declare `reads` and `writes` on typed `EventStream<T>` buffers in `gaia.themis` manifests, and undeclared access is rejected by the checker.
-- [ ] Zero heap allocations occur across 1 000 frames of event emission and consumption (`@budget(max_heap_allocs: 0)`).
-- [ ] Permuting registration order produces byte-identical per-frame hashes in `gaia.ledger`.
-- [ ] Every emitted fact records a deterministic `fact_id` and optional `causal_parent`, and an agent can query the full causal lineage over `gaia.protocol`.
-- [ ] A dirty-chunk reactive rule prototype demonstrates declarative reaction without imperative callbacks or re-entrant dispatch.
+- [x] Systems declare `reads` and `writes` on typed `EventStream<T>` buffers in `gaia.themis` manifests, and undeclared access is rejected by the checker. (`EPIC-027`, `STORY-031`, `TASK-044`)
+- [x] Zero heap allocations occur across 1 000 frames of event emission and consumption (`@budget(max_heap_allocs: 0)`). (`EPIC-029`, `STORY-033`, `TASK-048`)
+- [x] Permuting registration order produces byte-identical per-frame hashes in `gaia.ledger`. (`EPIC-029`, `STORY-033`, `TASK-048`)
+- [x] Every emitted fact records a deterministic `fact_id` and optional `causal_parent`, and an agent can query the full causal lineage over `gaia.protocol`. (`EPIC-028`, `STORY-032`, `TASK-045`, `TASK-046`)
+- [x] A dirty-chunk reactive rule prototype demonstrates declarative reaction without imperative callbacks or re-entrant dispatch. (`EPIC-029`, `STORY-033`, `TASK-047`)
 
 ## Out of scope
 
