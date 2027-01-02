@@ -59,7 +59,7 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 2. Pointer lock and raw relative motion use `wp_pointer_constraints` and `wp_relative_pointer`.
 3. Keymaps are parsed by Gaia's own parser for compiled XKB v1 text (ADR 0008). libxkbcommon is a dev-time test oracle only, and MUST NOT ship. *(review)*
 4. Gamepad hotplug MUST be handled without restarting the engine. *(review)*
-5. The Wayland display socket, file-descriptor passing, and the two maps (a shared-memory pool and a read-only keymap fd) belong only to `gaia.transport` (ADR 0012). `gaia.theia` stays `caps: []` and MUST NOT depend on `gaia.transport`. The crate is not in the tree yet. *(review)*
+5. The Wayland display socket, file-descriptor passing, and the two maps (a shared-memory pool and a read-only keymap fd) belong only to `gaia.transport` (ADR 0012). The address of a caller buffer is `memmove` of length 0 (ADR 0013). `gaia.theia` stays `caps: []` and MUST NOT depend on `gaia.transport`. The crate is not in the tree yet. *(review)*
 
 ## 7. Shaders (ADR 0006)
 
@@ -127,6 +127,7 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 | `.gpak` content-addressed container           | 0007 | DEC-007 |
 | Phase-delimited causal event streams          | 0011 | DEC-013 |
 | Wayland host transport, outside `gaia.theia`  | 0012 | DEC-019 |
+| Wayland transport buffer address via `memmove` | 0013 | DEC-020 |
 
 ## 14. Open decisions
 
