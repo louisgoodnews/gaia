@@ -2,8 +2,8 @@
 id: BUG-006
 type: bug
 title: "Enforce World bounds on public component writes"
-status: open
-resolution: null
+status: fixed
+resolution: fixed
 severity: major
 priority: high
 story: null
@@ -14,11 +14,11 @@ blocks: []
 relates_to: [GAP-007, TASK-023]
 duplicate_of: null
 references: [https://github.com/louisgoodnews/gaia/issues/4, crates/phoebe/world.blood]
-commits: []
-pull_requests: []
+commits: [3d057a392011c746e9e0c628cb5d1e52e2d6be47]
+pull_requests: [https://github.com/louisgoodnews/gaia/pull/19]
 labels: []
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # BUG-006: Enforce World bounds on public component writes
@@ -45,7 +45,4 @@ The setters checked indices but not raw values.
 
 ## Resolution
 
-Proposed: guard the public setters and preserve the original TASK-023 fault table through a narrow, explicitly authorised FaultInjection fixture seam. The seam permits only a positive position excess of at most one fixed-point unit, which is safe for subsequent arithmetic. It does not expose an unchecked arbitrary setter. The capability/store changes are tracked separately in GAP-007.
-
-The v2 ledger landed concurrently on main at 6d26278. The refreshed patch preserves its write mixing for accepted writes,
-including the synthetic fault, and a regression asserts refused writes do not affect its digest.
+Delivered in pull request 19, squash 3d057a392011c746e9e0c628cb5d1e52e2d6be47. `World.set_position` and `World.set_velocity` return false without mutation for an invalid index or a raw value outside the inclusive bounds. A rejected write does not change the per-system digest. The synthetic fault stays behind `FaultInjection` and accepts only a positive position excess of at most one fixed-point unit. It is not a general unchecked setter.
