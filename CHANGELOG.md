@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- `gaia.evdev` declares `open`, `read`, `close`, `socket`, and `bind` and calls none of them (DEC-041). No device is opened.
 - DEC-041 chooses the next `gaia.evdev` slice: declare `open`, `read`, `close`, `socket`, and `bind`, and call none of them. This record adds no Blood code and opens no device.
 - `gaia.evdev` refuses a bad path, an empty read buffer, and a netlink group other than 1 or 2 before any libc call (DEC-040). No device is opened.
 - DEC-040 chooses the first `gaia.evdev` slice. It will refuse a bad path, an empty read buffer, and a netlink group other than 1 or 2 before any libc call. This record adds no Blood code and opens no device.
