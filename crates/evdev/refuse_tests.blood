@@ -1,0 +1,46 @@
+// Tests call only the refusals.
+// These tests do not open a device.
+namespace gaia.evdev
+
+priv fn letters(n: u64) -> str fails { std.Malformed } {
+    let b = std.bytes.Bytes.new()
+    let i: u64 = 0
+    while i < n {
+        b.push_byte('a')
+        i = i + 1
+    }
+    b.to_str()?
+}
+
+priv fn one_nul() -> str fails { std.Malformed } {
+    let b = std.bytes.Bytes.new()
+    b.push_byte(0)
+    b.to_str()?
+}
+
+test "an empty path, a path of one zero byte, and a path longer than 4096 are refused" {
+    assert path_refused("")
+    assert path_refused(one_nul()?)
+    assert PATH_LIMIT == 4096
+    assert path_refused(letters(PATH_LIMIT + 1)?)
+}
+
+test "a device path and a path of length 4096 with no NUL are not refused" {
+    // The string is only an argument. Nothing opens it.
+    assert !path_refused("/dev/input/event0")
+    assert !path_refused(letters(PATH_LIMIT)?)
+}
+
+test "an empty read buffer is refused and one byte is not" {
+    let empty: [u8; 0] = []
+    assert buffer_refused(empty)
+    let one: [u8; 1] = [0x00]
+    assert !buffer_refused(one)
+}
+
+test "a netlink group other than 1 or 2 is refused" {
+    assert group_refused(0)
+    assert group_refused(3)
+    assert !group_refused(1)
+    assert !group_refused(2)
+}
