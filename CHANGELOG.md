@@ -6,6 +6,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Fixed
 
+- Close BUG-001. Pull request 15 already protects the engine contract, gate paths, and renamed files in the merge gate.
 - Ledger appends reject nonconsecutive frames and verification rejects malformed sealed batches.
 - Cover equal-write-count value replacement in the two-writer ledger fault fixture (STORY-022).
 - Return no records for empty or reversed half-open ledger ranges.

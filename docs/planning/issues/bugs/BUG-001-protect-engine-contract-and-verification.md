@@ -2,8 +2,8 @@
 id: BUG-001
 type: bug
 title: "Protect engine contract and verification"
-status: open
-resolution: null
+status: fixed
+resolution: fixed
 severity: major
 priority: high
 story: null
@@ -14,11 +14,11 @@ blocks: []
 relates_to: []
 duplicate_of: null
 references: [https://github.com/louisgoodnews/gaia/issues/1, docs/agents/MERGE.md, docs/engine/CONTRACT.md]
-commits: []
-pull_requests: []
+commits: [7fbffd5a5f59b903fcccd7c89869853e16ec10b7]
+pull_requests: [https://github.com/louisgoodnews/gaia/pull/15]
 labels: []
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # BUG-001: Protect engine contract and verification
@@ -46,4 +46,4 @@ scripts/merge/merge_gate.py only lists a subset of paths and reads filename alon
 
 ## Resolution
 
-Proposed, pending review and the full gate: Expand exact and directory path matching, include old/new rename paths and update MERGE.md; new test_merge_gate.py cases.
+Delivered in pull request 15, squash 7fbffd5a5f59b903fcccd7c89869853e16ec10b7. The merge gate treats the engine contract, rules, agent docs, ADRs, decisions, scripts, hooks, and the other listed policy paths as protected. A rename is checked on both the old path and the new path. An agent merge of those paths needs a coordinator confirmation for that head commit. The owner may merge them. Regression cases are in scripts/merge/test_merge_gate.py, and MERGE.md documents the rule.
