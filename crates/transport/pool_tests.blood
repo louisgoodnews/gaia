@@ -4,9 +4,16 @@ namespace gaia.transport
 test "a pool stores one byte and then releases the map and the descriptor" {
     provide { Libc, MapLibc, std.Unsafe } {
         let pool = open_pool(8)?
+        defer release_pool(move pool)
         store_byte(pool, 0, 42)?
         assert load_byte(pool, 0)? == 42
         unmap_pool(mut pool)?
+    }
+}
+
+test "close_pool releases a pool that is still mapped" {
+    provide { Libc, MapLibc } {
+        let pool = open_pool(8)?
         close_pool(move pool)?
     }
 }
@@ -14,15 +21,28 @@ test "a pool stores one byte and then releases the map and the descriptor" {
 test "a keymap reads the pool byte and leaves the descriptor open" {
     provide { Libc, MapLibc, std.Unsafe } {
         let pool = open_pool(8)?
+        defer release_pool(move pool)
         store_byte(pool, 0, 42)?
         let mapped = map_keymap(pool.fd, 8)?
-        assert read_keymap(mapped, 0)? == 42
+        let byte = try {
+            read_keymap(mapped, 0)?
+        } catch {
+            MapError.BadSize => 0,
+            MapError.Host { code: _ } => 0,
+            MapError.OutOfRange => 0,
+        }
+        assert byte == 42
         unmap_keymap(move mapped)?
         let again = map_keymap(pool.fd, 8)?
-        assert read_keymap(again, 0)? == 42
+        let byte_again = try {
+            read_keymap(again, 0)?
+        } catch {
+            MapError.BadSize => 0,
+            MapError.Host { code: _ } => 0,
+            MapError.OutOfRange => 0,
+        }
+        assert byte_again == 42
         unmap_keymap(move again)?
-        unmap_pool(mut pool)?
-        close_pool(move pool)?
     }
 }
 

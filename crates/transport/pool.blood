@@ -58,6 +58,16 @@ pub fn unmap_pool(mut pool: Pool) -> () needs { MapLibc } fails { MapError } {
     pool.addr = 0
 }
 
+/// Releases the mapping and the descriptor and ignores a host error. A defer cannot report a failure.
+priv fn release_pool(move pool: Pool) needs { Libc, MapLibc } {
+    match pool {
+        Pool { fd, addr, len } => {
+            let _ = unmap_raw(addr, len)
+            let _ = close_raw(fd)
+        }
+    }
+}
+
 /// Releases the mapping and the descriptor. The pool is consumed.
 pub fn close_pool(move pool: Pool) -> () needs { Libc, MapLibc } fails { MapError } {
     let found = match pool {
