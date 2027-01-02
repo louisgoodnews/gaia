@@ -48,9 +48,10 @@
 
 _None._
 
-## Closed (119)
+## Closed (120)
 
 - [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
+- [BUG-003](issues/bugs/BUG-003-reject-invalid-ledger-frames.md) Reject invalid ledger frame sequences · bug · high
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
 - [EPIC-007](issues/epics/EPIC-007-blood-baseline.md) Blood baseline · epic · high

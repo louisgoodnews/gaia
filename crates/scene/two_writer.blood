@@ -17,7 +17,7 @@ pub const TW_SECOND: u16 = 2
 pub const TW_MOTION: u16 = 3
 
 @derive(Copy)
-/// A velocity offset written after one writer has run in its frame. Writer 0 names no writer, so the run is fault-free.
+/// A velocity offset injected into a writer's value in its frame. Writer 0 names no writer, so the run is fault-free.
 pub struct TwoWriterFault {
     pub writer: u16,
     pub frame: u64,
@@ -127,7 +127,7 @@ priv fn tw_frame_fact(frame: u64, state: [u8; 32], closed: Vec<gaia.phoebe.Syste
 }
 
 /// Runs the two-writer scene for TW_FRAMES frames with the fault, and returns its frame ledger, flushed.
-pub fn tw_run(fault: TwoWriterFault) -> gaia.ledger.Ledger fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError } {
+pub fn tw_run(fault: TwoWriterFault) -> gaia.ledger.Ledger fails { gaia.phoebe.WorldError, gaia.phoebe.LoopError, gaia.ledger.AppendError } {
     let w = tw_start()?
     let l = gaia.ledger.new_ledger()
     let order = tw_order()
@@ -137,7 +137,7 @@ pub fn tw_run(fault: TwoWriterFault) -> gaia.ledger.Ledger fails { gaia.phoebe.W
     while frame < TW_FRAMES {
         let h = gaia.phoebe.step_into(mut w, none, order, { (mut ww: gaia.phoebe.World, _inp: Vec<gaia.phoebe.Input>, sys: u16) -> () => tw_run_system(mut ww, fault, sys) }, mut buf)?
         let closed = gaia.phoebe.World.take_digests(mut w)
-        gaia.ledger.append_frame(mut l, tw_frame_fact(frame, h.bytes, closed))
+        gaia.ledger.append_frame(mut l, tw_frame_fact(frame, h.bytes, closed))?
         frame = frame + 1
     }
     gaia.ledger.flush_ledger(mut l)
