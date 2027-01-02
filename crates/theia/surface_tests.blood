@@ -1,0 +1,46 @@
+// Tests for the surface and role requests. Each one compares the whole message with a hand-written byte fixture.
+namespace gaia.theia
+
+test "wl_compositor.create_surface encodes the new surface id" {
+    let msg = create_surface(3, 4).get()?
+    let want: [u8; 12] = [
+        0x03, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x0c, 0x00,
+        0x04, 0x00, 0x00, 0x00,
+    ]
+    assert msg.len() == 12
+    assert msg.view_of() == want
+}
+
+test "xdg_wm_base.get_xdg_surface encodes the new id and the surface" {
+    let msg = get_xdg_surface(5, 6, 4).get()?
+    let want: [u8; 16] = [
+        0x05, 0x00, 0x00, 0x00,
+        0x02, 0x00, 0x10, 0x00,
+        0x06, 0x00, 0x00, 0x00,
+        0x04, 0x00, 0x00, 0x00,
+    ]
+    assert msg.len() == 16
+    assert msg.view_of() == want
+}
+
+test "xdg_surface.get_toplevel encodes the new toplevel id" {
+    let msg = get_toplevel(6, 7).get()?
+    let want: [u8; 12] = [
+        0x06, 0x00, 0x00, 0x00,
+        0x01, 0x00, 0x0c, 0x00,
+        0x07, 0x00, 0x00, 0x00,
+    ]
+    assert msg.len() == 12
+    assert msg.view_of() == want
+}
+
+test "wl_surface.commit encodes an empty body" {
+    let msg = commit(4).get()?
+    let want: [u8; 8] = [
+        0x04, 0x00, 0x00, 0x00,
+        0x06, 0x00, 0x08, 0x00,
+    ]
+    assert msg.len() == 8
+    assert msg.view_of() == want
+}

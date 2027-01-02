@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- `gaia.theia` encodes `wl_registry.bind`, `wl_compositor.create_surface`, `xdg_wm_base.get_xdg_surface`, `xdg_surface.get_toplevel`, and the empty `wl_surface.commit` (DEC-021). The tests compare each message with a hand-written byte fixture. A window is not opened.
 - DEC-021 chooses the next Wayland slice: encode `wl_registry.bind`, `wl_compositor.create_surface`, `xdg_wm_base.get_xdg_surface`, `xdg_surface.get_toplevel`, and the empty `wl_surface.commit` as byte fixtures. No window is opened and no generated binding is added.
 - `gaia.transport` can send one SCM_RIGHTS descriptor on a display socket (ADR 0012). The live round trip is not in this change.
 - `gaia.transport` maps a shared-memory pool it creates and a read-only keymap of a caller-owned descriptor (ADR 0012). The bytes are not parsed.
