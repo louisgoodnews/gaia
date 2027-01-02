@@ -1,0 +1,56 @@
+// A connection to one Wayland display socket. The caller passes the path. This file calls no libc symbol.
+namespace gaia.transport
+
+@derive(Copy, Eq)
+/// Why a display-socket call failed. BadPath: the path is empty, longer than sun_path, or contains a NUL.
+/// Host: the kernel refused the call, and code is errno.
+pub enum TransportError {
+    BadPath,
+    Host { code: i32 },
+}
+
+/// One connected Unix stream. close consumes it and releases the descriptor. It does not map memory.
+pub linear struct Connection {
+    priv fd: i32,
+}
+
+/// Connects a Unix stream to path. The caller joins the runtime directory and the display name.
+/// Fails BadPath when the path is empty, too long for sockaddr_un, or contains a NUL.
+/// Fails Host when the socket cannot be opened or nothing is listening at path.
+pub fn connect(path: str) -> Connection needs { Libc } fails { TransportError } {
+    let fd = open_display(path)?
+    Connection { fd: fd }
+}
+
+/// Writes every byte of bytes. Returns how many were written, which is bytes.len() on success.
+/// Fails Host when the peer is gone or the kernel refuses a send.
+pub fn write_bytes(conn: Connection, bytes: [u8]) -> u64 needs { Libc } fails { TransportError } {
+    loop (at: u64 = 0) {
+        if at == bytes.len() { break at }
+        let n = send_some(conn.fd, bytes, at)?
+        if n == 0 { fail TransportError.Host { code: std.os.EPIPE } }
+        continue(at + n)
+    }
+}
+
+/// Reads once into buf. Returns the number of bytes placed there. Zero means the peer closed the socket.
+/// File descriptors that arrive with the bytes are closed and are not mapped.
+/// Fails Host when the read is refused or a stray descriptor cannot be closed.
+pub fn read_bytes(conn: Connection, mut buf: [u8]) -> u64 needs { Libc } fails { TransportError } {
+    read_some(conn.fd, mut buf)?
+}
+
+/// Waits until the connection is readable, hung up, or in error, or until timeout_ms elapses.
+/// A negative timeout waits without a limit. Returns whether the socket is ready. Fails Host when poll is refused.
+pub fn wait(conn: Connection, timeout_ms: i32) -> bool needs { Libc } fails { TransportError } {
+    wait_fd(conn.fd, timeout_ms)?
+}
+
+/// Releases the descriptor. The connection is consumed. Fails Host when close is refused for a reason other than EINTR.
+pub fn close(move conn: Connection) -> () needs { Libc } fails { TransportError } {
+    let fd = match conn {
+        Connection { fd } => fd,
+    }
+    let code = close_raw(fd)
+    if code != 0 { fail TransportError.Host { code: code } }
+}

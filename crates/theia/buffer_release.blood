@@ -1,0 +1,15 @@
+// Decodes the body of wl_buffer.release. Bytes only: no socket is opened.
+// This is not release_pool, and it is not wl_buffer.destroy.
+namespace gaia.theia
+
+/// The opcode of wl_buffer.release. It is the only event of that interface. Requests and events number
+/// opcodes separately, so this is not the destroy request, and it is not SHM_CREATE_POOL. Both of those
+/// are also zero.
+pub const BUFFER_RELEASE: u16 = 0
+
+/// Decodes the body of wl_buffer.release. The event opcode is BUFFER_RELEASE and the signature is empty.
+/// Returns Some(true) when the body is empty, and None when it is not.
+pub fn decode_release(body: [u8]) -> Option<bool> {
+    if body.len() != 0 { return .None }
+    .Some(true)
+}

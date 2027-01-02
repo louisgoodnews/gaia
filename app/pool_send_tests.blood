@@ -1,0 +1,17 @@
+// The create_pool bytes sit beside descriptor 7. This test does not call sendmsg and does not open a pool.
+namespace gaia
+
+test "an empty payload is refused and descriptor 7 stays beside the create_pool bytes" {
+    let empty: [u8; 0] = []
+    assert pool_send(empty, 7).is_none()
+    let msg = gaia.theia.create_pool(8, 9, 64).get()?
+    let held = pool_send(msg.view_of(), 7).get()?
+    let want: [u8; 16] = [
+        0x08, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x10, 0x00,
+        0x09, 0x00, 0x00, 0x00,
+        0x40, 0x00, 0x00, 0x00,
+    ]
+    assert held.bytes.view_of() == want
+    assert held.descriptor == 7
+}

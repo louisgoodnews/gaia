@@ -1,0 +1,23 @@
+// The SCM_RIGHTS header for descriptor 7, and the iovec length of a payload.
+// These tests do not open a socket and do not call sendmsg.
+namespace gaia.transport
+
+test "descriptor 7 is a 24-byte SCM_RIGHTS header" {
+    let ctrl = rights_bytes(7)
+    assert ctrl.len() == 24
+    assert std.bytes.load_u64_le(ctrl, 0) == 20
+    assert std.bytes.load_u32_le(ctrl, 8) == 1
+    assert std.bytes.load_u32_le(ctrl, 12) == 1
+    assert std.bytes.load_i32_le(ctrl, 16) == 7
+    assert ctrl[20] == 0
+    assert ctrl[21] == 0
+    assert ctrl[22] == 0
+    assert ctrl[23] == 0
+}
+
+test "a 12-byte payload has iovec length 12 and an empty payload is refused" {
+    let payload: [u8; 12] = [0; 12]
+    assert payload_iov_len(payload) == 12
+    let empty = std.bytes.Bytes.new()
+    assert empty_payload_refused(empty.view_of())
+}

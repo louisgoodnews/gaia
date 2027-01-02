@@ -1,0 +1,15 @@
+// Decodes the body of wl_display.delete_id. Bytes only: no socket is opened.
+namespace gaia.theia
+
+/// The opcode of wl_display.delete_id. It is event opcode 1. error is event opcode 0. Requests and events
+/// number opcodes separately, so this is not DISPLAY_GET_REGISTRY, which is also 1.
+pub const DISPLAY_DELETE_ID: u16 = 1
+
+/// Decodes the body of wl_display.delete_id. The event opcode is DISPLAY_DELETE_ID and the signature is one
+/// uint, the deleted object id. Returns that id, or None when the body is not exactly four bytes.
+pub fn decode_delete_id(body: [u8]) -> Option<u32> {
+    let r = std.bytes.Reader.new(body)
+    let .Some(id) = r.u32_le() else { return .None }
+    if r.remaining() != 0 { return .None }
+    .Some(id)
+}
