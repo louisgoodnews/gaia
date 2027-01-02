@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- DEC-026 chooses the next Wayland slice: one function emits `xdg_surface.ack_configure`, `wl_surface.attach` at (0, 0), `wl_surface.damage_buffer`, and `wl_surface.commit` as one byte fixture. No window is opened.
 - `gaia.theia` encodes `wl_surface.damage_buffer` (DEC-025). The test compares the message with a hand-written byte fixture. `wl_surface.damage` is not encoded. A window is not opened.
 - DEC-025 chooses the next Wayland slice: encode `wl_surface.damage_buffer` as a byte fixture. `wl_surface.damage` is not encoded. No window is opened.
 - `gaia.theia` reads a Wayland array and decodes `xdg_toplevel.configure` (DEC-024). The tests use hand-written bodies, including a zero dimension and an empty state array. A window is not opened.
