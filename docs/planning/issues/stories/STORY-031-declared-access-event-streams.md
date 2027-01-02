@@ -2,8 +2,8 @@
 id: STORY-031
 type: story
 title: "Declared-access event streams"
-status: ready
-resolution: null
+status: done
+resolution: completed
 priority: medium
 epic: EPIC-027
 milestone: MS-009
@@ -16,7 +16,7 @@ commits: []
 pull_requests: []
 labels: [events, determinism]
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # STORY-031: Declared-access event streams
@@ -27,12 +27,12 @@ As an engine developer, I want systems to emit and read typed `EventStream<T>` b
 
 ## Acceptance criteria
 
-- [ ] Given a clean scene with declared `reads` and `writes` on `EventStream<T>`, when systems emit and consume events across phases, then reads see a frozen immutable slice with zero heap allocations.
-- [ ] Given a system that reads or writes an undeclared `EventStream<T>`, when `tools/manifest` runs, then the check fails naming the violating system and stream.
+- [x] Given a clean scene with declared `reads` and `writes` on `EventStream<T>`, when systems emit and consume events across phases, then reads see a frozen immutable slice with zero heap allocations. (`TASK-042`, `TASK-043`)
+- [x] Given a system that reads or writes an undeclared `EventStream<T>`, when `tools/manifest` runs, then the check fails naming the violating system and stream. (`TASK-044`)
 
 ## Resolution
 
-When closed: what was delivered. When dropped: why the story is no longer wanted.
+Completed on `main` by `TASK-042` (contract and ADR), `TASK-043` (region-backed `EventStream<T>` buffers, PR #37), and `TASK-044` (event stream manifest enforcement, PR #38).
 
 ## Notes
 

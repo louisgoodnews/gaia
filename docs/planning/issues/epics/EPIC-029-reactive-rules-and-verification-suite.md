@@ -2,11 +2,11 @@
 id: EPIC-029
 type: epic
 title: "Reactive rules and verification suite"
-status: backlog
-resolution: null
+status: done
+resolution: completed
 priority: medium
 milestone: MS-009
-blocked_by: [EPIC-027, EPIC-028]
+blocked_by: []
 blocks: []
 relates_to: []
 duplicate_of: null
@@ -15,7 +15,7 @@ commits: []
 pull_requests: []
 labels: [events, testing, reactive]
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # EPIC-029: Reactive rules and verification suite
@@ -26,12 +26,12 @@ Prototype declarative, dirty-chunk reactive rules over component tables and caus
 
 ## Acceptance criteria
 
-- [ ] A dirty-chunk reactive rule prototype runs inside `gaia.scene` with zero callbacks and zero re-entrant dispatch.
-- [ ] Property tests confirm byte-identical per-frame ledger hashes across permuted registration orders and zero heap allocations over 1 000 frames.
+- [x] A dirty-chunk reactive rule prototype runs inside `gaia.scene` with zero callbacks and zero re-entrant dispatch. (`TASK-047`)
+- [x] Property tests confirm byte-identical per-frame ledger hashes across permuted registration orders and zero heap allocations over 1 000 frames. (`TASK-048`)
 
 ## Resolution
 
-When closed: what was delivered. When dropped: why the work is no longer wanted.
+Completed on `main` (`STORY-033`, `TASK-047`, `TASK-048`).
 
 ## Notes
 
