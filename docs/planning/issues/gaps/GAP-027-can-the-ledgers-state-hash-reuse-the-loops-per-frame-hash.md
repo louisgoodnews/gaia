@@ -2,8 +2,8 @@
 id: GAP-027
 type: gap
 title: "Can the ledger's state hash reuse the loop's per-frame hash?"
-status: accepted
-resolution: accepted
+status: resolved
+resolution: delivered
 priority: high
 area: engine
 epic: EPIC-009
@@ -148,3 +148,7 @@ TASK-028. It does not reconcile the 131 µs and 210 µs whole-run figures in GAP
   figures are comparable (GAP-024 follow-up).
 - Decide whether the loop's hash buffer should be reused in the fault harness (`step_into`). Measure it separately.
 - The owner confirms the base of the 5 percent frame-time budget.
+
+## Resolution
+
+Delivered by TASK-037 (the loop's step hash as the ledger state hash).

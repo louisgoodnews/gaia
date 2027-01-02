@@ -2,9 +2,9 @@
 
 # Board
 
-153 work items. Closed items stay in the Closed column so their resolution is visible.
+157 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (21)
+## Backlog (25)
 
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
@@ -13,6 +13,8 @@
 - [EPIC-028](issues/epics/EPIC-028-causal-fact-stream-in-the-ledger.md) Causal fact stream in the ledger · epic · medium · blocked by EPIC-027
 - [EPIC-029](issues/epics/EPIC-029-reactive-rules-and-verification-suite.md) Reactive rules and verification suite · epic · medium · blocked by EPIC-027, EPIC-028
 - [EPIC-031](issues/epics/EPIC-031-one-measured-explore-prototype.md) One measured explore prototype · epic · medium
+- [EPIC-032](issues/epics/EPIC-032-post-m1-performance.md) Post-M1 performance · epic · medium
+- [EPIC-033](issues/epics/EPIC-033-post-m8-performance.md) Post-M8 performance · epic · medium
 - [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) The NVIDIA Vulkan run on Arch has not been done · gap · medium
 - [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) The two-machine determinism check has not been run · gap · medium
 - [GAP-032](issues/gaps/GAP-032-gamepad-reads-need-a-host-service.md) Gamepad reads need a host service for evdev and uevent · gap · medium
@@ -23,6 +25,8 @@
 - [STORY-032](issues/stories/STORY-032-causal-lineage-in-the-frame-ledger.md) Causal lineage in the frame ledger · story · medium · blocked by STORY-031
 - [STORY-033](issues/stories/STORY-033-reactive-rules-and-determinism-verification.md) Reactive rules and determinism verification · story · medium · blocked by STORY-031, STORY-032
 - [STORY-035](issues/stories/STORY-035-one-measured-explore-prototype.md) One measured explore prototype · story · medium
+- [STORY-036](issues/stories/STORY-036-post-m1-performance.md) Post-M1 performance · story · medium
+- [STORY-037](issues/stories/STORY-037-post-m8-performance.md) Post-M8 performance · story · medium
 - [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) Post-M4 performance optimisation · task · medium
 - [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) Post-M5 performance optimisation · task · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
