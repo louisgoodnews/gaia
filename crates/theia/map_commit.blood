@@ -1,0 +1,21 @@
+// The mapping commit: ack_configure, attach at (0, 0), damage_buffer, and commit, in that order. Bytes only: no
+// socket is opened.
+namespace gaia.theia
+
+/// Builds one mapping commit. The bytes are ack_configure on `xdg_surface` for `serial`, then attach of `buffer`
+/// on `surface` at (0, 0), then damage_buffer for `x`, `y`, `width` and `height`, then commit. Returns None when
+/// any of those four messages cannot be encoded.
+pub fn mapping_commit(
+    xdg_surface: u32, serial: u32, surface: u32, buffer: u32, x: i32, y: i32, width: i32, height: i32,
+) -> Option<Vec<u8>> {
+    let .Some(acked) = ack_configure(xdg_surface, serial) else { return .None }
+    let .Some(attached) = attach(surface, buffer, 0, 0) else { return .None }
+    let .Some(damaged) = damage_buffer(surface, x, y, width, height) else { return .None }
+    let .Some(committed) = commit(surface) else { return .None }
+    let w = std.bytes.Writer.new()
+    w.push_bytes(acked.view_of())
+    w.push_bytes(attached.view_of())
+    w.push_bytes(damaged.view_of())
+    w.push_bytes(committed.view_of())
+    .Some(w.into_vec())
+}

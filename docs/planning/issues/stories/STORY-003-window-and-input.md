@@ -48,6 +48,9 @@ opens no socket or device.
   window is not opened.
 - Damage buffer (`surface.blood`): `wl_surface.damage_buffer` is four ints. This request is a byte fixture and a
   window is not opened. `wl_surface.damage` is not encoded.
+- Mapping commit (`map_commit.blood`): `xdg_surface.ack_configure`, `wl_surface.attach` at (0, 0),
+  `wl_surface.damage_buffer`, and `wl_surface.commit` are emitted in that order. This ordered commit is a byte
+  fixture and a window is not opened.
 - Argument readers (`wire_read.blood`) and the `wl_registry.global` decoder (`registry.blood`).
 - `zwp_relative_pointer_v1.relative_motion` decoder and fixed-point conversion (`pointer.blood`).
 - evdev `input_event` decoder, key states, stream decoder (`evdev.blood`, `evdev_stream.blood`).
@@ -70,8 +73,9 @@ The epic's criterion is not met. Each part below is listed with the reason.
   `wl_shm.create_pool`, `wl_shm_pool.create_buffer`, and `wl_surface.attach` are byte fixtures as well, and the pool
   file descriptor stays out of the body. `xdg_toplevel.configure` is decoded as a byte fixture, including a zero
   dimension and an empty state array. `wl_surface.damage_buffer` is a byte fixture. `wl_surface.damage` is not
-  encoded. A window is not opened. TASK-007's bindings do not include `wl_compositor` or
-  `wl_surface`. A Wayland compositor is present on this machine.
+  encoded. The ordered commit of `xdg_surface.ack_configure`, `wl_surface.attach` at (0, 0),
+  `wl_surface.damage_buffer`, and `wl_surface.commit` is a byte fixture. A window is not opened. TASK-007's
+  bindings do not include `wl_compositor` or `wl_surface`. A Wayland compositor is present on this machine.
 - Relative mouse motion works when pointer-locked: not done. The decoder for `relative_motion` is tested from bytes
   only. The `wp_pointer_constraints` and `wp_relative_pointer` requests need a live compositor and the socket above.
 - A gamepad hot-plugs: not done. Reading `/dev/input` and the EVIOCGBIT bitmap need FFI (ioctl). Hot-plug needs udev or
