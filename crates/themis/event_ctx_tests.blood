@@ -1,0 +1,69 @@
+// Acceptance tests for EventCtx capability-gated stream emit, freeze, read_at, with_slice, and multi-emitter order.
+namespace gaia.themis
+
+@derive(Copy, Eq)
+priv struct TickEvent {
+    tag: i64,
+}
+
+test "declared StreamWrites emits and declared StreamReads freezes and reads envelopes" {
+    let stream: gaia.region.EventStream<TickEvent> = gaia.region.EventStream.new(
+        1, 8, gaia.region.StreamLifetime.Frame, gaia.region.OverflowPolicy.Error,
+    )
+    let w_ctx: EventCtx<Nothing, StreamWrites<TickEvent>> = EventCtx.open(Nothing {}, StreamWrites {})
+    let r_ctx: EventCtx<StreamReads<TickEvent>, Nothing> = EventCtx.open(StreamReads {}, Nothing {})
+
+    let parent_id = w_ctx.emit(mut stream, 3, 1, 10, 0, Option.None, TickEvent { tag: 42 })?
+    assert parent_id != 0
+    gaia.region.canonicalize(mut stream)
+    let frozen = r_ctx.freeze(stream)
+    match r_ctx.read_at(frozen, 0) {
+        .Some(ev) => {
+            assert ev.fact_id == parent_id
+            assert ev.payload.tag == 42
+        },
+        .None => assert false,
+    }
+    assert r_ctx.read_at(frozen, 1) is .None
+    let tag = r_ctx.with_slice(frozen, { (sl: [gaia.region.EventEnvelope<TickEvent>]) -> i64 => if sl.len() == 1 { sl[0].payload.tag } else { -1 } })?
+    assert tag == 42
+}
+
+test "multiple emitters canonicalize into deterministic (namespace_id, system_id, sequence) order" {
+    let stream: gaia.region.EventStream<TickEvent> = gaia.region.EventStream.new(
+        2, 8, gaia.region.StreamLifetime.Frame, gaia.region.OverflowPolicy.Error,
+    )
+    let emit_a: EventCtx<Nothing, StreamWrites<TickEvent>> = EventCtx.open(Nothing {}, StreamWrites {})
+    let emit_b: EventCtx<Nothing, StreamWrites<TickEvent>> = EventCtx.open(Nothing {}, StreamWrites {})
+    let reader: EventCtx<StreamReads<TickEvent>, Nothing> = EventCtx.open(StreamReads {}, Nothing {})
+
+    let id_b = emit_b.emit(mut stream, 0, 2, 1, 0, Option.None, TickEvent { tag: 300 })?
+    let id_a1 = emit_a.emit(mut stream, 0, 1, 5, 1, Option.None, TickEvent { tag: 200 })?
+    let _id_a0 = emit_a.emit(mut stream, 0, 1, 5, 0, Option.Some(id_b), TickEvent { tag: 100 })?
+
+    gaia.region.canonicalize(mut stream)
+    let frozen = reader.freeze(stream)
+    let ordered_ok = reader.with_slice(frozen, { (sl: [gaia.region.EventEnvelope<TickEvent>]) -> bool =>
+        sl.len() == 3
+            && sl[0].payload.tag == 100 && sl[0].causal_parent == Option.Some(id_b)
+            && sl[1].payload.tag == 200 && sl[1].fact_id == id_a1
+            && sl[2].payload.tag == 300
+    })?
+    assert ordered_ok
+}
+
+test "declared StreamWrites propagates StreamError.Overflow when stream capacity is exceeded" {
+    let stream: gaia.region.EventStream<TickEvent> = gaia.region.EventStream.new(
+        11, 1, gaia.region.StreamLifetime.Frame, gaia.region.OverflowPolicy.Error,
+    )
+    let w_ctx: EventCtx<Nothing, StreamWrites<TickEvent>> = EventCtx.open(Nothing {}, StreamWrites {})
+    let _ok = w_ctx.emit(mut stream, 0, 1, 1, 0, Option.None, TickEvent { tag: 1 })?
+    let overflowed = try {
+        let _fail = w_ctx.emit(mut stream, 0, 1, 1, 1, Option.None, TickEvent { tag: 2 })?
+        false
+    } catch {
+        gaia.region.StreamError.Overflow { stream_id: 11, capacity: 1 } => true,
+        _ => ?,
+    }
+    assert overflowed
+}
