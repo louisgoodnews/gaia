@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- DEC-025 chooses the next Wayland slice: encode `wl_surface.damage_buffer` as a byte fixture. `wl_surface.damage` is not encoded. No window is opened.
 - `gaia.theia` reads a Wayland array and decodes `xdg_toplevel.configure` (DEC-024). The tests use hand-written bodies, including a zero dimension and an empty state array. A window is not opened.
 - DEC-024 chooses the next Wayland slice: add an array reader and decode `xdg_toplevel.configure` as a byte fixture. No window is opened and no damage request is added.
 - `gaia.theia` adds `push_int` and encodes `wl_shm.create_pool`, `wl_shm_pool.create_buffer`, and `wl_surface.attach` (DEC-023). The pool file descriptor stays out of the body. The tests compare each message with a hand-written byte fixture. A window is not opened.

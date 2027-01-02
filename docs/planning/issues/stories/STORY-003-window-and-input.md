@@ -11,7 +11,7 @@ blocked_by: []
 blocks: []
 relates_to: []
 duplicate_of: null
-references: [docs/adr/0012-wayland-host-transport.md, docs/adr/0013-wayland-transport-address.md, docs/decisions/DEC-018-wayland-window-needs-a-host-transport.md, docs/decisions/DEC-019-wayland-host-transport.md, docs/decisions/DEC-020-wayland-transport-address.md, docs/decisions/DEC-021-wayland-role-codecs.md, docs/decisions/DEC-022-wayland-configure-serial.md, docs/decisions/DEC-023-wayland-buffer-requests.md, docs/decisions/DEC-024-wayland-toplevel-configure.md, docs/planning/issues/gaps/GAP-033-wayland-window-needs-a-host-transport.md]
+references: [docs/adr/0012-wayland-host-transport.md, docs/adr/0013-wayland-transport-address.md, docs/decisions/DEC-018-wayland-window-needs-a-host-transport.md, docs/decisions/DEC-019-wayland-host-transport.md, docs/decisions/DEC-020-wayland-transport-address.md, docs/decisions/DEC-021-wayland-role-codecs.md, docs/decisions/DEC-022-wayland-configure-serial.md, docs/decisions/DEC-023-wayland-buffer-requests.md, docs/decisions/DEC-024-wayland-toplevel-configure.md, docs/decisions/DEC-025-wayland-damage-buffer.md, docs/planning/issues/gaps/GAP-033-wayland-window-needs-a-host-transport.md]
 commits: []
 pull_requests: []
 labels: []
