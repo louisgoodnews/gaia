@@ -31,3 +31,59 @@ test "a write sets the entity at its index, and a write past the count changes n
     assert World.set_velocity(mut w, 2, 9) == false
     assert World.velocity_at(w, 1) == .Some(0)
 }
+
+
+test "position writes accept both boundary values but refuse one raw unit beyond either side" {
+    let w = two_entities()?
+    assert World.set_position(mut w, 0, BOUND_RAW)
+    assert !World.set_position(mut w, 0, BOUND_RAW + 1)
+    assert World.position_at(w, 0) == .Some(BOUND_RAW)
+    assert World.set_position(mut w, 0, 0 - BOUND_RAW)
+    assert !World.set_position(mut w, 0, 0 - BOUND_RAW - 1)
+    assert World.position_at(w, 0) == .Some(0 - BOUND_RAW)
+    assert !World.set_position(mut w, 2, 0)
+    assert World.position_at(w, 1) == .Some(2)
+}
+
+test "velocity writes accept both boundary values but refuse one raw unit beyond either side" {
+    let w = two_entities()?
+    assert World.set_velocity(mut w, 0, VEL_LIMIT_RAW)
+    assert !World.set_velocity(mut w, 0, VEL_LIMIT_RAW + 1)
+    assert World.velocity_at(w, 0) == .Some(VEL_LIMIT_RAW)
+    assert World.set_velocity(mut w, 0, 0 - VEL_LIMIT_RAW)
+    assert !World.set_velocity(mut w, 0, 0 - VEL_LIMIT_RAW - 1)
+    assert World.velocity_at(w, 0) == .Some(0 - VEL_LIMIT_RAW)
+    assert !World.set_velocity(mut w, 2, 0)
+    assert World.velocity_at(w, 1) == .Some(0)
+}
+
+
+/// Allows the limited injection only in the fixture test.
+layer AllowTestFault: FaultInjection {
+    fn authorise() -> bool { true }
+}
+
+test "the explicitly privileged fault seam permits only the small synthetic past-bound fault" {
+    let w = two_entities()?
+    provide { AllowTestFault } {
+        assert !World.inject_past_bound_for_test(mut w, 0, 0)
+        assert !World.inject_past_bound_for_test(mut w, 0, gaia.core.RAW_ONE + 1)
+        assert !World.inject_past_bound_for_test(mut w, 2, gaia.core.RAW_ONE)
+        assert World.position_at(w, 0) == .Some(1)
+        assert World.inject_past_bound_for_test(mut w, 0, gaia.core.RAW_ONE)
+    }
+    assert World.position_at(w, 0) == .Some(BOUND_RAW + gaia.core.RAW_ONE)
+    integrate(mut w, Vec.new())
+    assert World.position_at(w, 0) == .Some(0)
+}
+
+
+test "a rejected component write does not affect the per-system digest" {
+    let w = two_entities()?
+    assert !World.set_position(mut w, 0, BOUND_RAW + 1)
+    assert !World.set_velocity(mut w, 0, VEL_LIMIT_RAW + 1)
+    World.close_system(mut w, 7)
+    let facts = World.take_digests(mut w)
+    assert facts.len() == 1
+    assert facts[0].digest == 0
+}

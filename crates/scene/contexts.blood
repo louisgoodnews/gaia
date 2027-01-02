@@ -32,7 +32,7 @@ pub fn read_velocity<W>(ctx: gaia.themis.Ctx<gaia.themis.Reads<Velocity>, W>, w:
     gaia.phoebe.World.velocity_at(w, i)
 }
 
-/// Sets the raw velocity of entity i and returns true, or returns false when the world has no entity i. The context must
+/// Sets the raw velocity of entity i and returns true, or returns false for an invalid index or out-of-range value. The context must
 /// declare Writes<Velocity>.
 pub fn write_velocity<R>(ctx: gaia.themis.Ctx<R, gaia.themis.Writes<Velocity>>, mut w: gaia.phoebe.World, i: u64, v: i64) -> bool {
     gaia.phoebe.World.set_velocity(mut w, i, v)
@@ -43,7 +43,7 @@ pub fn read_position<W>(ctx: gaia.themis.Ctx<gaia.themis.Reads<Position>, W>, w:
     gaia.phoebe.World.position_at(w, i)
 }
 
-/// Sets the raw position of entity i and returns true, or returns false when the world has no entity i. The context must
+/// Sets the raw position of entity i and returns true, or returns false for an invalid index or out-of-range value. The context must
 /// declare Writes<Position>.
 pub fn write_position<R>(ctx: gaia.themis.Ctx<R, gaia.themis.Writes<Position>>, mut w: gaia.phoebe.World, i: u64, v: i64) -> bool {
     gaia.phoebe.World.set_position(mut w, i, v)
