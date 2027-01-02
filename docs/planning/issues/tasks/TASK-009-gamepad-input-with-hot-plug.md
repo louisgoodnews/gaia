@@ -11,7 +11,7 @@ blocked_by: []
 blocks: []
 relates_to: []
 duplicate_of: null
-references: [docs/adr/0005-wayland-and-evdev-input.md, docs/engine/CONTRACT.md, docs/decisions/DEC-016-gamepad-bytes-without-a-host-service.md, docs/planning/issues/gaps/GAP-032-gamepad-reads-need-a-host-service.md]
+references: [docs/adr/0005-wayland-and-evdev-input.md, docs/adr/0015-gamepad-host-service.md, docs/engine/CONTRACT.md, docs/decisions/DEC-016-gamepad-bytes-without-a-host-service.md, docs/decisions/DEC-038-gamepad-host-service.md, docs/planning/issues/gaps/GAP-032-gamepad-reads-need-a-host-service.md]
 commits: []
 pull_requests: []
 labels: []

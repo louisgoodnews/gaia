@@ -129,6 +129,7 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 | Wayland host transport, outside `gaia.theia`  | 0012 | DEC-019 |
 | Wayland transport buffer address via `memmove` | 0013 | DEC-020 |
 | App depends on the Wayland transport with `allow_ffi` | 0014 | DEC-029 |
+| Gamepad host service is a later package, with no symbol grant | 0015 | DEC-038 |
 
 ## 14. Open decisions
 
