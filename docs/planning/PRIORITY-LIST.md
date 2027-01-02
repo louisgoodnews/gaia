@@ -6,33 +6,34 @@ Open work ordered by priority, then bug severity, then ID. Rank 1 is next.
 
 | # | ID | Title | Type | Priority | Severity | Status | Blocked by |
 |---|----|-------|------|----------|----------|--------|------------|
-| 1 | [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) | Owned Vulkan bindings | epic | high | - | ready | - |
-| 2 | [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) | Vulkan bindings and device | story | high | - | in-progress | - |
-| 3 | [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) | Vulkan smoke test with validation in CI | task | high | - | in-progress | TASK-005 |
-| 4 | [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) | Wayland and evdev input | epic | medium | - | ready | - |
-| 5 | [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) | Deterministic ordering | epic | medium | - | ready | - |
-| 6 | [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) | Post-M4 performance | epic | medium | - | backlog | - |
-| 7 | [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) | Post-M5 performance | epic | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
-| 8 | [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) | Post-M6 performance | epic | medium | - | backlog | - |
-| 9 | [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) | Post-M7 performance | epic | medium | - | backlog | EPIC-031 |
-| 10 | [EPIC-027](issues/epics/EPIC-027-phase-delimited-event-streams.md) | Phase-delimited event streams | epic | medium | - | ready | - |
-| 11 | [EPIC-028](issues/epics/EPIC-028-causal-fact-stream-in-the-ledger.md) | Causal fact stream in the ledger | epic | medium | - | backlog | EPIC-027 |
-| 12 | [EPIC-029](issues/epics/EPIC-029-reactive-rules-and-verification-suite.md) | Reactive rules and verification suite | epic | medium | - | backlog | EPIC-027, EPIC-028 |
-| 13 | [EPIC-031](issues/epics/EPIC-031-one-measured-explore-prototype.md) | One measured explore prototype | epic | medium | - | backlog | - |
-| 14 | [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) | The NVIDIA Vulkan run on Arch has not been done | gap | medium | - | open | - |
-| 15 | [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) | The two-machine determinism check has not been run | gap | medium | - | open | - |
-| 16 | [GAP-032](issues/gaps/GAP-032-gamepad-reads-need-a-host-service.md) | Gamepad reads need a host service for evdev and uevent | gap | medium | - | open | - |
-| 17 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | in-progress | - |
-| 18 | [STORY-017](issues/stories/STORY-017-post-m4-performance.md) | Post-M4 performance | story | medium | - | backlog | - |
-| 19 | [STORY-018](issues/stories/STORY-018-post-m5-performance.md) | Post-M5 performance | story | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
-| 20 | [STORY-019](issues/stories/STORY-019-post-m6-performance.md) | Post-M6 performance | story | medium | - | backlog | - |
-| 21 | [STORY-020](issues/stories/STORY-020-post-m7-performance.md) | Post-M7 performance | story | medium | - | backlog | EPIC-031 |
-| 22 | [STORY-031](issues/stories/STORY-031-declared-access-event-streams.md) | Declared-access event streams | story | medium | - | ready | - |
-| 23 | [STORY-032](issues/stories/STORY-032-causal-lineage-in-the-frame-ledger.md) | Causal lineage in the frame ledger | story | medium | - | backlog | STORY-031 |
-| 24 | [STORY-033](issues/stories/STORY-033-reactive-rules-and-determinism-verification.md) | Reactive rules and determinism verification | story | medium | - | backlog | STORY-031, STORY-032 |
-| 25 | [STORY-035](issues/stories/STORY-035-one-measured-explore-prototype.md) | One measured explore prototype | story | medium | - | backlog | - |
-| 26 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | in-progress | - |
-| 27 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | - |
-| 28 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
-| 29 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
-| 30 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |
+| 1 | [BUG-001](issues/bugs/BUG-001-protect-engine-contract-and-verification.md) | Protect engine contract and verification | bug | high | major | open | - |
+| 2 | [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) | Owned Vulkan bindings | epic | high | - | ready | - |
+| 3 | [STORY-002](issues/stories/STORY-002-vulkan-bindings-and-device.md) | Vulkan bindings and device | story | high | - | in-progress | - |
+| 4 | [TASK-006](issues/tasks/TASK-006-vulkan-smoke-test-with-validation-in-ci.md) | Vulkan smoke test with validation in CI | task | high | - | in-progress | TASK-005 |
+| 5 | [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) | Wayland and evdev input | epic | medium | - | ready | - |
+| 6 | [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) | Deterministic ordering | epic | medium | - | ready | - |
+| 7 | [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) | Post-M4 performance | epic | medium | - | backlog | - |
+| 8 | [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) | Post-M5 performance | epic | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
+| 9 | [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) | Post-M6 performance | epic | medium | - | backlog | - |
+| 10 | [EPIC-020](issues/epics/EPIC-020-post-m7-performance.md) | Post-M7 performance | epic | medium | - | backlog | EPIC-031 |
+| 11 | [EPIC-027](issues/epics/EPIC-027-phase-delimited-event-streams.md) | Phase-delimited event streams | epic | medium | - | ready | - |
+| 12 | [EPIC-028](issues/epics/EPIC-028-causal-fact-stream-in-the-ledger.md) | Causal fact stream in the ledger | epic | medium | - | backlog | EPIC-027 |
+| 13 | [EPIC-029](issues/epics/EPIC-029-reactive-rules-and-verification-suite.md) | Reactive rules and verification suite | epic | medium | - | backlog | EPIC-027, EPIC-028 |
+| 14 | [EPIC-031](issues/epics/EPIC-031-one-measured-explore-prototype.md) | One measured explore prototype | epic | medium | - | backlog | - |
+| 15 | [GAP-004](issues/gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md) | The NVIDIA Vulkan run on Arch has not been done | gap | medium | - | open | - |
+| 16 | [GAP-005](issues/gaps/GAP-005-the-two-machine-determinism-check-has-not-been-run.md) | The two-machine determinism check has not been run | gap | medium | - | open | - |
+| 17 | [GAP-032](issues/gaps/GAP-032-gamepad-reads-need-a-host-service.md) | Gamepad reads need a host service for evdev and uevent | gap | medium | - | open | - |
+| 18 | [STORY-003](issues/stories/STORY-003-window-and-input.md) | Window and input | story | medium | - | in-progress | - |
+| 19 | [STORY-017](issues/stories/STORY-017-post-m4-performance.md) | Post-M4 performance | story | medium | - | backlog | - |
+| 20 | [STORY-018](issues/stories/STORY-018-post-m5-performance.md) | Post-M5 performance | story | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
+| 21 | [STORY-019](issues/stories/STORY-019-post-m6-performance.md) | Post-M6 performance | story | medium | - | backlog | - |
+| 22 | [STORY-020](issues/stories/STORY-020-post-m7-performance.md) | Post-M7 performance | story | medium | - | backlog | EPIC-031 |
+| 23 | [STORY-031](issues/stories/STORY-031-declared-access-event-streams.md) | Declared-access event streams | story | medium | - | ready | - |
+| 24 | [STORY-032](issues/stories/STORY-032-causal-lineage-in-the-frame-ledger.md) | Causal lineage in the frame ledger | story | medium | - | backlog | STORY-031 |
+| 25 | [STORY-033](issues/stories/STORY-033-reactive-rules-and-determinism-verification.md) | Reactive rules and determinism verification | story | medium | - | backlog | STORY-031, STORY-032 |
+| 26 | [STORY-035](issues/stories/STORY-035-one-measured-explore-prototype.md) | One measured explore prototype | story | medium | - | backlog | - |
+| 27 | [TASK-009](issues/tasks/TASK-009-gamepad-input-with-hot-plug.md) | Gamepad input with hot-plug | task | medium | - | in-progress | - |
+| 28 | [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) | Post-M4 performance optimisation | task | medium | - | backlog | - |
+| 29 | [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) | Post-M5 performance optimisation | task | medium | - | backlog | EPIC-002, EPIC-003, EPIC-004 |
+| 30 | [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) | Post-M6 performance optimisation | task | medium | - | backlog | - |
+| 31 | [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) | Post-M7 performance optimisation | task | medium | - | backlog | - |

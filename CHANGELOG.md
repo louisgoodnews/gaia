@@ -113,6 +113,10 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 - The project name check reads the `package.blood` files.
 - The rules, README, contributing guide, welcome page and agent build notes describe Blood.
 
+### Fixed
+
+- Protected engine contracts, gate tooling, hooks and renamed paths in the merge gate.
+
 ### Removed
 
 - The Rust scaffolding from the template: Cargo manifests and lock file, the toolchain and rustfmt files,

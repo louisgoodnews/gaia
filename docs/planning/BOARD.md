@@ -2,10 +2,11 @@
 
 # Board
 
-149 work items. Closed items stay in the Closed column so their resolution is visible.
+150 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (21)
+## Backlog (22)
 
+- [BUG-001](issues/bugs/BUG-001-protect-engine-contract-and-verification.md) Protect engine contract and verification · bug · high
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · epic · medium
