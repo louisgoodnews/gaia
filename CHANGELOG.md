@@ -16,6 +16,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- Milestone audits for M1, M2, M3, M8, and the project, judged at commit e6a60f0. They record that snapshot. They are not a claim about later commits.
 - DEC-043 stops the next `gaia.evdev` call. `read`, `close`, and `bind` need a descriptor this package does not have. `std.sig` names no socket triple that must fail. This record adds no Blood code and does not open `/dev/input`.
 - `gaia.evdev` calls `open` on `"/no/such/gaia/device"` with `O_RDONLY` and expects `ENOENT` (DEC-042). The test does not open `/dev/input`.
 - DEC-042 chooses the next `gaia.evdev` slice: call `open` on `"/no/such/gaia/device"` with `O_RDONLY` and expect `ENOENT`. This record adds no Blood code and does not open `/dev/input`.
