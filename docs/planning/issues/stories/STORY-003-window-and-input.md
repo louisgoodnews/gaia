@@ -52,12 +52,10 @@ opens no socket or device.
 
 The epic's criterion is not met. Each part below is listed with the reason.
 
-- A window opens under Wayland: not done. Opening it needs a Unix socket to `$XDG_RUNTIME_DIR`, `sendmsg` with file
-  descriptors, and `mmap` for shared memory. Blood's std has none of these, so they need FFI, and FFI needs an ADR under
-  `docs/rules/blood.md`. [DEC-018](../../../decisions/DEC-018-wayland-window-needs-a-host-transport.md) records that this
-  transport waits for its own ADR. [GAP-033](../gaps/GAP-033-wayland-window-needs-a-host-transport.md) tracks it.
-  TASK-007's bindings are already generated. They do not include `wl_compositor` or `wl_surface`. A Wayland compositor
-  is present on this machine.
+- A window opens under Wayland: not done. [GAP-033](../gaps/GAP-033-wayland-window-needs-a-host-transport.md) is resolved:
+  `gaia.transport` connects, passes one descriptor, and maps a pool and a read-only keymap. Nothing yet binds
+  `wl_compositor` or assigns an xdg role. TASK-007's bindings do not include `wl_compositor` or `wl_surface`. A Wayland
+  compositor is present on this machine.
 - Relative mouse motion works when pointer-locked: not done. The decoder for `relative_motion` is tested from bytes
   only. The `wp_pointer_constraints` and `wp_relative_pointer` requests need a live compositor and the socket above.
 - A gamepad hot-plugs: not done. Reading `/dev/input` and the EVIOCGBIT bitmap need FFI (ioctl). Hot-plug needs udev or

@@ -1,0 +1,32 @@
+// Sends one SCM_RIGHTS descriptor on a display socket. The caller still owns that descriptor (ADR 0012).
+namespace gaia.transport
+
+/// The 24 control bytes for one int. cmsg_len is 20, level and type are 1, and the descriptor is the next i32.
+/// Bytes 20 through 23 stay zero so the header remains 8-byte aligned. Nothing here is parsed.
+priv fn rights_bytes(descriptor: i32) -> [u8; 24] {
+    let out: [u8; 24] = [0; 24]
+    std.bytes.store_u64_le_slice(mut out, 0u64, 20u64)
+    std.bytes.store_u32_le_slice(mut out, 8u64, 1u32)
+    std.bytes.store_u32_le_slice(mut out, 12u64, 1u32)
+    std.bytes.store_u32_le_slice(mut out, 16u64, std.i32.to_u32(descriptor))
+    out
+}
+
+/// Sends descriptor on conn. One payload byte is sent with it, because a stream socket drops rights when the iovec is empty.
+/// Does not close descriptor. Returns after sendmsg accepts the message. Fails Host when the kernel refuses the call.
+pub fn send_descriptor(conn: Connection, descriptor: i32) -> () needs { Libc } fails { TransportError } {
+    let ctrl = rights_bytes(descriptor)
+    let byte: [u8; 1] = [0]
+    let unused: [u8; 1] = [0]
+    let base = Libc.addr_of_u8(byte, unused, 0)
+    let iov: [u64; 2] = [base, 1]
+    let spare: [u64; 2] = [0, 0]
+    let iov_addr = Libc.addr_of_u64(mut iov, spare, 0)
+    let ctrl_addr = Libc.addr_of_u8(ctrl, unused, 0)
+    defer keep(ctrl)
+    defer keep(byte)
+    defer keep(unused)
+    defer keep(iov)
+    defer keep(spare)
+    let _ = send_retry(conn.fd, msg_of(iov_addr, ctrl_addr, 24))?
+}
