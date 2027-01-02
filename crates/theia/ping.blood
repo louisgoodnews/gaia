@@ -1,0 +1,19 @@
+// Decodes the body of xdg_wm_base.ping and encodes xdg_wm_base.pong. Bytes only: no socket is opened.
+namespace gaia.theia
+
+/// Decodes the body of xdg_wm_base.ping. The event opcode is XDG_WM_BASE_EVT_PING and the signature is one
+/// uint serial. Returns that serial, or None when the body is not exactly those four bytes.
+pub fn decode_ping(body: [u8]) -> Option<u32> {
+    let r = std.bytes.Reader.new(body)
+    let .Some(serial) = r.u32_le() else { return .None }
+    if r.remaining() != 0 { return .None }
+    .Some(serial)
+}
+
+/// Builds xdg_wm_base.pong on `wm_base` for `serial`, the value from xdg_wm_base.ping. Returns None only when
+/// the message cannot be encoded, which a four-byte body never triggers.
+pub fn pong(wm_base: u32, serial: u32) -> Option<Vec<u8>> {
+    let body = std.bytes.Writer.new()
+    let body = push_uint(move body, serial)
+    encode_message(wm_base, XDG_WM_BASE_REQ_PONG.to_u16(), body.view_of())
+}

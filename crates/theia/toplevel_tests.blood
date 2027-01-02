@@ -1,0 +1,43 @@
+// Tests for xdg_toplevel.configure. The decoder is compared with hand-written bodies. No window is opened.
+namespace gaia.theia
+
+test "a toplevel configure with width zero and an empty state array decodes" {
+    let body: [u8; 12] = [
+        0x00, 0x00, 0x00, 0x00,
+        0x58, 0x02, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00,
+    ]
+    let got = decode_toplevel_configure(body).get()?
+    assert got.width == 0
+    assert got.height == 600
+    assert got.states.len() == 0
+}
+
+test "a toplevel configure decodes its size and its states" {
+    let body: [u8; 20] = [
+        0x20, 0x03, 0x00, 0x00,
+        0x58, 0x02, 0x00, 0x00,
+        0x08, 0x00, 0x00, 0x00,
+        0x04, 0x00, 0x00, 0x00,
+        0x01, 0x00, 0x00, 0x00,
+    ]
+    let got = decode_toplevel_configure(body).get()?
+    assert got.width == 800
+    assert got.height == 600
+    let want: [u32; 2] = [4, 1]
+    assert got.states.view_of() == want
+}
+
+test "a state array whose length is not a multiple of four is refused" {
+    let body: [u8; 16] = [
+        0x20, 0x03, 0x00, 0x00,
+        0x58, 0x02, 0x00, 0x00,
+        0x02, 0x00, 0x00, 0x00,
+        0xaa, 0xbb, 0x00, 0x00,
+    ]
+    assert decode_toplevel_configure(body).is_none()
+}
+
+test "the generated toplevel configure opcode is zero" {
+    assert XDG_TOPLEVEL_EVT_CONFIGURE.to_u16() == 0
+}

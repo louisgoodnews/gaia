@@ -12,6 +12,50 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- DEC-042 chooses the next `gaia.evdev` slice: call `open` on `"/no/such/gaia/device"` with `O_RDONLY` and expect `ENOENT`. This record adds no Blood code and does not open `/dev/input`.
+- `gaia.evdev` declares `open`, `read`, `close`, `socket`, and `bind` and calls none of them (DEC-041). No device is opened.
+- DEC-041 chooses the next `gaia.evdev` slice: declare `open`, `read`, `close`, `socket`, and `bind`, and call none of them. This record adds no Blood code and opens no device.
+- `gaia.evdev` refuses a bad path, an empty read buffer, and a netlink group other than 1 or 2 before any libc call (DEC-040). No device is opened.
+- DEC-040 chooses the first `gaia.evdev` slice. It will refuse a bad path, an empty read buffer, and a netlink group other than 1 or 2 before any libc call. This record adds no Blood code and opens no device.
+- DEC-039 and ADR 0016 name the gamepad host service `gaia.evdev`. The closed symbol list is `open`, `read`, `close`, `socket`, and `bind`. This record grants no `ffi` field and opens no device. `gaia.theia` stays `caps: []`.
+- DEC-038 and ADR 0015 name the gamepad host service as a later package. This record grants no libc symbol and opens no device. `gaia.theia` stays `caps: []`. `gaia.transport` is not that service.
+- DEC-037 stops the next Wayland slice. `wl_surface.preferred_buffer_scale` does not change the first buffer. The pool send stays blocked because a hermetic test cannot call `sendmsg`. No window is opened.
+- `gaia.theia` decodes `wl_shm.format` (DEC-036). The opcode is handwritten. The body is one uint. The tests do not call `sendmsg`. A window is not opened.
+- DEC-036 chooses the next Wayland slice: decode `wl_shm.format` as a byte fixture. The opcode is handwritten. The body is one uint. The tests do not call `sendmsg`. No window is opened.
+- `gaia.theia` decodes `wl_display.delete_id` (DEC-035). The opcode is handwritten. The body is one uint. The tests do not call `sendmsg`. A window is not opened.
+- DEC-035 chooses the next Wayland slice: decode `wl_display.delete_id` as a byte fixture. The opcode is handwritten. The body is one uint. The tests do not call `sendmsg`. No window is opened.
+- `gaia.theia` decodes `wl_buffer.release` (DEC-034). The opcode is handwritten. The body is empty. The tests do not call `sendmsg`. A window is not opened.
+- DEC-034 chooses the next Wayland slice: decode `wl_buffer.release` as a byte fixture. The opcode is handwritten. The body is empty. The tests do not call `sendmsg`. No window is opened.
+- `gaia.theia` encodes `wl_surface.frame` (DEC-033). The opcode is handwritten. The completion event is `wl_callback.done`, which is already decoded. The tests compare the message with a hand-written byte fixture. The tests do not call `sendmsg`. A window is not opened.
+- DEC-033 chooses the next Wayland slice: encode `wl_surface.frame` as a byte fixture. The opcode is handwritten. The completion event is `wl_callback.done`, which is already decoded. The tests do not call `sendmsg`. No window is opened.
+- `gaia.theia` encodes `wl_display.sync` and decodes `wl_callback.done` (DEC-032). The opcodes are handwritten. The tests compare the messages with hand-written byte fixtures. The tests do not call `sendmsg`. A window is not opened.
+- DEC-032 chooses the next Wayland slice: encode `wl_display.sync` and decode `wl_callback.done` as byte fixtures. The opcodes are handwritten. The tests do not call `sendmsg`. No window is opened.
+- `gaia.theia` decodes `xdg_wm_base.ping` and encodes `xdg_wm_base.pong` (DEC-031). The tests compare the messages with hand-written byte fixtures. The tests do not call `sendmsg`. A window is not opened.
+- DEC-031 chooses the next Wayland slice: decode `xdg_wm_base.ping` and encode `xdg_wm_base.pong` as byte fixtures. The tests do not call `sendmsg`. No window is opened.
+- `pool_send` holds the `create_pool` bytes and the pool descriptor as separate fields (DEC-030). An empty payload is refused before any host call. The test does not call `sendmsg`. A window is not opened.
+- DEC-030 chooses the next Wayland slice: `pool_send` holds the `create_pool` bytes and the pool descriptor as separate fields. An empty payload is refused before any host call. The test does not call `sendmsg`. No window is opened.
+- `pool_fd` returns the pool descriptor and does not close it (ADR 0014). The app depends on `gaia.transport` with `allow_ffi: true` and gains no `ffi` block. An app test holds that int beside the `create_pool` bytes. The test does not call `sendmsg`. A window is not opened.
+- DEC-029 and ADR 0014 let package `gaia` depend on `gaia.transport` with `allow_ffi: true`. The app gains no `ffi` block and no libc symbol. The getter waits. No window is opened.
+- DEC-028 chooses the next Wayland slice: `pool_fd` returns the pool descriptor and does not close it. An app test holds that int beside the `create_pool` bytes. The test does not call `sendmsg`. No window is opened.
+- `gaia.transport` sends caller bytes and one `SCM_RIGHTS` descriptor in one `sendmsg` (DEC-027). An empty payload is refused before `sendmsg`. The test does not call `sendmsg`. A window is not opened.
+- DEC-027 chooses the next Wayland slice: `gaia.transport` sends caller bytes and one `SCM_RIGHTS` descriptor in one `sendmsg`. The test does not call `sendmsg`. No window is opened.
+- `gaia.theia` emits `xdg_surface.ack_configure`, `wl_surface.attach` at (0, 0), `wl_surface.damage_buffer`, and `wl_surface.commit` as one byte fixture (DEC-026). A window is not opened.
+- DEC-026 chooses the next Wayland slice: one function emits `xdg_surface.ack_configure`, `wl_surface.attach` at (0, 0), `wl_surface.damage_buffer`, and `wl_surface.commit` as one byte fixture. No window is opened.
+- `gaia.theia` encodes `wl_surface.damage_buffer` (DEC-025). The test compares the message with a hand-written byte fixture. `wl_surface.damage` is not encoded. A window is not opened.
+- DEC-025 chooses the next Wayland slice: encode `wl_surface.damage_buffer` as a byte fixture. `wl_surface.damage` is not encoded. No window is opened.
+- `gaia.theia` reads a Wayland array and decodes `xdg_toplevel.configure` (DEC-024). The tests use hand-written bodies, including a zero dimension and an empty state array. A window is not opened.
+- DEC-024 chooses the next Wayland slice: add an array reader and decode `xdg_toplevel.configure` as a byte fixture. No window is opened and no damage request is added.
+- `gaia.theia` adds `push_int` and encodes `wl_shm.create_pool`, `wl_shm_pool.create_buffer`, and `wl_surface.attach` (DEC-023). The pool file descriptor stays out of the body. The tests compare each message with a hand-written byte fixture. A window is not opened.
+- DEC-023 chooses the next Wayland slice: add `push_int` and encode `wl_shm.create_pool`, `wl_shm_pool.create_buffer`, and `wl_surface.attach` as byte fixtures. The pool file descriptor stays out of the body. No window is opened.
+- `gaia.theia` decodes `xdg_surface.configure` and encodes `xdg_surface.ack_configure` (DEC-022). The tests compare the message with a hand-written byte fixture. A window is not opened.
+- DEC-022 chooses the next Wayland slice: decode `xdg_surface.configure` and encode `xdg_surface.ack_configure` as byte fixtures. No window is opened and no integer writer is added.
+- `gaia.theia` encodes `wl_registry.bind`, `wl_compositor.create_surface`, `xdg_wm_base.get_xdg_surface`, `xdg_surface.get_toplevel`, and the empty `wl_surface.commit` (DEC-021). The tests compare each message with a hand-written byte fixture. A window is not opened.
+- DEC-021 chooses the next Wayland slice: encode `wl_registry.bind`, `wl_compositor.create_surface`, `xdg_wm_base.get_xdg_surface`, `xdg_surface.get_toplevel`, and the empty `wl_surface.commit` as byte fixtures. No window is opened and no generated binding is added.
+- `gaia.transport` can send one SCM_RIGHTS descriptor on a display socket (ADR 0012). The live round trip is not in this change.
+- `gaia.transport` maps a shared-memory pool it creates and a read-only keymap of a caller-owned descriptor (ADR 0012). The bytes are not parsed.
+- `gaia.transport` connects a Unix stream to a caller-supplied display path, reads and writes that socket, and closes ancillary descriptors (ADR 0012, ADR 0013). Mapping is not in this change. GAP-033 stays open.
+- ADR 0013 and DEC-020 add `memmove` to the `gaia.transport` grant, and only as a zero-length call that returns a caller buffer's address. ADR 0012's other symbols and its ban on `dlopen` are unchanged. No socket code lands in this change.
+- ADR 0012 and DEC-019 name `gaia.transport` as the closed libc grant for the Wayland display socket, file-descriptor passing, and two maps. `gaia.theia` stays `caps: []` and does not depend on it. No socket is opened. GAP-032 and the Vulkan loader grant are unchanged.
 - Snapshot and restore of a `gaia.phoebe` world, the rollback slice of STORY-034. A snapshot stores the step count, positions, and velocities. Restore writes those three back and leaves the digests empty. The Merkle root and the whole-world hash are unchanged.
 - Off-path chunked Merkle root and one-pass bisection in `gaia.phoebe` (STORY-034, DEC-017). The root sits beside `hash_world_into` and is not the step hash. The whole-world hash is unchanged.
 - Event-stream determinism and the zero-alloc budget (TASK-048): one thousand `EventStream` frames emit, canonicalize, read a frozen slice, and end with no heap allocation after the stream is created. The same causal facts and summaries seal to equal `causal_hash` bytes in either push order, across a short chain. Frames that differ only in `cost_ns` and `budget_ns` keep that hash, and `verify_causal_chain` stays intact. The hash input is unchanged.
