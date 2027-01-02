@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- DEC-037 stops the next Wayland slice. `wl_surface.preferred_buffer_scale` does not change the first buffer. The pool send stays blocked because a hermetic test cannot call `sendmsg`. No window is opened.
 - `gaia.theia` decodes `wl_shm.format` (DEC-036). The opcode is handwritten. The body is one uint. The tests do not call `sendmsg`. A window is not opened.
 - DEC-036 chooses the next Wayland slice: decode `wl_shm.format` as a byte fixture. The opcode is handwritten. The body is one uint. The tests do not call `sendmsg`. No window is opened.
 - `gaia.theia` decodes `wl_display.delete_id` (DEC-035). The opcode is handwritten. The body is one uint. The tests do not call `sendmsg`. A window is not opened.
