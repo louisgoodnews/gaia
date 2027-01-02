@@ -1,11 +1,14 @@
-// The requests that make a wl_surface, give it an xdg toplevel role, commit that role and carry the configure serial.
-// Bytes only: no socket.
+// The requests that make a wl_surface, give it an xdg toplevel role, mark damage_buffer, commit and carry the
+// configure serial. Bytes only: no socket.
 namespace gaia.theia
 
 /// The opcode of wl_compositor.create_surface, the request that allocates a wl_surface.
 pub const COMPOSITOR_CREATE_SURFACE: u16 = 0
 /// The opcode of wl_surface.commit. Its body is empty; the compositor applies the pending surface state.
 pub const SURFACE_COMMIT: u16 = 6
+/// The opcode of wl_surface.damage_buffer. It is request opcode 9, since version 4. This is not wl_surface.damage
+/// (opcode 2) and not wl_surface.commit.
+pub const SURFACE_DAMAGE_BUFFER: u16 = 9
 
 /// Builds wl_compositor.create_surface on `compositor`, naming `new_id` as the new surface. Returns None only when the
 /// message cannot be encoded, which a four-byte body never triggers.
@@ -37,6 +40,17 @@ pub fn get_toplevel(xdg_surface: u32, new_id: u32) -> Option<Vec<u8>> {
 pub fn commit(surface: u32) -> Option<Vec<u8>> {
     let body = std.bytes.Writer.new()
     encode_message(surface, SURFACE_COMMIT, body.view_of())
+}
+
+/// Builds wl_surface.damage_buffer on `surface` for the rectangle `x`, `y`, `width` and `height`. Returns None
+/// only when the message cannot be encoded, which a sixteen-byte body never triggers.
+pub fn damage_buffer(surface: u32, x: i32, y: i32, width: i32, height: i32) -> Option<Vec<u8>> {
+    let body = std.bytes.Writer.new()
+    let body = push_int(move body, x)
+    let body = push_int(move body, y)
+    let body = push_int(move body, width)
+    let body = push_int(move body, height)
+    encode_message(surface, SURFACE_DAMAGE_BUFFER, body.view_of())
 }
 
 /// Decodes the body of xdg_surface.configure. The event opcode is XDG_SURFACE_EVT_CONFIGURE and the signature is one

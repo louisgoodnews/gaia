@@ -46,6 +46,20 @@ test "wl_surface.commit encodes an empty body" {
     assert msg.view_of() == want
 }
 
+test "wl_surface.damage_buffer encodes four ints and a negative x" {
+    let msg = damage_buffer(4, -1, 2, 16, 8).get()?
+    let want: [u8; 24] = [
+        0x04, 0x00, 0x00, 0x00,
+        0x09, 0x00, 0x18, 0x00,
+        0xff, 0xff, 0xff, 0xff,
+        0x02, 0x00, 0x00, 0x00,
+        0x10, 0x00, 0x00, 0x00,
+        0x08, 0x00, 0x00, 0x00,
+    ]
+    assert msg.len() == 24
+    assert msg.view_of() == want
+}
+
 test "xdg_surface.ack_configure encodes the serial" {
     let msg = ack_configure(6, 9).get()?
     let want: [u8; 12] = [
