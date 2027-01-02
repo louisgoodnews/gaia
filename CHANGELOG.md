@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- DEC-021 chooses the next Wayland slice: encode `wl_registry.bind`, `wl_compositor.create_surface`, `xdg_wm_base.get_xdg_surface`, `xdg_surface.get_toplevel`, and the empty `wl_surface.commit` as byte fixtures. No window is opened and no generated binding is added.
 - `gaia.transport` can send one SCM_RIGHTS descriptor on a display socket (ADR 0012). The live round trip is not in this change.
 - `gaia.transport` maps a shared-memory pool it creates and a read-only keymap of a caller-owned descriptor (ADR 0012). The bytes are not parsed.
 - `gaia.transport` connects a Unix stream to a caller-supplied display path, reads and writes that socket, and closes ancillary descriptors (ADR 0012, ADR 0013). Mapping is not in this change. GAP-033 stays open.
