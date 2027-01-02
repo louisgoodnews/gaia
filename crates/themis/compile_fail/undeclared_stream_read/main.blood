@@ -1,0 +1,25 @@
+// Undeclared stream read: context declares StreamReads<PingA> but tries to freeze EventStream<PingB>.
+namespace gaia.themis.undeclared_stream_read
+
+@derive(Copy)
+/// Declared event type.
+pub struct PingA {
+    pub a: u64,
+}
+
+@derive(Copy)
+/// Undeclared event type.
+pub struct PingB {
+    pub b: u64,
+}
+
+/// Attempts to freeze an undeclared stream type; must be rejected by type-checking.
+pub fn undeclared_read() -> u64 {
+    let sb: gaia.region.EventStream<PingB> = gaia.region.EventStream.new(
+        2, 8, gaia.region.StreamLifetime.Frame, gaia.region.OverflowPolicy.Error
+    )
+    let ctx: gaia.themis.EventCtx<gaia.themis.StreamReads<PingA>, gaia.themis.Nothing> =
+        gaia.themis.EventCtx.open(gaia.themis.StreamReads {}, gaia.themis.Nothing {})
+    let f = ctx.freeze(sb)
+    gaia.region.FrozenStream.len(f)
+}
