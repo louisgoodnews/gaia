@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- `gaia.theia` decodes `wl_buffer.release` (DEC-034). The opcode is handwritten. The body is empty. The tests do not call `sendmsg`. A window is not opened.
 - DEC-034 chooses the next Wayland slice: decode `wl_buffer.release` as a byte fixture. The opcode is handwritten. The body is empty. The tests do not call `sendmsg`. No window is opened.
 - `gaia.theia` encodes `wl_surface.frame` (DEC-033). The opcode is handwritten. The completion event is `wl_callback.done`, which is already decoded. The tests compare the message with a hand-written byte fixture. The tests do not call `sendmsg`. A window is not opened.
 - DEC-033 chooses the next Wayland slice: encode `wl_surface.frame` as a byte fixture. The opcode is handwritten. The completion event is `wl_callback.done`, which is already decoded. The tests do not call `sendmsg`. No window is opened.
