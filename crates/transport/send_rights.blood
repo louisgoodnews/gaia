@@ -1,4 +1,4 @@
-// Sends one SCM_RIGHTS descriptor on a display socket. The caller still owns that descriptor (ADR 0012).
+// Sends one SCM_RIGHTS descriptor on a display socket, alone or with caller bytes. The caller still owns it (ADR 0012).
 namespace gaia.transport
 
 /// The 24 control bytes for one int. cmsg_len is 20, level and type are 1, and the descriptor is the next i32.
@@ -10,6 +10,16 @@ priv fn rights_bytes(descriptor: i32) -> [u8; 24] {
     std.bytes.store_u32_le_slice(mut out, 12u64, 1u32)
     std.bytes.store_u32_le_slice(mut out, 16u64, std.i32.to_u32(descriptor))
     out
+}
+
+/// The iovec length for a payload. It is the payload's byte length.
+priv fn payload_iov_len(bytes: [u8]) -> u64 {
+    bytes.len()
+}
+
+/// True when a payload is empty. An empty iovec drops SCM_RIGHTS, so that payload is refused before sendmsg.
+priv fn empty_payload_refused(bytes: [u8]) -> bool {
+    payload_iov_len(bytes) == 0
 }
 
 /// Sends descriptor on conn. One payload byte is sent with it, because a stream socket drops rights when the iovec is empty.
@@ -25,6 +35,26 @@ pub fn send_descriptor(conn: Connection, descriptor: i32) -> () needs { Libc } f
     let ctrl_addr = Libc.addr_of_u8(ctrl, unused, 0)
     defer keep(ctrl)
     defer keep(byte)
+    defer keep(unused)
+    defer keep(iov)
+    defer keep(spare)
+    let _ = send_retry(conn.fd, msg_of(iov_addr, ctrl_addr, 24))?
+}
+
+/// Sends bytes and descriptor on conn in one sendmsg. The descriptor stays out of the body and is not closed.
+/// An empty payload fails Host EINVAL before any libc call, because an empty iovec drops the rights.
+/// Returns after sendmsg accepts the message. Fails Host when the payload is empty or the kernel refuses the call.
+pub fn send_bytes_with_descriptor(conn: Connection, bytes: [u8], descriptor: i32) -> () needs { Libc } fails { TransportError } {
+    if empty_payload_refused(bytes) { fail TransportError.Host { code: std.os.EINVAL } }
+    let ctrl = rights_bytes(descriptor)
+    let unused: [u8; 1] = [0]
+    let base = Libc.addr_of_u8(bytes, unused, 0)
+    let iov: [u64; 2] = [base, payload_iov_len(bytes)]
+    let spare: [u64; 2] = [0, 0]
+    let iov_addr = Libc.addr_of_u64(mut iov, spare, 0)
+    let ctrl_addr = Libc.addr_of_u8(ctrl, unused, 0)
+    defer keep(ctrl)
+    defer keep(bytes)
     defer keep(unused)
     defer keep(iov)
     defer keep(spare)

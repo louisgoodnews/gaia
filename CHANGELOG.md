@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- `gaia.transport` sends caller bytes and one `SCM_RIGHTS` descriptor in one `sendmsg` (DEC-027). An empty payload is refused before `sendmsg`. The test does not call `sendmsg`. A window is not opened.
 - DEC-027 chooses the next Wayland slice: `gaia.transport` sends caller bytes and one `SCM_RIGHTS` descriptor in one `sendmsg`. The test does not call `sendmsg`. No window is opened.
 - `gaia.theia` emits `xdg_surface.ack_configure`, `wl_surface.attach` at (0, 0), `wl_surface.damage_buffer`, and `wl_surface.commit` as one byte fixture (DEC-026). A window is not opened.
 - DEC-026 chooses the next Wayland slice: one function emits `xdg_surface.ack_configure`, `wl_surface.attach` at (0, 0), `wl_surface.damage_buffer`, and `wl_surface.commit` as one byte fixture. No window is opened.
