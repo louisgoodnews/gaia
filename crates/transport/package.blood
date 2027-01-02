@@ -3,6 +3,6 @@ Package {
     version: "0.1.0",
     caps: [],
     ffi: Ffi {
-        symbols: ["socket", "connect", "sendmsg", "recvmsg", "poll", "close", "memmove"],
+        symbols: ["socket", "connect", "sendmsg", "recvmsg", "poll", "close", "memmove", "mmap", "munmap", "memfd_create", "ftruncate"],
     },
 }
