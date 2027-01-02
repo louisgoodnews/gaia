@@ -13,12 +13,12 @@ blocked_by: []
 blocks: []
 relates_to: [TASK-006, EPIC-002]
 duplicate_of: null
-references: [docs/vision/VISION.md]
+references: [docs/vision/VISION.md, https://github.com/louisgoodnews/gaia/issues/7]
 commits: []
 pull_requests: []
 labels: []
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # GAP-004: The NVIDIA Vulkan run on Arch has not been done
@@ -34,3 +34,7 @@ The smoke test passes on NVIDIA, and the driver version is recorded in TASK-006.
 ## Notes
 
 Needs the NVIDIA driver installed on an Arch machine; the container has only lavapipe.
+
+## Review follow-up (2027-01-02)
+
+The Vulkan 1.3 code fix is already carried by BUG-005/PR #18; validated Mesa success is not NVIDIA/Arch evidence. Keep open until the same test passes on NVIDIA with validation enabled and the driver/API versions and exact SHA are recorded.

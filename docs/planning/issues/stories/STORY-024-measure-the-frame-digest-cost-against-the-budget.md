@@ -9,14 +9,14 @@ epic: EPIC-009
 milestone: MS-002
 blocked_by: []
 blocks: []
-relates_to: [STORY-022, STORY-021, GAP-022, GAP-021]
+relates_to: [STORY-022, STORY-021, GAP-022, GAP-021, TASK-049]
 duplicate_of: null
 references: [docs/engine/LEDGER-FAULT-LOCALISATION.md, docs/engine/FRAME-LEDGER.md]
 commits: []
 pull_requests: []
 labels: []
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 # STORY-024: Measure the frame-digest cost against the budget
 

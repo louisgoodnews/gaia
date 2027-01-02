@@ -11,14 +11,14 @@ story: null
 milestone: MS-002
 blocked_by: []
 blocks: []
-relates_to: [TASK-021]
+relates_to: [TASK-021, TASK-050]
 duplicate_of: null
 references: [docs/vision/VISION.md]
 commits: []
 pull_requests: []
 labels: []
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # GAP-011: System manifests are partly checked by hand

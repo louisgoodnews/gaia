@@ -11,7 +11,7 @@ story: STORY-003
 milestone: MS-005
 blocked_by: []
 blocks: []
-relates_to: [EPIC-003, STORY-003]
+relates_to: [EPIC-003, STORY-003, BUG-008]
 duplicate_of: null
 references: [docs/adr/0005-wayland-and-evdev-input.md, docs/adr/0012-wayland-host-transport.md, docs/adr/0013-wayland-transport-address.md, docs/decisions/DEC-018-wayland-window-needs-a-host-transport.md, docs/decisions/DEC-019-wayland-host-transport.md, docs/decisions/DEC-020-wayland-transport-address.md]
 commits: [193e0a2]

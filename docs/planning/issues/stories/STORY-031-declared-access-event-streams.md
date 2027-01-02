@@ -9,7 +9,7 @@ epic: EPIC-027
 milestone: MS-009
 blocked_by: []
 blocks: [STORY-032, STORY-033]
-relates_to: []
+relates_to: [BUG-009]
 duplicate_of: null
 references: [docs/vision/REPORT-004-causal-event-streams.md, docs/engine/SYSTEM-MANIFEST.md]
 commits: []

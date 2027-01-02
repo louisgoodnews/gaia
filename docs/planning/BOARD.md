@@ -2,10 +2,23 @@
 
 # Board
 
-157 work items. Closed items stay in the Closed column so their resolution is visible.
+176 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (21)
+## Backlog (37)
 
+- [GAP-034](issues/gaps/GAP-034-hosted-full-verification-gate.md) Hosted full verification gate · gap · critical
+- [BUG-007](issues/bugs/BUG-007-reject-invalid-and-ambiguous-causal-ledger-frames.md) Reject invalid and ambiguous causal ledger frames · bug · high
+- [BUG-008](issues/bugs/BUG-008-complete-descriptor-bearing-unix-stream-writes.md) Complete descriptor-bearing Unix stream writes · bug · high
+- [BUG-010](issues/bugs/BUG-010-detect-all-cli-actions-in-the-protocol-parity-check.md) Detect all CLI actions in the protocol parity check · bug · high
+- [EPIC-034](issues/epics/EPIC-034-reference-rasteriser-and-neural-reference-path.md) Reference rasteriser and neural reference path · epic · high
+- [EPIC-035](issues/epics/EPIC-035-interactive-deterministic-reference-scene.md) Interactive deterministic reference scene · epic · high
+- [STORY-038](issues/stories/STORY-038-connect-causal-lineage-to-real-simulation-and-replay.md) Connect causal lineage to real simulation and replay · story · high · blocked by BUG-007, BUG-009
+- [STORY-039](issues/stories/STORY-039-expose-versioned-run-replay-and-diagnosis-to-external-agents.md) Expose versioned run replay and diagnosis to external agents · story · high · blocked by BUG-010
+- [STORY-042](issues/stories/STORY-042-draw-the-reference-m2-scene.md) Draw the reference M2 scene · story · high
+- [STORY-044](issues/stories/STORY-044-present-and-update-the-reference-scene-in-a-window.md) Present and update the reference scene in a window · story · high · blocked by STORY-003, STORY-042
+- [STORY-045](issues/stories/STORY-045-record-window-input-and-replay-it-without-a-window.md) Record window input and replay it without a window · story · high · blocked by STORY-003
+- [STORY-046](issues/stories/STORY-046-enforce-declared-platform-adapter-boundaries.md) Enforce declared platform adapter boundaries · story · high
+- [BUG-009](issues/bugs/BUG-009-make-event-overflow-deterministic-and-bound-sorting-cost.md) Make event overflow deterministic and bound sorting cost · bug · medium
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · epic · medium
@@ -23,14 +36,20 @@
 - [STORY-035](issues/stories/STORY-035-one-measured-explore-prototype.md) One measured explore prototype · story · medium
 - [STORY-036](issues/stories/STORY-036-post-m1-performance.md) Post-M1 performance · story · medium
 - [STORY-037](issues/stories/STORY-037-post-m8-performance.md) Post-M8 performance · story · medium
+- [STORY-040](issues/stories/STORY-040-hot-reload-one-content-addressed-asset-type.md) Hot reload one content-addressed asset type · story · medium
+- [STORY-041](issues/stories/STORY-041-verify-reproducible-build-products-on-two-machines.md) Verify reproducible build products on two machines · story · medium
+- [STORY-043](issues/stories/STORY-043-measure-one-neural-pass-against-its-reference.md) Measure one neural pass against its reference · story · medium · blocked by STORY-042
 - [TASK-031](issues/tasks/TASK-031-post-m4-performance-optimisation.md) Post-M4 performance optimisation · task · medium
 - [TASK-032](issues/tasks/TASK-032-post-m5-performance-optimisation.md) Post-M5 performance optimisation · task · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [TASK-033](issues/tasks/TASK-033-post-m6-performance-optimisation.md) Post-M6 performance optimisation · task · medium
 - [TASK-034](issues/tasks/TASK-034-post-m7-performance-optimisation.md) Post-M7 performance optimisation · task · medium
 
-## Ready (3)
+## Ready (6)
 
 - [EPIC-002](issues/epics/EPIC-002-owned-vulkan-bindings.md) Owned Vulkan bindings · epic · high
+- [TASK-049](issues/tasks/TASK-049-reproduce-and-enforce-the-ledger-frame-budget.md) Reproduce and enforce the ledger frame budget · task · high
+- [TASK-050](issues/tasks/TASK-050-enforce-system-capabilities-and-derive-manifest-truth.md) Enforce system capabilities and derive manifest truth · task · high
+- [TASK-051](issues/tasks/TASK-051-reconcile-milestone-evidence-and-public-project-status.md) Reconcile milestone evidence and public project status · task · high
 - [EPIC-003](issues/epics/EPIC-003-wayland-and-evdev-input.md) Wayland and evdev input · epic · medium
 - [EPIC-010](issues/epics/EPIC-010-deterministic-ordering.md) Deterministic ordering · epic · medium
 

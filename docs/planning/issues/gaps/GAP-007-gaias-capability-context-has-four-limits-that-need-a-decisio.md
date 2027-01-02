@@ -11,14 +11,14 @@ story: null
 milestone: MS-002
 blocked_by: []
 blocks: []
-relates_to: [TASK-018, TASK-020]
+relates_to: [TASK-018, TASK-020, TASK-050]
 duplicate_of: null
 references: [docs/vision/VISION.md]
 commits: []
 pull_requests: []
 labels: []
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # GAP-007: Gaia's capability context has four limits that need a decision

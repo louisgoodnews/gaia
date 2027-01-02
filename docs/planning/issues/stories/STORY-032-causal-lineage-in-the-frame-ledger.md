@@ -9,7 +9,7 @@ epic: EPIC-028
 milestone: MS-009
 blocked_by: []
 blocks: [STORY-033]
-relates_to: []
+relates_to: [BUG-007, STORY-038]
 duplicate_of: null
 references: [docs/vision/REPORT-004-causal-event-streams.md, docs/engine/FRAME-LEDGER.md]
 commits: []

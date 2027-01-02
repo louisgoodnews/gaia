@@ -9,7 +9,7 @@ epic: EPIC-005
 milestone: MS-001
 blocked_by: []
 blocks: []
-relates_to: []
+relates_to: [STORY-040]
 duplicate_of: null
 references: []
 commits: [cc77765, 2b033ec, 019f10c]

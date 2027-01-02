@@ -9,14 +9,14 @@ epic: EPIC-025
 milestone: MS-008
 blocked_by: [EPIC-022]
 blocks: []
-relates_to: [EPIC-025]
+relates_to: [EPIC-025, BUG-010, STORY-039]
 duplicate_of: null
 references: [docs/vision/VISION.md]
 commits: []
 pull_requests: []
 labels: []
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 # STORY-029: CLI parity with the protocol
 
