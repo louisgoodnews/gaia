@@ -6,6 +6,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Fixed
 
+- Ledger appends reject nonconsecutive frames and verification rejects malformed sealed batches.
 - Cover equal-write-count value replacement in the two-writer ledger fault fixture (STORY-022).
 - Return no records for empty or reversed half-open ledger ranges.
 - Keep unmerged worktree commits by checking exact PR head and ancestry; isolate worktree Git invocations and test fixtures from inherited hook variables.
@@ -116,6 +117,10 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
   and a `///` comment on each top-level item outside tests.
 - The project name check reads the `package.blood` files.
 - The rules, README, contributing guide, welcome page and agent build notes describe Blood.
+
+### Fixed
+
+- Protected engine contracts, gate tooling, hooks and renamed paths in the merge gate.
 
 ### Removed
 

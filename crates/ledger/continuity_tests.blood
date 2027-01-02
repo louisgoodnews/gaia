@@ -1,0 +1,61 @@
+// Regression controls for malformed sequences, bounded spans and rejected appends.
+namespace gaia.ledger
+
+test "hash-valid records with a duplicate, skipped or reversed frame are rejected" {
+    let l = chain_of(1)?
+    l.facts[1].frame = 2
+    l.facts[2].frame = 2
+    l.records[0].hash = record_hash(0, GENESIS_HASH, l.facts, 0, BATCH_FRAMES)
+    assert verify_chain(l) == Verdict.Broken { index: 0, first_frame: 0, kind: BreakKind.Gap }
+    l.facts[1].frame = 0
+    l.records[0].hash = record_hash(0, GENESIS_HASH, l.facts, 0, BATCH_FRAMES)
+    assert verify_chain(l) == Verdict.Broken { index: 0, first_frame: 0, kind: BreakKind.Gap }
+}
+
+test "invalid spans cannot trap chain verification" {
+    let l = chain_of(1)?
+    l.records[0].count = 0
+    assert verify_chain(l) == Verdict.Broken { index: 0, first_frame: 0, kind: BreakKind.Gap }
+    l.records[0].count = BATCH_FRAMES + 1
+    assert verify_chain(l) == Verdict.Broken { index: 0, first_frame: 0, kind: BreakKind.Gap }
+    l.records[0].count = 1
+    l.records[0].first = std.u64.MAX
+    assert verify_chain(l) == Verdict.Broken { index: 0, first_frame: 0, kind: BreakKind.Gap }
+}
+
+test "append rejection leaves the flat store and records unchanged" {
+    let l = new_ledger()
+    match try append_frame(mut l, sample_frame(1)) {
+        .Ok(_) => assert false,
+        .Err(e) => assert e == .FrameSequence,
+    }
+    assert l.facts.len() == 0
+    let malformed = sample_frame(0)
+    malformed.system_count = MAX_FRAME_SYSTEMS + 1
+    match try append_frame(mut l, move malformed) {
+        .Ok(_) => assert false,
+        .Err(e) => assert e == .InvalidFrame,
+    }
+    assert l.facts.len() == 0
+    append_frame(mut l, sample_frame(0))?
+    match try append_frame(mut l, sample_frame(0)) {
+        .Ok(_) => assert false,
+        .Err(e) => assert e == .FrameSequence,
+    }
+    assert l.facts.len() == 1
+    assert l.records.len() == 0
+    flush_ledger(mut l)
+    append_frame(mut l, sample_frame(1))?
+    flush_ledger(mut l)
+    assert verify_chain(l) == Verdict.Intact { records: 2 }
+}
+
+
+test "invalid inline system counts and overflowed record ends are refused before hashing" {
+    let l = chain_of(1)?
+    l.facts[0].system_count = MAX_FRAME_SYSTEMS + 1
+    assert verify_chain(l) == Verdict.Broken { index: 0, first_frame: 0, kind: BreakKind.Gap }
+    l.facts[0].system_count = 1
+    l.records[0].first_frame = std.u64.MAX
+    assert verify_chain(l) == Verdict.Broken { index: 0, first_frame: std.u64.MAX, kind: BreakKind.Gap }
+}

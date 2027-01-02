@@ -2,10 +2,11 @@
 
 # Board
 
-150 work items. Closed items stay in the Closed column so their resolution is visible.
+152 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (22)
+## Backlog (23)
 
+- [BUG-001](issues/bugs/BUG-001-protect-engine-contract-and-verification.md) Protect engine contract and verification · bug · high
 - [BUG-006](issues/bugs/BUG-006-enforce-world-bounds.md) Enforce World bounds on public component writes · bug · high
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
@@ -48,9 +49,10 @@
 
 _None._
 
-## Closed (119)
+## Closed (120)
 
 - [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
+- [BUG-003](issues/bugs/BUG-003-reject-invalid-ledger-frames.md) Reject invalid ledger frame sequences · bug · high
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
 - [EPIC-007](issues/epics/EPIC-007-blood-baseline.md) Blood baseline · epic · high

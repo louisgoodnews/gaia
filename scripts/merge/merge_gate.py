@@ -28,9 +28,10 @@ import forum  # noqa: E402  (scripts/agents, for reading the forum)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PROTECTED_PREFIXES = (
-    "scripts/ci/", "scripts/merge/", "scripts/check.sh", "scripts/check.ps1",
-    "scripts/check-changed.sh", "docs/rules/", "docs/agents/", "WORKFLOW.md", "WELCOME.md",
-    "CONTRIBUTING.md", "project.toml", "TEMPLATE_VERSION", "TEMPLATE_CHANGELOG.md",
+    "scripts/", ".githooks/", "tools/manifest/", "tools/vkgen/",
+    "docs/rules/", "docs/agents/", "docs/engine/CONTRACT.md", "docs/adr/", "docs/decisions/",
+    "WORKFLOW.md", "WELCOME.md", "CONTRIBUTING.md", "project.toml", "TEMPLATE_VERSION",
+    "TEMPLATE_CHANGELOG.md", "workspace.blood",
 )
 ITEM = re.compile(r"(?m)^Item:\s*([A-Za-z]+-\d+)\s*$")
 REMOTE = re.compile(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?/?$")
@@ -38,7 +39,18 @@ REMOTE = re.compile(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?/?$")
 
 def is_protected(path: str) -> bool:
     """True when a change to `path` is a gate, rule or contract change, which only the owner may merge."""
-    return any(path.startswith(prefix) for prefix in PROTECTED_PREFIXES)
+    return any(path == prefix or (prefix.endswith("/") and path.startswith(prefix))
+               for prefix in PROTECTED_PREFIXES)
+
+
+def changed_paths(files: list) -> list:
+    """Return both current and previous paths, so renames cannot evade protection."""
+    paths = []
+    for item in files:
+        paths.append(item["filename"])
+        if item.get("previous_filename"):
+            paths.append(item["previous_filename"])
+    return paths
 
 
 def item_of(body: str) -> str | None:
@@ -165,7 +177,7 @@ def cmd_merge(argv: list) -> int:
         "head_sha": data["head"]["sha"], "author": data["user"]["login"], "base": data["base"]["ref"],
         "body": data.get("body") or "", "title": data["title"],
     }
-    files = [item["filename"] for item in gh_paged(f"{base}/files")]
+    files = changed_paths(gh_paged(f"{base}/files"))
     confirmed = is_confirmed(forum.read_forum(forum.repo_root()), args.pr, pr["head_sha"])
     reasons = decide(pr, files, read_record(pr["head_sha"]), args.role, confirmed)
     if reasons:
