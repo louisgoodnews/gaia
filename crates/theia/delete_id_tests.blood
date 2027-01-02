@@ -1,0 +1,16 @@
+// Tests for wl_display.delete_id. The body is a hand-written fixture.
+// The tests do not call sendmsg and do not open a socket.
+namespace gaia.theia
+
+test "delete_id is the display event" {
+    assert DISPLAY_DELETE_ID == 1
+}
+
+test "a delete_id body of 9 decodes and a short or long body is refused" {
+    let body: [u8; 4] = [0x09, 0x00, 0x00, 0x00]
+    assert decode_delete_id(body).get()? == 9
+    let short: [u8; 3] = [0x09, 0x00, 0x00]
+    assert decode_delete_id(short).is_none()
+    let long: [u8; 8] = [0x09, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+    assert decode_delete_id(long).is_none()
+}
