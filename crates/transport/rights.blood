@@ -1,0 +1,39 @@
+// Closes file descriptors a recvmsg carried in ancillary data. Nothing here is mapped (ADR 0012).
+namespace gaia.transport
+
+/// Closes every SCM_RIGHTS descriptor in ctrl[0..len]. Returns after each one has been closed.
+/// Fails Host when a close is refused. The bytes those descriptors named are not mapped.
+priv fn close_rights(ctrl: [u8], len: u64) -> () needs { Libc } fails { TransportError } {
+    let lim = if len < ctrl.len() { len } else { ctrl.len() }
+    let off: u64 = 0
+    let failed: i32 = 0
+    while off + 16 <= lim {
+        let clen = std.bytes.load_u64_le(ctrl, off)
+        if clen < 16 || clen > lim - off { break }
+        let code = rights_errno(ctrl, off, clen)
+        if failed == 0 { failed = code }
+        let step = (clen + 7) & 0xffff_ffff_ffff_fff8u64
+        if step == 0 || step > lim - off { break }
+        off = off + step
+    }
+    if failed != 0 { fail TransportError.Host { code: failed } }
+}
+
+/// The first errno from this header's SCM_RIGHTS ints, or 0 when it is not a rights header.
+priv fn rights_errno(ctrl: [u8], off: u64, clen: u64) -> i32 needs { Libc } {
+    let level = std.bytes.load_u32_le(ctrl, off + 8).to_i32()
+    let kind = std.bytes.load_u32_le(ctrl, off + 12).to_i32()
+    if level != 1 || kind != 1 { return 0 }
+    close_span(ctrl, off + 16, clen - 16)
+}
+
+/// Closes the int descriptors packed at at for n bytes. Returns the first errno, or 0.
+priv fn close_span(ctrl: [u8], at: u64, n: u64) -> i32 needs { Libc } {
+    let count = n / 4
+    let failed: i32 = 0
+    for i in 0..count {
+        let code = close_raw(std.bytes.load_u32_le(ctrl, at + i * 4).to_i32())
+        if code != 0 && failed == 0 { failed = code }
+    }
+    failed
+}

@@ -1,0 +1,26 @@
+// Tests for wl_surface.frame. The message is compared with a hand-written byte fixture.
+// The tests do not call sendmsg and do not open a socket. This is not an evdev frame.
+namespace gaia.theia
+
+test "frame is not attach, commit, or damage_buffer" {
+    assert SURFACE_FRAME == 3
+    assert SURFACE_FRAME != SURFACE_ATTACH
+    assert SURFACE_FRAME != SURFACE_COMMIT
+    assert SURFACE_FRAME != SURFACE_DAMAGE_BUFFER
+}
+
+test "frame for surface 4 and callback 6 is a twelve-byte message" {
+    let msg = frame(4, 6).get()?
+    let want: [u8; 12] = [
+        0x04, 0x00, 0x00, 0x00,
+        0x03, 0x00, 0x0c, 0x00,
+        0x06, 0x00, 0x00, 0x00,
+    ]
+    assert msg.len() == 12
+    assert msg.view_of() == want
+}
+
+test "the frame callback body is the existing done decoder" {
+    let body: [u8; 4] = [0x09, 0x00, 0x00, 0x00]
+    assert decode_done(body).get()? == 9
+}

@@ -38,7 +38,7 @@ Milestones in target-date order, with their epics. Story progress counts closed 
 - Status: planned
 - Target: not set
 
-- [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · ready · 0/1 stories closed
+- [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · done · 1/1 stories closed
 - [EPIC-011](issues/epics/EPIC-011-reproducibility-gate.md) Reproducibility gate · done · 1/1 stories closed
 - [EPIC-016](issues/epics/EPIC-016-post-m3-performance.md) Post-M3 performance · done · 1/1 stories closed
 

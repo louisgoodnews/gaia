@@ -1,0 +1,29 @@
+// Tests for wl_display.sync and wl_callback.done. The messages are compared with hand-written byte fixtures.
+// The tests do not call sendmsg and do not open a socket.
+namespace gaia.theia
+
+test "sync is not get_registry and done is the callback event" {
+    assert DISPLAY_SYNC == 0
+    assert DISPLAY_SYNC != DISPLAY_GET_REGISTRY
+    assert CALLBACK_DONE == 0
+}
+
+test "sync for callback 3 is a twelve-byte message" {
+    let msg = sync(3).get()?
+    let want: [u8; 12] = [
+        0x01, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x0c, 0x00,
+        0x03, 0x00, 0x00, 0x00,
+    ]
+    assert msg.len() == 12
+    assert msg.view_of() == want
+}
+
+test "a done body of 9 decodes and a short or long body is refused" {
+    let body: [u8; 4] = [0x09, 0x00, 0x00, 0x00]
+    assert decode_done(body).get()? == 9
+    let short: [u8; 3] = [0x09, 0x00, 0x00]
+    assert decode_done(short).is_none()
+    let long: [u8; 8] = [0x09, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+    assert decode_done(long).is_none()
+}

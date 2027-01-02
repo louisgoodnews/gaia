@@ -22,6 +22,12 @@ pub fn push_uint(move w: std.bytes.Writer, v: u32) -> std.bytes.Writer {
     w
 }
 
+/// Appends an `int` argument: four bytes, little-endian, two's complement.
+pub fn push_int(move w: std.bytes.Writer, v: i32) -> std.bytes.Writer {
+    w.push_u32_le(v.to_u32())
+    w
+}
+
 /// Appends a `string` argument: a length that counts the terminating NUL, the bytes, the NUL, and zero padding to a
 /// multiple of four. An empty string is sent as a length of one, as the wire format requires.
 pub fn push_string(move w: std.bytes.Writer, s: str) -> std.bytes.Writer {

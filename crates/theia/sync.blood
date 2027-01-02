@@ -1,0 +1,25 @@
+// Encodes wl_display.sync and decodes the body of wl_callback.done. Bytes only: no socket is opened.
+namespace gaia.theia
+
+/// The opcode of wl_display.sync. It is zero, and it is not DISPLAY_GET_REGISTRY.
+pub const DISPLAY_SYNC: u16 = 0
+/// The opcode of wl_callback.done. It is the only event of that interface.
+pub const CALLBACK_DONE: u16 = 0
+
+/// Builds wl_display.sync, naming `callback` as the new wl_callback. The body is that one uint. Returns
+/// None only when the message cannot be encoded, which a four-byte body never triggers.
+pub fn sync(callback: u32) -> Option<Vec<u8>> {
+    let body = std.bytes.Writer.new()
+    let body = push_uint(move body, callback)
+    encode_message(DISPLAY_ID, DISPLAY_SYNC, body.view_of())
+}
+
+/// Decodes the body of wl_callback.done. The event opcode is CALLBACK_DONE and the signature is one uint.
+/// Returns that uint, or None when the body is not exactly those four bytes. A sync callback's data is
+/// undefined, and this function still returns it.
+pub fn decode_done(body: [u8]) -> Option<u32> {
+    let r = std.bytes.Reader.new(body)
+    let .Some(data) = r.u32_le() else { return .None }
+    if r.remaining() != 0 { return .None }
+    .Some(data)
+}

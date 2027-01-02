@@ -1,0 +1,43 @@
+// Tests for the buffer requests. Each encoder is compared with a hand-written byte fixture. No socket is opened.
+namespace gaia.theia
+
+test "wl_shm.create_pool encodes the pool id and the size, not a file descriptor" {
+    let msg = create_pool(8, 9, 64).get()?
+    let want: [u8; 16] = [
+        0x08, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x10, 0x00,
+        0x09, 0x00, 0x00, 0x00,
+        0x40, 0x00, 0x00, 0x00,
+    ]
+    assert msg.len() == 16
+    assert msg.view_of() == want
+}
+
+test "wl_shm_pool.create_buffer encodes the new id, the ints and the format" {
+    let msg = create_buffer(9, 10, 0, 4, 2, 16, 1).get()?
+    let want: [u8; 32] = [
+        0x09, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x20, 0x00,
+        0x0a, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00,
+        0x04, 0x00, 0x00, 0x00,
+        0x02, 0x00, 0x00, 0x00,
+        0x10, 0x00, 0x00, 0x00,
+        0x01, 0x00, 0x00, 0x00,
+    ]
+    assert msg.len() == 32
+    assert msg.view_of() == want
+}
+
+test "wl_surface.attach encodes the buffer and a negative x" {
+    let msg = attach(4, 10, -1, 0).get()?
+    let want: [u8; 20] = [
+        0x04, 0x00, 0x00, 0x00,
+        0x01, 0x00, 0x14, 0x00,
+        0x0a, 0x00, 0x00, 0x00,
+        0xff, 0xff, 0xff, 0xff,
+        0x00, 0x00, 0x00, 0x00,
+    ]
+    assert msg.len() == 20
+    assert msg.view_of() == want
+}

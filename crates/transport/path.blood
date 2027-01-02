@@ -1,0 +1,36 @@
+// Builds the Unix address of a caller-supplied display path. It does not read the environment (ADR 0012).
+namespace gaia.transport
+
+/// Opens a Unix stream to path and connects it. The caller owns the descriptor. A failed connect closes it.
+priv fn open_display(path: str) -> i32 needs { Libc } fails { TransportError } {
+    if !path_ok(path) { fail TransportError.BadPath }
+    let fd = socket_fd()?
+    errdefer close_quiet(fd)
+    let packed = unix_addr(path)
+    connect_fd(fd, packed.0, packed.1)?
+    fd
+}
+
+/// True when path fits in sun_path, including the trailing NUL, and contains no interior NUL.
+priv fn path_ok(path: str) -> bool {
+    let n = path.len()
+    if n == 0 || n > std.os.UNIX_PATH_MAX { return false }
+    for i in 0..n {
+        if path.byte(i) == 0 { return false }
+    }
+    true
+}
+
+/// The kernel address for path. path_ok has already accepted the length and the bytes.
+priv fn unix_addr(path: str) -> (UnixAddr, u32) {
+    let addr = UnixAddr { bytes: [0; 110] }
+    addr.bytes[0] = 1
+    let src: [u8] = path
+    let _ = std.slice.copy_bytes(mut addr.bytes[2u64..2u64 + path.len()], src)
+    (addr, (path.len() + 3).to_u32())
+}
+
+/// Closes fd and ignores the result. errdefer cannot fail, and the error being returned is the connect error.
+priv fn close_quiet(fd: i32) needs { Libc } {
+    let _ = close_raw(fd)
+}

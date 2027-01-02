@@ -1,0 +1,90 @@
+// Hermetic pool and keymap maps. No compositor and no display environment variable.
+namespace gaia.transport
+
+test "a pool stores one byte and then releases the map and the descriptor" {
+    provide { Libc, MapLibc, std.Unsafe } {
+        let pool = open_pool(8)?
+        defer release_pool(move pool)
+        store_byte(pool, 0, 42)?
+        assert load_byte(pool, 0)? == 42
+        unmap_pool(mut pool)?
+    }
+}
+
+test "close_pool releases a pool that is still mapped" {
+    provide { Libc, MapLibc } {
+        let pool = open_pool(8)?
+        close_pool(move pool)?
+    }
+}
+
+test "pool_fd returns the descriptor and does not close it" {
+    provide { Libc, MapLibc } {
+        let pool = open_pool(8)?
+        assert pool_fd(pool) == pool.fd
+        close_pool(move pool)?
+    }
+}
+
+test "a keymap reads the pool byte and leaves the descriptor open" {
+    provide { Libc, MapLibc, std.Unsafe } {
+        let pool = open_pool(8)?
+        defer release_pool(move pool)
+        store_byte(pool, 0, 42)?
+        let mapped = map_keymap(pool.fd, 8)?
+        let byte = try {
+            read_keymap(mapped, 0)?
+        } catch {
+            MapError.BadSize => 0,
+            MapError.Host { code: _ } => 0,
+            MapError.OutOfRange => 0,
+        }
+        assert byte == 42
+        unmap_keymap(move mapped)?
+        let again = map_keymap(pool.fd, 8)?
+        let byte_again = try {
+            read_keymap(again, 0)?
+        } catch {
+            MapError.BadSize => 0,
+            MapError.Host { code: _ } => 0,
+            MapError.OutOfRange => 0,
+        }
+        assert byte_again == 42
+        unmap_keymap(move again)?
+    }
+}
+
+test "a size of zero or past 16 MiB is refused before a host call" {
+    provide { Libc, MapLibc } {
+        let refused = try {
+            let pool = open_pool(0)?
+            close_pool(move pool)?
+            false
+        } catch {
+            MapError.BadSize => true,
+            MapError.Host { code: _ } => false,
+            MapError.OutOfRange => false,
+        }
+        let keymap = try {
+            let mapped = map_keymap(0, 0)?
+            unmap_keymap(move mapped)?
+            false
+        } catch {
+            MapError.BadSize => true,
+            MapError.Host { code: _ } => false,
+            MapError.OutOfRange => false,
+        }
+        let huge = try {
+            let pool = open_pool(16777217)?
+            close_pool(move pool)?
+            false
+        } catch {
+            MapError.BadSize => true,
+            MapError.Host { code: _ } => false,
+            MapError.OutOfRange => false,
+        }
+        assert refused
+        assert keymap
+        assert huge
+    }
+}

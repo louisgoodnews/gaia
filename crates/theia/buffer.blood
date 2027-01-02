@@ -1,0 +1,46 @@
+// The requests that make a shared-memory pool, a buffer from it, and attach that buffer to a wl_surface.
+// Bytes only: the pool file descriptor is not in the body, and no socket is opened.
+namespace gaia.theia
+
+/// The opcode of wl_shm.create_pool. It is zero, and it is not SHM_POOL_CREATE_BUFFER. The file descriptor stays out
+/// of the byte body.
+pub const SHM_CREATE_POOL: u16 = 0
+/// The opcode of wl_shm_pool.create_buffer. It is also zero, and it is not SHM_CREATE_POOL.
+pub const SHM_POOL_CREATE_BUFFER: u16 = 0
+/// The opcode of wl_surface.attach. A null buffer is object id zero. This is not wl_surface.commit.
+pub const SURFACE_ATTACH: u16 = 1
+
+/// Builds wl_shm.create_pool on `shm`, naming `new_id` as the pool of `size` bytes. The file descriptor is not an
+/// argument and is not written. Returns None only when the message cannot be encoded, which an eight-byte body never
+/// triggers.
+pub fn create_pool(shm: u32, new_id: u32, size: i32) -> Option<Vec<u8>> {
+    let body = std.bytes.Writer.new()
+    let body = push_uint(move body, new_id)
+    let body = push_int(move body, size)
+    encode_message(shm, SHM_CREATE_POOL, body.view_of())
+}
+
+/// Builds wl_shm_pool.create_buffer on `pool`. The body is the new buffer id, then offset, width, height, stride and
+/// the format. Returns None only when the message cannot be encoded, which a twenty-four-byte body never triggers.
+pub fn create_buffer(
+    pool: u32, new_id: u32, offset: i32, width: i32, height: i32, stride: i32, format: u32,
+) -> Option<Vec<u8>> {
+    let body = std.bytes.Writer.new()
+    let body = push_uint(move body, new_id)
+    let body = push_int(move body, offset)
+    let body = push_int(move body, width)
+    let body = push_int(move body, height)
+    let body = push_int(move body, stride)
+    let body = push_uint(move body, format)
+    encode_message(pool, SHM_POOL_CREATE_BUFFER, body.view_of())
+}
+
+/// Builds wl_surface.attach on `surface` for `buffer` at `x` and `y`. A null buffer is object id zero. Returns None
+/// only when the message cannot be encoded, which a twelve-byte body never triggers.
+pub fn attach(surface: u32, buffer: u32, x: i32, y: i32) -> Option<Vec<u8>> {
+    let body = std.bytes.Writer.new()
+    let body = push_uint(move body, buffer)
+    let body = push_int(move body, x)
+    let body = push_int(move body, y)
+    encode_message(surface, SURFACE_ATTACH, body.view_of())
+}
