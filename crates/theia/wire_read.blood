@@ -14,6 +14,16 @@ pub fn read_string(mut r: std.bytes.Reader) -> Option<str> {
     text_of(body)
 }
 
+/// Reads an `array` argument: a length in bytes, then that many bytes, and padding to four. Length zero is an empty
+/// array and is valid. Returns None when the padded field runs past the cursor. The result owns a copy of the bytes.
+pub fn read_array(mut r: std.bytes.Reader) -> Option<Vec<u8>> {
+    let .Some(len) = r.u32_le() else { return .None }
+    let padded = ((len + 3) / 4) * 4
+    let .Some(field) = r.take(padded.to_u64()) else { return .None }
+    let payload = field[0..len.to_u64()]
+    .Some(payload.to_vec())
+}
+
 /// Reads an `int` argument: four bytes, little-endian, two's complement.
 pub fn read_int(mut r: std.bytes.Reader) -> Option<i32> {
     let .Some(raw) = r.u32_le() else { return .None }
