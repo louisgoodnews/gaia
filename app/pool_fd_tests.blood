@@ -1,0 +1,20 @@
+// The create_pool bytes sit beside the pool descriptor. This test does not call sendmsg.
+namespace gaia
+
+test "the create_pool bytes sit beside the pool descriptor" {
+    let msg = gaia.theia.create_pool(8, 9, 64).get()?
+    let want: [u8; 16] = [
+        0x08, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x10, 0x00,
+        0x09, 0x00, 0x00, 0x00,
+        0x40, 0x00, 0x00, 0x00,
+    ]
+    assert msg.len() == 16
+    assert msg.view_of() == want
+    provide { gaia.transport.Libc, gaia.transport.MapLibc } {
+        let pool = gaia.transport.open_pool(8)?
+        let fd = gaia.transport.pool_fd(pool)
+        assert fd >= 0
+        gaia.transport.close_pool(move pool)?
+    }
+}
