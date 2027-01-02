@@ -1,4 +1,5 @@
-// Tests for the surface and role requests. Each one compares the whole message with a hand-written byte fixture.
+// Tests for the surface and role requests and the configure serial. Encoders compare the whole message with a
+// hand-written byte fixture. The configure decoder compares a hand-written body.
 namespace gaia.theia
 
 test "wl_compositor.create_surface encodes the new surface id" {
@@ -43,4 +44,28 @@ test "wl_surface.commit encodes an empty body" {
     ]
     assert msg.len() == 8
     assert msg.view_of() == want
+}
+
+test "xdg_surface.ack_configure encodes the serial" {
+    let msg = ack_configure(6, 9).get()?
+    let want: [u8; 12] = [
+        0x06, 0x00, 0x00, 0x00,
+        0x04, 0x00, 0x0c, 0x00,
+        0x09, 0x00, 0x00, 0x00,
+    ]
+    assert msg.len() == 12
+    assert msg.view_of() == want
+}
+
+test "xdg_surface.configure decodes one uint serial" {
+    let body: [u8; 4] = [0x09, 0x00, 0x00, 0x00]
+    let serial = decode_configure(body).get()?
+    assert serial == 9
+}
+
+test "a configure body of the wrong length is refused" {
+    let short: [u8; 3] = [0x09, 0x00, 0x00]
+    let long: [u8; 8] = [0; 8]
+    assert decode_configure(short) == .None
+    assert decode_configure(long) == .None
 }
