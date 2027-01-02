@@ -55,6 +55,9 @@ opens no socket or device.
   The tests do not call `sendmsg`. A window is not opened.
 - Sync and done (`sync.blood`): `wl_display.sync` is encoded and `wl_callback.done` is decoded as byte fixtures.
   The opcodes are handwritten. The tests do not call `sendmsg`. A window is not opened.
+- Frame (`frame.blood`): `wl_surface.frame` is encoded as a byte fixture. The opcode is handwritten.
+  The completion event is `wl_callback.done`, which is already decoded. The tests do not call `sendmsg`.
+  A window is not opened.
 - Argument readers (`wire_read.blood`) and the `wl_registry.global` decoder (`registry.blood`).
 - `zwp_relative_pointer_v1.relative_motion` decoder and fixed-point conversion (`pointer.blood`).
 - evdev `input_event` decoder, key states, stream decoder (`evdev.blood`, `evdev_stream.blood`).
@@ -93,8 +96,11 @@ The epic's criterion is not met. Each part below is listed with the reason.
   An empty payload is refused before any host call. The test does not call `sendmsg`. A window is not opened.
   `xdg_wm_base.ping` is decoded and `xdg_wm_base.pong` is encoded as byte fixtures. The tests do not call
   `sendmsg`. A window is not opened. `wl_display.sync` is encoded and `wl_callback.done` is decoded as byte
-  fixtures. The opcodes are handwritten. The tests do not call `sendmsg`. A window is not opened. TASK-007's
-  bindings do not include `wl_compositor` or `wl_surface`. A Wayland compositor is present on this machine.
+  fixtures. The opcodes are handwritten. The tests do not call `sendmsg`. A window is not opened.
+  `wl_surface.frame` is encoded as a byte fixture. The opcode is handwritten. The completion event is
+  `wl_callback.done`, which is already decoded. The tests do not call `sendmsg`. A window is not opened.
+  TASK-007's bindings do not include `wl_compositor` or `wl_surface`. A Wayland compositor is present on
+  this machine.
 - Relative mouse motion works when pointer-locked: not done. The decoder for `relative_motion` is tested from bytes
   only. The `wp_pointer_constraints` and `wp_relative_pointer` requests need a live compositor and the socket above.
 - A gamepad hot-plugs: not done. Reading `/dev/input` and the EVIOCGBIT bitmap need FFI (ioctl). Hot-plug needs udev or
