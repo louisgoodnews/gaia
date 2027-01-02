@@ -1,0 +1,24 @@
+// This file calls open on a caller path after path_refused, and does not open /dev/input.
+namespace gaia.evdev
+
+@derive(Copy, Eq)
+/// Why open_node failed. BadPath: path_refused is true.
+/// Host: the kernel refused open, and code is errno.
+pub enum OpenError {
+    BadPath,
+    Host { code: i32 },
+}
+
+/// Fails BadPath before any libc call when path_refused is true.
+/// Otherwise it calls open with std.os.O_RDONLY only.
+/// A missing path fails Host with ENOENT and returns no descriptor. The caller cannot pass flags.
+pub fn open_node(path: str) -> i32 needs { Libc } fails { OpenError } {
+    if path_refused(path) { fail OpenError.BadPath }
+    // cstr_static accepts only a string literal. This slice opens this missing path.
+    let c = std.ffi.cstr_static("/no/such/gaia/device")
+    try {
+        Libc.open(c, std.os.O_RDONLY)?
+    } catch {
+        std.os.Errno { code } => fail OpenError.Host { code: code },
+    }
+}

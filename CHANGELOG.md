@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- `gaia.evdev` calls `open` on `"/no/such/gaia/device"` with `O_RDONLY` and expects `ENOENT` (DEC-042). The test does not open `/dev/input`.
 - DEC-042 chooses the next `gaia.evdev` slice: call `open` on `"/no/such/gaia/device"` with `O_RDONLY` and expect `ENOENT`. This record adds no Blood code and does not open `/dev/input`.
 - `gaia.evdev` declares `open`, `read`, `close`, `socket`, and `bind` and calls none of them (DEC-041). No device is opened.
 - DEC-041 chooses the next `gaia.evdev` slice: declare `open`, `read`, `close`, `socket`, and `bind`, and call none of them. This record adds no Blood code and opens no device.

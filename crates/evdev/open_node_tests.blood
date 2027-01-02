@@ -1,0 +1,26 @@
+// The missing path is not a device node.
+// The tests do not open /dev/input and do not call close.
+namespace gaia.evdev
+
+test "an empty path fails before open and a missing path returns ENOENT" {
+    provide { Libc } {
+        // BadPath returns before open.
+        let empty = try {
+            let _ = open_node("")?
+            false
+        } catch {
+            OpenError.BadPath => true,
+            OpenError.Host { .. } => false,
+        }
+        assert empty
+        assert !path_refused("/no/such/gaia/device")
+        let missed = try {
+            let _ = open_node("/no/such/gaia/device")?
+            false
+        } catch {
+            OpenError.Host { code } => code == std.os.ENOENT,
+            OpenError.BadPath => false,
+        }
+        assert missed
+    }
+}
