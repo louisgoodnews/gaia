@@ -13,7 +13,7 @@ blocked_by: []
 blocks: []
 relates_to: [TASK-009]
 duplicate_of: null
-references: [docs/adr/0005-wayland-and-evdev-input.md, docs/adr/0015-gamepad-host-service.md, docs/adr/0016-gamepad-host-symbols.md, docs/decisions/DEC-016-gamepad-bytes-without-a-host-service.md, docs/decisions/DEC-038-gamepad-host-service.md, docs/decisions/DEC-039-gamepad-host-symbols.md]
+references: [docs/adr/0005-wayland-and-evdev-input.md, docs/adr/0015-gamepad-host-service.md, docs/adr/0016-gamepad-host-symbols.md, docs/decisions/DEC-016-gamepad-bytes-without-a-host-service.md, docs/decisions/DEC-038-gamepad-host-service.md, docs/decisions/DEC-039-gamepad-host-symbols.md, docs/decisions/DEC-040-evdev-refuse-before-libc.md]
 commits: []
 pull_requests: []
 labels: []
@@ -33,4 +33,4 @@ A host service that returns `input_event` bytes from a caller-supplied device no
 
 ## Notes
 
-Recorded in [DEC-016](../../../decisions/DEC-016-gamepad-bytes-without-a-host-service.md). [ADR 0016](../../../adr/0016-gamepad-host-symbols.md) names the later package `gaia.evdev` and the symbols `open`, `read`, `close`, `socket`, and `bind`. That record does not create the package and does not add `ffi`. TASK-009 stays in progress until this service exists.
+Recorded in [DEC-016](../../../decisions/DEC-016-gamepad-bytes-without-a-host-service.md). [ADR 0016](../../../adr/0016-gamepad-host-symbols.md) names the later package `gaia.evdev` and the symbols `open`, `read`, `close`, `socket`, and `bind`. [DEC-040](../../../decisions/DEC-040-evdev-refuse-before-libc.md) chooses the first slice: refuse a bad path, an empty read buffer, and a netlink group other than 1 or 2 before any libc call. That slice does not open a device. TASK-009 stays in progress until this service exists.
