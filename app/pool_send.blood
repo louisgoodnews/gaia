@@ -1,0 +1,15 @@
+// Holds the create_pool bytes beside the pool descriptor. No host call is made and sendmsg is not called.
+namespace gaia
+
+/// The create_pool bytes and the pool descriptor. The descriptor is not a body byte and is not closed.
+pub struct PoolSend {
+    pub bytes: Vec<u8>,
+    pub descriptor: i32,
+}
+
+/// Holds bytes and descriptor. Returns None when bytes is empty, before any host call. Does not close
+/// descriptor and does not call sendmsg.
+pub fn pool_send(bytes: [u8], descriptor: i32) -> Option<PoolSend> {
+    if bytes.len() == 0 { return .None }
+    .Some(PoolSend { bytes: bytes.to_vec(), descriptor: descriptor })
+}
