@@ -56,6 +56,9 @@ opens no socket or device.
 - evdev `input_event` decoder, key states, stream decoder (`evdev.blood`, `evdev_stream.blood`).
 - Gamepad key-bitmap check for BTN_SOUTH (`gamepad.blood`).
 
+`gaia.transport` can send the pool bytes with the descriptor (`send_rights.blood`). The test does not call `sendmsg`.
+A window is not opened.
+
 ## Evidence
 
 - `BLOOD_NO_VERDICT_CACHE=1 blood test crates/theia`: 20 of 20 pass. Fixtures are byte sequences written out by hand
@@ -74,8 +77,9 @@ The epic's criterion is not met. Each part below is listed with the reason.
   file descriptor stays out of the body. `xdg_toplevel.configure` is decoded as a byte fixture, including a zero
   dimension and an empty state array. `wl_surface.damage_buffer` is a byte fixture. `wl_surface.damage` is not
   encoded. The ordered commit of `xdg_surface.ack_configure`, `wl_surface.attach` at (0, 0),
-  `wl_surface.damage_buffer`, and `wl_surface.commit` is a byte fixture. A window is not opened. TASK-007's
-  bindings do not include `wl_compositor` or `wl_surface`. A Wayland compositor is present on this machine.
+  `wl_surface.damage_buffer`, and `wl_surface.commit` is a byte fixture. The transport can send the pool bytes
+  with the descriptor. The test does not call `sendmsg`. A window is not opened. TASK-007's bindings do not
+  include `wl_compositor` or `wl_surface`. A Wayland compositor is present on this machine.
 - Relative mouse motion works when pointer-locked: not done. The decoder for `relative_motion` is tested from bytes
   only. The `wp_pointer_constraints` and `wp_relative_pointer` requests need a live compositor and the socket above.
 - A gamepad hot-plugs: not done. Reading `/dev/input` and the EVIOCGBIT bitmap need FFI (ioctl). Hot-plug needs udev or
