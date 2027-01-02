@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- DEC-023 chooses the next Wayland slice: add `push_int` and encode `wl_shm.create_pool`, `wl_shm_pool.create_buffer`, and `wl_surface.attach` as byte fixtures. The pool file descriptor stays out of the body. No window is opened.
 - `gaia.theia` decodes `xdg_surface.configure` and encodes `xdg_surface.ack_configure` (DEC-022). The tests compare the message with a hand-written byte fixture. A window is not opened.
 - DEC-022 chooses the next Wayland slice: decode `xdg_surface.configure` and encode `xdg_surface.ack_configure` as byte fixtures. No window is opened and no integer writer is added.
 - `gaia.theia` encodes `wl_registry.bind`, `wl_compositor.create_surface`, `xdg_wm_base.get_xdg_surface`, `xdg_surface.get_toplevel`, and the empty `wl_surface.commit` (DEC-021). The tests compare each message with a hand-written byte fixture. A window is not opened.
