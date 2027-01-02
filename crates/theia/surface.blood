@@ -1,0 +1,39 @@
+// The requests that make a wl_surface, give it an xdg toplevel role and commit that role. Bytes only: no socket.
+namespace gaia.theia
+
+/// The opcode of wl_compositor.create_surface, the request that allocates a wl_surface.
+pub const COMPOSITOR_CREATE_SURFACE: u16 = 0
+/// The opcode of wl_surface.commit. Its body is empty; the compositor applies the pending surface state.
+pub const SURFACE_COMMIT: u16 = 6
+
+/// Builds wl_compositor.create_surface on `compositor`, naming `new_id` as the new surface. Returns None only when the
+/// message cannot be encoded, which a four-byte body never triggers.
+pub fn create_surface(compositor: u32, new_id: u32) -> Option<Vec<u8>> {
+    let body = std.bytes.Writer.new()
+    let body = push_uint(move body, new_id)
+    encode_message(compositor, COMPOSITOR_CREATE_SURFACE, body.view_of())
+}
+
+/// Builds xdg_wm_base.get_xdg_surface on `wm_base`. The body is the new xdg_surface id, then the wl_surface id.
+/// Returns None only when the message cannot be encoded, which an eight-byte body never triggers.
+pub fn get_xdg_surface(wm_base: u32, new_id: u32, surface: u32) -> Option<Vec<u8>> {
+    let body = std.bytes.Writer.new()
+    let body = push_uint(move body, new_id)
+    let body = push_uint(move body, surface)
+    encode_message(wm_base, XDG_WM_BASE_REQ_GET_XDG_SURFACE.to_u16(), body.view_of())
+}
+
+/// Builds xdg_surface.get_toplevel on `xdg_surface`, naming `new_id` as the toplevel. Returns None only when the
+/// message cannot be encoded, which a four-byte body never triggers.
+pub fn get_toplevel(xdg_surface: u32, new_id: u32) -> Option<Vec<u8>> {
+    let body = std.bytes.Writer.new()
+    let body = push_uint(move body, new_id)
+    encode_message(xdg_surface, XDG_SURFACE_REQ_GET_TOPLEVEL.to_u16(), body.view_of())
+}
+
+/// Builds wl_surface.commit on `surface`. The body is empty, so the message is the header alone. Returns None only
+/// when the message cannot be encoded, which an empty body never triggers.
+pub fn commit(surface: u32) -> Option<Vec<u8>> {
+    let body = std.bytes.Writer.new()
+    encode_message(surface, SURFACE_COMMIT, body.view_of())
+}
