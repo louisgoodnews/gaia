@@ -1,0 +1,136 @@
+// The libc calls for one Wayland display socket. memmove is only a zero-length address (ADR 0012, ADR 0013).
+namespace gaia.transport
+
+/// The host calls this slice may make. Other modules call connect, read_bytes, write_bytes, wait, and close.
+pub extern service Libc {
+    fn socket(domain: i32, ty: i32, proto: i32) -> i32 fails { std.os.Errno } = "socket";
+    fn connect(fd: i32, addr: UnixAddr, len: u32) -> i32 fails { std.os.Errno } = "connect";
+    fn sendmsg(fd: i32, msg: MsgHdr, flags: i32) -> i64 fails { std.os.Errno } = "sendmsg";
+    fn recvmsg(fd: i32, mut msg: MsgHdr, flags: i32) -> i64 fails { std.os.Errno } = "recvmsg";
+    fn poll(mut fds: PollFd, nfds: u64, timeout_ms: i32) -> i32 fails { std.os.Errno } = "poll";
+    fn close(fd: i32) -> i32 fails { std.os.Errno } = "close";
+    fn addr_of_u8(@ptr dst: [u8], @ptr src: [u8], n: u64) -> u64 = "memmove";
+    fn addr_of_mut_u8(@ptr mut dst: [u8], @ptr src: [u8], n: u64) -> u64 = "memmove";
+    fn addr_of_u64(@ptr mut dst: [u64], @ptr src: [u64], n: u64) -> u64 = "memmove";
+}
+
+/// Keeps a value alive to the end of the block, so an address taken from it stays valid for the kernel call.
+pub fn keep<T>(_v: T) {}
+
+/// AF_UNIX and SOCK_STREAM|SOCK_CLOEXEC. The flag is set here because this grant has no fcntl.
+priv fn socket_fd() -> i32 needs { Libc } fails { TransportError } {
+    try {
+        Libc.socket(1, 1 | 524288, 0)?
+    } catch {
+        std.os.Errno { code } => fail TransportError.Host { code: code },
+    }
+}
+
+/// connect, retried when a signal interrupts it. EISCONN means that attempt already finished.
+priv fn connect_fd(fd: i32, addr: UnixAddr, len: u32) -> () needs { Libc } fails { TransportError } {
+    loop {
+        let done = try {
+            let _ = Libc.connect(fd, addr, len)?
+            true
+        } catch {
+            std.os.Errno { code } => if code == std.os.EINTR {
+                false
+            } else if code == std.os.EISCONN {
+                true
+            } else {
+                fail TransportError.Host { code: code }
+            },
+        }
+        if done { return }
+    }
+}
+
+/// One sendmsg of bytes[at..]. Returns the count the kernel accepted. Each memmove length is 0.
+priv fn send_some(fd: i32, bytes: [u8], at: u64) -> u64 needs { Libc } fails { TransportError } {
+    let rest = bytes[at..bytes.len()]
+    let unused: [u8; 1] = [0]
+    let base = Libc.addr_of_u8(rest, unused, 0)
+    let iov: [u64; 2] = [base, rest.len()]
+    let spare: [u64; 2] = [0, 0]
+    let iov_addr = Libc.addr_of_u64(mut iov, spare, 0)
+    defer keep(rest)
+    defer keep(unused)
+    defer keep(iov)
+    defer keep(spare)
+    send_retry(fd, msg_of(iov_addr, 0, 0))?
+}
+
+/// sendmsg with MSG_NOSIGNAL, so a closed peer returns EPIPE instead of killing the process.
+priv fn send_retry(fd: i32, msg: MsgHdr) -> u64 needs { Libc } fails { TransportError } {
+    loop {
+        let n = try {
+            Libc.sendmsg(fd, msg, 16384)?
+        } catch {
+            std.os.Errno { code } => if code == std.os.EINTR { -1 } else { fail TransportError.Host { code: code } },
+        }
+        if n >= 0 { return n.to_u64() }
+    }
+}
+
+/// One recvmsg into buf. Stray descriptors in the ancillary buffer are closed, not mapped.
+priv fn read_some(fd: i32, mut buf: [u8]) -> u64 needs { Libc } fails { TransportError } {
+    let unused: [u8; 1] = [0]
+    let base = if buf.len() == 0 { 0 } else { Libc.addr_of_mut_u8(mut buf, unused, 0) }
+    let iov: [u64; 2] = [base, buf.len()]
+    let spare: [u64; 2] = [0, 0]
+    let iov_addr = Libc.addr_of_u64(mut iov, spare, 0)
+    let ctrl: [u8; 128] = [0; 128]
+    let ctrl_addr = Libc.addr_of_mut_u8(mut ctrl, unused, 0)
+    defer keep(buf)
+    defer keep(unused)
+    defer keep(iov)
+    defer keep(spare)
+    defer keep(ctrl)
+    let msg = msg_of(iov_addr, ctrl_addr, 128)
+    let n = recv_retry(fd, mut msg)?
+    close_rights(ctrl, msg.controllen)?
+    n
+}
+
+/// recvmsg, retried on EINTR. The kernel writes the control length back into msg.
+priv fn recv_retry(fd: i32, mut msg: MsgHdr) -> u64 needs { Libc } fails { TransportError } {
+    loop {
+        let n = try {
+            Libc.recvmsg(fd, mut msg, 0)?
+        } catch {
+            std.os.Errno { code } => if code == std.os.EINTR { -1 } else { fail TransportError.Host { code: code } },
+        }
+        if n >= 0 { return n.to_u64() }
+    }
+}
+
+/// poll on this connection only. Ready means readable, hung up, or in error. A timeout returns false.
+priv fn wait_fd(fd: i32, timeout_ms: i32) -> bool needs { Libc } fails { TransportError } {
+    let events: i16 = 1
+    let polled = PollFd { fd: fd, events: events, revents: 0 }
+    let n = poll_retry(mut polled, timeout_ms)?
+    let mask: i16 = 25
+    n > 0 && (polled.revents & mask) != 0
+}
+
+/// poll, retried on EINTR. The same timeout is used again, so a signal can extend the wait.
+priv fn poll_retry(mut polled: PollFd, timeout_ms: i32) -> i32 needs { Libc } fails { TransportError } {
+    loop {
+        let n = try {
+            Libc.poll(mut polled, 1u64, timeout_ms)?
+        } catch {
+            std.os.Errno { code } => if code == std.os.EINTR { -1 } else { fail TransportError.Host { code: code } },
+        }
+        if n >= 0 { return n }
+    }
+}
+
+/// One close. Linux drops the descriptor even when the call returns EINTR, so that code is success.
+priv fn close_raw(fd: i32) -> i32 needs { Libc } {
+    try {
+        let _ = Libc.close(fd)?
+        0
+    } catch {
+        std.os.Errno { code } => if code == std.os.EINTR { 0 } else { code },
+    }
+}
