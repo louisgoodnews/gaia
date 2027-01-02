@@ -4,9 +4,8 @@
 
 153 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (22)
+## Backlog (21)
 
-- [BUG-005](issues/bugs/BUG-005-verify-vulkan-api-version.md) Verify the minimum Vulkan API version · bug · medium
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium
 - [EPIC-018](issues/epics/EPIC-018-post-m5-performance.md) Post-M5 performance · epic · medium · blocked by EPIC-002, EPIC-003, EPIC-004
 - [EPIC-019](issues/epics/EPIC-019-post-m6-performance.md) Post-M6 performance · epic · medium
@@ -48,7 +47,7 @@
 
 _None._
 
-## Closed (122)
+## Closed (123)
 
 - [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
 - [BUG-001](issues/bugs/BUG-001-protect-engine-contract-and-verification.md) Protect engine contract and verification · bug · high
@@ -93,6 +92,7 @@ _None._
 - [TASK-023](issues/tasks/TASK-023-fault-injection-and-agent-query-test.md) Fault injection and agent query test · task · high
 - [TASK-027](issues/tasks/TASK-027-build-the-m2-scene.md) Build the M2 scene · task · high
 - [TASK-028](issues/tasks/TASK-028-research-ledger-fault-localisation-options.md) Research the ledger format options for localising faults · task · high
+- [BUG-005](issues/bugs/BUG-005-verify-vulkan-api-version.md) Verify the minimum Vulkan API version · bug · medium
 - [BUG-004](issues/bugs/BUG-004-return-empty-ledger-ranges.md) Return no records for empty or reversed ledger ranges · bug · medium
 - [EPIC-004](issues/epics/EPIC-004-gaia-shader-path.md) Gaia shader path · epic · medium
 - [EPIC-005](issues/epics/EPIC-005-gpak-asset-container.md) gpak asset container · epic · medium

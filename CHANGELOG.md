@@ -6,6 +6,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Fixed
 
+- Close BUG-005. Pull request 18 already requires Vulkan 1.3 on the loader, the instance request, and the physical device. NVIDIA on Arch stays GAP-004.
 - Close BUG-006. Pull request 19 already refuses out-of-range public World component writes without mutating state.
 - Close BUG-001. Pull request 15 already protects the engine contract, gate paths, and renamed files in the merge gate.
 - Ledger appends reject nonconsecutive frames and verification rejects malformed sealed batches.

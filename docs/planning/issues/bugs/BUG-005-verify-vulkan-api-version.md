@@ -2,8 +2,8 @@
 id: BUG-005
 type: bug
 title: "Verify the minimum Vulkan API version"
-status: open
-resolution: null
+status: fixed
+resolution: fixed
 severity: major
 priority: medium
 story: null
@@ -14,11 +14,11 @@ blocks: []
 relates_to: [GAP-004]
 duplicate_of: null
 references: [https://github.com/louisgoodnews/gaia/issues/7, crates/prometheus/smoke_tests.blood, docs/engine/CONTRACT.md]
-commits: []
-pull_requests: []
+commits: [28d6f0fe18386a6982731e4e208f880bd3fe1b37]
+pull_requests: [https://github.com/louisgoodnews/gaia/pull/18]
 labels: []
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # BUG-005: Verify the minimum Vulkan API version
@@ -45,4 +45,4 @@ VkApplicationInfo was not generated and the device version was only printed.
 
 ## Resolution
 
-Proposed: generate VkApplicationInfo and VK_API_VERSION_1_3 from the pinned registry, verify both versions, and request Vulkan 1.3 with generated instance application info.
+Delivered in pull request 18, squash 28d6f0fe18386a6982731e4e208f880bd3fe1b37. The smoke test reads the loader version and refuses a version below Vulkan 1.3. Instance creation requests `VK_API_VERSION_1_3` through the generated `VkApplicationInfo`. The physical device API version is checked the same way. NVIDIA on Arch stays [GAP-004](../gaps/GAP-004-the-nvidia-vulkan-run-on-arch-has-not-been-done.md).
