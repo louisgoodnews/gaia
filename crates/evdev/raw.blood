@@ -1,0 +1,22 @@
+// The libc declarations for one device node and one netlink socket. Nothing in this file calls them (DEC-041).
+// open takes std.ffi.CStr because a bare str cannot cross the C ABI.
+namespace gaia.evdev
+
+@derive(Copy)
+@repr(C)
+/// Linux sockaddr_nl. Family, pad, pid, and groups are integers. No field is a pointer.
+priv struct NetlinkAddr {
+    family: u16,
+    pad: u16,
+    pid: u32,
+    groups: u32,
+}
+
+/// The five symbols ADR 0016 grants. This service is not called. memmove and ioctl are not here.
+pub extern service Libc {
+    fn open(path: std.ffi.CStr, flags: i32) -> i32 fails { std.os.Errno } = "open";
+    fn read(fd: i32, mut buf: [u8]) -> i64 fails { std.os.Errno } = "read";
+    fn close(fd: i32) -> i32 fails { std.os.Errno } = "close";
+    fn socket(domain: i32, ty: i32, proto: i32) -> i32 fails { std.os.Errno } = "socket";
+    fn bind(fd: i32, addr: NetlinkAddr, len: u32) -> i32 fails { std.os.Errno } = "bind";
+}

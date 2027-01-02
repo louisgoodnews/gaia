@@ -53,12 +53,14 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 5. Every synchronisation barrier has a comment that names the resources and the stages it orders. *(review)*
 6. Tests run on Mesa and on NVIDIA's proprietary driver before a graphics change is merged. *(review)*
 
-## 6. Input and keymaps (ADR 0005)
+## 6. Input and keymaps (ADR 0005, ADR 0012, ADR 0016)
 
 1. Windows, focus, keyboard and pointer use Wayland protocols, whose XML is checked in with its version.
 2. Pointer lock and raw relative motion use `wp_pointer_constraints` and `wp_relative_pointer`.
 3. Keymaps are parsed by Gaia's own parser for compiled XKB v1 text (ADR 0008). libxkbcommon is a dev-time test oracle only, and MUST NOT ship. *(review)*
 4. Gamepad hotplug MUST be handled without restarting the engine. *(review)*
+5. The Wayland display socket, file-descriptor passing, and the two maps (a shared-memory pool and a read-only keymap fd) belong only to `gaia.transport` (ADR 0012). The address of a caller buffer is `memmove` of length 0 (ADR 0013). `gaia.theia` stays `caps: []` and MUST NOT depend on `gaia.transport`. Package `gaia` may depend on `gaia.transport` with `allow_ffi: true` and gains no `ffi` block (ADR 0014). The crate is not in the tree yet. *(review)*
+6. The gamepad host service is `gaia.evdev`, a later package and not a Titan (ADR 0016). Its closed symbol list is `open`, `read`, `close`, `socket`, and `bind`. This record does not create the package and does not add an `ffi` field. `gaia.theia` stays `caps: []` and MUST NOT depend on `gaia.evdev`. `ioctl` is not granted. *(review)*
 
 ## 7. Shaders (ADR 0006)
 
@@ -101,7 +103,7 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 
 1. Packages are named `gaia.<titan>` and live in `crates/<titan>`, where `<titan>` is a Titan from the module map in the
    vision. *(script)*
-2. A new module needs a Titan whose meaning fits its job. If none fits, an ADR changes the naming rule first. *(review)*
+2. A new module needs a Titan whose meaning fits its job. If none fits, an ADR changes the naming rule first. *(review)* ADR 0012 is that change for the Wayland socket: `gaia.transport` is not a Titan. ADR 0016 is that change for the gamepad host service: `gaia.evdev` is not a Titan.
 
 ## 12. Verification
 
@@ -125,6 +127,11 @@ Words in capitals are requirements. *(script)* marks a rule the gate checks. *(r
 | Owned XKB v1 keymap parser                    | 0008 | DEC-009 |
 | `.gpak` content-addressed container           | 0007 | DEC-007 |
 | Phase-delimited causal event streams          | 0011 | DEC-013 |
+| Wayland host transport, outside `gaia.theia`  | 0012 | DEC-019 |
+| Wayland transport buffer address via `memmove` | 0013 | DEC-020 |
+| App depends on the Wayland transport with `allow_ffi` | 0014 | DEC-029 |
+| Gamepad host service is a later package, with no symbol grant | 0015 | DEC-038 |
+| Gamepad host service is `gaia.evdev`, with five symbols and no code | 0016 | DEC-039 |
 
 ## 14. Open decisions
 

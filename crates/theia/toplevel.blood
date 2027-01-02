@@ -1,0 +1,38 @@
+// Decodes the body of xdg_toplevel.configure. Bytes only: no socket is opened.
+namespace gaia.theia
+
+/// The width, height and states from xdg_toplevel.configure. A zero width or height means the client chooses that
+/// dimension.
+pub struct ToplevelConfigure {
+    pub width: i32,
+    pub height: i32,
+    pub states: Vec<u32>,
+}
+
+/// Decodes the body of xdg_toplevel.configure. The event opcode is XDG_TOPLEVEL_EVT_CONFIGURE and the signature is
+/// "iia": int width, int height, then an array of little-endian state uints. Returns that size and those states, or
+/// None when the body is short, the array length is not a multiple of four, or bytes remain after the array. A zero
+/// width or height is valid.
+pub fn decode_toplevel_configure(body: [u8]) -> Option<ToplevelConfigure> {
+    let r = std.bytes.Reader.new(body)
+    let .Some(width) = read_int(mut r) else { return .None }
+    let .Some(height) = read_int(mut r) else { return .None }
+    let .Some(raw) = read_array(mut r) else { return .None }
+    if raw.len() % 4 != 0 { return .None }
+    if r.remaining() != 0 { return .None }
+    let bytes = raw.view_of()
+    let .Some(states) = state_uints(bytes) else { return .None }
+    .Some(ToplevelConfigure { width, height, states })
+}
+
+/// Splits state-array bytes into little-endian uints. Returns None when a uint runs past the end. The caller refuses
+/// a length that is not a multiple of four before this runs.
+priv fn state_uints(raw: [u8]) -> Option<Vec<u32>> {
+    let r = std.bytes.Reader.new(raw)
+    let states: Vec<u32> = Vec.new()
+    while r.remaining() != 0 {
+        let .Some(state) = r.u32_le() else { return .None }
+        states.push(state)
+    }
+    .Some(states)
+}

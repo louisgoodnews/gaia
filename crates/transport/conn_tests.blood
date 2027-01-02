@@ -1,0 +1,16 @@
+// A missing display path must fail. This test does not open a compositor and does not read WAYLAND_DISPLAY.
+namespace gaia.transport
+
+test "connecting to a path that is not there returns the host error" {
+    provide { Libc } {
+        let missed = try {
+            let conn = connect("/no/such/gaia-transport-display")?
+            close(move conn)?
+            false
+        } catch {
+            TransportError.Host { code } => code == std.os.ENOENT,
+            TransportError.BadPath => false,
+        }
+        assert missed
+    }
+}

@@ -1,0 +1,15 @@
+// Encodes wl_surface.frame. Bytes only: no socket is opened. This is not an evdev frame.
+namespace gaia.theia
+
+/// The opcode of wl_surface.frame. It is 3, and it is not SURFACE_ATTACH, SURFACE_COMMIT, or
+/// SURFACE_DAMAGE_BUFFER.
+pub const SURFACE_FRAME: u16 = 3
+
+/// Builds wl_surface.frame, naming `callback` as the new wl_callback. The body is that one uint. The
+/// completion event is decode_done. Returns None only when the message cannot be encoded, which a
+/// four-byte body never triggers.
+pub fn frame(surface: u32, callback: u32) -> Option<Vec<u8>> {
+    let body = std.bytes.Writer.new()
+    let body = push_uint(move body, callback)
+    encode_message(surface, SURFACE_FRAME, body.view_of())
+}

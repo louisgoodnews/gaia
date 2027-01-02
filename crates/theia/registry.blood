@@ -8,6 +8,8 @@ pub const DISPLAY_ID: u32 = 1
 pub const DISPLAY_GET_REGISTRY: u16 = 1
 /// The opcode of wl_registry.global, the event that announces one global: name, interface and version.
 pub const REGISTRY_GLOBAL: u16 = 0
+/// The opcode of wl_registry.bind. Requests and events number opcodes separately, so this is not REGISTRY_GLOBAL.
+pub const REGISTRY_BIND: u16 = 0
 
 @derive(Copy, Eq)
 /// One global that the compositor offers: its name on the registry, its interface name and its version.
@@ -22,6 +24,18 @@ pub fn get_registry(new_id: u32) -> Option<Vec<u8>> {
     let body = std.bytes.Writer.new()
     let body = push_uint(move body, new_id)
     encode_message(DISPLAY_ID, DISPLAY_GET_REGISTRY, body.view_of())
+}
+
+/// Builds the wl_registry.bind request on `registry`. The new_id has no interface in the protocol, so the body is the
+/// global name, the interface string, the version and the new object id. Returns None when the message is too large
+/// for the sixteen-bit size field.
+pub fn bind(registry: u32, name: u32, interface: str, version: u32, new_id: u32) -> Option<Vec<u8>> {
+    let body = std.bytes.Writer.new()
+    let body = push_uint(move body, name)
+    let body = push_string(move body, interface)
+    let body = push_uint(move body, version)
+    let body = push_uint(move body, new_id)
+    encode_message(registry, REGISTRY_BIND, body.view_of())
 }
 
 /// Decodes the body of a wl_registry.global event into its name, interface and version. Returns None when the body is

@@ -1,0 +1,77 @@
+// The host calls for one pool and one keymap. memmove is not used here (ADR 0012, ADR 0013).
+namespace gaia.transport
+
+/// The mapping calls. Socket calls stay in the other raw file. Other modules call the typed map functions.
+pub extern service MapLibc {
+    fn memfd_create(name: std.ffi.CStr, flags: u32) -> i32 fails { std.os.Errno } = "memfd_create";
+    fn ftruncate(fd: i32, len: i64) -> i32 fails { std.os.Errno } = "ftruncate";
+    fn mmap(addr: u64, len: u64, prot: i32, flags: i32, fd: i32, off: i64) -> i64 fails { std.os.Errno } = "mmap";
+    fn munmap(addr: u64, len: u64) -> i32 fails { std.os.Errno } = "munmap";
+}
+
+/// A fresh memfd with MFD_CLOEXEC. The name is only a label.
+priv fn memfd_fd() -> i32 needs { MapLibc } fails { MapError } {
+    try {
+        MapLibc.memfd_create(c"gaia-pool", 1)?
+    } catch {
+        std.os.Errno { code } => fail MapError.Host { code: code },
+    }
+}
+
+/// ftruncate, retried when a signal interrupts it.
+priv fn grow_fd(fd: i32, size: u64) -> () needs { MapLibc } fails { MapError } {
+    let len = size.to_i64()
+    loop {
+        let done = try {
+            let _ = MapLibc.ftruncate(fd, len)?
+            true
+        } catch {
+            std.os.Errno { code } => if code == std.os.EINTR { false } else { fail MapError.Host { code: code } },
+        }
+        if done { return }
+    }
+}
+
+/// mmap at offset 0. A negative return is MAP_FAILED, the all-ones pointer, and fails as Host.
+priv fn map_fd(fd: i32, size: u64, prot: i32, flags: i32) -> u64 needs { MapLibc } fails { MapError } {
+    loop {
+        let addr = try {
+            MapLibc.mmap(0, size, prot, flags, fd, 0)?
+        } catch {
+            std.os.Errno { code } => if code == std.os.EINTR { -1 } else { fail MapError.Host { code: code } },
+        }
+        if addr >= 0 { return addr.to_u64() }
+    }
+}
+
+/// munmap. Returns the errno, or 0 when the call succeeded or the address is already clear.
+priv fn unmap_raw(addr: u64, len: u64) -> i32 needs { MapLibc } {
+    if addr == 0 || len == 0 { return 0 }
+    loop {
+        let code = try {
+            let _ = MapLibc.munmap(addr, len)?
+            0
+        } catch {
+            std.os.Errno { code } => if code == std.os.EINTR { -1 } else { code },
+        }
+        if code >= 0 { return code }
+    }
+}
+
+/// Stores one byte. The index must sit inside the map. The provide stays beside the pointer call.
+priv fn put_byte(addr: u64, len: u64, at: u64, value: u8) -> () needs { std.Unsafe } fails { MapError } {
+    if at >= len || addr == 0 { fail MapError.OutOfRange }
+    provide { std.Unsafe } {
+        let p = std.ffi.MutPtr.from_raw<u8>(addr)
+        p.write_at(at, value)
+    }
+}
+
+/// Reads one byte. The index must sit inside the map. The provide stays beside the pointer call.
+priv fn get_byte(addr: u64, len: u64, at: u64) -> u8 needs { std.Unsafe } fails { MapError } {
+    if at >= len || addr == 0 { fail MapError.OutOfRange }
+    provide { std.Unsafe } {
+        let p = std.ffi.MutPtr.from_raw<u8>(addr)
+        p.read_at(at)
+    }
+}
