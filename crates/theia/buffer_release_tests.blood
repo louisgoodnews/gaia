@@ -1,0 +1,24 @@
+// Tests for wl_buffer.release. The body is a hand-written fixture.
+// The tests do not call sendmsg and do not open a socket.
+namespace gaia.theia
+
+test "release is the buffer event" {
+    assert BUFFER_RELEASE == 0
+}
+
+test "an empty release body is accepted and a byte is refused" {
+    let empty: [u8; 0] = []
+    assert decode_release(empty).get()? == true
+    let extra: [u8; 1] = [0x00]
+    assert decode_release(extra).is_none()
+}
+
+test "commit stays an empty request and is not passed as release" {
+    let msg = commit(4).get()?
+    let want: [u8; 8] = [
+        0x04, 0x00, 0x00, 0x00,
+        0x06, 0x00, 0x08, 0x00,
+    ]
+    assert msg.len() == 8
+    assert msg.view_of() == want
+}
