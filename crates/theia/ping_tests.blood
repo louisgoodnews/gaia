@@ -1,0 +1,28 @@
+// Tests for xdg_wm_base.ping and xdg_wm_base.pong. The messages are compared with hand-written byte fixtures.
+// The tests do not call sendmsg and do not open a socket.
+namespace gaia.theia
+
+test "ping and pong use the generated opcodes" {
+    assert XDG_WM_BASE_EVT_PING.to_u16() == 0
+    assert XDG_WM_BASE_REQ_PONG.to_u16() == 3
+}
+
+test "a ping body of serial 9 decodes and a short or long body is refused" {
+    let body: [u8; 4] = [0x09, 0x00, 0x00, 0x00]
+    assert decode_ping(body).get()? == 9
+    let short: [u8; 3] = [0x09, 0x00, 0x00]
+    assert decode_ping(short).is_none()
+    let long: [u8; 8] = [0x09, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+    assert decode_ping(long).is_none()
+}
+
+test "pong for serial 9 is a twelve-byte message" {
+    let msg = pong(5, 9).get()?
+    let want: [u8; 12] = [
+        0x05, 0x00, 0x00, 0x00,
+        0x03, 0x00, 0x0c, 0x00,
+        0x09, 0x00, 0x00, 0x00,
+    ]
+    assert msg.len() == 12
+    assert msg.view_of() == want
+}

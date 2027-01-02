@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- `gaia.theia` decodes `xdg_wm_base.ping` and encodes `xdg_wm_base.pong` (DEC-031). The tests compare the messages with hand-written byte fixtures. The tests do not call `sendmsg`. A window is not opened.
 - DEC-031 chooses the next Wayland slice: decode `xdg_wm_base.ping` and encode `xdg_wm_base.pong` as byte fixtures. The tests do not call `sendmsg`. No window is opened.
 - `pool_send` holds the `create_pool` bytes and the pool descriptor as separate fields (DEC-030). An empty payload is refused before any host call. The test does not call `sendmsg`. A window is not opened.
 - DEC-030 chooses the next Wayland slice: `pool_send` holds the `create_pool` bytes and the pool descriptor as separate fields. An empty payload is refused before any host call. The test does not call `sendmsg`. No window is opened.
