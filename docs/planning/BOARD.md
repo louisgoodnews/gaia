@@ -4,9 +4,8 @@
 
 153 work items. Closed items stay in the Closed column so their resolution is visible.
 
-## Backlog (24)
+## Backlog (23)
 
-- [BUG-001](issues/bugs/BUG-001-protect-engine-contract-and-verification.md) Protect engine contract and verification · bug · high
 - [BUG-006](issues/bugs/BUG-006-enforce-world-bounds.md) Enforce World bounds on public component writes · bug · high
 - [BUG-005](issues/bugs/BUG-005-verify-vulkan-api-version.md) Verify the minimum Vulkan API version · bug · medium
 - [EPIC-017](issues/epics/EPIC-017-post-m4-performance.md) Post-M4 performance · epic · medium
@@ -50,9 +49,10 @@
 
 _None._
 
-## Closed (120)
+## Closed (121)
 
 - [BUG-002](issues/bugs/BUG-002-keep-unmerged-worktree-commits.md) Keep unmerged worktree commits · bug · high
+- [BUG-001](issues/bugs/BUG-001-protect-engine-contract-and-verification.md) Protect engine contract and verification · bug · high
 - [BUG-003](issues/bugs/BUG-003-reject-invalid-ledger-frames.md) Reject invalid ledger frame sequences · bug · high
 - [EPIC-001](issues/epics/EPIC-001-deterministic-numerics.md) Deterministic numerics · epic · high
 - [EPIC-006](issues/epics/EPIC-006-dependency-sovereignty-gate.md) Dependency sovereignty gate · epic · high
