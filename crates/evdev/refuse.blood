@@ -1,0 +1,31 @@
+// This file refuses a bad device path, an empty read buffer, and a bad netlink group before any libc call. It does not open a device.
+namespace gaia.evdev
+
+/// A caller path longer than this is refused. This is not the Unix socket sun_path limit.
+pub const PATH_LIMIT: u64 = 4096
+
+/// Kernel kobject uevent.
+pub const UEVENT_GROUP: u32 = 1
+
+/// Libudev monitor message.
+pub const UDEV_GROUP: u32 = 2
+
+/// True when path.len() is 0, when any byte is 0, or when path.len() is greater than PATH_LIMIT. Otherwise false.
+pub fn path_refused(path: str) -> bool {
+    let n = path.len()
+    if n == 0 || n > PATH_LIMIT { return true }
+    for i in 0..n {
+        if path.byte(i) == 0 { return true }
+    }
+    false
+}
+
+/// True when buf.len() is 0. Otherwise false.
+pub fn buffer_refused(buf: [u8]) -> bool {
+    buf.len() == 0
+}
+
+/// True when group is not UEVENT_GROUP and not UDEV_GROUP. Otherwise false.
+pub fn group_refused(group: u32) -> bool {
+    group != UEVENT_GROUP && group != UDEV_GROUP
+}
