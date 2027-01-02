@@ -1,0 +1,100 @@
+// A shared-memory pool this crate creates, and a read-only keymap of a caller-owned descriptor (ADR 0012).
+namespace gaia.transport
+
+@derive(Copy, Eq)
+/// Why a map was refused. BadSize: the length is 0 or above 16 MiB. OutOfRange: the index is outside the map.
+/// Host: the kernel refused the call, and code is errno. MAP_FAILED is Host.
+pub enum MapError {
+    BadSize,
+    OutOfRange,
+    Host { code: i32 },
+}
+
+/// A memfd and the shared mapping of it. close_pool releases both. The bytes are not parsed.
+pub linear struct Pool {
+    priv fd: i32,
+    priv addr: u64,
+    priv len: u64,
+}
+
+/// A read-only mapping of a descriptor the caller still owns. unmap_keymap does not close that descriptor.
+pub linear struct KeyMap {
+    priv addr: u64,
+    priv len: u64,
+}
+
+/// True when size is at least one byte and at most 16 MiB.
+priv fn size_ok(size: u64) -> bool {
+    size > 0 && size <= 16777216
+}
+
+/// Creates a memfd, sizes it, and maps it shared and writable. The descriptor stays open for a later slice.
+/// Fails BadSize before any host call when size is 0 or above 16 MiB.
+/// Fails Host when the kernel refuses the call. A failure after the memfd exists closes that descriptor.
+pub fn open_pool(size: u64) -> Pool needs { Libc, MapLibc } fails { MapError } {
+    if !size_ok(size) { fail MapError.BadSize }
+    let fd = memfd_fd()?
+    errdefer close_quiet(fd)
+    grow_fd(fd, size)?
+    let addr = map_fd(fd, size, (1 | 2), 1)?
+    Pool { fd: fd, addr: addr, len: size }
+}
+
+/// Stores value at the index. Fails OutOfRange when the index is outside the pool. The bytes are not parsed.
+pub fn store_byte(pool: Pool, at: u64, value: u8) -> () needs { std.Unsafe } fails { MapError } {
+    put_byte(pool.addr, pool.len, at, value)?
+}
+
+/// The byte at the index. Fails OutOfRange when the index is outside the pool. The bytes are not parsed.
+pub fn load_byte(pool: Pool, at: u64) -> u8 needs { std.Unsafe } fails { MapError } {
+    get_byte(pool.addr, pool.len, at)?
+}
+
+/// Drops the mapping and keeps the descriptor. A second call does nothing.
+pub fn unmap_pool(mut pool: Pool) -> () needs { MapLibc } fails { MapError } {
+    if pool.addr == 0 { return }
+    let code = unmap_raw(pool.addr, pool.len)
+    if code != 0 { fail MapError.Host { code: code } }
+    pool.addr = 0
+}
+
+/// Releases the mapping and the descriptor and ignores a host error. A defer cannot report a failure.
+priv fn release_pool(move pool: Pool) needs { Libc, MapLibc } {
+    match pool {
+        Pool { fd, addr, len } => {
+            let _ = unmap_raw(addr, len)
+            let _ = close_raw(fd)
+        }
+    }
+}
+
+/// Releases the mapping and the descriptor. The pool is consumed.
+pub fn close_pool(move pool: Pool) -> () needs { Libc, MapLibc } fails { MapError } {
+    let found = match pool {
+        Pool { fd, addr, len } => (fd, unmap_raw(addr, len)),
+    }
+    let closed = close_raw(found.0)
+    if found.1 != 0 { fail MapError.Host { code: found.1 } }
+    if closed != 0 { fail MapError.Host { code: closed } }
+}
+
+/// Maps fd read-only and shared for size bytes at offset 0. Does not close fd and does not parse the bytes.
+/// Fails BadSize before any host call when size is 0 or above 16 MiB. Fails Host when mmap is refused.
+pub fn map_keymap(fd: i32, size: u64) -> KeyMap needs { MapLibc } fails { MapError } {
+    if !size_ok(size) { fail MapError.BadSize }
+    let addr = map_fd(fd, size, 1, 1)?
+    KeyMap { addr: addr, len: size }
+}
+
+/// The byte at the index. Fails OutOfRange when the index is outside the map. The bytes are not parsed and are not written.
+pub fn read_keymap(map: KeyMap, at: u64) -> u8 needs { std.Unsafe } fails { MapError } {
+    get_byte(map.addr, map.len, at)?
+}
+
+/// Drops the mapping. The caller's descriptor stays open.
+pub fn unmap_keymap(move map: KeyMap) -> () needs { MapLibc } fails { MapError } {
+    let code = match map {
+        KeyMap { addr, len } => unmap_raw(addr, len),
+    }
+    if code != 0 { fail MapError.Host { code: code } }
+}
