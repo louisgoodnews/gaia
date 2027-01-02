@@ -1,0 +1,15 @@
+// Decodes the body of wl_shm.format. Bytes only: no socket is opened.
+namespace gaia.theia
+
+/// The opcode of wl_shm.format. It is the only event of that interface. Requests and events number opcodes
+/// separately, so this is not SHM_CREATE_POOL, which is also zero.
+pub const SHM_FORMAT: u16 = 0
+
+/// Decodes the body of wl_shm.format. The event opcode is SHM_FORMAT and the signature is one uint, the
+/// pixel format. Returns that format, or None when the body is not exactly four bytes.
+pub fn decode_format(body: [u8]) -> Option<u32> {
+    let r = std.bytes.Reader.new(body)
+    let .Some(format) = r.u32_le() else { return .None }
+    if r.remaining() != 0 { return .None }
+    .Some(format)
+}
