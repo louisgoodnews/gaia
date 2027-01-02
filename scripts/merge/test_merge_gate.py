@@ -11,8 +11,10 @@ PR = {"number": 42, "state": "open", "base": "main", "draft": False, "mergeable_
 PASS = {"sha": HEAD, "status": "pass"}
 
 
-def refusals(role="agent", files=("app/x.blood",), record=PASS, confirmed=False, **pr_changes):
-    return mg.decide(dict(PR, **pr_changes), list(files), record, role, confirmed)
+def refusals(role="agent", files=("app/x.blood",), record=PASS, confirmed=False,
+             use_hosted=False, hosted_reasons=(), **pr_changes):
+    return mg.decide(dict(PR, **pr_changes), list(files), record, role, confirmed,
+                     use_hosted, hosted_reasons)
 
 
 CONFIRM = f"## 2026-12-25T10:00:00+00:00 | COORD | main | DECISION\n\nConfirm: PR 42 at {HEAD}\n"
@@ -25,7 +27,8 @@ class ProtectedPathTests(unittest.TestCase):
                      "docs/engine/CONTRACT.md", "docs/adr/0002-dependency-sovereignty.md",
                      "docs/decisions/DEC-001.md", "scripts/deps/check_deps.py",
                      "scripts/source/check_source.py", ".githooks/pre-push",
-                     "tools/manifest/check.blood", "tools/vkgen/main.blood"):
+                     "tools/manifest/check.blood", "tools/vkgen/main.blood",
+                     ".github/workflows/full-gate.yml", ".github/actions/new/action.yml"):
             self.assertTrue(mg.is_protected(path), path)
 
     def test_ordinary_code_is_not_protected(self):
@@ -116,6 +119,26 @@ class DecideTests(unittest.TestCase):
 
     def test_owner_does_not_need_an_item(self):
         self.assertEqual(refusals(role="owner", body="no item"), [])
+
+    def test_hosted_success_replaces_local_record(self):
+        self.assertEqual(refusals(record=None, use_hosted=True), [])
+
+    def test_hosted_result_is_required_even_with_local_pass(self):
+        self.assertTrue(any("no verified hosted" in r
+                            for r in refusals(hosted_reasons=None)))
+
+    def test_failed_hosted_result_is_not_overridden_by_local_pass(self):
+        self.assertEqual(refusals(hosted_reasons=["hosted failed"]), ["hosted failed"])
+
+    def test_hosted_does_not_override_protected_path_confirmation(self):
+        self.assertTrue(any("orchestrator must confirm" in r for r in refusals(
+            record=None, use_hosted=True, files=[".github/workflows/full-gate.yml"])))
+
+    def test_renamed_workflow_remains_protected(self):
+        files = mg.changed_paths([{"filename": "archive/gate.yml",
+                                   "previous_filename": ".github/workflows/full-gate.yml"}])
+        self.assertTrue(any("orchestrator must confirm" in r for r in refusals(
+            record=None, use_hosted=True, files=files)))
 
     def test_unknown_role_is_refused(self):
         self.assertTrue(any("unknown role" in r for r in refusals(role="robot")))

@@ -16,7 +16,9 @@ This contract governs every AI agent deployed to work on this project. It applie
 
 **Supported topology.** The contract supports one machine: the orchestrator, the implementers, the
 forum and the worktrees all share one checkout on that machine. Cloud sessions and several machines
-are not supported until a shared coordination channel exists.
+are not supported as independent coordinating agents until a shared coordination channel exists.
+The owner-approved GitHub-hosted gate (#107, GAP-034) is a narrow exception for verification of an
+exact candidate SHA only, not a second coordinating agent or a replacement for the forum.
 
 The terms above are made of smaller roles: researcher, proposer, decision maker, orchestrator and
 implementer, plus reviewer and planner. [ROLES.md](ROLES.md) defines each one and maps it to these terms.
@@ -99,7 +101,9 @@ relative path resolves differently in each worktree.
 `blood test`, `blood build`, `blood run`, and `scripts/check.sh`. Editing code, docs and planning items
 is not a build, and agents MAY do it at any time.
 
-**Builds happen only in waves.** An agent MUST NOT build outside an open wave.
+**Builds happen only in waves.** An agent MUST NOT launch a local build outside an open wave.
+The protected hosted verification workflow may run automatically on PR updates, independently
+of the local shared store and waves. It does not grant permission to build locally outside a wave.
 
 1. An agent with a change ready to build posts `READY`, naming its worktree and the commit it wants built.
 2. The coordinator posts `WAVE-OPEN <n>` listing the agents in build order. Only these agents may build during wave `<n>`.

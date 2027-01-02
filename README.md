@@ -45,5 +45,7 @@ blood run gaia.main         # runs the app
 
 On Windows, run `scripts/check.ps1` from PowerShell instead.
 
-The gate is the only automated check. Enable the pre-push hook once per clone with
+The same full gate is configured for hosted verification in GitHub Actions (GAP-034; see
+[merge rules](docs/agents/MERGE.md) for activation and proof requirements). Enable the local
+pre-push hook once per clone with
 `git config core.hooksPath .githooks`.
