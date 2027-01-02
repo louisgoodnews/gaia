@@ -11,7 +11,7 @@ blocked_by: []
 blocks: []
 relates_to: []
 duplicate_of: null
-references: [docs/adr/0005-wayland-and-evdev-input.md, docs/adr/0015-gamepad-host-service.md, docs/adr/0016-gamepad-host-symbols.md, docs/engine/CONTRACT.md, docs/decisions/DEC-016-gamepad-bytes-without-a-host-service.md, docs/decisions/DEC-038-gamepad-host-service.md, docs/decisions/DEC-039-gamepad-host-symbols.md, docs/planning/issues/gaps/GAP-032-gamepad-reads-need-a-host-service.md]
+references: [docs/adr/0005-wayland-and-evdev-input.md, docs/adr/0015-gamepad-host-service.md, docs/adr/0016-gamepad-host-symbols.md, docs/engine/CONTRACT.md, docs/decisions/DEC-016-gamepad-bytes-without-a-host-service.md, docs/decisions/DEC-038-gamepad-host-service.md, docs/decisions/DEC-039-gamepad-host-symbols.md, docs/decisions/DEC-040-evdev-refuse-before-libc.md, docs/planning/issues/gaps/GAP-032-gamepad-reads-need-a-host-service.md]
 commits: []
 pull_requests: []
 labels: []
@@ -43,4 +43,4 @@ Follows from the approved recommendations in the engine contract ([docs/engine/C
 
 `read_events` and `frames_of` are the evdev half. `parse_uevent` and `PadTable.apply_sequence` are the hot-plug half. A pad is an input event node (`input/eventN` or `/dev/input/eventN`) with `ID_INPUT_JOYSTICK=1` or with bit `BTN_GAMEPAD` set in the kernel `KEY=` bitmap. Joydev `input/jsN` nodes are ignored. Keymap parsing stays out of scope (TASK-008). No Wayland display is opened, and the generated bindings are unchanged.
 
-[ADR 0016](../../../adr/0016-gamepad-host-symbols.md) names the later host package `gaia.evdev` and the symbols `open`, `read`, `close`, `socket`, and `bind`. That record does not create the package, does not add `ffi`, and does not open a device.
+[ADR 0016](../../../adr/0016-gamepad-host-symbols.md) names the later host package `gaia.evdev` and the symbols `open`, `read`, `close`, `socket`, and `bind`. [DEC-040](../../../decisions/DEC-040-evdev-refuse-before-libc.md) chooses the first slice: refuse a bad path, an empty read buffer, and a netlink group other than 1 or 2 before any libc call. That slice does not open a device.
