@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- `pool_fd` returns the pool descriptor and does not close it (ADR 0014). The app depends on `gaia.transport` with `allow_ffi: true` and gains no `ffi` block. An app test holds that int beside the `create_pool` bytes. The test does not call `sendmsg`. A window is not opened.
 - DEC-029 and ADR 0014 let package `gaia` depend on `gaia.transport` with `allow_ffi: true`. The app gains no `ffi` block and no libc symbol. The getter waits. No window is opened.
 - DEC-028 chooses the next Wayland slice: `pool_fd` returns the pool descriptor and does not close it. An app test holds that int beside the `create_pool` bytes. The test does not call `sendmsg`. No window is opened.
 - `gaia.transport` sends caller bytes and one `SCM_RIGHTS` descriptor in one `sendmsg` (DEC-027). An empty payload is refused before `sendmsg`. The test does not call `sendmsg`. A window is not opened.

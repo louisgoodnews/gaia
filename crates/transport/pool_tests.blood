@@ -18,6 +18,14 @@ test "close_pool releases a pool that is still mapped" {
     }
 }
 
+test "pool_fd returns the descriptor and does not close it" {
+    provide { Libc, MapLibc } {
+        let pool = open_pool(8)?
+        assert pool_fd(pool) == pool.fd
+        close_pool(move pool)?
+    }
+}
+
 test "a keymap reads the pool byte and leaves the descriptor open" {
     provide { Libc, MapLibc, std.Unsafe } {
         let pool = open_pool(8)?

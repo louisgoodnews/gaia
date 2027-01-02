@@ -40,6 +40,11 @@ pub fn open_pool(size: u64) -> Pool needs { Libc, MapLibc } fails { MapError } {
     Pool { fd: fd, addr: addr, len: size }
 }
 
+/// Returns the pool descriptor. The caller does not own a second close; close_pool still closes it.
+pub fn pool_fd(pool: Pool) -> i32 {
+    pool.fd
+}
+
 /// Stores value at the index. Fails OutOfRange when the index is outside the pool. The bytes are not parsed.
 pub fn store_byte(pool: Pool, at: u64, value: u8) -> () needs { std.Unsafe } fails { MapError } {
     put_byte(pool.addr, pool.len, at, value)?
