@@ -64,6 +64,9 @@ opens no socket or device.
 - Delete id (`delete_id.blood`): `wl_display.delete_id` is decoded as a byte fixture.
   The opcode is handwritten. The body is one uint. The tests do not call `sendmsg`.
   A window is not opened.
+- Shared-memory format (`shm_format.blood`): `wl_shm.format` is decoded as a byte fixture.
+  The opcode is handwritten. The body is one uint. The tests do not call `sendmsg`.
+  A window is not opened.
 - Argument readers (`wire_read.blood`) and the `wl_registry.global` decoder (`registry.blood`).
 - `zwp_relative_pointer_v1.relative_motion` decoder and fixed-point conversion (`pointer.blood`).
 - evdev `input_event` decoder, key states, stream decoder (`evdev.blood`, `evdev_stream.blood`).
@@ -108,6 +111,8 @@ The epic's criterion is not met. Each part below is listed with the reason.
   `wl_buffer.release` is decoded as a byte fixture. The opcode is handwritten. The body is empty. The
   tests do not call `sendmsg`. A window is not opened.
   `wl_display.delete_id` is decoded as a byte fixture. The opcode is handwritten. The body is one uint.
+  The tests do not call `sendmsg`. A window is not opened.
+  `wl_shm.format` is decoded as a byte fixture. The opcode is handwritten. The body is one uint.
   The tests do not call `sendmsg`. A window is not opened.
   TASK-007's bindings do not include `wl_compositor` or `wl_surface`. A Wayland compositor is present on
   this machine.
