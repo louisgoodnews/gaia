@@ -34,13 +34,15 @@ Done in `crates/theia` (package `gaia.theia`, no caps, no FFI). The pure-Blood l
 opens no socket or device.
 
 - Wayland wire header (`lib.blood`): read with size and opcode checks.
-- Message encoder and argument writers (`wire_write.blood`): `uint`, `string`, and the request `wl_display.get_registry`
+- Message encoder and argument writers (`wire_write.blood`): `uint`, `int`, `string`, and the request `wl_display.get_registry`
   (`registry.blood`).
 - Role requests (`registry.blood`, `surface.blood`): `wl_registry.bind`, `wl_compositor.create_surface`,
   `xdg_wm_base.get_xdg_surface`, `xdg_surface.get_toplevel`, and the empty `wl_surface.commit`. They are byte fixtures.
   A window is not opened.
 - Configure serial (`surface.blood`): `xdg_surface.configure` is decoded and `xdg_surface.ack_configure` is encoded.
   They are byte fixtures. A window is not opened.
+- Buffer requests (`buffer.blood`): `wl_shm.create_pool`, `wl_shm_pool.create_buffer`, and `wl_surface.attach`. The
+  pool file descriptor stays out of the body. They are byte fixtures. A window is not opened.
 - Argument readers (`wire_read.blood`) and the `wl_registry.global` decoder (`registry.blood`).
 - `zwp_relative_pointer_v1.relative_motion` decoder and fixed-point conversion (`pointer.blood`).
 - evdev `input_event` decoder, key states, stream decoder (`evdev.blood`, `evdev_stream.blood`).
@@ -59,9 +61,10 @@ The epic's criterion is not met. Each part below is listed with the reason.
 
 - A window opens under Wayland: not done. [GAP-033](../gaps/GAP-033-wayland-window-needs-a-host-transport.md) is resolved:
   `gaia.transport` connects, passes one descriptor, and maps a pool and a read-only keymap. The five role requests are
-  encoded as byte fixtures. `xdg_surface.configure` and `xdg_surface.ack_configure` are byte fixtures too, and a window
-  is not opened. TASK-007's bindings do not include `wl_compositor` or `wl_surface`. A Wayland compositor is present
-  on this machine.
+  encoded as byte fixtures. `xdg_surface.configure` and `xdg_surface.ack_configure` are byte fixtures too.
+  `wl_shm.create_pool`, `wl_shm_pool.create_buffer`, and `wl_surface.attach` are byte fixtures as well, and the pool
+  file descriptor stays out of the body. A window is not opened. TASK-007's bindings do not include `wl_compositor` or
+  `wl_surface`. A Wayland compositor is present on this machine.
 - Relative mouse motion works when pointer-locked: not done. The decoder for `relative_motion` is tested from bytes
   only. The `wp_pointer_constraints` and `wp_relative_pointer` requests need a live compositor and the socket above.
 - A gamepad hot-plugs: not done. Reading `/dev/input` and the EVIOCGBIT bitmap need FFI (ioctl). Hot-plug needs udev or
