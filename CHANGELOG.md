@@ -12,6 +12,7 @@ Changes to gaia. Add an entry under `[Unreleased]` for each user-visible change.
 
 ### Added
 
+- `gaia.theia` encodes `wl_display.sync` and decodes `wl_callback.done` (DEC-032). The opcodes are handwritten. The tests compare the messages with hand-written byte fixtures. The tests do not call `sendmsg`. A window is not opened.
 - DEC-032 chooses the next Wayland slice: encode `wl_display.sync` and decode `wl_callback.done` as byte fixtures. The opcodes are handwritten. The tests do not call `sendmsg`. No window is opened.
 - `gaia.theia` decodes `xdg_wm_base.ping` and encodes `xdg_wm_base.pong` (DEC-031). The tests compare the messages with hand-written byte fixtures. The tests do not call `sendmsg`. A window is not opened.
 - DEC-031 chooses the next Wayland slice: decode `xdg_wm_base.ping` and encode `xdg_wm_base.pong` as byte fixtures. The tests do not call `sendmsg`. No window is opened.
